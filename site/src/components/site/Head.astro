@@ -1,5 +1,6 @@
 ---
 import { Font } from "astro:assets";
+import { shareImage } from "../../share/pages.ts";
 import "../../styles/tokens.css";
 import "../../styles/reset.css";
 import "../../styles/elements.css";
@@ -10,6 +11,8 @@ interface Props {
 }
 const { title, description } = Astro.props;
 const fullTitle = title === "lab.rising.sh" ? title : `${title} · lab.rising.sh`;
+const address = new URL(Astro.url.pathname, Astro.site);
+const image = new URL(shareImage(Astro.url.pathname), Astro.site);
 ---
 
 <meta charset="utf-8" />
@@ -27,6 +30,17 @@ const fullTitle = title === "lab.rising.sh" ? title : `${title} · lab.rising.sh
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>{fullTitle}</title>
 {description && <meta name="description" content={description} />}
+<link rel="canonical" href={address} />
+<link rel="sitemap" href="/sitemap-index.xml" />
+<meta property="og:site_name" content="lab.rising.sh" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content={address} />
+<meta property="og:title" content={title} />
+{description && <meta property="og:description" content={description} />}
+<meta property="og:image" content={image} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
 {/* --desk in each scheme. */}
 <meta name="theme-color" content="#e6dbc7" media="(prefers-color-scheme: light)" data-for="light" />
 <meta name="theme-color" content="#120f0a" media="(prefers-color-scheme: dark)" data-for="dark" />
@@ -38,7 +52,9 @@ const fullTitle = title === "lab.rising.sh" ? title : `${title} · lab.rising.sh
 <script>
   import { keepInSync } from "../../account/sync.ts";
   import { keepScheme } from "../../scheme.ts";
+  import { countView } from "../../view.ts";
 
   keepInSync();
   keepScheme();
+  countView();
 </script>

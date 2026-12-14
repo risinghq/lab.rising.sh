@@ -25,6 +25,8 @@ the skill reads what the site shows.
 | The browser | Claude, through the Worker | The call is inside the pace and the budget, and its input has been checked. |
 | Claude | The browser, through the Worker | A met point and a drawn arrow each quote the reader's own words. The Worker drops one that does not. |
 | The browser's storage | The account, and back | Both sides merge with the same function, so they end equal in whatever order the copies arrive. |
+| A built page | Its share image | [`share/images.ts`](../site/src/share/images.ts) draws the title and the description that the page's own head holds. A listed page without a description fails the build. |
+| An opened page | The page counts, through the Worker | [`view.ts`](../site/worker/view.ts) writes one row: the page, the site before it, the country, and phone or computer. The page exists, and nothing in the row says who the reader is. |
 
 ## From a file to a page
 

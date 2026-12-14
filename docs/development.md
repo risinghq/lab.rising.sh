@@ -24,6 +24,28 @@ cd site && bunx wrangler dev
 Put `ANTHROPIC_API_KEY=...` in `site/.dev.vars` to turn the interviewer on. Git
 ignores that file.
 
+## Reading the page counts
+
+The counts are in the Analytics Engine dataset `lab_views`, which keeps three
+months. Ask it with SQL, using an API token that has Account Analytics Read:
+
+```sh
+curl "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/analytics_engine/sql" \
+  -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+  -d "SELECT blob1 AS page, SUM(_sample_interval) AS views FROM lab_views
+      WHERE timestamp > NOW() - INTERVAL '7' DAY
+      GROUP BY page ORDER BY views DESC"
+```
+
+| Column | Holds |
+| --- | --- |
+| `blob1` | The page |
+| `blob2` | The site the reader came from, or nothing |
+| `blob3` | The country |
+| `blob4` | `phone` or `computer` |
+
+Browsers that a script drives and known robots are not counted.
+
 ## Deployment
 
 A pull request runs the check and the build. A push to `master` runs the check
