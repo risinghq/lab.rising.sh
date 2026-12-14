@@ -55,8 +55,13 @@ because people read far more often than they write.
 ## One author with 30 million followers
 
 The average hides the worst case. One post of this author is 30 million writes.
-If the workers manage 100,000 writes a second, the last follower gets the post
-after 5 minutes. Every other post waits in the same queue meanwhile.
+One Redis took about 500,000 of them a second when we measured it, so the last
+follower gets the post after a minute. If the workers finish one post before
+they start the next, every other post waits that minute too.
+
+The waiting of the others has a simple fix. A worker copies a part of the big
+post, puts it behind the other posts and takes the next one. The followers of
+the big author still wait a minute, and each post still costs 30 million writes.
 
 So use both ways:
 
@@ -68,13 +73,15 @@ A reader follows few such accounts, so the read gets a few more lookups. Those
 lookups ask for the same few lists all the time, so a cache answers nearly all
 of them.
 
-Choose the border by what the queue can take. At 100,000 writes a second, an
-author with 100,000 followers holds it up for one second.
+Choose the border by how late a post may be. At 500,000 writes a second, a post
+for 1 million followers is in all lists after two seconds.
 
 ## Details that matter
 
-- **Cut the lists.** Nobody scrolls back 5,000 posts. Keep the newest 800 ids.
-  For 100 million readers at 8 bytes an id, that is 640 GB before copies.
+- **Cut the lists.** Nobody scrolls back 5,000 posts. Keep the newest 200 ids,
+  and gather older posts from the authors. In a Redis list, 200 ids take about
+  2 KB, so 100 million readers need 210 GB before copies. A sorted set takes
+  five times as much.
 - **Skip people who are away.** Do not write to the list of someone who has not
   opened the app for a month. Build it on read when they return.
 - **Page by the last post seen.** Page 2 as "skip 20" shows a post twice when a
@@ -86,5 +93,5 @@ author with 100,000 followers holds it up for one second.
 
 Do the arithmetic for the average, and then for the largest account. "Copying
 costs 6 billion writes a day and saves 300 billion lookups, so I copy. An author
-with 30 million followers would block the queue for 5 minutes, so I gather those
-few on read."
+with 30 million followers would keep the workers busy for a minute with each
+post, so I gather those few on read."

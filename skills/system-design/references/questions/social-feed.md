@@ -94,7 +94,7 @@ steps:
         required: true
         text: A list of posts for each member, and its size.
         ask: What can you prepare for a member before they open the app? How much memory is that for everybody?
-        answer: "Feed list: the member, and the ids of the newest 800 posts for them. At 8 bytes an id that is 320 GB for 50 million members, so it is split over several machines. It can be built again from posts and follows."
+        answer: "Feed list: the member, and the ids of the newest 200 posts for them, about five days. In a Redis list that is 2 KB a member, or 105 GB for 50 million, so it is split over several machines. It can be built again from posts and follows."
         concept: feed-fan-out
   - kind: api
     minutes: 4
@@ -138,7 +138,7 @@ steps:
       - id: same-job-twice
         required: false
         text: A job that runs twice does no harm.
-        answer: The list is a sorted set with the id as its member. Adding the same id again changes nothing.
+        answer: A plain list may then hold an id twice, and the server removes the double when it reads. A sorted set refuses the second one by itself, but takes five times the memory.
         concept: queues-and-retries
       - id: skip-the-absent
         required: false
@@ -167,7 +167,7 @@ steps:
       - id: bounded-list
         required: false
         text: The list has an end.
-        answer: Keep the newest 800 ids. Few people scroll further, and their older posts can be gathered from the accounts they follow.
+        answer: Keep the newest 200 ids. Few people scroll further, and their older posts can be gathered from the accounts they follow.
         concept: feed-fan-out
   - kind: design
     title: Scroll on
@@ -192,16 +192,22 @@ steps:
     title: Twenty million followers
     minutes: 5
     prompt: >-
-      A singer with 20 million followers posts. Your workers add 100,000 ids a
-      second to the lists. For the next minutes nobody's posts arrive anywhere.
-      What happened, and what do you change?
+      A singer with 20 million followers posts. Your workers add 500,000 ids a
+      second to the lists, and finish one post before they start the next. For a
+      while nobody else's posts arrive anywhere. What happened, and what do you
+      change?
     points:
       - id: queue-is-blocked
         required: true
         text: Says how long the copying takes, and who waits.
         ask: How long do the workers need for this one post? What happens to all the other posts?
-        answer: 20 million ids at 100,000 a second take 200 seconds. The other posts wait behind them in the queue.
+        answer: 20 million ids at 500,000 a second take 40 seconds. The other posts wait behind them in the queue.
         concept: feed-fan-out
+      - id: take-turns
+        required: false
+        text: Lets the other posts through.
+        answer: A worker copies a part of the big post, puts it behind the other posts and takes the next one. The other posts then arrive at once. The singer's own followers still wait 40 seconds.
+        concept: queues-and-retries
       - id: merge-on-read
         required: true
         text: Treats these few accounts differently.
@@ -211,7 +217,7 @@ steps:
       - id: where-the-border-is
         required: false
         text: Chooses the border with a number.
-        answer: An account with 100,000 followers keeps the workers busy for one second. That is a fair border, and it follows from what the queue can take.
+        answer: A post may take a few seconds to arrive. At 500,000 ids a second, a post for 1 million followers is in all lists after two seconds. So accounts above 1 million followers are not copied.
         concept: feed-fan-out
   - kind: deep-dive
     title: Where is my post?
@@ -266,7 +272,7 @@ steps:
 ---
 
 **Postgres** has the posts and who follows whom. **Feed lists** in Redis hold the
-ids of the newest 800 posts for each member. **Workers** add each new post to the
+ids of the newest 200 posts for each member. **Workers** add each new post to the
 lists of its followers. A **post cache** has the texts by id.
 
 ```mermaid
@@ -285,7 +291,8 @@ flowchart LR
 
 The server stores the post and a job in one transaction and answers. A worker
 reads the followers and adds the id to each list. It skips members who have not
-come for a month. The post of an account with more than 100,000 followers is not
+come for a month. A post with many followers is copied in parts, and other posts
+go in between. The post of an account with more than 1 million followers is not
 copied.
 
 ## A feed

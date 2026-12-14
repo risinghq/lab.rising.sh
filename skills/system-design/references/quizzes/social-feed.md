@@ -25,14 +25,14 @@ questions:
         why: A post from the morning would show up the next day. People expect it in seconds.
   - id: star
     ask: >-
-      An account with 20 million followers posts. Your workers add 100,000 ids a second to the
-      lists. What do you change?
+      An account with 20 million followers posts. Your workers add 500,000 ids a second to the
+      lists. Every post should arrive within a few seconds. What do you change?
     options:
       - text: Store that post once, and merge it in when a follower opens the feed.
         right: true
         why: >-
-          Otherwise the post takes 200 seconds to copy, and all other posts wait behind it.
-          There are few such accounts, so the merge stays cheap.
+          Otherwise the last follower gets the post after 40 seconds. There are few such
+          accounts, so the merge stays cheap.
       - text: Use ten times as many workers.
         why: >-
           The post still costs 20 million writes, and the lists' storage must take them. The
