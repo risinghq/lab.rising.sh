@@ -47,6 +47,13 @@
         "@types/bun": "^1.4.5",
       },
     },
+    "experiments/social-feed": {
+      "name": "@lab/social-feed",
+      "devDependencies": {
+        "@lab/bench-kit": "workspace:*",
+        "@types/bun": "^1.4.5",
+      },
+    },
     "experiments/ticket-booking": {
       "name": "@lab/ticket-booking",
       "devDependencies": {
@@ -379,6 +386,8 @@
     "@lab/rate-limiter": ["@lab/rate-limiter@workspace:experiments/rate-limiter"],
 
     "@lab/site": ["@lab/site@workspace:site"],
+
+    "@lab/social-feed": ["@lab/social-feed@workspace:experiments/social-feed"],
 
     "@lab/ticket-booking": ["@lab/ticket-booking@workspace:experiments/ticket-booking"],
 

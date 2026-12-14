@@ -16,15 +16,13 @@ export class RedisServer {
   static async start(directory: string, cpus: number[]): Promise<RedisServer> {
     mkdirSync(directory, { recursive: true });
     const command = `${Bun.env.REDIS_BIN ?? "redis-server"} --port ${PORT} --bind 127.0.0.1 --save --appendonly no --dir ${directory}`;
-    const process = Bun.spawn(pinned(cpus, command.split(" ")), {
+    const redis = Bun.spawn(pinned(cpus, command.split(" ")), {
       stdout: "ignore",
       stderr: "inherit",
     });
-    const server = new RedisServer(
-      process,
-      directory,
-      new RedisClient(URL),
-    );
+    // A bench that fails before it can stop the server must not leave it running.
+    process.once("exit", () => redis.kill());
+    const server = new RedisServer(redis, directory, new RedisClient(URL));
     for (let attempt = 0; attempt < 50; attempt++) {
       try {
         await server.client.ping();

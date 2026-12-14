@@ -65,6 +65,8 @@ export class PostgresServer {
       directory,
       port,
     );
+    // A bench that fails before it can stop the server must not leave it running.
+    process.once("exit", () => server.process.kill("SIGINT"));
     await server.ready();
     return server;
   }
