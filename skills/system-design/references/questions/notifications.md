@@ -35,6 +35,7 @@ concepts:
   - queues-and-retries
   - dependency-failure
   - idempotent-payments
+lesson: notifications
 steps:
   - kind: functional
     minutes: 3
@@ -141,9 +142,10 @@ steps:
         answer: The worker marks the job as done only after the provider said yes. Until then the job is only lent to it, and it returns to the queue after a minute.
         concept: queues-and-retries
       - id: one-queue-per-channel
-        required: false
+        required: true
         text: A slow mail provider does not slow the texts.
-        answer: Each channel has its own queue and its own workers.
+        ask: The workers can have 100 calls open, and each mail takes 20 seconds. A text message is next. When does it leave?
+        answer: At once, because each channel has its own queue and its own places for open calls. With shared places, mails fill all 100, and the text messages stand behind them.
         concept: dependency-failure
   - kind: design
     title: A code on newsletter day
@@ -234,9 +236,10 @@ steps:
         answer: The wait doubles after each failure, and a random part is added. So the tries spread out.
         concept: dependency-failure
       - id: limit-the-return
-        required: false
+        required: true
         text: Holds the whole service to a rate that the company can take.
-        answer: A shared limit for all workers. Without it, the jobs that waited still arrive faster than the company can take them, however well they are spread.
+        ask: The tries are spread out now. 40,000 messages still wait, and the company takes 2,000 a second. What keeps you below that?
+        answer: A shared limit for all workers. Without it, the jobs that waited still arrive faster than the company can take them. When we built it, the company fell twice more with growing, random waits, and never with the limit.
         concept: token-bucket
       - id: stop-calling
         required: false

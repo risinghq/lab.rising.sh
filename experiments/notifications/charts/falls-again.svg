@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 356" font-family="system-ui, sans-serif" font-size="14" role="img" aria-labelledby="title desc">
+<title id="title">Only the shared limit lets the company stay up</title>
+<desc id="desc">Waits and breakers alone still send too much at once, and the company falls again. With a limit that all workers share it does not fall again.</desc>
+<rect width="720" height="356" rx="8" fill="#fff"/>
+<text x="16.0" y="30.0" fill="#1f2937" font-size="18" font-weight="600">Only the shared limit lets the company stay up</text>
+<text x="16.0" y="52.0" fill="#6b7280" font-size="13">How often the text company falls again after it comes back, with 40,000 texts waiting</text>
+<text x="200.0" y="121.0" fill="#1f2937" text-anchor="end">A fixed wait</text>
+<rect x="210" y="104" width="400.0" height="24" fill="#2563eb"/>
+<text x="704.0" y="121.0" fill="#1f2937" font-weight="600" text-anchor="end">24</text>
+<text x="200.0" y="161.0" fill="#1f2937" text-anchor="end">A wait that doubles</text>
+<rect x="210" y="144" width="50.0" height="24" fill="#2563eb"/>
+<text x="704.0" y="161.0" fill="#1f2937" font-weight="600" text-anchor="end">3</text>
+<text x="200.0" y="201.0" fill="#1f2937" text-anchor="end">And a random part</text>
+<rect x="210" y="184" width="33.3" height="24" fill="#2563eb"/>
+<text x="704.0" y="201.0" fill="#1f2937" font-weight="600" text-anchor="end">2</text>
+<text x="200.0" y="241.0" fill="#1f2937" text-anchor="end">And a breaker</text>
+<rect x="210" y="224" width="316.7" height="24" fill="#2563eb"/>
+<text x="704.0" y="241.0" fill="#1f2937" font-weight="600" text-anchor="end">19</text>
+<text x="200.0" y="281.0" fill="#1f2937" text-anchor="end">Only a shared limit</text>
+<rect x="210" y="264" width="2.0" height="24" fill="#2563eb"/>
+<text x="704.0" y="281.0" fill="#1f2937" font-weight="600" text-anchor="end">0</text>
+<text x="200.0" y="321.0" fill="#1f2937" text-anchor="end">All of them together</text>
+<rect x="210" y="304" width="2.0" height="24" fill="#2563eb"/>
+<text x="704.0" y="321.0" fill="#1f2937" font-weight="600" text-anchor="end">0</text>
+</svg>

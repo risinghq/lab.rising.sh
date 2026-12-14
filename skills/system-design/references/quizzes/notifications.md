@@ -1,9 +1,4 @@
 ---
-topic:
-  title: Notifications
-  summary: Send a login code in seconds and a newsletter to millions, over providers that sometimes fail.
-  group: people
-  order: 3
 concepts: [queues-and-retries, dependency-failure]
 questions:
   - id: in-request
