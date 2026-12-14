@@ -1,3 +1,6 @@
+export const BLUE = "#2563eb";
+export const RED = "#dc2626";
+
 export interface Line {
   label: string;
   color: string;

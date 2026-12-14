@@ -57,6 +57,7 @@
     "experiments/url-shortener": {
       "name": "@lab/url-shortener",
       "devDependencies": {
+        "@lab/bench-kit": "workspace:*",
         "@types/bun": "^1.4.5",
       },
     },

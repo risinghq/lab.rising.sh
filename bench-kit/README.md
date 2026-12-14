@@ -8,7 +8,9 @@ experiment adds its own traffic, data and runs.
   requests to send.
 - `load.ts`: starts the load processes and adds up what they saw.
 - `capacity.ts`: doubles the rate until a probe fails, then narrows the gap.
-- `servers.ts` and `postgres-server.ts`: the processes under test, each held to
-  its own CPUs.
+- `servers.ts`, `postgres-server.ts` and `redis-server.ts`: the processes under
+  test, each held to its own CPUs.
+- `histogram.ts`: waiting times, added up over several processes.
+- `bar-chart.ts` and `line-chart.ts`: the charts in an experiment's `charts/`.
 - `sittings.ts`: does every run twice and saves after each one.
 - `isolated.sh`: runs a command on a loopback that does not track connections.

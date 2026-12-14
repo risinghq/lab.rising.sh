@@ -1,9 +1,6 @@
 /** Draws the two findings from results.json as the SVGs the README embeds. */
+import { BLUE, lineChart, type LineChart, RED } from "@lab/bench-kit/line-chart";
 import results from "../results.json";
-import { lineChart, type LineChart } from "./line-chart";
-
-const BLUE = "#2563eb";
-const RED = "#dc2626";
 
 const expiry = results.campaignExpires;
 // The first round had the least other work on the machine.
