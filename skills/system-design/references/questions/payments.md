@@ -37,6 +37,7 @@ concepts:
   - idempotent-payments
   - queues-and-retries
   - dependency-failure
+lesson: payments
 steps:
   - kind: functional
     minutes: 3

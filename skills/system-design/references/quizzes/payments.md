@@ -1,9 +1,4 @@
 ---
-topic:
-  title: Payments
-  summary: Take the money once, know where every cent is, and find the mistake before the customer does.
-  group: money
-  order: 1
 concepts: [idempotent-payments, queues-and-retries, replication]
 questions:
   - id: no-answer

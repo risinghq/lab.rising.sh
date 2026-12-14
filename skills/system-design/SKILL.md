@@ -14,7 +14,7 @@ something checkable: a number, a named component, a request path, or a failure
 and its fix. Work the sections in order; a later section may only use what an
 earlier one established.
 
-Eleven worked examples run every section on one problem, with notes on what the
+Twelve worked examples run every section on one problem, with notes on what the
 first draft got right and wrong. Read the one closest to your problem:
 
 - [Rate limiter](references/lessons/rate-limiter.md): one shared counter, checked
@@ -39,6 +39,8 @@ first draft got right and wrong. Read the one closest to your problem:
   and none lost when a connection breaks. Built and measured.
 - [Job scheduler](references/lessons/job-scheduler.md): millions of planned jobs
   that start on time, and finish when a machine dies. Built and measured.
+- [Payments](references/lessons/payments.md): one charge for each order, through a
+  card company that sometimes does not answer. Built and measured.
 
 The concepts behind the deep dives, each with diagrams and worked numbers:
 
@@ -230,8 +232,9 @@ Four scenarios recur in almost every system:
   waiting ones in one transaction.
 - **An outside call with a side effect.** A charge times out, is retried, or
   is confirmed twice or late. Record the intent and its key before the call,
-  pass a stable key to the outside system, apply each confirmation once, and
-  reconcile calls that never answered.
+  pass a stable key to the outside system, and reconcile calls that never
+  answered. One result can be confirmed under two names, so the write that
+  applies it must check that it was not applied before.
 
 **Complete when:** each deep dive names the first thing that breaks, the
 mechanism, the fix and its cost.
