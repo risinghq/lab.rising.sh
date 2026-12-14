@@ -11,6 +11,13 @@
         "@types/bun": "^1.4.5",
       },
     },
+    "experiments/chat": {
+      "name": "@lab/chat",
+      "devDependencies": {
+        "@lab/bench-kit": "workspace:*",
+        "@types/bun": "^1.4.5",
+      },
+    },
     "experiments/collaborative-editor": {
       "name": "@lab/collaborative-editor",
       "devDependencies": {
@@ -35,6 +42,13 @@
     },
     "experiments/nearby-places": {
       "name": "@lab/nearby-places",
+      "devDependencies": {
+        "@lab/bench-kit": "workspace:*",
+        "@types/bun": "^1.4.5",
+      },
+    },
+    "experiments/payments": {
+      "name": "@lab/payments",
       "devDependencies": {
         "@lab/bench-kit": "workspace:*",
         "@types/bun": "^1.4.5",
@@ -375,6 +389,8 @@
 
     "@lab/bench-kit": ["@lab/bench-kit@workspace:bench-kit"],
 
+    "@lab/chat": ["@lab/chat@workspace:experiments/chat"],
+
     "@lab/collaborative-editor": ["@lab/collaborative-editor@workspace:experiments/collaborative-editor"],
 
     "@lab/front-page": ["@lab/front-page@workspace:experiments/front-page"],
@@ -382,6 +398,8 @@
     "@lab/job-scheduler": ["@lab/job-scheduler@workspace:experiments/job-scheduler"],
 
     "@lab/nearby-places": ["@lab/nearby-places@workspace:experiments/nearby-places"],
+
+    "@lab/payments": ["@lab/payments@workspace:experiments/payments"],
 
     "@lab/rate-limiter": ["@lab/rate-limiter@workspace:experiments/rate-limiter"],
 
