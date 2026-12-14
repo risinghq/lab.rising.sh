@@ -1,13 +1,14 @@
 /** A process that makes the messages of a campaign. Someone may kill it. */
 import { SQL } from "bun";
 import { makeMessages, nextPart } from "../src/campaign";
+import { MAKER } from "./maker";
 
 export type Noted = "in the same transaction" | "after the messages" | "before the messages";
 
 const PART = 1000;
 const { database, noted }: { database: string; noted: Noted } = JSON.parse(Bun.env.SETTINGS!);
 const sql = new SQL(database, { max: 1 });
-await sql`SELECT 1`;
+await sql`SELECT set_config('application_name', ${MAKER}, false)`;
 process.send!("ready");
 while (noted === "in the same transaction" ? await nextPart(sql, 1, PART) : await inTwoSteps()) {}
 

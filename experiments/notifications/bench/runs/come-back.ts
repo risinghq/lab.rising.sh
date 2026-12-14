@@ -17,29 +17,32 @@ const fixed: Patience = { ...doubling, longestWaitMs: 1000 };
 const random: Patience = { ...doubling, random: true };
 const breaker: Patience = { ...random, breaker: PATIENCE.breaker };
 
-const ways: Record<string, { patience: Patience; limited: boolean }> = {
+/** So few that the limit lets each of them use up its tries during the outage. */
+const FEW_TEXTS = 2000;
+
+const ways: Record<string, { patience: Patience; limited: boolean; texts?: number }> = {
   "a fixed wait": { patience: fixed, limited: false },
   "a wait that doubles": { patience: doubling, limited: false },
   "doubles, with a random part": { patience: random, limited: false },
   "and a breaker": { patience: breaker, limited: false },
   "only a shared limit": { patience: fixed, limited: true },
   "random, a breaker and a shared limit": { patience: breaker, limited: true },
-  "five tries, no breaker": { patience: { ...random, mostTries: 5 }, limited: true },
-  "five tries and a breaker": { patience: { ...breaker, mostTries: 5 }, limited: true },
+  "five tries, no breaker": { patience: { ...random, mostTries: 5 }, limited: true, texts: FEW_TEXTS },
+  "five tries and a breaker": { patience: { ...breaker, mostTries: 5 }, limited: true, texts: FEW_TEXTS },
 };
 
-/** 40,000 texts wait while the provider is away. Then it comes back. */
+/** Texts wait while the provider is away. Then it comes back. */
 export async function comeBack(lab: Lab) {
   const results: Record<string, object> = {};
   for (const [name, way] of Object.entries(ways)) results[name] = await oneWay(lab, way);
-  return { texts: TEXTS, awaySeconds: AWAY_SECONDS, falls: FALLS, limit: LIMIT.perSecond, ways: results };
+  return { awaySeconds: AWAY_SECONDS, falls: FALLS, limit: LIMIT.perSecond, ways: results };
 }
 
-async function oneWay(lab: Lab, { patience, limited }: (typeof ways)[string]) {
+async function oneWay(lab: Lab, { patience, limited, texts = TEXTS }: (typeof ways)[string]) {
   await lab.clear();
   await lab.sql`
     INSERT INTO messages (customer, kind, channel, queue, content)
-    SELECT 1 + n % ${PHONES}::int, 'order', 'text', ${queueOf("order", "text")}, '{}' FROM generate_series(1, ${TEXTS}::int) n`;
+    SELECT 1 + n % ${PHONES}::int, 'order', 'text', ${queueOf("order", "text")}, '{}' FROM generate_series(1, ${texts}::int) n`;
   const provider = new ProviderServer({ slowMs: [20, 60], keepsIds: true, falls: FALLS });
   provider.away = true;
   const workers = await lab.startWorkers(4, { mail: provider, text: provider }, {
@@ -56,6 +59,7 @@ async function oneWay(lab: Lab, { patience, limited }: (typeof ways)[string]) {
     const arrived = [...provider.delivered.values()].map(({ at }) => at);
     const [{ failed }] = await lab.sql`SELECT count(*)::int AS failed FROM messages WHERE state = 'failed'`;
     return {
+      texts,
       callsWhileAway,
       uselessCallsAfter: provider.failed - callsWhileAway,
       fallsAgain: provider.falls - fallsBefore,
