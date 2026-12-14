@@ -14,7 +14,7 @@ something checkable: a number, a named component, a request path, or a failure
 and its fix. Work the sections in order; a later section may only use what an
 earlier one established.
 
-Ten worked examples run every section on one problem, with notes on what the
+Eleven worked examples run every section on one problem, with notes on what the
 first draft got right and wrong. Read the one closest to your problem:
 
 - [Rate limiter](references/lessons/rate-limiter.md): one shared counter, checked
@@ -37,6 +37,8 @@ first draft got right and wrong. Read the one closest to your problem:
   companies that are slow, limited and sometimes away. Built and measured.
 - [Chat](references/lessons/chat.md): a message on every phone in half a second,
   and none lost when a connection breaks. Built and measured.
+- [Job scheduler](references/lessons/job-scheduler.md): millions of planned jobs
+  that start on time, and finish when a machine dies. Built and measured.
 
 The concepts behind the deep dives, each with diagrams and worked numbers:
 
@@ -94,8 +96,8 @@ To interview a person, take a question from
 answers away: the requirements, each step's points and the example design.
 
 To drill the decisions of one design in ten minutes, take a file from
-[references/quizzes/](references/quizzes). There is one for each lesson, and one
-for each of 21 designs without a lesson, such as payments or a chat. Ask one
+[references/quizzes/](references/quizzes). There is one for each lesson, and
+more for designs without a lesson, such as a web crawler or video streaming. Ask one
 question at a time and show only its options. After a wrong choice, give that
 option's `why` and let the person choose again. A question counts when the first
 choice is right.

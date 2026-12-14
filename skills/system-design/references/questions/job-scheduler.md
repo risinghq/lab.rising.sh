@@ -35,6 +35,7 @@ concepts:
   - queues-and-retries
   - atomic-check-and-set
   - idempotent-payments
+lesson: job-scheduler
 steps:
   - kind: functional
     minutes: 3
@@ -80,7 +81,7 @@ steps:
       - id: size
         required: false
         text: The waiting jobs in bytes.
-        answer: 50 million jobs of 500 bytes are 25 GB. One Postgres holds that. The 2,000 starts a second are the harder number.
+        answer: 50 million jobs of 500 bytes are 25 GB. One Postgres holds that, and 2,000 starts a second are little for it when each transaction takes many jobs. The harder number is how many jobs run at once, 2,000 a second times the seconds that each one needs.
         concept: capacity-arithmetic
   - kind: entities
     minutes: 2
@@ -243,14 +244,15 @@ steps:
     minutes: 4
     prompt: >-
       400,000 jobs are planned for exactly 0:00, because "every day" means
-      midnight to most people. You can start 2,500 a second. The reminders for
-      0:01 start late every night. What do you do?
+      midnight to most people. The schedulers find them in less than a minute, but
+      your workers can start only 2,500 a second. The reminders for 0:01 start late
+      every night. What do you do?
     points:
       - id: how-long
         required: true
         text: Says how long the pile lasts.
         ask: How long do you need for the midnight jobs? What happens to the jobs that come after them?
-        answer: 160 seconds. Everything that is due in that time stands behind them.
+        answer: 160 seconds, and longer while new jobs arrive. Everything that is due in that time stands behind them, in front of the workers.
         concept: capacity-arithmetic
       - id: spread-them
         required: true
@@ -309,7 +311,7 @@ watches how late the oldest due job is.
 ## Trade-offs
 
 - A job may run twice. Its author has to think of that, and the keys help.
-- One Postgres is enough for 2,500 starts a second. With ten times as many we
+- One Postgres is enough for ten times our 2,000 starts a second. Above that we
   would split the jobs by id, with two schedulers for each part.
 - A limit of 60 seconds finds a dead worker in a minute. A shorter one takes jobs
   from workers that were only slow.

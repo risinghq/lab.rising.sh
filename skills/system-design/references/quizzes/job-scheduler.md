@@ -1,9 +1,4 @@
 ---
-topic:
-  title: Job scheduler
-  summary: Run millions of jobs at their time, on workers that die, without running a bill twice.
-  group: scale
-  order: 4
 concepts: [queues-and-retries, idempotent-payments, atomic-check-and-set]
 questions:
   - id: due

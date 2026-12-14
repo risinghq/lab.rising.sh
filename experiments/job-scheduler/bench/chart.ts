@@ -1,4 +1,4 @@
-/** Draws the findings from results.json as the SVGs that the README and the lesson embed. */
+/** Draws the findings from results.json as the SVGs that the README embeds. */
 import { barChart } from "@lab/bench-kit/bar-chart";
 import { BLUE, lineChart, RED } from "@lab/bench-kit/line-chart";
 import results from "../results.json";
@@ -14,7 +14,7 @@ const charts = {
       .map(([name, { perSecond }]) => `${name}: ${perSecond.toLocaleString("en")} a second.`)
       .join(" "),
     bars: Object.entries(starts).map(([label, { perSecond }]) => ({
-      label,
+      label: label.replace("schedulers that wait", "that wait").replace("1000", "1,000"),
       value: perSecond,
       said: perSecond.toLocaleString("en"),
     })),
@@ -25,7 +25,7 @@ const charts = {
     subtitle: `Median time to start ${openTransaction.batch} jobs, for each second. Another program reads with one transaction open.`,
     description: `With the transaction open, the time climbs from ${openTransaction.withReader.medianMs[0]} ms to ${openTransaction.withReader.medianMs[openTransaction.endsAt - 1]} ms, and falls back when it ends at second ${openTransaction.endsAt}.`,
     event: { second: openTransaction.endsAt, label: "The transaction ends" },
-    yTicks: [0, 10, 20, 30, 40],
+    yTicks: [0, 30, 60, 90, 120],
     unit: " ms",
     lines: [
       { label: "Transaction open", color: RED, values: openTransaction.withReader.medianMs, labelShift: 8 },
