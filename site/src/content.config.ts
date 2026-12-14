@@ -147,6 +147,35 @@ const quizzes = defineCollection({
   }),
 });
 
+const statement = z
+  .object({
+    id: z.string(),
+    text: z.string(),
+    // What breaks, and what to do instead.
+    fault: z.string().optional(),
+    fix: z.string().optional(),
+    // Why a sound sentence holds.
+    fine: z.string().optional(),
+  })
+  .refine(({ fault, fix, fine }) => (fine ? !fault && !fix : fault && fix), {
+    error: "A statement has either `fine`, or `fault` and `fix`.",
+  });
+
+// A written design with faults in it. The body is the advice shown after the check.
+const reviews = defineCollection({
+  loader: glob({ base: "../skills/system-design/references/reviews", pattern: "*.md" }),
+  schema: z.object({
+    title: z.string(),
+    summary: z.string(),
+    order: z.number(),
+    brief: z.string(),
+    scale: z.array(z.object({ figure: z.string(), label: z.string() })),
+    concepts: z.array(reference("concepts")),
+    questions: z.array(reference("questions")),
+    sections: z.array(z.object({ title: z.string(), statements: z.array(statement).min(1) })),
+  }),
+});
+
 export const collections = {
   experiments,
   concepts,
@@ -154,5 +183,6 @@ export const collections = {
   designs,
   questions,
   quizzes,
+  reviews,
   method,
 };

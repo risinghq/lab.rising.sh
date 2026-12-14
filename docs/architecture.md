@@ -35,6 +35,7 @@ the skill reads what the site shows.
 | `references/lessons/ID.md` and `references/concepts/ID.md` | `/learn/ID/` |
 | `references/questions/ID.md` | `/practice/ID/`, and `/practice/ID/run/` for the timed run |
 | `references/quizzes/ID.md` | `/drills/ID/`, the quiz before the drill |
+| `references/reviews/ID.md` | `/drills/review/ID/`, a design with faults to find |
 | `experiments/ID/README.md` | `/experiments/ID/` |
 
 One id names one problem everywhere: `url-shortener` is a lesson, a question, a

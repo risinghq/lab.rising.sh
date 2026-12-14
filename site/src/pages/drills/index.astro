@@ -5,9 +5,12 @@ import Group from "../../components/ui/Group.astro";
 import IndexHeader from "../../components/ui/IndexHeader.astro";
 import Note from "../../components/ui/Note.astro";
 import Base from "../../layouts/Base.astro";
+import LessonArt from "../../components/lesson/LessonArt.astro";
 import { GROUPS, sortedDrills } from "../../drills/catalog.ts";
+import { reviewStars, sortedReviews } from "../../drills/reviews.ts";
 
 const drills = await sortedDrills();
+const reviews = await sortedReviews();
 const groups = Object.entries(GROUPS).map(([id, title]) => ({
   title,
   drills: drills.filter((drill) => drill.group === id),
@@ -22,17 +25,43 @@ const groups = Object.entries(GROUPS).map(([id, title]) => ({
   <IndexHeader title="Drills">
     Ten minutes on one design. Answer five questions. Some drills then let you set up the system and
     run it on a bad day. A right first choice earns a star, and a setup that holds earns a gold one.
+    In a design review you read a finished design and find its faults.
   </IndexHeader>
 
   {groups.map((group) => (
     <Group title={group.title} note={`${group.drills.length} drills`}>
       <DrillGrid>
         {group.drills.map((drill) => (
-          <DrillCard drill={drill} />
+          <DrillCard
+            href={`/drills/${drill.id}/`}
+            title={drill.title}
+            summary={drill.summary}
+            size={`${drill.questions.length} questions${drill.sim ? " and a build" : ""}`}
+            stars={drill}
+          >
+            {drill.group === "lesson" && <LessonArt lesson={drill.id} />}
+          </DrillCard>
         ))}
       </DrillGrid>
     </Group>
   ))}
+
+  <Group title="Design reviews" note={`${reviews.length} designs`}>
+    <DrillGrid>
+      {reviews.map((review) => {
+        const stars = reviewStars(review);
+        return (
+          <DrillCard
+            href={`/drills/review/${review.id}/`}
+            title={review.data.title}
+            summary={review.data.summary}
+            size={`${stars.questions.length} faults to find`}
+            stars={stars}
+          />
+        );
+      })}
+    </DrillGrid>
+  </Group>
 
   <Note>
     An <a href="/account/">account</a> keeps your stars on all your devices. The format comes from{" "}

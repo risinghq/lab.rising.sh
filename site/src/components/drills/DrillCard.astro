@@ -1,28 +1,31 @@
 ---
-import LessonArt from "../lesson/LessonArt.astro";
 import StarRow from "./StarRow.astro";
-import type { Drill } from "../../drills/catalog.ts";
+import type { ComponentProps } from "astro/types";
 
+/** A drill or a design review in the list. The slot takes its drawing. */
 interface Props {
-  drill: Drill;
+  href: string;
+  title: string;
+  summary?: string;
+  /** How much there is to do, as "5 questions". */
+  size: string;
+  stars: ComponentProps<typeof StarRow>["drill"];
 }
-const { drill } = Astro.props;
+const { href, title, summary, size, stars } = Astro.props;
 ---
 
 <li>
-  {drill.group === "lesson" && (
+  {Astro.slots.has("default") && (
     <div class="art">
-      <LessonArt lesson={drill.id} />
+      <slot />
     </div>
   )}
   <h3>
-    <a href={`/drills/${drill.id}/`}>{drill.title}</a>
+    <a href={href}>{title}</a>
   </h3>
-  {drill.summary && <p>{drill.summary}</p>}
-  <p class="size">
-    {drill.questions.length} questions{drill.sim && " and a build"}
-  </p>
-  <StarRow drill={drill} />
+  {summary && <p>{summary}</p>}
+  <p class="size">{size}</p>
+  <StarRow drill={stars} />
 </li>
 
 <style>

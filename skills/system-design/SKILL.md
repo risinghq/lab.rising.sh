@@ -92,6 +92,12 @@ question at a time and show only its options. After a wrong choice, give that
 option's `why` and let the person choose again. A question counts when the first
 choice is right.
 
+To practise a design review, take a file from
+[references/reviews/](references/reviews). Show the `brief`, the `scale`, every
+statement's `text` and the number of faults. Keep `fault`, `fix` and `fine` to
+yourself until the person has named as many statements as there are faults. Then
+go through all statements and say why each one fails or holds.
+
 To practise alone, work the steps against the clock at
 [lab.rising.sh/practice](https://lab.rising.sh/practice/).
 

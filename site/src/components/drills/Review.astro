@@ -1,0 +1,328 @@
+---
+import Actions from "../ui/Actions.astro";
+import Button from "../ui/Button.astro";
+import Mark from "./Mark.astro";
+import type { CollectionEntry } from "astro:content";
+
+/**
+ * A written design with faults in it. The reader marks as many sentences as
+ * there are faults. Every reason stays closed until the check, so a mark never
+ * gives away another one.
+ */
+interface Props {
+  /** The review's record in the drill store. */
+  record: string;
+  sections: CollectionEntry<"reviews">["data"]["sections"];
+  faults: number;
+}
+const { record, sections, faults } = Astro.props;
+---
+
+<design-review data-record={record} data-faults={faults}>
+  {sections.map((section) => (
+    <section>
+      <h3>{section.title}</h3>
+      <ul>
+        {section.statements.map(({ id, text, fault, fix, fine }) => (
+          <li data-statement={id} data-fault={fault ? "" : undefined}>
+            <button type="button" aria-pressed="false">
+              <Mark />
+              {text}
+            </button>
+            <div class="reason">
+              <strong data-verdict>{fault ? "This fails" : "This holds"}</strong>
+              <p>{fault ?? fine}</p>
+              {fix && (
+                <p>
+                  <b>Instead:</b> {fix}
+                </p>
+              )}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+
+  <div class="check" data-check>
+    <p data-count>0 of {faults} marked</p>
+    <Button disabled>Check my review</Button>
+  </div>
+
+  <div class="result" data-result tabindex="-1">
+    <p class="score" data-score></p>
+    <slot />
+    <Actions>
+      <Button variant="secondary" data-again>
+        Start again
+      </Button>
+    </Actions>
+  </div>
+  <p class="spoken" role="status" data-spoken></p>
+</design-review>
+
+<script>
+  import { loadDrill, onDrillChange, updateDrill } from "../../drills/store.ts";
+
+  class DesignReview extends HTMLElement {
+    #record = "";
+    #faults = 0;
+    #statements: HTMLElement[] = [];
+    #gone = new AbortController();
+
+    connectedCallback() {
+      this.#record = this.dataset.record!;
+      this.#faults = Number(this.dataset.faults);
+      this.#statements = [...this.querySelectorAll<HTMLElement>("[data-statement]")];
+      const { signal } = this.#gone;
+      this.addEventListener("click", (event) => this.#click(event.target as Element), { signal });
+      onDrillChange(() => this.#render(), signal);
+      this.#render();
+    }
+
+    disconnectedCallback() {
+      this.#gone.abort();
+    }
+
+    /** The marks while the reader chooses, and the marks of a check once there was one. */
+    get #picks(): { marks?: number[]; checked?: number[] } {
+      return loadDrill(this.#record).picks;
+    }
+
+    #click(target: Element) {
+      const statement = target.closest<HTMLElement>("[data-statement]");
+      if (statement && target.closest("button:enabled")) this.#toggle(statement);
+      else if (target.closest("[data-check] button:enabled")) this.#check();
+      else if (target.closest("[data-again]")) {
+        updateDrill(this.#record, { picks: {} });
+        this.querySelector("[data-spoken]")!.textContent = "";
+        this.#statements[0]!.querySelector("button")!.focus();
+      }
+    }
+
+    #toggle(statement: HTMLElement) {
+      const at = this.#statements.indexOf(statement);
+      const { marks = [] } = this.#picks;
+      const rest = marks.filter((mark) => mark !== at);
+      updateDrill(this.#record, {
+        picks: { marks: rest.length < marks.length ? rest : [...marks, at] },
+      });
+      this.#say(this.querySelector("[data-count]")!.textContent);
+    }
+
+    #check() {
+      const { marks = [] } = this.#picks;
+      const found = marks
+        .map((mark) => this.#statements[mark]!)
+        .filter((statement) => "fault" in statement.dataset)
+        .map((statement) => statement.dataset.statement!);
+      const { stars } = loadDrill(this.#record);
+      updateDrill(this.#record, {
+        picks: { checked: marks },
+        stars: [...new Set([...stars, ...found])],
+      });
+      this.#say(this.querySelector("[data-score]")!.textContent);
+      // The check button is gone now, so the reader goes to the first reason.
+      const first = this.querySelector<HTMLElement>("section")!;
+      first.tabIndex = -1;
+      first.focus();
+    }
+
+    #say(text: string) {
+      this.querySelector("[data-spoken]")!.textContent = text;
+    }
+
+    #render() {
+      const { marks = [], checked } = this.#picks;
+      const full = marks.length >= this.#faults;
+      let found = 0;
+      for (const [at, statement] of this.#statements.entries()) {
+        const marked = (checked ?? marks).includes(at);
+        const fault = "fault" in statement.dataset;
+        const button = statement.querySelector("button")!;
+        button.ariaPressed = String(marked);
+        button.disabled = checked !== undefined || (full && !marked);
+        const mark = statement.querySelector<HTMLElement>("[data-mark]")!;
+        delete mark.dataset.state;
+        delete statement.dataset.result;
+        if (!checked) continue;
+        if (marked) mark.dataset.state = fault ? "right" : "wrong";
+        if (fault && marked) found += 1;
+        const result = fault ? (marked ? "found" : "missed") : marked ? "sound" : "fine";
+        statement.dataset.result = result;
+        statement.querySelector("[data-verdict]")!.textContent = {
+          found: "You found it",
+          missed: "You missed this one",
+          sound: "Nothing wrong here",
+          fine: "This holds",
+        }[result];
+      }
+      this.toggleAttribute("data-checked", checked !== undefined);
+      this.querySelector("[data-count]")!.textContent = `${marks.length} of ${this.#faults} marked`;
+      this.querySelector<HTMLButtonElement>("[data-check] button")!.disabled = !full;
+      this.querySelector("[data-score]")!.textContent =
+        `You found ${found} of ${this.#faults} faults.`;
+    }
+  }
+  customElements.define("design-review", DesignReview);
+</script>
+
+<style>
+  design-review {
+    display: grid;
+    gap: var(--space-7);
+    max-width: 720px;
+  }
+
+  section {
+    outline: none;
+  }
+
+  h3 {
+    font-size: var(--text-subtitle);
+  }
+
+  ul {
+    display: grid;
+    gap: var(--space-3);
+    margin-top: var(--space-4);
+  }
+
+  li {
+    --edge: var(--border);
+
+    border: 1.5px solid var(--edge);
+    border-radius: var(--radius-sm);
+    background: var(--sheet);
+  }
+
+  li button {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr);
+    gap: var(--space-3);
+    width: 100%;
+    padding: var(--space-3) var(--space-4);
+    border: 0;
+    border-radius: inherit;
+    background: none;
+    color: inherit;
+    font-size: var(--text-body);
+    line-height: 1.5;
+    text-align: left;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  li button:disabled {
+    cursor: default;
+  }
+
+  li:has([aria-pressed="true"]) {
+    --edge: var(--blue);
+
+    background: var(--selection);
+  }
+
+  [aria-pressed="true"] :global([data-mark]:not([data-state])) {
+    border-color: var(--blue);
+    background: var(--blue);
+    box-shadow: inset 0 0 0 4px var(--sheet);
+  }
+
+  .reason {
+    display: none;
+    gap: var(--space-2);
+    padding: 0 var(--space-4) var(--space-4) calc(var(--space-4) + 22px + var(--space-3));
+    color: var(--fg-muted);
+    font-size: var(--text-sm);
+    line-height: 1.55;
+  }
+
+  [data-checked] .reason {
+    display: grid;
+  }
+
+  [data-checked] li {
+    background: var(--sheet);
+  }
+
+  li[data-result] {
+    --edge: var(--border);
+  }
+
+  li[data-result="found"] {
+    --edge: var(--green);
+  }
+
+  li[data-result="missed"],
+  li[data-result="sound"] {
+    --edge: var(--terracotta);
+  }
+
+  [data-result="found"] strong {
+    color: var(--green-ink);
+  }
+
+  [data-result="missed"] strong,
+  [data-result="sound"] strong {
+    color: var(--terracotta-ink);
+  }
+
+  .reason b {
+    color: var(--fg);
+  }
+
+  .check {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding-block: var(--space-3);
+    border-top: 1px solid var(--border);
+    background: var(--paper);
+    font-variant-numeric: tabular-nums;
+  }
+
+  [data-checked] .check,
+  design-review:not([data-checked]) .result {
+    display: none;
+  }
+
+  .result {
+    display: grid;
+    gap: var(--space-5);
+    outline: none;
+  }
+
+  .score {
+    font-size: var(--text-lead);
+    font-weight: 530;
+  }
+
+  .spoken {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (hover: hover) {
+    li:has(button:enabled:hover) {
+      --edge: var(--blue);
+    }
+  }
+
+  @media (scripting: none) {
+    .reason {
+      display: grid;
+    }
+
+    .check {
+      display: none;
+    }
+  }
+</style>
