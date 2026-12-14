@@ -38,11 +38,16 @@ export function take(
   const left = allowed ? tokens - 1 : tokens;
   return {
     state: { tokens: left, updated: now },
-    decision: {
-      allowed,
-      remaining: Math.floor(left),
-      retryAfter: allowed ? 0 : (1 - left) / limit.rate,
-      reset: (limit.capacity - left) / limit.rate,
-    },
+    decision: decisionOf(allowed, left, limit),
+  };
+}
+
+/** What the caller is told, from the tokens left in the bucket after this request. */
+export function decisionOf(allowed: boolean, left: number, limit: Limit): Decision {
+  return {
+    allowed,
+    remaining: Math.floor(left),
+    retryAfter: allowed ? 0 : (1 - left) / limit.rate,
+    reset: (limit.capacity - left) / limit.rate,
   };
 }

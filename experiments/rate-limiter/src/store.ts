@@ -1,10 +1,6 @@
 import { take, type BucketState, type Decision, type Limit } from "./bucket";
 
-/**
- * The shared bucket store. In production this is a Redis cluster running
- * `take` as one Lua script, so the read, refill and write are atomic and use
- * the store's clock rather than each gateway's.
- */
+/** Where the gateways share their buckets. `RedisStore` is the real one. */
 export interface BucketStore {
   take(key: string, limit: Limit): Promise<Decision>;
 }
@@ -14,7 +10,7 @@ export interface BucketStore {
  *
  * A bucket expires when it would be full again: a full bucket and a missing
  * one give the same decision, so only keys active within one refill period
- * hold state. The Redis script does the same with PEXPIRE.
+ * hold state.
  */
 export class MemoryStore implements BucketStore {
   calls = 0;

@@ -3,9 +3,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "simulate": "bun src/simulate.ts && bun src/chart.ts"
+    "simulate": "bun src/simulate.ts && bun src/chart.ts",
+    "measure": "bun bench/measure.ts"
   },
   "devDependencies": {
+    "@lab/bench-kit": "workspace:*",
     "@types/bun": "^1.4.5"
   }
 }

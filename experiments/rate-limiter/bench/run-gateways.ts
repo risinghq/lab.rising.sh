@@ -1,0 +1,119 @@
+/** A process with some of the gateways of the fleet. It sends them requests at a fixed rate. */
+import { Histogram } from "@lab/bench-kit/histogram";
+import { RedisClient } from "bun";
+import type { Limit } from "../src/bucket";
+import { Gateway } from "../src/gateway";
+import { GuardedStore, type Guard } from "../src/guarded-store";
+import { LimitCache } from "../src/limits";
+import { RedisStore } from "../src/redis-store";
+import type { BucketStore } from "../src/store";
+
+/** Requests of one kind of customer. */
+export interface Kind {
+  name: string;
+  keys: number;
+  perSecond: number;
+  /** All requests of a key go to one gateway, as on a connection that stays open. */
+  pinned?: boolean;
+}
+
+export interface Traffic {
+  url: string;
+  /** Gateways in the whole fleet. */
+  fleet: number;
+  limit: Limit;
+  kinds: Kind[];
+  guard: Guard | null;
+  /** Seconds at which each phase ends. The last one ends the run. */
+  phases: number[];
+}
+
+export interface GatewaySettings extends Traffic {
+  /** The numbers of the gateways in this process. */
+  gateways: number[];
+  processes: number;
+}
+
+export interface Count {
+  allowed: number;
+  refused: number;
+  latency: number[];
+}
+
+export interface GatewayResult {
+  /** For each phase, what each kind got. */
+  phases: Record<string, Count>[];
+  /** The most requests that waited at one moment. */
+  waiting: number;
+  unanswered: number;
+}
+
+const LAST_ANSWERS_MS = 5000;
+const settings: GatewaySettings = JSON.parse(Bun.env.SETTINGS!);
+const now = () => performance.now() / 1000;
+const fleet = await Promise.all(settings.gateways.map(connect));
+const started = new Promise<number>((resolve) => process.once("message", resolve));
+process.send!("ready");
+process.send!(await run(await started));
+
+async function connect(number: number) {
+  const redis = new RedisClient(settings.url);
+  await redis.connect();
+  const real = new RedisStore(redis);
+  const store: BucketStore = settings.guard ? new GuardedStore(real, now, settings.guard) : real;
+  const records = { plans: new Map([["plan", settings.limit]]), planOf: { get: () => "plan" }, overrides: new Map() };
+  const gateway = new Gateway({ store, limits: new LimitCache(records, now), now, gateways: settings.fleet });
+  return { number, gateway };
+}
+
+async function run(startAt: number): Promise<GatewayResult> {
+  const phases = settings.phases.map(() =>
+    Object.fromEntries(settings.kinds.map(({ name }) => [name, { allowed: 0, refused: 0, latency: new Histogram() }])),
+  );
+  const kinds = settings.kinds.map((kind) => ({ ...kind, perMs: kind.perSecond / settings.processes / 1000, sent: 0 }));
+  const end = settings.phases.at(-1)! * 1000;
+  const elapsedMs = () => performance.timeOrigin + performance.now() - startAt;
+  let open = 0;
+  let waiting = 0;
+
+  const send = async (kind: Kind, dueMs: number) => {
+    const count = phases[settings.phases.findIndex((phase) => dueMs < phase * 1000)]![kind.name]!;
+    const { number, gateway } = fleet[Math.floor(Math.random() * fleet.length)]!;
+    waiting = Math.max(waiting, ++open);
+    const { status } = await gateway.handle(requestOf(keyOf(kind, number)));
+    open--;
+    count.latency.add(elapsedMs() - dueMs);
+    count[status === 200 ? "allowed" : "refused"]++;
+  };
+
+  while (elapsedMs() < end) {
+    const due = Math.min(elapsedMs(), end);
+    for (const kind of kinds)
+      for (; kind.sent / kind.perMs < due; kind.sent++) void send(kind, kind.sent / kind.perMs);
+    await nextTurn();
+  }
+  while (open && elapsedMs() < end + LAST_ANSWERS_MS) await nextTurn();
+  return {
+    phases: phases.map((phase) =>
+      Object.fromEntries(Object.entries(phase).map(([name, count]) => [name, { ...count, latency: count.latency.buckets }])),
+    ),
+    waiting,
+    unanswered: open,
+  };
+}
+
+function keyOf({ name, keys, pinned }: Kind, gateway: number): string {
+  const n = pinned
+    ? gateway + settings.fleet * Math.floor(Math.random() * Math.ceil(keys / settings.fleet))
+    : Math.floor(Math.random() * keys);
+  return `sk_${name}_${String(n).padStart(12, "0")}`;
+}
+
+function requestOf(key: string): Request {
+  return new Request("http://api/v1/orders", { headers: { authorization: `Bearer ${key}` } });
+}
+
+// Lets the answers that are waiting come in before more requests go out.
+function nextTurn(): Promise<void> {
+  return new Promise((resolve) => setImmediate(resolve));
+}

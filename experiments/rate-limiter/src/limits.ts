@@ -2,7 +2,7 @@ import type { Limit } from "./bucket";
 
 export interface LimitRecords {
   plans: Map<string, Limit>;
-  planOf: Map<string, string>;
+  planOf: Pick<Map<string, string>, "get">;
   /** Overrides support sets for one key. */
   overrides: Map<string, Limit>;
 }
@@ -31,6 +31,11 @@ export class LimitCache {
 
   invalidate(key: string): void {
     this.cached.delete(key);
+  }
+
+  /** For a gateway that lost its connection and may have missed a message. */
+  clear(): void {
+    this.cached.clear();
   }
 
   private lookup(key: string): Limit | undefined {

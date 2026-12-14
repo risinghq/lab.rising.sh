@@ -27,4 +27,11 @@ export class Histogram {
     const bucket = this.buckets.findIndex((count) => (left -= count) <= 0);
     return Number((2 ** ((bucket + 1) / STEPS) / 1000).toPrecision(3));
   }
+
+  /** The share of requests that took longer than this. */
+  above(ms: number): number {
+    const first = Math.ceil(Math.log2(ms * 1000) * STEPS);
+    const late = this.buckets.slice(first).reduce((a, b) => a + b, 0);
+    return late / this.count;
+  }
 }
