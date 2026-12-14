@@ -54,7 +54,7 @@ Run the matching eval after a change to a prompt or to the model. Each one needs
 
 | Command | Scores against |
 | --- | --- |
-| `bun run eval:interview` | [`interview/cases.ts`](../site/eval/interview/cases.ts): answers with the points they meet and miss. |
+| `bun run eval:interview` | [`eval/interview/`](../site/eval/interview): answers with the points they meet and miss. |
 | `bun run eval:draw` | [`draw/cases.ts`](../site/eval/draw/cases.ts): answers with the arrows they describe. |
 
 Add a number to run each case that many times, and `--show` to print what the

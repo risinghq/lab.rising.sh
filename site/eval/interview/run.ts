@@ -8,6 +8,7 @@ import { stepTitle } from "../../shared/steps.ts";
 import { judgeBody, readJudgement } from "../../worker/interview/judge.ts";
 import { call, printCase, priceAndSpeed, runAll, show } from "../calls.ts";
 import { CASES, type Case } from "./cases.ts";
+import { PRODUCT_CASES } from "./product-cases.ts";
 
 const REFERENCES = join(import.meta.dir, "../../../skills/system-design/references");
 
@@ -48,7 +49,7 @@ async function runCase(each: Case) {
   };
 }
 
-const runs = await runAll(CASES, runCase);
+const runs = await runAll([...CASES, ...PRODUCT_CASES], runCase);
 
 for (const run of runs) {
   const faults = [
