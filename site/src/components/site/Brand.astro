@@ -1,33 +1,47 @@
 ---
-import Mark from "./Mark.astro";
+// The lockup of every Rising product: the flame, rising.sh and the product's name.
+// The favicon, public/mark.svg, holds the same flame.
 ---
 
-<a href="/">
-  <Mark />
-  <span class="word">lab</span>
-  <span class="by">by Rising</span>
+<a href="/" aria-label="rising.sh / Lab, home">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path
+      fill="currentColor"
+      fill-rule="evenodd"
+      d="M12 22A7 7 0 0 1 5 15A8 8 0 0 1 8 8A6 6 0 0 0 10 1A15 15 0 0 1 19 15A7 7 0 0 1 12 22ZM9 16a3 3 0 1 0 6 0a3 3 0 1 0-6 0Z"
+    ></path>
+  </svg>
+  <span>
+    rising.sh <span class="product">/ Lab</span>
+  </span>
 </a>
 
 <style>
   a {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 0.3em;
     min-height: 44px;
-    color: var(--blue);
+    font-size: 1.125rem;
+    font-weight: 500;
+    letter-spacing: -0.025em;
     text-decoration: none;
+    transition: scale var(--duration-fast) var(--ease-out);
   }
 
-  .word {
-    color: var(--fg);
-    font-size: 1.375rem;
-    font-weight: 700;
-    letter-spacing: -0.035em;
+  svg {
+    width: 1.1em;
+    height: 1.1em;
+    margin-top: -0.1em;
   }
 
-  .by {
-    margin: 4px 0 0 4px;
+  .product {
     color: var(--fg-muted);
-    font-size: var(--text-xs);
+  }
+
+  @media (hover: hover) {
+    a:hover {
+      scale: 1.02;
+    }
   }
 </style>
