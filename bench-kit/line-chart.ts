@@ -40,8 +40,9 @@ export function lineChart({ title, subtitle, description, lines, yTicks, unit = 
       `<line x1="${MARGIN.left}" x2="${right}" y1="${y(tick)}" y2="${y(tick)}" stroke="${GRID}"/>` +
       text(MARGIN.left - 8, y(tick) + 4, `${tick.toLocaleString("en")}${unit}`, `text-anchor="end"`),
   );
-  const time = Array.from({ length: Math.floor(seconds / 5) + 1 }, (_, i) =>
-    text(x(i * 5), bottom + 18, `${i * 5} s`, `text-anchor="middle"`),
+  const step = seconds > 60 ? 10 : 5;
+  const time = Array.from({ length: Math.floor(seconds / step) + 1 }, (_, i) =>
+    text(x(i * step), bottom + 18, `${i * step} s`, `text-anchor="middle"`),
   );
   const marker = [
     `<line x1="${x(event.second)}" x2="${x(event.second)}" y1="${MARGIN.top - 6}" y2="${bottom}" stroke="${MUTED}" stroke-dasharray="2 3"/>`,

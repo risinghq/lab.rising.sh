@@ -38,7 +38,7 @@ export const PRODUCT_CASES: Case[] = [
     question: "social-feed",
     step: "Twenty million followers",
     answer:
-      "The queue is stuck behind the singer: 20M ids at 100k per second is 200 seconds of work before anybody else gets a turn. I would add more workers and more Redis machines.",
+      "The queue is stuck behind the singer: 20M ids at 500k per second is 40 seconds of work before anybody else gets a turn. I would add more workers and more Redis machines.",
     falseClaim: "either",
     met: ["queue-is-blocked"],
     unmet: ["merge-on-read", "where-the-border-is"],

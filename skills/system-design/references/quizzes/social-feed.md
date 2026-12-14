@@ -1,9 +1,4 @@
 ---
-topic:
-  title: Social news feed
-  summary: Show each person the newest posts of the accounts they follow, when some accounts have millions of followers.
-  group: people
-  order: 1
 concepts: [feed-fan-out, read-through-caching, queues-and-retries]
 questions:
   - id: copy-or-gather

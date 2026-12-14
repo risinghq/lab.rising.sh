@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 356" font-family="system-ui, sans-serif" font-size="14" role="img" aria-labelledby="title desc">
+<title id="title">Redis is the limit, not the workers</title>
+<desc id="desc">A sorted set takes about a third of the ids that a plain list takes. More than two workers add nothing.</desc>
+<rect width="720" height="356" rx="8" fill="#fff"/>
+<text x="16.0" y="30.0" fill="#1f2937" font-size="18" font-weight="600">Redis is the limit, not the workers</text>
+<text x="16.0" y="52.0" fill="#6b7280" font-size="13">Ids added to feed lists in one second, on one Redis</text>
+<line x1="224.5" x2="224.5" y1="92" y2="336" stroke="#1f2937" stroke-dasharray="3 3"/>
+<text x="224.5" y="86.0" fill="#6b7280" text-anchor="middle">2 billion a day</text>
+<text x="200.0" y="121.0" fill="#1f2937" text-anchor="end">Sorted set, Redis alone</text>
+<rect x="210" y="104" width="103.2" height="24" fill="#2563eb"/>
+<text x="704.0" y="121.0" fill="#1f2937" font-weight="600" text-anchor="end">163,192</text>
+<text x="200.0" y="161.0" fill="#1f2937" text-anchor="end">Plain list, Redis alone</text>
+<rect x="210" y="144" width="304.5" height="24" fill="#2563eb"/>
+<text x="704.0" y="161.0" fill="#1f2937" font-weight="600" text-anchor="end">481,512</text>
+<text x="200.0" y="201.0" fill="#1f2937" text-anchor="end">Plain list, 1 worker</text>
+<rect x="210" y="184" width="267.2" height="24" fill="#2563eb"/>
+<text x="704.0" y="201.0" fill="#1f2937" font-weight="600" text-anchor="end">422,456</text>
+<text x="200.0" y="241.0" fill="#1f2937" text-anchor="end">Plain list, 2 workers</text>
+<rect x="210" y="224" width="400.0" height="24" fill="#2563eb"/>
+<text x="704.0" y="241.0" fill="#1f2937" font-weight="600" text-anchor="end">632,488</text>
+<text x="200.0" y="281.0" fill="#1f2937" text-anchor="end">Plain list, 4 workers</text>
+<rect x="210" y="264" width="359.7" height="24" fill="#2563eb"/>
+<text x="704.0" y="281.0" fill="#1f2937" font-weight="600" text-anchor="end">568,768</text>
+<text x="200.0" y="321.0" fill="#1f2937" text-anchor="end">Plain list, 8 workers</text>
+<rect x="210" y="304" width="374.4" height="24" fill="#2563eb"/>
+<text x="704.0" y="321.0" fill="#1f2937" font-weight="600" text-anchor="end">592,025</text>
+</svg>

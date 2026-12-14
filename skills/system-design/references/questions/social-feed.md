@@ -36,6 +36,7 @@ concepts:
   - feed-fan-out
   - read-through-caching
   - queues-and-retries
+lesson: social-feed
 steps:
   - kind: functional
     minutes: 3
