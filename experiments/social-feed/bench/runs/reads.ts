@@ -8,6 +8,8 @@ const SECONDS = 10;
 export async function reads(lab: Lab) {
   await lab.clear();
   const buildSeconds = await lab.buildLists();
+  // A Postgres process that ends takes its CPU time out of the sum.
+  await Bun.sleep(1000);
   const result: Record<string, Record<number, object>> = {};
   for (const way of ["feed", "gather"] as const) {
     result[way] = {};

@@ -4,7 +4,7 @@ import { cpuTimeUs, family } from "@lab/bench-kit/usage";
 import type { FanOutSettings } from "../src/run-fan-out";
 import type { ServerSettings } from "../src/run-server";
 import type { Lab } from "./lab";
-import type { Visits } from "./loader";
+import type { Traffic, Visits } from "./loader";
 
 const PORT = 18090;
 const CONNECTIONS = 400;
@@ -35,17 +35,23 @@ export const startServers = (lab: Lab, settings: Partial<ServerSettings> = {}) =
     },
   });
 
+let loads = 0;
+
 /** People who open their feed at a steady rate. */
 export const openLoad = (
   lab: Lab,
-  options: { perSecond: number; warmSeconds?: number; seconds: number; traffic: Visits },
+  {
+    traffic,
+    ...options
+  }: { perSecond: number; warmSeconds?: number; seconds: number; traffic: Visits },
 ) =>
-  Load.open<Visits>({
+  Load.open<Traffic>({
     loader: new URL("loader.ts", import.meta.url),
     cpus: lab.cpus.load,
     port: PORT,
     connections: CONNECTIONS,
     warmSeconds: 2,
+    traffic: { ...traffic, seed: ++loads },
     ...options,
   });
 

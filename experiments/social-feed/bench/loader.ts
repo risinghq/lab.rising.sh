@@ -9,8 +9,13 @@ export interface Visits {
   to: number;
 }
 
-await runLoader<Visits>(({ index, traffic: { way, from, to } }) => {
-  const random = seeded(index + 1);
+export interface Traffic extends Visits {
+  /** Another one for each load, or the same people would come again. */
+  seed: number;
+}
+
+await runLoader<Traffic>(({ index, traffic: { way, from, to, seed } }) => {
+  const random = seeded(seed * 1000 + index);
   return () => {
     const person = from + Math.floor(random() * (to - from + 1));
     return Buffer.from(`GET /${way}/${person} HTTP/1.1\r\nhost: feed\r\n\r\n`);
