@@ -9,7 +9,11 @@ export const LEVELS = [
     label: "Foundation",
     blurb: "One service and one store. Learn the shape of an answer.",
   },
-  { id: "intermediate", label: "Intermediate", blurb: "An index or a cache decides the design." },
+  {
+    id: "intermediate",
+    label: "Intermediate",
+    blurb: "An index, a cache or a queue decides the design.",
+  },
   {
     id: "advanced",
     label: "Advanced",
