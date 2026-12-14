@@ -46,6 +46,22 @@ works. Long jobs extend their time while they run.
 A short time has a cost, and so has a long one. With one hour, the job of a dead
 worker waits for up to an hour.
 
+Extending costs a write each time. If 120,000 jobs run and each one reports every
+20 seconds, that is 6,000 writes a second. Let the machine report once for all its
+jobs. With 500 jobs on each of 240 machines, 12 writes a second are enough. When a
+machine goes silent, all its jobs are free again.
+
+## A table can be the queue
+
+A queue in a second store can disagree with the database. The server writes the
+order, dies, and never queues the mail. If a sweep queues everything that nobody
+has taken, it queues a job again each time the workers are behind.
+
+So keep the jobs in a table of the same database when its speed is enough. The
+order and its job are one transaction. A worker takes jobs with
+`SELECT … FOR UPDATE SKIP LOCKED`, which skips the rows that another worker is
+taking. An index that holds only the free jobs stays small.
+
 ## Every job can run twice
 
 Worker A can finish the work and die before it deletes the job. The queue cannot
@@ -82,8 +98,8 @@ the cause and sends the jobs back.
 Watch the age of the oldest job. A queue of 100,000 jobs is fine when they are
 two seconds old, and a queue of 50 is bad when the oldest has waited for an hour.
 
-Put urgent work and bulk work in separate queues. Otherwise a login code waits
-behind a million newsletters.
+Put urgent work and bulk work in separate queues, and let workers look at the
+urgent one first. Otherwise a login code waits behind a million newsletters.
 
 ## In the interview
 

@@ -40,7 +40,8 @@ questions:
         right: true
         why: >-
           A worker that extends every 20 seconds keeps the job. One that has died stops extending,
-          and its job is free after a minute.
+          and its job is free after a minute. With one claim for the whole machine, 500 jobs on it
+          need one write and not 500.
       - text: Nothing. The claim ends, and the worker works on.
         why: A claim that ends means that the job is free. A second worker takes it.
       - text: The job is stopped after 60 seconds, so make claims last a day.
