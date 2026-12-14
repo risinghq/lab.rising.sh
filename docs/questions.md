@@ -81,62 +81,16 @@ and a prompt per kind. Give a `design` step the requirement it walks as its
 rail shows a neutral name for both until the reader opens the step, because the
 title gives the requirement away.
 
-A step has three stages:
-
-1. **Answer.** The reader writes with the prompt and the brief in view.
-2. **Interview.** An AI interviewer reads the answer and asks about one open
-   required point at a time: first a question, then a hint. After that the
-   point is missed. A question must not contain its own answer.
-3. **Check.** The points and their model answers appear below the answer. The
-   points the interviewer heard are ticked, each with the reader's own words as
-   evidence. The reader can change any tick.
-
-The interviewer is [`site/worker`](../site/worker), which sends the answer to
-Claude and keeps no copy. It needs the Worker secret `ANTHROPIC_API_KEY` and has
-a daily budget, set in [`meter.ts`](../site/worker/meter.ts). Without the key,
-past the budget, or under `bun run dev`, the second stage lists the `ask` of
-every required point instead, the reader improves the answer and ticks the
-points alone, and can copy a prompt that makes their own AI assistant the
-interviewer. The prompt carries
-[the interviewer's rules](../skills/system-design/references/interview/rules.md)
-and the step's points.
-
-The interviewer holds a point open until the reader covers all of its `text`, so
-`text` must state everything the model `answer` relies on. After a change to the
-judge's prompt or model, run `bun run eval:interview`: it scores the interviewer
-against marked answers in
-[`site/eval/interview/cases.ts`](../site/eval/interview/cases.ts).
-
-`design` and `deep-dive` steps take a diagram as well as text. The reader adds
-components, connects them by dragging, names the arrows and moves the
-components. The run keeps the diagram as text, one line per arrow, and the
-reader can edit that text instead:
-
-```text
-Client -> Service: POST /links
-Service -> Cache -> Database
-[Queue]
-```
-
-"Draw my answer" reads the arrows out of the reader's sentences. Every name,
-label and quote of an arrow must be in the reader's words, so the drawing shows
-the design they described and never the model answer. The reader picks the arrows
-to add. After a change to its prompt or model, run `bun run eval:draw`.
-
-A line in square brackets is a component with no arrow yet. A run draws one
-diagram from the text of every such step so far. The interviewer reads this
-text, so where a component stands on the screen never changes the result.
-
 ## Points
 
-A point is one thing a strong answer covers. The interviewer or the learner
-ticks it after the step is written.
+A point is one thing a strong answer covers. [The interview](interview.md) says
+how a run uses it.
 
 | Field | Holds |
 | --- | --- |
 | `id` | Unique within the step. |
 | `required` | A required point counts toward the run's score; an optional one only toward the total. |
-| `text` | What the answer must cover, phrased so the learner can judge their own answer. |
+| `text` | What the answer must cover, phrased so the learner can judge their own answer. The interviewer holds the point open until the reader covers all of it, so it states everything the `answer` relies on. |
 | `ask` | What the interviewer asks when the answer lacks the point. Every required point needs one. Aim it at the failure, in the step's own scenario: "Rosa closes her laptop. What makes her seats available again?" |
 | `answer` | A model answer, shown when the learner checks the step. |
 | `concept` | Optional concept id. A missed required point links to that concept in the summary. |

@@ -3,8 +3,6 @@
   "name": "lab",
   "account_id": "87dbfa4b79d775c28dda68b15f58a0cb",
   "compatibility_date": "2026-12-11",
-  // The interviewer needs the secret ANTHROPIC_API_KEY. Without it the practice
-  // run works and the reader marks their own answer.
   "main": "./worker/index.ts",
   "assets": {
     "directory": "./dist",

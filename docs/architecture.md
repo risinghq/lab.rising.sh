@@ -14,11 +14,19 @@ the skill reads what the site shows.
 | [`site/shared/`](../site/shared) | Rules that the page and the Worker must agree on. It uses no browser and no Worker API. |
 | [`site/eval/`](../site/eval) | Marked answers that score what the model does: the interview and the drawing. |
 
-## From a file to a page
+## The data flow
 
-[`content.config.ts`](../site/src/content.config.ts) names every collection and
-the fields its files must have. A wrong field or an unknown concept fails the
-build.
+| From | To | What a reader of it may rely on |
+| --- | --- | --- |
+| Markdown in the skill and the experiments | The build | Every file has the fields that [`content.config.ts`](../site/src/content.config.ts) names, and every concept id exists. Anything else fails the build. |
+| The build | The browser | Static pages. They work with no Worker, except the interviewer, the drawing and accounts. |
+| The build | The Worker | `/practice/ID/question.json` holds the question that the page shows, so the interviewer judges by the same points. |
+| The reader | The browser's storage | Every answer is saved here first. One module writes each kind of record: [`practice/store.ts`](../site/src/practice/store.ts) and [`drills/store.ts`](../site/src/drills/store.ts). |
+| The browser | Claude, through the Worker | The call is inside the pace and the budget, and its input has been checked. |
+| Claude | The browser, through the Worker | A met point and a drawn arrow each quote the reader's own words. The Worker drops one that does not. |
+| The browser's storage | The account, and back | Both sides merge with the same function, so they end equal in whatever order the copies arrive. |
+
+## From a file to a page
 
 | File | Page |
 | --- | --- |
@@ -28,79 +36,104 @@ build.
 | `experiments/ID/README.md` | `/experiments/ID/` |
 
 One id names one problem everywhere: `url-shortener` is a lesson, a question, a
-quiz, a drill and an experiment, and the pages link to each other by it. A quiz
-takes its title from the lesson with its id. A quiz without a lesson has a
+quiz, a drill and an experiment, and the pages link to each other by it. Lessons
+and concepts share one address space, so an id that both use fails the build. A
+quiz takes its title from the lesson with its id. A quiz without a lesson has a
 `topic` block with its own title and group.
 
-The builds are TypeScript, in [`src/drills/`](../site/src/drills), one file for
-each drill that has one. `sims.test.ts` tries every setup of every build: the
-first one must fail, one must pass, and each check must decide something.
+The drills are TypeScript, in [`src/drills/`](../site/src/drills), one file for
+each system. `sims.test.ts` tries every setup of every system: the first one
+must fail, one must pass, and each check must decide something.
 
-The plugins in [`src/markdown/`](../site/src/markdown) turn plain markdown into
-the page: they draw the diagrams at build time, split a lesson into steps and
-point links between files at the pages the files become. The markdown stays
-readable on GitHub because of that.
+The plugins in [`src/markdown/`](../site/src/markdown) split a lesson into steps
+and point links between files at the pages the files become. The markdown stays
+readable on GitHub because of that. A diagram reaches the page as its source, and
+[`diagrams/draw.ts`](../site/src/diagrams/draw.ts) draws it in the browser.
 
 The demo on `/learn/crdts/` runs the experiment's own code,
-[`src/crdt/`](../experiments/collaborative-editor/src/crdt), so that folder uses
-nothing a browser lacks. No other page imports from an experiment.
+[`src/crdt/`](../experiments/collaborative-editor/src/crdt). No other page
+imports from an experiment.
 
 ## A practice run
 
-[`practice/session.ts`](../site/src/practice/session.ts) holds the run. Each
-part of the page is a custom element that subscribes to it, and
-[`practice/store.ts`](../site/src/practice/store.ts) saves it in the browser.
+[`practice/session.ts`](../site/src/practice/session.ts) holds the open run and
+is its only writer. Each part of the page is a custom element that subscribes to
+it. [The interview](interview.md) describes what the reader sees.
 
 When the reader submits a step, the browser posts the answer to
 `/api/interview`:
 
 1. [`worker/index.ts`](../site/worker/index.ts) routes the call.
 2. [`paid-call.ts`](../site/worker/paid-call.ts) guards it. It paces each
-   address, and [`meter.ts`](../site/worker/meter.ts), a Durable Object, checks
-   the visitor's and the site's budget for the day.
+   address, has the input checked, and asks [`meter.ts`](../site/worker/meter.ts)
+   for the visitor's and the site's budget of the day.
 3. [`interview/request.ts`](../site/worker/interview/request.ts) checks what was
    sent.
 4. [`interview/judge.ts`](../site/worker/interview/judge.ts) writes the prompt
-   and reads the reply. It drops a claim whose quote is not in the answer.
+   and reads the reply.
 5. [`claude.ts`](../site/worker/claude.ts) makes the call and prices it.
-
-Any failure, and any call past the budget, gives the reader the self-check list
-instead. The run never waits on the interviewer.
 
 "Draw my answer" posts the same words to `/api/draw`, behind the same guard and
 the same budget. [`draw/arrows.ts`](../site/worker/draw/arrows.ts) asks the model
-for arrows and drops each one whose words the reader did not write. The diagram
-itself is text: [`shared/diagram.ts`](../site/shared/diagram.ts) reads it and
-edits it, and `practice/editor.ts` draws it.
+for arrows.
+
+The diagram is text. [`shared/diagram.ts`](../site/shared/diagram.ts) reads it
+and edits it, [`practice/editor.ts`](../site/src/practice/editor.ts) holds the
+open step's diagram and what is selected in it, and
+[`DiagramDrawing.astro`](../site/src/components/practice/DiagramDrawing.astro)
+draws it.
 
 ## Accounts
 
-Everything works without an account. An account keeps the reader's runs and
-drills on all their devices. It is opened by a passkey, so the lab stores no
-email, no name and no password.
+An account keeps the reader's runs and drills on all their devices. It is opened
+by a passkey, so the lab stores no email, no name and no password.
 
 Each account is one Durable Object,
 [`account/account.ts`](../site/worker/account/account.ts), with its own SQLite
 database. It holds the passkeys, a hash of each signed-in browser's token, and
 the records. [`account/handler.ts`](../site/worker/account/handler.ts) has the
 routes: the ones that sign a browser in are paced for each address, and the rest
-need the cookie. A passkey prompt and a link for another device are tickets,
-[`ticket.ts`](../site/worker/ticket.ts): they work once and expire.
+need the cookie.
 
-The browser writes to its own storage first, so a run works offline.
-[`account/sync.ts`](../site/src/account/sync.ts) then exchanges changes with the
-account. Both sides merge two copies of a record with the same function,
-`mergeRecords` in [`shared/records.ts`](../site/shared/records.ts), so they end
-equal in whatever order the copies arrive:
+[`account/sync.ts`](../site/src/account/sync.ts) exchanges changes with the
+account after the reader stops writing. `mergeRecords` in
+[`shared/records.ts`](../site/shared/records.ts) joins two copies of a record:
 
 - A run is merged step by step, and the later change of a step wins.
 - A star is never lost.
 - A deleted run stays deleted. The browser sends a deletion only when the reader
   asked for one, never because a run is missing.
 
-## Deployment
+## State that two actors can change at once
 
-A pull request runs `bun run check` and `bun run build`. A push to `master` runs
-the check again and deploys the Worker with the built pages as its assets.
-[`wrangler.jsonc`](../site/wrangler.jsonc) declares the bindings and
-[`public/_redirects`](../site/public/_redirects) keeps old addresses working.
+**The meter** is one object for the whole site, with one row for the UTC day and
+one row for each visitor of that day.
+
+- The first call of a day deletes the rows of the day before.
+- A call is admitted while the day's cost is under the budget and the visitor is
+  within their calls.
+- The cost is added after the reply. Calls admitted at the same moment can
+  therefore take the day slightly past its budget.
+
+**A ticket** is one object: the challenge of a passkey prompt, or a link for
+another device. Its id is the secret.
+
+- `issued` becomes `taken` when it is read, which also deletes it, or `expired`
+  when its alarm rings.
+- A taken, expired or invented ticket gives the same answer: nothing.
+
+**An account** is `absent`, then `open` from its first passkey, then `removed`,
+which is the same as absent.
+
+- The last passkey cannot be removed while the account is open.
+- A session ends when the reader signs it out, when it is not used for 180 days,
+  or when 20 newer ones exist.
+- Each changed record takes the next number of the account. A browser asks for
+  what is above the last number it saw, so it misses no change.
+
+**A run** can be open in two tabs or on two devices.
+
+- A change made elsewhere is merged into the open run.
+- A run deleted elsewhere closes the page that shows it.
+- A step's interview is `idle`, `waiting` or `failed`. The browser does not save
+  this, so a reload returns it to `idle`.

@@ -13,9 +13,9 @@ const raw = import.meta.glob(
 
 export interface RepoEntry {
   experiment: string;
-  // Path inside the experiment folder; "" is the folder itself.
+  /** Path inside the experiment folder. Empty for the folder itself. */
   path: string;
-  // A file's text, or null for a folder.
+  /** Null for a folder. */
   text: string | null;
   children: string[];
 }

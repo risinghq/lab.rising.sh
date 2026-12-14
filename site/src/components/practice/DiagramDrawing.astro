@@ -93,8 +93,6 @@
       return this.querySelector<HTMLElement>(selector)!;
     }
 
-    // --- Drawing ---
-
     draw(glides = true) {
       const { nodes, edges } = editor.diagram;
       this.find("[data-empty]").hidden = nodes.length > 0;
@@ -288,8 +286,6 @@
       });
     }
 
-    // --- Pointer ---
-
     pick(event: MouseEvent) {
       // The click that ends a drag is not a press.
       if (this.#dragged) {
@@ -388,8 +384,6 @@
     partAt(x: number, y: number): string | undefined {
       return document.elementFromPoint(x, y)?.closest<HTMLElement>(".part")?.dataset.key;
     }
-
-    // --- Keyboard ---
 
     key(event: KeyboardEvent) {
       const key = (event.target as HTMLElement).closest<HTMLElement>(".part")?.dataset.key;

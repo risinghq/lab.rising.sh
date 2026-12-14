@@ -1,5 +1,4 @@
-// Scores the arrows read from an answer against the cases. It calls the paid
-// API, so it runs by hand: `bun run eval:draw [times] [--show]`.
+// Each run calls the paid API, so CI leaves it out.
 
 import { arrowsBody, readArrows } from "../../worker/draw/arrows.ts";
 import { call, printCase, priceAndSpeed, runAll, show } from "../calls.ts";

@@ -1,6 +1,3 @@
-// Stars and choices live in this browser's localStorage. An account keeps a copy
-// (account/sync.ts).
-
 import { stamp } from "../../shared/records.ts";
 import type { Settings } from "./sim.ts";
 
@@ -13,7 +10,7 @@ export interface DrillRecord {
   settings?: Settings;
   /** Every check of the build passed once. */
   built: boolean;
-  /** Absent in drills before 2026-12-13. */
+  /** The last change by the reader. Absent before the first. */
   changedAt?: number;
 }
 

@@ -34,7 +34,7 @@ export function links({ fileURL }: PluginFactoryContext) {
   });
 }
 
-// dir is the linking file's folder relative to the repository root.
+/** `dir` is the linking file's folder, from the repository root, ending in a slash. */
 export function siteHref(dir: string, href: string): string {
   const url = new URL(href, `file:///${dir}`);
   const path = url.pathname.slice(1);
@@ -44,7 +44,6 @@ export function siteHref(dir: string, href: string): string {
   return `${REPO}/${path}${url.hash}`;
 }
 
-// The file's folder relative to the repository root, ending in a slash.
 function repoDir(path: string): string | null {
   const match = path.match(/\/((?:skills|experiments)\/(?:.*\/)?)[^/]+$/);
   return match ? match[1] : null;

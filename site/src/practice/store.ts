@@ -1,5 +1,3 @@
-// Attempts live in this browser's localStorage. An account keeps a copy (account/sync.ts).
-
 import type { Interview } from "../../shared/interview.ts";
 import type { Places } from "./layout.ts";
 
@@ -7,7 +5,7 @@ export interface StepWork {
   text: string;
   edges: string;
   ticked: string[];
-  /** The reader has seen the interviewer's questions. Runs saved before 2026-12-13 have none. */
+  /** The reader has seen the interviewer's questions. */
   asked?: boolean;
   /** Absent when the reader went through the questions on their own. */
   interview?: Interview;
@@ -28,11 +26,11 @@ export function stageOf(work: StepWork): Stage {
 export interface Attempt {
   id: string;
   question: string;
-  /** From `rubricOf`. Runs saved before 2026-12-13 have none. */
-  rubric?: string;
+  /** From `rubricOf`. */
+  rubric: string;
   startedAt: number;
   finishedAt?: number;
-  /** The last change by the reader. Absent before the first, and in runs before 2026-12-13. */
+  /** The last change by the reader. Absent before the first. */
   changedAt?: number;
   current: number;
   seconds: number;

@@ -1,6 +1,4 @@
-// Scores the interviewer against the cases. It calls the paid API, so it runs
-// by hand and not in CI: `bun run eval:interview [times] [--show]` with
-// ANTHROPIC_API_KEY set.
+// Each run calls the paid API, so CI leaves it out.
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
