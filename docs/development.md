@@ -27,14 +27,14 @@ ignores that file.
 ## Reading the page counts
 
 The counts are in the Analytics Engine dataset `lab_views`, which keeps three
-months. Ask it with SQL, using an API token that has Account Analytics Read:
+months. Ask it with SQL, with the `cf` command signed in and
+`CLOUDFLARE_ACCOUNT_ID` set:
 
 ```sh
-curl "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/analytics_engine/sql" \
-  -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
-  -d "SELECT blob1 AS page, SUM(_sample_interval) AS views FROM lab_views
-      WHERE timestamp > NOW() - INTERVAL '7' DAY
-      GROUP BY page ORDER BY views DESC"
+cf analytics_engine sql query --body "SELECT blob1 AS page,
+  SUM(_sample_interval) AS views FROM lab_views
+  WHERE timestamp > NOW() - INTERVAL '7' DAY
+  GROUP BY page ORDER BY views DESC"
 ```
 
 | Column | Holds |

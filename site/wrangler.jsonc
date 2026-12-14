@@ -4,6 +4,8 @@
   "account_id": "87dbfa4b79d775c28dda68b15f58a0cb",
   "compatibility_date": "2026-12-11",
   "main": "./worker/index.ts",
+  "minify": true,
+  "upload_source_maps": true,
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
