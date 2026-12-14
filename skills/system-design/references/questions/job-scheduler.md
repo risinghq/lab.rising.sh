@@ -94,7 +94,7 @@ steps:
         required: true
         text: Each attempt, with the machine that has it.
         ask: A job runs every night. Where do you keep last night's result, and who is working on tonight's?
-        answer: "Run: job, planned time, try number, worker, the time until which the worker has it, result."
+        answer: "Run: job, planned time, try number, worker, start, end, result. Worker: id, and the time until which it counts as alive."
   - kind: api
     minutes: 4
     points:
@@ -141,7 +141,7 @@ steps:
       - id: hand-to-queue
         required: false
         text: Starting and running are separate.
-        answer: The scheduler only puts the job into a queue. Workers take it from there, so a job of two hours does not hold up the scheduler.
+        answer: The scheduler only writes down that a run is due. Workers take it from there, so a job of two hours does not hold up the scheduler. The table of runs can be that queue.
         concept: queues-and-retries
   - kind: design
     title: Run it to the end
@@ -160,7 +160,7 @@ steps:
         required: true
         text: A long job is not taken from a healthy worker.
         ask: The limit is 60 seconds, and the job needs five minutes. How does a healthy worker keep it?
-        answer: The worker reports every 20 seconds, and each report moves the limit to 60 seconds from then.
+        answer: The worker reports every 20 seconds, and each report moves the limit to 60 seconds from then. One report for the whole machine is enough for all the jobs it runs.
         concept: queues-and-retries
       - id: stop-trying
         required: false
@@ -187,7 +187,7 @@ steps:
       - id: local-time
         required: false
         text: Knows that some nights have no 2 o'clock.
-        answer: Store the rule with the time zone of the team and work out each next time from it. When the clocks change, 2:30 may come twice or not at all.
+        answer: Store the rule with the time zone of the team and work out each next time from it. When the clocks change, 2:30 may come twice or not at all. A job that runs every hour counts on UTC, or it misses an hour that night.
   - kind: deep-dive
     title: Died after 3,100 customers
     minutes: 5
@@ -260,22 +260,22 @@ steps:
       - id: exact-ones-first
         required: false
         text: The few exact ones go first.
-        answer: A job can say how late it may be. Jobs with a tight limit have their own queue and their own workers.
+        answer: A job can say if its time is exact or if it may wait. Schedulers and workers take the exact ones first, so the pile only delays jobs that may wait.
         concept: queues-and-retries
 ---
 
 **Postgres** has every job with the time of its next run. Two **schedulers** look
-for jobs that are due and put them into a **queue**. **Workers** take a job for a
-limited time and run it.
+for jobs that are due and write a run for each. **Workers** take the runs that
+nobody has. So the table of runs is the queue, and there is no second store that
+could disagree with it.
 
 ```mermaid
 flowchart LR
   T[Teams] -->|plan, cancel, read| A[Job service]
-  A --> PG[(Postgres: jobs, runs)]
-  S1[Scheduler 1] -->|due before now, take| PG
-  S2[Scheduler 2] -->|due before now, take| PG
-  S1 & S2 -->|run| Q[Queue]
-  Q -->|lent for 60 s| W[Workers]
+  A --> PG[(Postgres: jobs, runs, workers)]
+  S1[Scheduler 1] -->|due before now, write a run| PG
+  S2[Scheduler 2] -->|due before now, write a run| PG
+  W[Workers] -->|take free runs| PG
   W -->|alive, result, try number| PG
 ```
 
@@ -284,20 +284,20 @@ flowchart LR
 Each second a scheduler reads the jobs whose time is before now, from an index
 on that time. One transaction takes up to a thousand of them, writes a run for
 each, and sets the next time of those that repeat. Rows that the other scheduler
-has locked are skipped. Then the runs go into the queue. If the scheduler dies
-before that, the runs are in the table without a worker, and the next round
-queues them.
+has locked are skipped. If the scheduler dies in the middle, nothing of the
+transaction stays, and the next round finds the same jobs.
 
 ## Running it
 
-A worker gets the run for 60 seconds and reports every 20. If it goes silent,
-the run is free again with a higher try number. The store refuses a result with
-an old number.
+A worker takes free runs, the exact ones first, and each one gets a higher try
+number. The machine has one row that says until when it counts as alive. It moves
+that time every 20 seconds to 60 seconds from then. If it goes silent, all its
+runs are free again. The store refuses a result with an old number.
 
 ## Jobs that repeat
 
-The next time comes from the rule and the team's time zone. If the last run is
-still working, the new one waits.
+The next time comes from the rule and the team's time zone. A rule in hours
+counts on UTC. If the last run is still working, the new one waits.
 
 ## When something fails
 
