@@ -141,10 +141,15 @@ steps:
         ask: Server 3 has no connection to Omar. How does the message reach him?
         answer: Every server subscribes to the conversations of its open apps, and server 3 publishes to that channel. A shared list that says who is on which server works too.
         concept: live-delivery
+      - id: lost-on-the-way
+        required: false
+        text: A message that the channel loses is still shown.
+        answer: The next message shows a gap in the numbers, but the last one has no next. So a server that lost its line to the channel compares the newest numbers with the store, and sends its apps what they miss.
+        concept: live-delivery
       - id: number-by-server
         required: false
         text: The order is decided in one place.
-        answer: The store gives each message the next number of its conversation, in the same step that saves it.
+        answer: The store gives each message the next number of its conversation, in the same step that saves it. A counter that runs apart from the saving leaves holes, and an app would wait for a message that does not exist.
   - kind: design
     title: Come back online
     minutes: 4
@@ -209,7 +214,7 @@ steps:
         required: true
         text: The second try is recognised.
         ask: Two people can both write "ok", and so can one person twice. How does the server know that this is the same message?
-        answer: The app makes an id before the first try and sends the same one again. The id is unique in the store, so the second try returns the number of the first.
+        answer: The app makes an id before the first try and sends the same one again. The id is unique in the store, so the second try returns the number of the first. The server also passes it on again, because it may have died before it did so the first time.
         concept: idempotent-payments
       - id: waiting-on-the-phone
         required: false
@@ -238,7 +243,7 @@ steps:
       - id: cheap-question
         required: false
         text: Most of them have missed nothing.
-        answer: The app sends its last numbers, and the server compares them with the newest numbers in a cache. The store is asked only when there is something new.
+        answer: The app sends its last numbers in one question, and the server compares them with the newest number of each conversation. Messages are read only where there is something new.
   - kind: deep-dive
     title: Read by everybody
     minutes: 5
@@ -257,7 +262,7 @@ steps:
         required: true
         text: Puts many receipts into one.
         ask: Who needs to know that somebody has read it, and how soon? What can you send instead?
-        answer: Collect them for a few seconds and send one count, or tell only the sender. The names are read when somebody opens the list.
+        answer: Collect them for a few seconds and send one count, or tell only the sender. Save the collected ones in one write too. The names are read when somebody opens the list.
         concept: live-delivery
       - id: one-number-each
         required: false
@@ -289,24 +294,34 @@ conversation. Ines sees "sent" now. Then server 3 publishes the message, and
 server 8 writes it to Omar's connection.
 
 The app made an id before the first try. A second try with the same id gets the
-number of the first one.
+number of the first one, and the message is published once more. Server 3 may
+have died after it stored the message and before it published it. A phone that
+gets the same number twice shows it once.
 
 ## Coming back
 
 The app connects, subscribes, and asks for everything after the last number it
 has. A live message that arrives in the meantime waits until the gap is closed.
-The publishing may lose a message, and the numbers show it.
+
+The publishing may lose a message. The next message then shows a gap in the
+numbers. If the lost one was the last of its conversation, nothing follows it.
+So a server whose connection to Redis broke reads the newest numbers of its
+open conversations when the connection is back, and sends what is missing.
 
 ## The first screen
 
 The list of a person's conversations is a table of its own, split by person. A
-worker updates it from the stored messages, so it may be a second late.
+worker updates it from the stored messages, so it may be a second late. An app
+that has just connected must not trust it alone: a message of the last second is
+not in it yet. The app also asks for the newest numbers of its conversations.
 
 ## When something fails
 
 If a connection server dies, its apps wait a random time and connect to another
 one. No message was only in its memory. If Redis is down, messages are stored
-but do not appear at once. The apps ask every few seconds until it is back. If
+but do not appear at once. "Sent" does not wait for Redis. Each server notices
+that its connection is gone, and asks the store every few seconds for the newest
+numbers of its open conversations until Redis is back. If
 one part of the store is down, its conversations cannot send, and all others
 can.
 
@@ -315,6 +330,8 @@ can.
 - One number for each conversation means one writer for it. A group of 500 people
   never writes faster than that.
 - A channel for each conversation is simple. An app with 300 conversations needs
-  300 subscriptions on its server.
+  300 subscriptions on its server, and 50,000 such apps need millions. A list of
+  who is on which server needs one channel for each server. It then costs a
+  lookup for every member, which is much work in a group of 500.
 - Read receipts arrive as a count after a few seconds. In a small group they
   could come at once.

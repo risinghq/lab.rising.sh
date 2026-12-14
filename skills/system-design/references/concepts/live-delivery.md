@@ -42,9 +42,11 @@ flowchart LR
 ```
 
 - **A list of who is where.** Server 3 looks up Ben's server and sends the
-  message there. It works well for two people.
+  message there. It works well for two people. In a large group it looks up every
+  member for every message.
 - **A channel for each conversation.** Each server subscribes to the channels of
-  the people it holds. It works well for groups.
+  the people it holds. It works well for groups. A person with 300 conversations
+  costs up to 300 subscriptions each time they connect.
 
 With a channel, a server gets the message once and hands it to all its own
 people in that group. A room with 500,000 viewers on 50 servers costs 50
@@ -62,9 +64,15 @@ Ben's app knows the last number it has seen. When it reconnects, it asks for
 everything after that number. If it holds 41 and gets 43, it sees the gap and
 asks for 42.
 
+A gap shows only when another message follows. If the last message of the
+evening is lost between the servers, nobody sees a gap. So a server that lost
+its line to the channel compares the newest numbers with the store as soon as
+the line is back.
+
 The number comes from the server, because phone clocks are wrong. The client adds
 an id of its own to each message. When it sends again after a timeout, the
-server finds the id and does not store the message twice.
+server finds the id and does not store the message twice. It does send it over
+the open lines again, because the first try may have died before that step.
 
 ## When a server goes away
 
