@@ -1,7 +1,7 @@
 ---
 title: Design a social feed
 summary: Lists of posts made when someone writes, with famous people merged in when someone reads.
-source: ../../skills/system-design/references/questions/social-feed.md
+source: https://lab.rising.sh/practice/social-feed/
 started: 2026-12-14
 status: building
 ---
