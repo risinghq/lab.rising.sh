@@ -1,38 +1,50 @@
 /* Every colour, size, space, radius, shadow and easing of the site. */
 :root {
-  color-scheme: light;
+  /* scheme.ts sets data-scheme when the reader chooses, and light-dark() follows. */
+  color-scheme: light dark;
+
+  &[data-scheme="light"] {
+    color-scheme: light;
+  }
+
+  &[data-scheme="dark"] {
+    color-scheme: dark;
+  }
 
   /* Surfaces, from the desk behind the page to the cards on it. */
-  --desk: #e6dbc7;
-  --paper: #f8f4eb;
-  --sheet: #fffcf5;
-  --shade: #eee8db;
-  --border: #d9d5ca;
+  --desk: light-dark(#e6dbc7, oklch(0.17 0.011 84));
+  --paper: light-dark(#f8f4eb, oklch(0.215 0.01 84));
+  --sheet: light-dark(#fffcf5, oklch(0.25 0.01 84));
+  --shade: light-dark(#eee8db, oklch(0.285 0.012 84));
+  --border: light-dark(#d9d5ca, oklch(0.36 0.012 84));
 
-  --fg: #26302b;
-  --fg-muted: #5d635b;
+  --fg: light-dark(#26302b, oklch(0.925 0.014 84));
+  --fg-muted: light-dark(#5d635b, oklch(0.745 0.016 84));
 
-  --blue: #35689e;
-  --blue-hover: #3b70a8;
-  --blue-ink: #2c5a87;
-  --blue-edge: #1d3f63;
-  --on-blue: #fffaf2;
-  --terracotta: #c45832;
-  --terracotta-ink: #a84b2e;
-  --green: #3f7560;
-  --green-ink: #35654f;
-  --yellow: #d7a928;
-  --selection: #c9daea;
+  /* A plain colour fills and draws, its -ink writes. */
+  --blue: light-dark(#35689e, oklch(0.71 0.1 250));
+  --blue-ink: light-dark(#2c5a87, oklch(0.79 0.085 250));
+  --terracotta: light-dark(#c45832, oklch(0.68 0.145 38));
+  --terracotta-ink: light-dark(#a84b2e, oklch(0.765 0.11 38));
+  --green: light-dark(#3f7560, oklch(0.69 0.075 166));
+  --green-ink: light-dark(#35654f, oklch(0.78 0.075 166));
+  --yellow: light-dark(#d7a928, oklch(0.8 0.135 86));
+  --blue-shade: light-dark(#dbeafe, oklch(0.36 0.06 250));
+  --selection: light-dark(#c9daea, oklch(0.39 0.06 250));
+
+  /* What a control filled with --blue adds: its text, hover, ledge and edge. */
+  --on-blue: light-dark(#fffaf2, oklch(0.2 0.03 250));
+  --blue-hover: light-dark(#3b70a8, oklch(0.76 0.095 250));
+  --blue-base: light-dark(#2c5a87, oklch(0.5 0.085 250));
+  --blue-edge: light-dark(#1d3f63, oklch(0.4 0.07 250));
 
   /* The practice canvas is neutral, so the diagram carries the colour. */
-  --canvas: #f1f3f2;
-  --canvas-dot: #d4d8d5;
-  --canvas-border: #dfe3e0;
-  --canvas-sheet: #fff;
+  --canvas: light-dark(#f1f3f2, oklch(0.2 0.004 165));
+  --canvas-dot: light-dark(#d4d8d5, oklch(0.38 0.006 165));
+  --canvas-border: light-dark(#dfe3e0, oklch(0.33 0.006 165));
+  --canvas-sheet: light-dark(#fff, oklch(0.25 0.005 165));
 
-  --font-display: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
-  --font-hand: "Kalam", "Segoe Print", cursive;
-  --font-sans: "Geist Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* src/fonts.ts sets --font-sans, --font-display and --font-hand. */
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
   --text-xs: 0.8125rem;
@@ -59,8 +71,8 @@
   --radius-md: 16px;
   --radius-lg: 22px;
 
-  --shadow-shell: 0 22px 70px #30271b29;
-  --shadow-sheet: 0 14px 40px #26302b1a;
+  --shadow-shell: 0 22px 70px light-dark(#30271b29, oklch(0 0 0 / 0.4));
+  --shadow-sheet: 0 14px 40px light-dark(#26302b1a, oklch(0 0 0 / 0.4));
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-reveal: cubic-bezier(0.16, 1, 0.3, 1);

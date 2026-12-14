@@ -1,0 +1,79 @@
+---
+import { SCHEMES } from "../../scheme.ts";
+
+const LABELS = { system: "System", light: "Light", dark: "Dark" };
+---
+
+<fieldset data-scheme-switch>
+  <legend>Colours</legend>
+  {SCHEMES.map((scheme) => (
+    <label>
+      <input type="radio" name="scheme" value={scheme} />
+      <span>{LABELS[scheme]}</span>
+    </label>
+  ))}
+</fieldset>
+
+<script>
+  import { chooseScheme, chosenScheme, onSchemeChange, SCHEMES } from "../../scheme.ts";
+
+  const inputs = document.querySelectorAll<HTMLInputElement>("[data-scheme-switch] input");
+  const show = () => inputs.forEach((input) => (input.checked = input.value === chosenScheme()));
+  for (const input of inputs) {
+    input.addEventListener("change", () =>
+      chooseScheme(SCHEMES.find((scheme) => scheme === input.value)!),
+    );
+  }
+  onSchemeChange(show);
+  show();
+</script>
+
+<style>
+  fieldset {
+    display: flex;
+    gap: var(--space-4);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  /* A floated legend lines up with the choices instead of sitting on the border. */
+  legend {
+    float: left;
+    padding: 0;
+  }
+
+  label {
+    position: relative;
+    cursor: pointer;
+  }
+
+  input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
+  }
+
+  label:hover span,
+  input:checked + span {
+    color: var(--fg);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  input:focus-visible + span {
+    outline: 2px solid var(--blue-ink);
+    outline-offset: 4px;
+    border-radius: 3px;
+  }
+
+  @media (pointer: coarse) {
+    label {
+      margin-block: -12px;
+      padding-block: 12px;
+    }
+  }
+</style>

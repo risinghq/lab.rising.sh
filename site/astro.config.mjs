@@ -1,6 +1,7 @@
 import { defineConfig } from "astro/config";
 import mdx from "@astrojs/mdx";
 import { satteri } from "@astrojs/markdown-satteri";
+import { fonts } from "./src/fonts.ts";
 import { diagrams } from "./src/markdown/diagrams.ts";
 import { links } from "./src/markdown/links.ts";
 import { scrollers } from "./src/markdown/scrollers.ts";
@@ -9,12 +10,16 @@ import { title } from "./src/markdown/title.ts";
 
 export default defineConfig({
   site: "https://lab.rising.sh",
+  fonts,
   markdown: {
     processor: satteri({
       mdastPlugins: [diagrams],
       hastPlugins: [title, links, scrollers, steps],
     }),
-    shikiConfig: { theme: "github-light-high-contrast" },
+    shikiConfig: {
+      themes: { light: "github-light-high-contrast", dark: "github-dark-high-contrast" },
+      defaultColor: "light-dark()",
+    },
   },
   integrations: [mdx()],
 });

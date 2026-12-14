@@ -1,4 +1,6 @@
 ---
+import SchemeSwitch from "./SchemeSwitch.astro";
+
 const links = [
   { href: "/learn/method/", label: "The method" },
   { href: "https://github.com/risinghq/lab.rising.sh", label: "Source" },
@@ -7,6 +9,7 @@ const links = [
 
 <footer>
   <p>System design, taught from what we built and measured.</p>
+  <SchemeSwitch />
   <p class="links">
     {links.map((link) => (
       <a href={link.href}>{link.label}</a>

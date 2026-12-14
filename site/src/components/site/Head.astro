@@ -1,7 +1,5 @@
 ---
-import "@fontsource-variable/geist/wght.css";
-import "@fontsource/cormorant-garamond/latin-400.css";
-import "@fontsource/kalam/latin-400.css";
+import { Font } from "astro:assets";
 import "../../styles/tokens.css";
 import "../../styles/reset.css";
 import "../../styles/elements.css";
@@ -19,14 +17,28 @@ const fullTitle = title === "lab.rising.sh" ? title : `${title} · lab.rising.sh
 <style is:inline>
   @layer reset, elements, prose;
 </style>
+{/* Runs before the first paint, so a saved colour scheme never flashes. scheme.ts saves it. */}
+<script is:inline>
+  {
+    const scheme = localStorage.getItem("lab.scheme");
+    if (scheme) document.documentElement.dataset.scheme = scheme;
+  }
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>{fullTitle}</title>
 {description && <meta name="description" content={description} />}
-<meta name="theme-color" content="#e6dbc7" />
+{/* --desk in each scheme. */}
+<meta name="theme-color" content="#e6dbc7" media="(prefers-color-scheme: light)" data-for="light" />
+<meta name="theme-color" content="#120f0a" media="(prefers-color-scheme: dark)" data-for="dark" />
+<Font cssVariable="--font-sans" preload />
+<Font cssVariable="--font-display" preload />
+<Font cssVariable="--font-hand" />
 <link rel="icon" href="/mark.svg" type="image/svg+xml" />
 
 <script>
   import { keepInSync } from "../../account/sync.ts";
+  import { keepScheme } from "../../scheme.ts";
 
   keepInSync();
+  keepScheme();
 </script>

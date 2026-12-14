@@ -1,5 +1,6 @@
 import mermaid from "mermaid";
-import { mermaidTheme } from "./theme.ts";
+import { onSchemeChange } from "../scheme.ts";
+import { mermaidTheme, withOwnColors, type MermaidTheme } from "./theme.ts";
 import { narrowConfig, narrowSource } from "./narrow.ts";
 
 /** A drawing shrunk below this is hard to read, so its narrow layout may replace it. */
@@ -12,57 +13,76 @@ interface Drawing {
 
 /**
  * Draws each block when it first has a width, which for a hidden block is when
- * it opens. It chooses the layout again when that width changes.
+ * it opens. It chooses the layout again when that width changes, and draws
+ * again when the colours do.
  */
 export async function drawAll(blocks: Iterable<HTMLElement>) {
-  // Mermaid sizes each box by its text, so the font has to be there first.
-  await document.fonts.load(`${mermaidTheme.themeVariables.fontSize} "Geist Variable"`);
+  // Mermaid sizes each box by its text, so the page's font has to be there first.
+  // `fonts.load` would reject where a system fallback is not installed.
+  await document.fonts.ready;
   for (const block of blocks) drawToFit(block);
 }
 
 function drawToFit(block: HTMLElement) {
   const source = block.textContent ?? "";
-  let wide: Promise<Drawing | undefined> | undefined;
-  let narrow: Promise<Drawing | undefined> | undefined;
+  let layouts = layoutsOf(source);
   let shown: Drawing | undefined;
   let room = 0;
 
-  const choose = async () => {
-    const first = await (wide ??= render(source, mermaidTheme));
-    if (!first || room >= first.width * READABLE_SCALE) return first;
-    const second = await (narrow ??= render(narrowSource(source), {
-      ...mermaidTheme,
-      ...narrowConfig(source),
-    }));
-    return second && second.width < first.width ? second : first;
-  };
-
-  new ResizeObserver(async ([entry]) => {
-    const width = entry!.contentRect.width;
-    if (width === 0 || width === room) return;
-    room = width;
-    const drawing = await choose();
-    // The width changed again while this one was drawn.
-    if (width !== room) return;
+  const show = async () => {
+    const asked = { layouts, room };
+    const drawing = await layouts.fitting(room);
+    // The width or the colours changed while this one was drawn.
+    if (asked.layouts !== layouts || asked.room !== room) return;
     block.dataset.drawn = drawing ? "" : "failed";
     if (!drawing || drawing === shown) return;
     shown = drawing;
     block.innerHTML = drawing.svg;
+  };
+
+  new ResizeObserver(([entry]) => {
+    const { width } = entry!.contentRect;
+    if (width === 0 || width === room) return;
+    room = width;
+    void show();
   }).observe(block);
+
+  onSchemeChange(() => {
+    layouts = layoutsOf(source);
+    if (room) void show();
+  });
+}
+
+/** The drawings of one source in the colours of now, each made when it is first needed. */
+function layoutsOf(source: string) {
+  let wide: Promise<Drawing | undefined> | undefined;
+  let narrow: Promise<Drawing | undefined> | undefined;
+
+  return {
+    async fitting(room: number) {
+      const first = await (wide ??= render(source, mermaidTheme()));
+      if (!first || room >= first.width * READABLE_SCALE) return first;
+      const second = await (narrow ??= render(narrowSource(source), {
+        ...mermaidTheme(),
+        ...narrowConfig(source),
+      }));
+      return second && second.width < first.width ? second : first;
+    },
+  };
 }
 
 let drawings = 0;
 let queue: Promise<unknown> = Promise.resolve();
 
 /** Mermaid has one configuration for the page, so drawings are made one at a time. */
-function render(source: string, config: typeof mermaidTheme) {
-  const drawing = queue.then(() => draw(source, config));
+function render(source: string, config: MermaidTheme) {
+  const drawing = queue.then(() => draw(withOwnColors(source), config));
   queue = drawing;
   return drawing;
 }
 
 /** Returns nothing when the source has a mistake, and the reader then sees the source itself. */
-async function draw(source: string, config: typeof mermaidTheme): Promise<Drawing | undefined> {
+async function draw(source: string, config: MermaidTheme): Promise<Drawing | undefined> {
   mermaid.initialize({
     ...config,
     startOnLoad: false,
