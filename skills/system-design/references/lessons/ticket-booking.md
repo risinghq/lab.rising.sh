@@ -56,9 +56,12 @@ In the steps below, **Met** marks what our first answer got right, and
 - 2 million fans arrive for tens of thousands of seats. The seat store sees
   only what the waiting room admits.
 
-Arithmetic: a seat is an id, a state and an expiry, about 100 bytes. 50,000
-seats is 5 MB, so no event needs sharding for size. It needs one place where
-all writes to one seat serialize.
+Arithmetic: a seat is an id, a state, an order and an expiry. In Postgres that is
+105 bytes, and 29 more in the indexes. 50,000 seats are under 7 MB, so no event
+needs sharding for size. It needs one place where all writes to one seat
+serialize. One Postgres with 8 processors made about 10,000 holds a second in our
+test. 2 million fans in two minutes are 17,000 a second, so the crowd is the
+problem and not the data.
 
 > **Missed:** the scale. The first draft sized the burst at 50,000 fans for
 > 5,000 seats, a number its author picked. The question's own figure is 40
@@ -131,6 +134,10 @@ The map is a cached read of seat state, refreshed every second or so. A burst
 of viewers costs one store read per second, not one per viewer. A fan may see
 a seat free that another fan just held, and learns it at the hold.
 
+Send the states as one letter for each seat, in the order of the seat numbers. The
+plan of the venue never changes, so the page loads it once. 50,000 seats as JSON
+are 1.3 MB. As letters they are 50 KB, and 8 KB after compression.
+
 ## Design: hold all the seats or none
 
 ```mermaid
@@ -170,6 +177,9 @@ Two details matter:
   7. If each locks one seat and waits for the other, the database has to cancel
   one of them. `ORDER BY seat_id` makes both start with 7. Postgres gives the
   [same advice](https://www.postgresql.org/docs/current/explicit-locking.html).
+  We let 64 connections fight over the same 40 seats for ten seconds. In the order
+  of the clicks, 2 holds succeeded and 59 were cancelled. In the order of the
+  numbers, 255 succeeded and none was cancelled.
 - **Use the database's clock.** `now()` is the same clock for every server. Two
   servers with clocks a few seconds apart would disagree about an expired hold.
 
@@ -280,9 +290,10 @@ seconds later, when the hold is over.
   applies, so only the result of the payment can free them.
 - **Cost:** a slow bank keeps good seats off sale, for up to 15 minutes.
 
-The simulation we built does not do this. It lets the hold run out, checks at the
-end who has each seat, and refunds the fan who lost them. No seat was sold twice
-that way either, but a fan can be charged for nothing.
+We built both ways and sent a thousand slow fans through each. They pressed Pay at a
+random moment of a 4-second hold, and the bank took up to 2 seconds. When the hold ran
+on, 276 of them paid and then got their money back. With `paying`, nobody did. No
+seat was sold twice either way.
 
 > **Missed:** the `paying` state. Our first answer had the refund only. Grind's
 > example design claims the seats first, and we took that from it.
@@ -333,19 +344,34 @@ The charge times out, and no callback ever comes.
 - **Cost:** one more worker, and extra calls to the processor while it is
   struggling. Limit how many it makes at once.
 
-We did not build the reconciler, so nothing below measures it. The simulation
-waits for the callback and gives up at a deadline.
+That limit decides how long the cleanup takes. With a processor that answers in 200
+ms, we settled 5 payments a second one at a time, 98 with 20 calls at once, and 477
+with 100. After a processor was away for 16 seconds we had more than 5,000 open
+payments, and the last one was settled about 70 seconds after the sale stopped.
 
 ## Deep dive: admit only what the database can take
 
 2 million fans arrive in two minutes for 50,000 seats.
 
 - **What breaks:** every fan's hold is a write transaction on the hottest
-  seats. The store queues them, and holds time out for everyone.
+  seats. The store queues them, and every fan waits.
 - **Fix:** the waiting room keeps the crowd at the edge, where nodes can be
   added, and admits only what the hold path can take.
 - **Cost:** most fans wait, and most learn the event sold out while in the
   queue.
+
+We sent the crowd to Postgres without a waiting room, to see where it breaks:
+
+| Fans a second | Holds, 99 of 100 under | Refusals, half under |
+| --- | --- | --- |
+| 2,000 | 18 ms | 2 ms |
+| 5,000 | 48 ms | 2 ms |
+| 17,000 | 3.0 s | 8 to 10 s |
+
+At 5,000 a second we are far inside our 300 ms. At 17,000 more than 100,000 fans were
+waiting for an answer, and most of those answers were a no. The data stayed correct:
+no seat was sold twice. So admit a few thousand fans a second at most, and fewer when
+each fan makes several calls.
 
 > **Met:** the burst is moved off the store that must serialize.
 
@@ -374,7 +400,9 @@ again. Nothing is sold, and the seats look gone.
   count zero at the same moment.
 - **Fix:** keep one row for each fan and event, with the number of seats they hold.
   The hold transaction locks that row first, checks the limit, then takes the seats.
-  The second tab waits for the first and sees its count.
+  The second tab waits for the first and sees its count. We let ten tabs ask for four
+  seats each, 200 times. With the count alone the fan got all 40 seats every time.
+  With the locked row it was never more than eight.
 - **Lock in one order here too:** the fan's row, then the seats by number. A release
   and the sweeper use the same order.
 - **Count expired holds by the clock.** The sweeper may be late. If the limit counts a
@@ -413,20 +441,26 @@ flowchart LR
 - **Cost:** "my tickets" crosses every database. It becomes a copy, sorted by fan, that
   is filled from the changes and is a little late.
 
-We did not build these three parts. The simulation has one event and one store.
+We did not build this part. Our tests have one event and one database.
 
 ## Claims and measurement
 
-An in-memory build with an explicit atomic boundary, a fake processor that
-hangs, retries and answers twice, and 50,000 fans at a 5,000-seat on-sale
-behind a gate capped at 400:
+We built the booking path on a real Postgres. For 40 seconds fans paid while the
+processor lost 5% of its answers, refused 10% and went away for 16 seconds, and we
+killed one of four servers every 0.4 seconds:
 
 | Claim | Measured |
 | --- | --- |
-| No seat sold twice | 0 double sales, 5,000 sold |
-| No order charged twice | 0 double charges |
-| Every charge ends as tickets or a refund | 0 charged orders without seats |
-| The gate holds its cap | peak 400 inside, cap 400 |
+| No seat is sold twice | 0 of 7,003 orders |
+| Every charge ends as tickets or a refund | 0 without either, and 766 refunds |
+| No seat stays in `paying` | 0, after 72 seconds |
+
+The waiting room ran in memory, with 50,000 fans for 5,000 seats and a cap of 400:
+
+| Claim | Measured |
+| --- | --- |
+| The room holds its cap | At most 400 inside |
+| The last fan waits for fans ÷ rate | 126 s, under the limit of 167 s |
 
 > **Met:** every claim. The bugs above only showed when we built it.
 
@@ -466,11 +500,15 @@ ten-minute expiry. An expired hold counts as free, so nothing depends on a
 cleanup job. Before I charge the card, I move the seats to paying and store the
 attempt, so the hold cannot run out while the bank thinks. Every retry sends the
 same key, so a card is charged once. If the processor is silent, a reconciler asks
-it. After 15 minutes it cancels the payment and then frees the seats. For a big
-on-sale, a waiting room lets fans in at the speed the seat database can handle."
+it. After 15 minutes it cancels the payment and then frees the seats. One Postgres
+takes about 10,000 holds a second, and a big on-sale brings more fans than that. So a
+waiting room lets them in at a speed the seat database can handle."
 
 ## How this lesson was made
 
 Grind, by Lycana, marked our first answer at senior level. Then we built a
-simulation and found more mistakes in it. The **Missed** notes come from both. The code and the results are in the
+simulation and found more mistakes in it. The **Missed** notes come from both. Last,
+we built the booking path on Postgres and measured it twice on a machine with 24
+processors, 8 of them for Postgres. The numbers here are from the first run, and the
+second agrees. The code and the results are in the
 [ticket booking experiment](../../../../experiments/ticket-booking/).

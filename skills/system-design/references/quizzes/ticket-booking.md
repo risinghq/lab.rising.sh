@@ -65,7 +65,7 @@ questions:
   - id: the-crowd
     ask: >-
       Two million fans arrive for 50,000 seats. The database that keeps the seats takes
-      about 1,000 holds a second. What goes in front of it?
+      about 10,000 holds a second. What goes in front of it?
     options:
       - text: More web servers, so that no fan waits.
         why: >-
