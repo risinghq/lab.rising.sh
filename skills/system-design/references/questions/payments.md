@@ -119,7 +119,7 @@ steps:
       - id: refund-call
         required: false
         text: Giving back is its own call with its own key.
-        answer: POST /payments/{id}/refunds with an amount and a key. It returns 409 if more would go back than was paid.
+        answer: POST /payments/{id}/refunds with an amount and a key. It returns 409 if more would go back than was paid, also when two refunds arrive at the same moment.
         concept: resource-apis
   - kind: design
     title: Pay for an order
@@ -149,7 +149,7 @@ steps:
       - id: no-open-transaction
         required: false
         text: The database does not wait for the card company.
-        answer: The call happens between two short transactions. A call of 30 seconds inside one would hold a lock and a connection all that time.
+        answer: The call happens between two short transactions. A call inside one would hold a lock and a connection all that time, and with 500 payments a second the connections run out even when each call takes a second.
   - kind: design
     title: Hear how it ended
     minutes: 5
@@ -168,13 +168,13 @@ steps:
         required: true
         text: Three messages have the effect of one.
         ask: The message for payment 77 is there three times. What stops you from booking the money three times?
-        answer: Each event has an id, and the table accepts an id only once. The second and the third change nothing.
+        answer: The money is booked only by the step that moves the payment from a state without a result to "paid". The second and the third find it paid and change nothing. Storing each event by its id saves work, but the card company may say the same thing in two events with different ids.
         concept: idempotent-payments
       - id: allowed-moves
         required: true
         text: The order of arrival does not matter.
         ask: Payment 78 is already "paid", and now your own call returns with an old "in progress". What happens to the state?
-        answer: Nothing. A state moves only along allowed steps, such as from started to paid, and never back from paid.
+        answer: Nothing. A state moves only along allowed steps, such as from started to paid, and never back from paid. The update itself names the state that it expects, because a server that reads first and writes later can be overtaken.
   - kind: design
     title: Keep the books
     minutes: 4
@@ -214,12 +214,12 @@ steps:
         required: true
         text: Finds out the result without a second charge.
         ask: How do you learn what happened to these 40 dollars? Who does it when the customer has closed the page?
-        answer: A worker goes through the payments without a result and calls again with the same key, or asks for the payment by its id. Both give the true result and charge nothing new.
+        answer: A worker goes through the payments without a result and calls again with the same key. That gives the true result and charges nothing new. It also takes payments that are still "started" after a minute, because a server that crashed could not write "unknown".
         concept: idempotent-payments
       - id: key-is-forgotten
         required: false
         text: Knows that a key does not live forever.
-        answer: A card company may forget a key after a day. After that the same key would charge again, so the worker asks for the state and never repeats the charge.
+        answer: A card company may forget a key after a day. After that the same key would charge again, so the worker looks the charge up and never repeats it. We do not have the company's id for it, so every charge also carries our own payment id as a reference.
         concept: idempotent-payments
   - kind: deep-dive
     title: A hundred times too much
@@ -293,20 +293,24 @@ company with that key, outside of any transaction. With the answer, one short
 transaction sets the state and adds the entries.
 
 If no answer comes, the state is "unknown". The customer sees "in progress". The
-worker asks again with the same key until there is a result. When the key is
-almost a day old, it only asks for the state.
+worker asks again with the same key until there is a result. It does the same for
+a payment that has been "started" for a minute, because its server may have
+crashed. When the key is almost a day old, the worker looks the charge up by our
+payment id, which every charge carries.
 
 ## An event
 
 The receiver checks the signature, stores the event by its id, and answers 200.
-A worker then applies it. The state moves only along allowed steps, so it does
-not matter if an event comes late, early or three times.
+A worker then applies it. One statement moves the state and adds the entries, and
+only if the payment has no result yet. So it does not matter if an event comes
+late, early or three times, or if the answer to our own call was first.
 
 ## The books
 
 Each movement is at least two entries that sum to zero. Entries are added and
 never changed. A refund adds entries in the other direction. The balance of an
-order is a sum.
+order is a sum. A refund locks the payment before it checks how much is left.
+Otherwise two refunds at the same moment both see enough.
 
 ## When something fails
 

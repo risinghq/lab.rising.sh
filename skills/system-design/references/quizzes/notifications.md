@@ -55,11 +55,13 @@ questions:
       The SMS provider fails for 2 minutes. 40,000 jobs fail, and each tries again after
       exactly 10 seconds. The provider returns and falls over again. Why?
     options:
-      - text: The jobs all return in the same moment. They need longer and random waits.
+      - text: >-
+          The jobs all return in the same moment. They need random waits, and a shared limit on
+          how many are sent a second.
         right: true
         why: >-
-          Jobs that failed together retry together. A wait that doubles and has a random part
-          spreads them out.
+          Jobs that failed together retry together. A random wait spreads them out, and the limit
+          keeps all workers together below what the provider can take.
       - text: The provider has too few servers, so you need a second provider.
         why: A second provider helps in an outage. The same wave would hit it as well.
       - text: Ten seconds is too short. One minute solves it.

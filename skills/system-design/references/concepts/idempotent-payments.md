@@ -42,8 +42,12 @@ sequenceDiagram
   new card starts the next one.
 - **Do not rely on the key forever.** A processor forgets old keys.
   [Stripe](https://docs.stripe.com/api/idempotent_requests) may remove one after
-  24 hours, and the same key then makes a new charge. For an old payment, ask
-  the processor for its state instead of sending the charge again.
+  24 hours, and the same key then makes a new charge. For an old payment, look
+  the charge up instead of sending it again.
+- **Send your own id as a reference too.** If the first answer was lost, you do
+  not have the processor's id for the charge. Put your payment id in a field that
+  you can search later, such as Stripe's
+  [metadata](https://docs.stripe.com/search).
 - **Answer while it is out.** A slow processor gets `202 paying`, and the
   client polls the order instead of retrying the charge.
 
@@ -53,7 +57,15 @@ The processor confirms by response or by webhook, and retries the webhook until
 you answer 200. Do all the work of a yes in one transaction: take the seats that
 are in `paying` for this order, mark them `sold`, and write a ticket for each. A
 repeat finds no seat in `paying`, so it changes nothing and returns the same
-tickets. A receipt row keyed by payment id does the same job when the transition is not naturally one-shot.
+tickets.
+
+Two shortcuts do not hold:
+
+- **A unique event id alone.** It stops the same event from counting twice. The
+  processor may still say the same thing in a second event, and your own call
+  brings the result too. Neither of them has that id.
+- **Read the state, then write.** Two servers can read `paying` at the same
+  moment, and both write. Put the state in the condition of the update.
 
 ## When nobody answers
 
@@ -72,5 +84,5 @@ yes then finds no seats for its order, and the buyer gets the money back.
 
 ## What it costs
 
-A key table and a receipt table, both small. A reconciler that polls the
+A key for each order, and the stored events. A reconciler that polls the
 processor. Seats held in `paying` for as long as a payment stays unknown.

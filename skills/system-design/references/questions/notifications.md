@@ -162,7 +162,7 @@ steps:
         required: true
         text: The provider's limit is shared on purpose.
         ask: The provider takes 1,000 mails a second from all of you together. What if the newsletter uses every one of them?
-        answer: The newsletter may use 800 a second, and 200 stay free for codes and orders. One shared counter holds both to their part.
+        answer: All mails take from one shared bucket. The newsletter may take only while some of it is left over, so a code always finds room, and the newsletter gets what nobody else needs.
         concept: token-bucket
       - id: old-code
         required: false
@@ -233,15 +233,20 @@ steps:
         ask: How would you choose the time of the next try, for one job and for all of them?
         answer: The wait doubles after each failure, and a random part is added. So the tries spread out.
         concept: dependency-failure
+      - id: limit-the-return
+        required: false
+        text: Holds the whole service to a rate that the company can take.
+        answer: A shared limit for all workers. Without it, the jobs that waited still arrive faster than the company can take them, however well they are spread.
+        concept: token-bucket
       - id: stop-calling
         required: false
         text: Stops trying while nobody answers.
-        answer: After many failures in a row the workers send nothing for a while and then try with one message. The rest starts when that one works.
+        answer: After many failures in a row the workers send nothing for a while and then try with one message. The rest starts when that one works, and no job used up its tries in the meantime.
         concept: dependency-failure
       - id: give-up
         required: false
         text: Some jobs will never work.
-        answer: A wrong telephone number fails every time. After five tries, or at once for such an answer, the job goes to a separate list that a person looks at.
+        answer: A wrong telephone number fails every time, and the answer says so. That job goes at once to a separate list that a person looks at. Other jobs end when they are too old, because a count of tries would throw good messages away while the company is down.
         concept: queues-and-retries
   - kind: deep-dive
     title: Three hundred likes
@@ -260,7 +265,7 @@ steps:
         required: true
         text: What happens to the second like.
         ask: The first like arrives, and then the second one. What does the service do with each of them?
-        answer: The first like makes a job that is due in a few minutes. The next ones find that job for the same photo and only raise its count.
+        answer: The first like makes a job that is due in a few minutes. The next ones find that job for the same photo and only raise its count. When a worker takes the job, it is closed, and a later like starts a new one.
         concept: queues-and-retries
       - id: first-at-once
         required: false
@@ -295,26 +300,32 @@ worker dies, the job comes back and another worker sends the same id.
 ## The newsletter
 
 One call creates a campaign. A worker goes through the customers in parts of a
-thousand and makes a job for each. It notes how far it got, so a crash does not
-start from the beginning. The mails leave at 800 a second and take about an hour.
-The other 200 a second are kept for codes and orders.
+thousand and makes a job for each. It notes how far it got in the same
+transaction as the jobs, so a crash neither skips a part nor sends it twice. The
+mails leave at almost 1,000 a second and take about an hour. Codes and orders
+take from the same limit first, and the newsletter uses what is left.
 
 ## Many small events
 
 The first like is sent at once. The next ones are collected under one job for
 the same photo, which is due after some minutes and says how many there were.
+The job is closed when a worker takes it. A like that arrives later starts a new
+job, so it is not lost.
 
 ## When something fails
 
-If a provider is down, its jobs wait, and the waits double with a random part.
-The other channels do not notice. A job that fails five times goes to a list for
-a person. If the workers stop, the age of the oldest job grows, and that is what
-the alarm watches. For codes it fires after 10 seconds.
+If a provider is down, its workers stop and try one message from time to time.
+The jobs wait, and the other channels do not notice. When the provider is back,
+the shared limit keeps the jobs that waited from pushing it over again. A job
+goes to a list for a person when the provider says that it can never work, or
+when it is too old. If the workers stop, the age of the oldest job grows, and
+that is what the alarm watches. For codes it fires after 10 seconds.
 
 ## Trade-offs
 
 - A customer may get a message twice. To send each one at most once, we would
   have to lose some.
-- Keeping 200 mails a second free makes the newsletter twelve minutes longer.
+- A fixed part of the limit for each kind is simpler. But a burst of codes then
+  waits behind its own small part, while the newsletter's part stays closed to it.
 - Codes could go to a second provider when the first is down. That costs a second
   contract, and it is worth it for codes only.

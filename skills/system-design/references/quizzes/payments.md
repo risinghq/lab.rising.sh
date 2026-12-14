@@ -60,8 +60,9 @@ questions:
           it.
         right: true
         why: >-
-          The second and third calls find the id. An early call finds the payment as "started",
-          because you stored it before you asked.
+          The second and third calls find the id. If the company tells you the same thing in an
+          event with a new id, the payment is already "paid" and does not move. An early call
+          finds the payment as "started", because you stored it before you asked.
       - text: Wait a minute before you handle any call.
         why: It makes the early call rarer, and every customer waits a minute longer.
   - id: reconcile

@@ -85,6 +85,12 @@ once, and again, so the provider gets more calls than on a normal day.
 - **Add a random part.** Without it, jobs that failed together retry together.
 - **Retry only what can succeed.** A timeout may work next time. An invalid
   address never will.
+- **Stop calling while nobody answers.** After many failures in a row, send
+  nothing for a while. Then try one job, and go on when it works.
+- **Limit the rate of all workers together.** The waits spread the jobs out, but
+  they do not know how much the provider can take. When it returns, everything
+  that waited is due within a short time. A shared limit, such as a
+  [token bucket](token-bucket.md), keeps it from falling over again.
 
 ## A job that always fails
 
@@ -92,6 +98,11 @@ One job has a file that crashes the worker. It returns to the queue and crashes
 the next worker, without end. After five tries, move it to a separate queue, the
 dead letter queue. Raise an alarm when something lands there. A person repairs
 the cause and sends the jobs back.
+
+Count only the tries that are the job's own fault. If a provider is down for ten
+minutes, every job would use up five tries, and good jobs land in that queue. Let
+those end by their age instead: a login code is useless after ten minutes, and an
+order confirmation is still welcome the next day.
 
 ## What to watch
 
