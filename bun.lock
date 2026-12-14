@@ -68,6 +68,13 @@
         "@types/bun": "^1.4.5",
       },
     },
+    "experiments/ride-matching": {
+      "name": "@lab/ride-matching",
+      "devDependencies": {
+        "@lab/bench-kit": "workspace:*",
+        "@types/bun": "^1.4.5",
+      },
+    },
     "experiments/social-feed": {
       "name": "@lab/social-feed",
       "devDependencies": {
@@ -411,6 +418,8 @@
     "@lab/payments": ["@lab/payments@workspace:experiments/payments"],
 
     "@lab/rate-limiter": ["@lab/rate-limiter@workspace:experiments/rate-limiter"],
+
+    "@lab/ride-matching": ["@lab/ride-matching@workspace:experiments/ride-matching"],
 
     "@lab/site": ["@lab/site@workspace:site"],
 
