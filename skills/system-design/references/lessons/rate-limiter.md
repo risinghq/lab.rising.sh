@@ -50,9 +50,10 @@ In the steps below, **Met** marks what our first answer got right, and
 - The API keeps working when the store of the counts is down. Each server then
   applies a rough limit of its own.
 
-Arithmetic: a bucket is two numbers, about 100 bytes with its Redis key. If
-all 1 million keys were active at once, that is 100 MB. 50,000 script calls a
-second fit a small Redis cluster.
+Arithmetic: a bucket is two numbers, 116 bytes with its Redis key. If all 1
+million keys were active at once, that is 116 MB. One Redis process runs 50,000
+scripts a second at 81% of its core. Two or three shards leave room for a busy
+day.
 
 > **Met:** each quality has a number, and the memory figure comes from the
 > scale.
@@ -196,6 +197,11 @@ drops that key from its cache, and the next request reads the new limit. A
 lowered limit clamps the saved tokens, with no reset. See
 [per-node caches and invalidation](../concepts/per-node-caches.md).
 
+Redis does not keep a published message for a server that is away. So a server
+drops its whole limit cache each time its connection to the channel comes back.
+In our build that repaired a lost message after 56 ms. The 60 s TTL is for a
+failure that nobody notices.
+
 > **Met:** the push applies a change within a second, and the 60 s TTL bounds
 > the damage of a lost message.
 
@@ -241,13 +247,25 @@ stateDiagram-v2
   HalfOpen --> Open: probe fails
 ```
 
-- **What breaks:** the wait, not the limit.
-- **Fix:** a 5 ms timeout and a circuit breaker, so no request waits on Redis
-  while it is down. Fail open to a local bucket of limit / 30 per key. A
-  half-open probe closes the breaker when Redis answers.
-- **Cost:** a key whose requests land unevenly is refused early on a busy
-  server, because each one holds only its share of the limit. The local buckets
-  start full, so a key can also spend one extra limit when Redis goes away.
+- **What breaks:** the wait. We stopped Redis for ten seconds, and half of the
+  requests waited longer than 5 seconds.
+- **Fix:** a 5 ms timeout and a circuit breaker. The wait fell to 0.07 ms,
+  because an open breaker does not call Redis at all. Each server then limits
+  alone, with a bucket in its own memory. A half-open probe closes the breaker
+  when Redis answers.
+- **Cost:** the limit is no longer exact, and you choose in which direction.
+
+The local bucket needs a size, and the right one depends on the load balancer:
+
+| Load balancer hands out | Local bucket | What goes wrong |
+| --- | --- | --- |
+| Each request | limit / 30 | Little. 1% of the requests of good customers were refused |
+| Each connection | the full limit | A key on all 30 servers can use 30 times its limit until Redis is back |
+
+We ran limit / 30 in both cases. A customer whose requests all arrived at one
+server sent half of their limit, and 88% of it was refused. That is the outage
+we wanted to prevent. A bucket of the full limit avoids it, and we did not
+measure that version.
 
 Failing open is quiet: customers notice nothing, so someone has to be told. Page
 the on-call engineer when the breaker has been open for a minute, and count the
@@ -263,20 +281,28 @@ See [when a dependency fails](../concepts/dependency-failure.md).
 
 ## Claims and measurement
 
-Measured in process with a fake clock:
+We ran 30 gateways and one real Redis with 1 million keys on one 24-core
+server:
 
-- 30 gateways and one store;
-- one key at 5,000 requests a second, and 50 keys at 1 a second;
-- the runaway key's limit lowered at t = 60 s.
+| Claim | Measured |
+| --- | --- |
+| Two calls let the last token be spent 30 times | 30 of 30 requests passed. With the script, 1 |
+| The check adds less than 5 ms for 99 of 100 requests | 3.6 ms at 50,000 a second, and 15 ms at 75,000 |
+| A changed limit reaches every server within a second | 1 ms for 99 of 100 changes |
+| The share of 1/30 is a safe fallback | **Only when each request is balanced.** 12% of a pinned key's requests passed |
+
+The servers shared one machine, so add your network's round trip to each check.
+
+The refusal cache we measured in a simulation with a fake clock. One key sent
+5,000 requests a second, and 50 keys sent 1 a second:
 
 | Claim | Measured |
 | --- | --- |
 | Other keys unaffected | 100% of their requests allowed |
 | Runaway key held within 1% | 199 allowed against a budget of 200 |
-| Lowered limit applies at once | first refusal at the change; 10 allowed against 10 |
 | Runaway costs about one store call per retry period | **51 a second**, against 5,000 without the cache |
 
-> **Missed:** the fourth claim. The refusal cache lives on each of the 30
+> **Missed:** the last claim. The refusal cache lives on each of the 30
 > servers, so each one checks Redis once per retry period: 30 times the claim.
 > It still cuts the runaway key's store load by 99%. Multiply every per-node
 > mechanism by the node count before you claim its effect.
@@ -318,11 +344,14 @@ one token as a single step, so 30 servers share one limit. A refused key gets a
 429 with a retry time, and each server remembers the refusal, so a runaway
 client stops loading Redis. Limits live in Postgres and are cached for a minute,
 with a push when support changes one. If Redis is slow for 5 ms, a circuit
-breaker opens and each server applies its share of the limit locally. The API
-stays up, and we accept a less exact limit until Redis returns."
+breaker opens and each server limits alone. Our load balancer spreads every
+request, so each server applies 1/30 of the limit. The API stays up, and we
+accept a less exact limit until Redis returns."
 
 ## How this lesson was made
 
 Grind, by Lycana, marked our first answer, and most of the **Missed** notes come
-from there. One does not. We measured our own claim, and it was wrong. The code and all the numbers are in the
+from there. Then we built the design and measured our own claims. Two were
+wrong: the cost of a runaway key, and the safe share of 1/30. The code and all
+the numbers are in the
 [rate limiter experiment](../../../../experiments/rate-limiter/).

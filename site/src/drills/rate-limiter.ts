@@ -12,7 +12,7 @@ const BATCH = { at: 60, seconds: 10, requests: 10_000, times: 3 };
 const LOOP_AT = { from: 120, to: 480 };
 const SILENT = { from: 240, to: 360 };
 /** Share of honest requests refused by a server that only has its part of the limit. */
-const UNEVEN = 0.03;
+const UNEVEN = 0.01;
 /** Share of calls to a healthy Redis that take longer than a 1 ms timeout. */
 const SLOWER_THAN_1_MS = 0.2;
 
@@ -98,7 +98,7 @@ export const rateLimiter: Sim<"shards" | "saved" | "remember" | "timeout" | "sil
   facts: [
     "30 servers, 50,000 requests a second, 50 ms for a request and the plan of 10,000 a minute come from the lesson.",
     "We assume 15,000 checks a second for one Redis machine, and 130 requests at once for one server. That makes 3,900 places in the API.",
-    "A server with a thirtieth of the limit refuses 3 in 100 honest requests, because keys do not spread evenly. That is our guess.",
+    "A server with a thirtieth of the limit refuses 1 in 100 honest requests. We measured that with a load balancer that gives each request to the next server.",
     "We assume that 1 check in 5 takes longer than 1 ms.",
   ],
 

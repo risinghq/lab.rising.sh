@@ -44,7 +44,14 @@ With the store gone, each server decides alone.
 | --- | --- | --- |
 | Fail closed: refuse all | the API down | a limiter outage becomes an API outage |
 | Fail open: allow all | the API up | no limit applies until the store returns |
-| Fail open to a local limit | the API up | each server allows limit / N; a key that lands mostly on one server is refused early |
+| Fail open, with limit / N on each server | the API up | a key that lands mostly on one server is refused early |
+| Fail open, with the full limit on each server | the API up | a key that lands on all N servers gets N times its limit |
+
+Ask how the load balancer works before you choose between the last two. The
+share of limit / N needs one that spreads each request. If it spreads
+connections, a client with one open connection stays on one server. In our
+[rate limiter build](../lessons/rate-limiter.md) with 30 servers, such a client
+sent half of its limit and 88% of its requests were refused.
 
 For a rate limiter, fail open to a local limit: the limiter exists to protect
 the API, so it must not take it down. A sensitive endpoint, such as login
