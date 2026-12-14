@@ -8,6 +8,8 @@ const CAPACITY = MIDNIGHT / 80;
 const ORDINARY = CAPACITY / 2.5;
 const MIDNIGHT_AT = 15;
 const ORDINARY_SECONDS = 200;
+/** Time to write the plan into rows all over the table before its first job is due. */
+const PREPARE_SECONDS = Number(Bun.env.PREPARE_SECONDS ?? 900);
 
 /** Ordinary jobs all the time, and 200 seconds' worth of them once more at midnight. */
 async function night(lab: Lab, flexibleShare: number) {
@@ -15,7 +17,7 @@ async function night(lab: Lab, flexibleShare: number) {
   await lab.clear();
   const ordinary = ORDINARY * ORDINARY_SECONDS;
   const step = Math.floor(JOBS / (ordinary + MIDNIGHT));
-  const from = new Date(Date.now() + 240_000);
+  const from = new Date(Date.now() + PREPARE_SECONDS * 1000);
   await sql`
     UPDATE jobs SET
       exact = n <= ${ordinary}::int OR n > ${ordinary}::int + ${Math.round(MIDNIGHT * flexibleShare)}::int,
@@ -38,7 +40,7 @@ async function night(lab: Lab, flexibleShare: number) {
     await until(async () => {
       const [{ ended }] = await sql`SELECT count(*)::int AS ended FROM runs WHERE ended_at IS NOT NULL`;
       return ended === ordinary + MIDNIGHT;
-    }, 600);
+    }, PREPARE_SECONDS + 600);
   } finally {
     await schedulers.stop();
     await workers.stop();

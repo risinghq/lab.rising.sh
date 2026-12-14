@@ -3,8 +3,8 @@ import { PostgresServer } from "@lab/bench-kit/postgres-server";
 import { SQL } from "bun";
 import { mkdirSync } from "node:fs";
 
-/** 50 million jobs, unless a trial asks for fewer. */
-export const JOBS = Number(Bun.env.JOBS ?? 50_000_000);
+/** 10 million jobs are 5 GB, which still fits in the memory of the bench machine. */
+export const JOBS = Number(Bun.env.JOBS ?? 10_000_000);
 /** How many jobs come due at midnight. */
 export const MIDNIGHT = Math.min(400_000, JOBS / 5);
 

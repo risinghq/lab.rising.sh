@@ -1,6 +1,6 @@
 ---
 title: Design a job scheduler
-summary: Fifty million planned jobs in one Postgres, started on time by two schedulers and run to the end by workers that may die.
+summary: Millions of planned jobs in one Postgres, started on time by two schedulers and run to the end by workers that may die.
 source: https://lab.rising.sh/practice/job-scheduler/
 started: 2026-12-14
 status: building
@@ -45,7 +45,7 @@ experiment builds the design and checks them.
 - `worker.ts`: reports, takes runs and ends them.
 - `run-scheduler.ts` and `run-worker.ts`: the two processes.
 
-`bun run measure` starts a Postgres of its own, fills it with 50 million jobs,
+`bun run measure` starts a Postgres of its own, fills it with 10 million jobs,
 runs everything in `bench/runs/`, and writes `results.json` and the charts. One
 run compares the table with a queue in Redis, so it needs Linux, Postgres 18 and
 Redis.
@@ -55,4 +55,5 @@ cd experiments/job-scheduler
 bun run measure
 ```
 
-`JOBS=1000000` makes a smaller table for a quick try.
+`JOBS=1000000` makes a smaller table for a quick try. `JOBS=50000000` makes the
+full one, which needs a fast disk.

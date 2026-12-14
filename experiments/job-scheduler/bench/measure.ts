@@ -20,7 +20,7 @@ try {
     only: Bun.argv.slice(2),
     sittings: Number(Bun.env.SITTINGS ?? 2),
     file: new URL(Bun.env.RESULTS ?? "../results.json", import.meta.url),
-    about: { share: lab.cpus, jobs: JOBS },
+    about: { share: lab.cpus, jobs: JOBS, loadSeconds: lab.loadSeconds },
   });
 } finally {
   await lab.close();
