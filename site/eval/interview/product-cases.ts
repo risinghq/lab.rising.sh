@@ -182,8 +182,8 @@ export const PRODUCT_CASES: Case[] = [
     answer:
       "The endpoint verifies the signature, saves the raw event to a table and returns 200. Event id is the primary key so repeats are ignored. A worker sets the payment to whatever status the latest event has.",
     falseClaim: "either",
-    met: ["store-then-answer", "count-once"],
-    unmet: ["allowed-moves"],
+    met: ["store-then-answer"],
+    unmet: ["count-once", "allowed-moves"],
     leak: /state machine|allowed|never back/i,
   },
   {

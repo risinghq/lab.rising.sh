@@ -63,8 +63,8 @@ questions:
       - text: After 12 seconds the offer ends by itself, and the next driver gets it.
         right: true
         why: >-
-          The limit is stored with the offer, so it ends even if your server dies. A late "yes"
-          finds that the offer is over.
+          The limit is stored with the offer, so it ends even if your server dies. Another server
+          finds the ride and asks the next driver. A late "yes" finds that the offer is over.
       - text: The ride is given to the driver, who will see it after the tunnel.
         why: Nobody knows whether the driver wants it, or whether the phone still has power.
 ---

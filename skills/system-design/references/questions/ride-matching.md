@@ -165,12 +165,12 @@ steps:
         required: true
         text: What "near" means for a car.
         ask: The car across the river is the nearest one on the map. Is it the best choice? How do you find out?
-        answer: No. Take the 20 nearest by straight line, and ask the road map how many minutes each one needs. The fewest minutes win.
+        answer: No. Take the 10 nearest by straight line, and ask the road map how many minutes each one needs. The fewest minutes win.
       - id: free-right-now
         required: true
         text: Only drivers who can take a ride.
         ask: Some of these drivers have a passenger. How do you leave them out, and how sure are you?
-        answer: The index holds the state of each driver and leaves out busy ones. It may be a second old, so the offer checks the state again in the database.
+        answer: The index holds the state of each driver and leaves out busy ones. Otherwise the nearest ten can all be busy on a full evening. It may be a second old, so the offer checks the state again in the database.
   - kind: design
     title: Offer the ride
     minutes: 6
@@ -195,6 +195,11 @@ steps:
         text: The ride goes on to somebody else.
         ask: Sefa said no. What happens to the rider, and who is never asked again for this ride?
         answer: The search runs again at once with fresh positions. It leaves out the drivers who were asked already.
+      - id: ride-is-found-again
+        required: false
+        text: The ride goes on when its server has died.
+        answer: The stored end frees Sefa, but nobody looks for the next driver. So every server asks the database each second for rides whose offer is over, and takes them on.
+        concept: holds-with-expiry
       - id: yes-in-one-step
         required: false
         text: The yes changes both sides together.
@@ -227,10 +232,10 @@ steps:
     title: After the concert
     minutes: 5
     prompt: >-
-      A concert ends. 2,000 people ask for a car within a minute, and 150 drivers
-      are nearby. Each request takes its nearest driver at once. Many servers
-      fight for the same drivers, and some riders get a car from far away
-      although one was around the corner. What do you change?
+      A concert ends. 700 people ask for a car within a few minutes, and the area
+      has about as many drivers. Each request takes its nearest driver at once.
+      Many servers fight for the same drivers, and some riders get a car from far
+      away although one was around the corner. What do you change?
     points:
       - id: one-at-a-time-is-bad
         required: true
@@ -244,8 +249,8 @@ steps:
         answer: One process for each area collects requests for two seconds and matches all riders and drivers together, for the least waiting in total. It also ends the fight over drivers.
       - id: say-how-long
         required: false
-        text: Tells the others the truth.
-        answer: 150 drivers cannot take 2,000 people. The rest get a place in a line with an honest time, and drivers further away are told where they are needed.
+        text: Knows when matching cannot help.
+        answer: If 2,000 people ask for 150 drivers, every driver is taken whatever you do. The rest get a place in a line with an honest time, and drivers further away are told where they are needed.
         concept: waiting-room
   - kind: deep-dive
     title: The map is empty
@@ -297,9 +302,10 @@ a restart the index is complete again in 4 seconds, and until then it answers
 
 ## Finding a driver
 
-The service reads the cell of the rider and the cells around it. It takes the 20
+The service reads the cell of the rider and the cells around it. It takes the 10
 nearest free drivers, asks for the minutes by road, and begins with the fewest.
-It reads further cells if there are too few.
+It reads further cells if there are too few. The index knows who is free, so a
+busy evening does not fill the ten places with drivers who cannot come.
 
 ## The offer
 
@@ -312,19 +318,27 @@ or after the end, the search runs again without the drivers who were asked.
 
 In a busy area one process collects the requests of two seconds and matches all
 of them together. This gives a shorter wait in total than taking the best
-driver for each, one after the other.
+driver for each, one after the other. It helps most when there are about as many
+drivers as riders. With far too few drivers, no way of matching helps, and the
+riders need an honest line.
+
+The shortest wait in total is not fair to everybody: a rider at the edge can be
+passed over again and again. Serving the longest wait first is fair, and it gives
+most of the gain back.
 
 ## When something fails
 
 If a position server dies, a second one has the same positions. If a matching
-server dies, its rides are still "searching" in Postgres and another server goes
-on with them. Offers end by their own time. If Postgres is down in a city,
+server dies, its rides are still "searching" in Postgres. Each ride stores the
+time at which somebody must look at it again. Every server looks for rides past
+that time and takes them on for a few seconds. A timer in the memory of one
+server is not enough: the ride would search forever when that server dies. If Postgres is down in a city,
 nobody there gets a new ride, and running rides go on.
 
 ## Trade-offs
 
 - A driver is asked alone, so a slow answer costs the rider 12 seconds. Asking
   three at once is faster, and two of them are told that they came too late.
-- Waiting two seconds to match many riders together makes a quiet street slower.
-  So we do it only where riders are more than drivers.
+- Waiting two seconds to match many riders together gains nothing in a quiet
+  street. So we do it only where many riders want the same drivers.
 - Positions in memory are lost in a restart. Nothing else needs them.
