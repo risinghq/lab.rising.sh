@@ -47,6 +47,13 @@
         "@types/bun": "^1.4.5",
       },
     },
+    "experiments/notifications": {
+      "name": "@lab/notifications",
+      "devDependencies": {
+        "@lab/bench-kit": "workspace:*",
+        "@types/bun": "^1.4.5",
+      },
+    },
     "experiments/payments": {
       "name": "@lab/payments",
       "devDependencies": {
@@ -398,6 +405,8 @@
     "@lab/job-scheduler": ["@lab/job-scheduler@workspace:experiments/job-scheduler"],
 
     "@lab/nearby-places": ["@lab/nearby-places@workspace:experiments/nearby-places"],
+
+    "@lab/notifications": ["@lab/notifications@workspace:experiments/notifications"],
 
     "@lab/payments": ["@lab/payments@workspace:experiments/payments"],
 
