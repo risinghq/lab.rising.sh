@@ -1,9 +1,4 @@
 ---
-topic:
-  title: Chat messages
-  summary: Deliver a message within a second, in the right order, and to a phone that was offline for a day.
-  group: people
-  order: 2
 concepts: [live-delivery, sharding]
 questions:
   - id: line

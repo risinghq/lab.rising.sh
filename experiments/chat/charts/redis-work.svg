@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 356" font-family="system-ui, sans-serif" font-size="14" role="img" aria-labelledby="title desc">
+<title id="title">A list of who is where costs Redis more for every member</title>
+<desc id="desc">With a channel for each conversation, a message costs Redis about the same in a pair and in a group of 500. With a list of who is connected where, the group of 500 costs many times more.</desc>
+<rect width="720" height="356" rx="8" fill="#fff"/>
+<text x="16.0" y="30.0" fill="#1f2937" font-size="18" font-weight="600">A list of who is where costs Redis more for every member</text>
+<text x="16.0" y="52.0" fill="#6b7280" font-size="13">Work in Redis to pass on one message</text>
+<text x="200.0" y="121.0" fill="#1f2937" text-anchor="end">Channel, 2 people</text>
+<rect x="210" y="104" width="12.0" height="24" fill="#2563eb"/>
+<text x="704.0" y="121.0" fill="#1f2937" font-weight="600" text-anchor="end">24 µs</text>
+<text x="200.0" y="161.0" fill="#1f2937" text-anchor="end">Channel, 20 people</text>
+<rect x="210" y="144" width="17.1" height="24" fill="#2563eb"/>
+<text x="704.0" y="161.0" fill="#1f2937" font-weight="600" text-anchor="end">34 µs</text>
+<text x="200.0" y="201.0" fill="#1f2937" text-anchor="end">Channel, 500 people</text>
+<rect x="210" y="184" width="26.5" height="24" fill="#2563eb"/>
+<text x="704.0" y="201.0" fill="#1f2937" font-weight="600" text-anchor="end">52 µs</text>
+<text x="200.0" y="241.0" fill="#1f2937" text-anchor="end">List, 2 people</text>
+<rect x="210" y="224" width="18.0" height="24" fill="#2563eb"/>
+<text x="704.0" y="241.0" fill="#1f2937" font-weight="600" text-anchor="end">35 µs</text>
+<text x="200.0" y="281.0" fill="#1f2937" text-anchor="end">List, 20 people</text>
+<rect x="210" y="264" width="43.5" height="24" fill="#2563eb"/>
+<text x="704.0" y="281.0" fill="#1f2937" font-weight="600" text-anchor="end">85 µs</text>
+<text x="200.0" y="321.0" fill="#1f2937" text-anchor="end">List, 500 people</text>
+<rect x="210" y="304" width="400.0" height="24" fill="#2563eb"/>
+<text x="704.0" y="321.0" fill="#1f2937" font-weight="600" text-anchor="end">784 µs</text>
+</svg>

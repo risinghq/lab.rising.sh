@@ -37,6 +37,7 @@ concepts:
   - live-delivery
   - sharding
   - queues-and-retries
+lesson: chat
 steps:
   - kind: functional
     minutes: 3
@@ -232,7 +233,7 @@ steps:
         required: true
         text: The apps do not all come in the same second.
         ask: What decides when each app tries again? What happens with the ones that fail?
-        answer: Each app waits for a random time, up to 30 seconds for example, and doubles the wait after each failure.
+        answer: Each app waits for a random time and doubles the wait after each failure. The first wait is short, a second or two, because each person sits in silence for that long.
         concept: dependency-failure
       - id: leave-slowly
         required: true

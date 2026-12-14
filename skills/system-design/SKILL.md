@@ -14,7 +14,7 @@ something checkable: a number, a named component, a request path, or a failure
 and its fix. Work the sections in order; a later section may only use what an
 earlier one established.
 
-Nine worked examples run every section on one problem, with notes on what the
+Ten worked examples run every section on one problem, with notes on what the
 first draft got right and wrong. Read the one closest to your problem:
 
 - [Rate limiter](references/lessons/rate-limiter.md): one shared counter, checked
@@ -35,6 +35,8 @@ first draft got right and wrong. Read the one closest to your problem:
   seconds, and no driver promised twice. Built and measured.
 - [Notifications](references/lessons/notifications.md): messages that leave through
   companies that are slow, limited and sometimes away. Built and measured.
+- [Chat](references/lessons/chat.md): a message on every phone in half a second,
+  and none lost when a connection breaks. Built and measured.
 
 The concepts behind the deep dives, each with diagrams and worked numbers:
 
