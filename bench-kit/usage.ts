@@ -40,9 +40,10 @@ export function family(root: number): number[] {
   return collect(root);
 }
 
+/** Linux adds the time of an ended child to its parent, so a closed database connection still counts. */
 function ticks(pid: number): number {
   const fields = stat(pid);
-  return fields ? Number(fields[11]) + Number(fields[12]) : 0;
+  return fields ? sum(fields.slice(11, 15).map(Number)) : 0;
 }
 
 /** The fields of /proc/PID/stat after the name, or null when the process has ended. */

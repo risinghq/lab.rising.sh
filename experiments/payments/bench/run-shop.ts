@@ -10,6 +10,8 @@ export interface ShopSettings {
   company: string;
   port: number;
   customers: number;
+  /** A customer's mean wait before the next order. Without it they order faster when every call fails at once. */
+  pauseMs: number;
   askAfter: number;
   patience: Patience;
 }
@@ -28,6 +30,7 @@ await Promise.all(Array.from({ length: settings.customers }, customer));
 
 async function customer() {
   for (;;) {
+    await Bun.sleep(Math.random() * 2 * settings.pauseMs);
     const order = Math.floor(Math.random() * 2 ** 40);
     const price = { amount: 100 + Math.floor(Math.random() * 10_000), currency: "USD" };
     const press = () => pay(payments, company, order, crypto.randomUUID(), price, patience);

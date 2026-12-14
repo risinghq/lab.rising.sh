@@ -8,6 +8,7 @@ import type { ShopSettings } from "../run-shop";
 const SHOPS = 4;
 const SECONDS = 40;
 const AWAY = { from: 12, to: 28 };
+const SETTLED_WITHIN_SECONDS = 600;
 const PORT = 18_480;
 /** A minute, made shorter. */
 const PATIENCE: Patience = { askAgainAfter: 3, keyLives: 3600, atOnce: 20 };
@@ -21,7 +22,8 @@ export async function everythingFails(lab: Lab) {
     database: lab.url,
     company: company.url,
     port: PORT,
-    customers: 40,
+    customers: 100,
+    pauseMs: 1000,
     askAfter: 3,
     patience: PATIENCE,
   };
@@ -51,8 +53,12 @@ export async function everythingFails(lab: Lab) {
   // One shop without customers settles the rest.
   const last = await start(0);
   const closedFrom = performance.now();
-  while (await open(lab)) await Bun.sleep(200);
-  const settledAfterSeconds = Number(((performance.now() - closedFrom) / 1000).toFixed(1));
+  const sinceClosed = () => (performance.now() - closedFrom) / 1000;
+  for (let left = await open(lab); left > 0; left = await open(lab)) {
+    if (sinceClosed() > SETTLED_WITHIN_SECONDS) throw new Error(`${left} payments, refunds and events are still open`);
+    await Bun.sleep(200);
+  }
+  const settledAfterSeconds = Number(sinceClosed().toFixed(1));
   await last.stop();
   await company.stop();
   return {
