@@ -14,7 +14,7 @@ something checkable: a number, a named component, a request path, or a failure
 and its fix. Work the sections in order; a later section may only use what an
 earlier one established.
 
-Seven worked examples run every section on one problem, with notes on what the
+Eight worked examples run every section on one problem, with notes on what the
 first draft got right and wrong. Read the one closest to your problem:
 
 - [Rate limiter](references/lessons/rate-limiter.md): one shared counter, checked
@@ -31,6 +31,8 @@ first draft got right and wrong. Read the one closest to your problem:
   server, and one post that everybody likes. Built and measured.
 - [Social feed](references/lessons/social-feed.md): far more reads than writes,
   and one author with 20 million followers. Built and measured.
+- [Ride matching](references/lessons/ride-matching.md): a driver for each rider in
+  seconds, and no driver promised twice. Built and measured.
 
 The concepts behind the deep dives, each with diagrams and worked numbers:
 

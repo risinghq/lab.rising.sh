@@ -10,8 +10,8 @@ export interface BarChart {
   subtitle: string;
   description: string;
   bars: Bar[];
-  /** Bars that reach the target are blue, and the others are grey. */
-  target: { value: number; label: string };
+  /** Bars that reach the target are blue, and the others are grey. Without one, all are blue. */
+  target?: { value: number; label: string };
 }
 
 const WIDTH = 720;
@@ -28,13 +28,13 @@ export function barChart(chart: BarChart): string {
   const { title, subtitle, description, bars, target } = chart;
   const bottom = MARGIN.top + bars.length * ROW;
   const height = bottom + MARGIN.bottom;
-  const longest = Math.max(target.value, ...bars.map(({ value }) => value));
+  const longest = Math.max(target?.value ?? 0, ...bars.map(({ value }) => value));
   const x = (value: number) =>
     MARGIN.left + (value / longest) * (WIDTH - MARGIN.left - MARGIN.right);
 
   const rows = bars.map(({ label, value, said }, i) => {
     const y = MARGIN.top + i * ROW + (ROW - BAR) / 2;
-    const color = value >= target.value ? REACHED : SHORT;
+    const color = !target || value >= target.value ? REACHED : SHORT;
     return [
       text(MARGIN.left - 10, y + 17, label, `text-anchor="end"`, INK),
       `<rect x="${MARGIN.left}" y="${y}" width="${Math.max(2, x(value) - MARGIN.left).toFixed(1)}" height="${BAR}" fill="${color}"/>`,
@@ -47,7 +47,7 @@ export function barChart(chart: BarChart): string {
       ),
     ].join("\n");
   });
-  const line = [
+  const line = target && [
     `<line x1="${x(target.value).toFixed(1)}" x2="${x(target.value).toFixed(1)}" y1="${MARGIN.top - 4}" y2="${bottom}" stroke="${INK}" stroke-dasharray="3 3"/>`,
     text(
       x(target.value),
@@ -63,7 +63,7 @@ export function barChart(chart: BarChart): string {
 <rect width="${WIDTH}" height="${height}" rx="8" fill="#fff"/>
 ${text(16, 30, title, `font-size="18" font-weight="600"`, INK)}
 ${text(16, 52, subtitle, `font-size="13"`)}
-${[...line, ...rows].join("\n")}
+${[...(line ?? []), ...rows].join("\n")}
 </svg>
 `;
 }

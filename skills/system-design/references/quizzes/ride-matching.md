@@ -1,9 +1,4 @@
 ---
-topic:
-  title: Ride matching
-  summary: Find a driver nearby within seconds, offer the ride to one at a time, and never send two cars.
-  group: money
-  order: 5
 concepts: [geospatial-indexes, atomic-check-and-set, holds-with-expiry]
 questions:
   - id: positions

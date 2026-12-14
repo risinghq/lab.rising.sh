@@ -38,6 +38,7 @@ concepts:
   - geospatial-indexes
   - atomic-check-and-set
   - holds-with-expiry
+lesson: ride-matching
 steps:
   - kind: functional
     minutes: 3
@@ -323,8 +324,8 @@ drivers as riders. With far too few drivers, no way of matching helps, and the
 riders need an honest line.
 
 The shortest wait in total is not fair to everybody: a rider at the edge can be
-passed over again and again. Serving the longest wait first is fair, and it gives
-most of the gain back.
+passed over again and again. Serving the longest wait first is fair, but then most
+of the gain is lost.
 
 ## When something fails
 
