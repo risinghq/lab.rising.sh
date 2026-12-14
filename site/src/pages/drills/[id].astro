@@ -60,7 +60,7 @@ const question = (await sortedQuestions()).find((q) => q.data.lesson === id);
     <RowList>
       {drill.group === "lesson" && (
         <Row
-          href={`/lessons/${id}/`}
+          href={`/learn/${id}/`}
           title="Read the worked lesson"
           summary="The whole design, with the reason for each decision."
           compact
@@ -68,7 +68,7 @@ const question = (await sortedQuestions()).find((q) => q.data.lesson === id);
       )}
       {drill.concepts.map((concept) => (
         <Row
-          href={`/concepts/${concept.id}/`}
+          href={`/learn/${concept.id}/`}
           title={concept.data.title}
           summary={concept.data.summary}
           compact
@@ -79,7 +79,7 @@ const question = (await sortedQuestions()).find((q) => q.data.lesson === id);
       ))}
       {question && (
         <Row
-          href={`/questions/${question.id}/`}
+          href={`/practice/${question.id}/`}
           title="Practise the interview question"
           summary="Design it yourself against the clock, with an interviewer who asks back."
           compact

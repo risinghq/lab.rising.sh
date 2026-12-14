@@ -49,7 +49,7 @@ const families = Object.entries(FAMILIES).map(([id, name]) => ({
       <RowList>
         {lessons.map((lesson) => (
           <Row
-            href={`/lessons/${lesson.id}/`}
+            href={`/learn/${lesson.id}/`}
             title={lesson.data.title}
             summary={lesson.data.summary}
           />
@@ -62,7 +62,7 @@ const families = Object.entries(FAMILIES).map(([id, name]) => ({
         <RowList>
           {family.concepts.map((entry) => (
             <Row
-              href={`/concepts/${entry.id}/`}
+              href={`/learn/${entry.id}/`}
               title={entry.data.title}
               summary={entry.data.summary}
               compact
@@ -74,7 +74,7 @@ const families = Object.entries(FAMILIES).map(([id, name]) => ({
 
     <Card slot="aside" title="Ready to try one?">
       <Note>The questions use the same method, step by step, against the clock.</Note>
-      <Button href="/questions/" full>
+      <Button href="/practice/" full>
         Practise a question
       </Button>
     </Card>

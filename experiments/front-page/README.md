@@ -30,8 +30,8 @@ fewer than 1% of requests fail.
 
 ## Design
 
-The [lesson](/lessons/front-page/) walks the design with diagrams. We built it in
-steps, and each step changes one thing:
+The [lesson](../../skills/system-design/references/lessons/front-page.md) walks the
+design with diagrams. We built it in steps, and each step changes one thing:
 
 1. **Count likes on every page.** A like is one row, and pages count the rows.
 2. **Keep a total on the post.** The like and the total change in one

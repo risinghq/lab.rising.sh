@@ -33,7 +33,7 @@ const level = LEVELS.find((l) => l.id === q.level)!;
 <Base title={q.title} description={q.summary} measure="index">
   <WithAside>
     <Fragment slot="header">
-      <BackLink href="/questions/">Practise</BackLink>
+      <BackLink href="/practice/">Practise</BackLink>
       <Eyebrow>{level.label}</Eyebrow>
       <h1>{q.title}</h1>
       <Deck>{q.summary}</Deck>
@@ -63,7 +63,7 @@ const level = LEVELS.find((l) => l.id === q.level)!;
     <Group title="Read first">
       <RowList>
         {q.concepts.map(concept).map((c) => (
-          <Row href={`/concepts/${c.id}/`} title={c.data.title} summary={c.data.summary} compact />
+          <Row href={`/learn/${c.id}/`} title={c.data.title} summary={c.data.summary} compact />
         ))}
       </RowList>
     </Group>
@@ -83,7 +83,7 @@ const level = LEVELS.find((l) => l.id === q.level)!;
       <Group title="Read after a run">
         <RowList>
           <Row
-            href={`/lessons/${q.lesson}/`}
+            href={`/learn/${q.lesson}/`}
             title="The worked lesson"
             summary="This question answered end to end, with the reason for each decision."
             compact

@@ -19,7 +19,7 @@ import { readingMinutes } from "../../reading-time.ts";
 
 export async function getStaticPaths() {
   const lessons = await getCollection("lessons");
-  return lessons.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+  return lessons.map((entry) => ({ params: { lesson: entry.id }, props: { entry } }));
 }
 
 const { entry } = Astro.props;
@@ -43,7 +43,7 @@ const quiz = await getEntry("quizzes", entry.id);
       </Note>
       {question && (
         <Actions>
-          <Button href={`/questions/${question.id}/`} variant="secondary">
+          <Button href={`/practice/${question.id}/`} variant="secondary">
             Practise this question
           </Button>
         </Actions>
@@ -61,7 +61,7 @@ const quiz = await getEntry("quizzes", entry.id);
       <Stack>
         <Note>The same question, against the clock, with an interviewer who asks back.</Note>
         <Actions>
-          <Button href={`/questions/${question.id}/`}>Practise this question</Button>
+          <Button href={`/practice/${question.id}/`}>Practise this question</Button>
           {quiz && (
             <Button href={`/drills/${quiz.id}/`} variant="secondary">
               Take the short drill
@@ -76,7 +76,7 @@ const quiz = await getEntry("quizzes", entry.id);
     <RowList>
       {others.map((lesson) => (
         <Row
-          href={`/lessons/${lesson.id}/`}
+          href={`/learn/${lesson.id}/`}
           title={lesson.data.title}
           summary={lesson.data.summary}
           compact

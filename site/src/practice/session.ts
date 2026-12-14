@@ -96,7 +96,7 @@ class Session {
   /** The reader deleted this run elsewhere, so saving it again would bring it back. */
   #leave(): void {
     this.#deleted = true;
-    location.replace(`/questions/${this.question.id}/`);
+    location.replace(`/practice/${this.question.id}/`);
   }
 
   #draw(): void {

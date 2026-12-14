@@ -1,8 +1,18 @@
-# The learn page lists both, so a trimmed address still lands on a list.
-/concepts/ /learn/ 302
-/lessons/ /learn/ 302
+# Links on other sites still use these addresses. The first line that matches wins.
+/questions /practice/ 301
+/questions/:id/practice /practice/:id/run/ 301
+/questions/:id/practice/ /practice/:id/run/ 301
+/questions/:id /practice/:id/ 301
+/questions/* /practice/:splat 301
+/history /practice/history/ 301
+/history/ /practice/history/ 301
+/lessons /learn/ 301
+/lessons/:id /learn/:id/ 301
+/lessons/* /learn/:splat 301
+/concepts /learn/ 301
+/concepts/:id /learn/:id/ 301
+/concepts/* /learn/:splat 301
 
-# The experiments had these addresses at the root until December 2026.
 /rate-limiter /experiments/rate-limiter/ 301
 /rate-limiter/* /experiments/rate-limiter/:splat 301
 /ticket-booking /experiments/ticket-booking/ 301

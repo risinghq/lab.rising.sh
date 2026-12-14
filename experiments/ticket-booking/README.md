@@ -29,8 +29,8 @@ key, the processor's callbacks are deduplicated by payment id, and a late
 success on a seat already resold is refunded. A waiting room admits the crowd
 at a fixed rate, with a cap on the fans who are booking at once.
 
-The [lesson](/lessons/ticket-booking/) goes through the design step by step, with
-diagrams.
+The [lesson](../../skills/system-design/references/lessons/ticket-booking.md) goes
+through the design step by step, with diagrams.
 
 ## Build
 

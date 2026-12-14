@@ -39,7 +39,7 @@ export function results(question: PracticeQuestion, attempt: Attempt): Results {
         point: point.text,
         concept: point.concept
           ? {
-              href: `/concepts/${point.concept}/`,
+              href: `/learn/${point.concept}/`,
               title: question.conceptTitles[point.concept]!,
             }
           : undefined,

@@ -69,7 +69,7 @@ const rubric: Scorable[] = steps.map((step) => ({
       const name = `Attempt ${number}`;
       if (isCurrent(attempt, this.rubric)) {
         row.querySelector<HTMLAnchorElement>("[data-open]")!.href =
-          `/questions/${attempt.question}/practice/?attempt=${attempt.id}`;
+          `/practice/${attempt.question}/run/?attempt=${attempt.id}`;
       }
       row.querySelector("[data-name]")!.textContent = name;
       row.querySelector("[data-date]")!.textContent = formatDate(attempt.startedAt);

@@ -24,7 +24,7 @@ const { point, conceptTitle } = Astro.props;
     <p>{point.answer}</p>
     {point.concept && (
       <p>
-        <a href={`/concepts/${point.concept}/`}>{conceptTitle}</a>
+        <a href={`/learn/${point.concept}/`}>{conceptTitle}</a>
       </p>
     )}
   </details>

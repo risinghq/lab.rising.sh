@@ -10,8 +10,9 @@ lesson: Measure one machine before you count machines. Reading the nearest cells
 ## Brief
 
 A city guide app finds places near a person: cafés within 1 km, nearest first. The
-[lesson](/lessons/nearby-places/) designs it for 200 million places and 20,000
-searches a second, with every answer in under 200 ms at p99.
+[lesson](../../skills/system-design/references/lessons/nearby-places.md) designs it
+for 200 million places and 20,000 searches a second, with every answer in under
+200 ms at p99.
 
 The lesson was written before anything was built, and its capacity figures were
 estimates. This experiment builds the search, loads it with real places, and

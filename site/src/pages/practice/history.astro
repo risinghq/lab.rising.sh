@@ -1,8 +1,8 @@
 ---
-import AttemptHistory from "../components/attempts/AttemptHistory.astro";
-import IndexHeader from "../components/ui/IndexHeader.astro";
-import Base from "../layouts/Base.astro";
-import { sortedQuestions } from "../questions.ts";
+import AttemptHistory from "../../components/attempts/AttemptHistory.astro";
+import IndexHeader from "../../components/ui/IndexHeader.astro";
+import Base from "../../layouts/Base.astro";
+import { sortedQuestions } from "../../questions.ts";
 
 const questions = (await sortedQuestions()).map((q) => ({
   id: q.id,

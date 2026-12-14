@@ -22,9 +22,8 @@ build.
 
 | File | Page |
 | --- | --- |
-| `references/concepts/ID.md` | `/concepts/ID/` |
-| `references/lessons/ID.md` | `/lessons/ID/` |
-| `references/questions/ID.md` | `/questions/ID/` and `/questions/ID/practice/` |
+| `references/lessons/ID.md` and `references/concepts/ID.md` | `/learn/ID/` |
+| `references/questions/ID.md` | `/practice/ID/`, and `/practice/ID/run/` for the timed run |
 | `references/quizzes/ID.md` | `/drills/ID/`, the quiz before the drill |
 | `experiments/ID/README.md` | `/experiments/ID/` |
 
@@ -42,7 +41,7 @@ the page: they draw the diagrams at build time, split a lesson into steps and
 point links between files at the pages the files become. The markdown stays
 readable on GitHub because of that.
 
-The demo on `/concepts/crdts/` runs the experiment's own code,
+The demo on `/learn/crdts/` runs the experiment's own code,
 [`src/crdt/`](../experiments/collaborative-editor/src/crdt), so that folder uses
 nothing a browser lacks. No other page imports from an experiment.
 

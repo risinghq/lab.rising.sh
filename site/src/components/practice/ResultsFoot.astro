@@ -6,16 +6,16 @@ interface Props {
   question: string;
 }
 const { question } = Astro.props;
-const practice = `/questions/${question}/practice/`;
+const run = `/practice/${question}/run/`;
 ---
 
 <results-foot hidden>
-  <Button href={`/questions/${question}/#example`}>See the example design</Button>
-  <Button href={`${practice}?new`} variant="plain">
+  <Button href={`/practice/${question}/#example`}>See the example design</Button>
+  <Button href={`${run}?new`} variant="plain">
     Try again
   </Button>
   <p>
-    <a href={practice} data-from>
+    <a href={run} data-from>
       Try again with this diagram
     </a>
     <CopyPrompt>Copy for an AI review</CopyPrompt>

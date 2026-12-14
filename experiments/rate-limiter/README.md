@@ -32,8 +32,8 @@ can change it for one customer.
 - If Redis fails, a 5 ms timeout and a breaker fail open to a local bucket of
   limit / 30.
 
-The [lesson](/lessons/rate-limiter/) goes through the design step by step, with
-diagrams.
+The [lesson](../../skills/system-design/references/lessons/rate-limiter.md) goes
+through the design step by step, with diagrams.
 
 ## Build
 

@@ -34,7 +34,7 @@ const levels = LEVELS.map((level) => ({
         <Note>{level.blurb}</Note>
         <RowList>
           {level.questions.map((q) => (
-            <Row href={`/questions/${q.id}/`} title={q.data.title} summary={q.data.summary}>
+            <Row href={`/practice/${q.id}/`} title={q.data.title} summary={q.data.summary}>
               <Meta>
                 {q.data.steps.length} steps · about {totalMinutes(q.data.steps)} min
                 <Progress question={q.id} />

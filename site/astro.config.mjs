@@ -11,6 +11,8 @@ import { title } from "./src/markdown/title.ts";
 export default defineConfig({
   site: "https://lab.rising.sh",
   fonts,
+  // Lessons, concepts and the method share /learn/, so two with one id must fail the build.
+  prerenderConflictBehavior: "error",
   markdown: {
     processor: satteri({
       mdastPlugins: [diagrams],

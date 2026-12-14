@@ -2,9 +2,9 @@ import { defineHastPlugin, type PluginFactoryContext } from "satteri";
 
 const REPO = "https://github.com/risinghq/lab.rising.sh/blob/master";
 const PAGES: [RegExp, string][] = [
-  [/^skills\/system-design\/references\/concepts\/([\w-]+)\.md$/, "/concepts/$1/"],
-  [/^skills\/system-design\/references\/questions\/([\w-]+)\.md$/, "/questions/$1/"],
-  [/^skills\/system-design\/references\/lessons\/([\w-]+)\.md$/, "/lessons/$1/"],
+  [/^skills\/system-design\/references\/concepts\/([\w-]+)\.md$/, "/learn/$1/"],
+  [/^skills\/system-design\/references\/questions\/([\w-]+)\.md$/, "/practice/$1/"],
+  [/^skills\/system-design\/references\/lessons\/([\w-]+)\.md$/, "/learn/$1/"],
   [/^skills\/system-design\/SKILL\.md$/, "/learn/method/"],
   [/^experiments\/([\w-]+)\/README\.mdx?$/, "/experiments/$1/"],
   [/^experiments\/([\w-]+)\/agent-design\.md$/, "/experiments/$1/design/"],

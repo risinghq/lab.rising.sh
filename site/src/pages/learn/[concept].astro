@@ -10,7 +10,7 @@ import { sortedQuestions } from "../../questions.ts";
 
 export async function getStaticPaths() {
   const concepts = await getCollection("concepts");
-  return concepts.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+  return concepts.map((entry) => ({ params: { concept: entry.id }, props: { entry } }));
 }
 
 const { entry } = Astro.props;
@@ -36,7 +36,7 @@ const drills = (await sortedDrills()).filter((d) => d.concepts.some((c) => c.id 
         <RowList>
           {questions.map((q) => (
             <Row
-              href={`/questions/${q.id}/`}
+              href={`/practice/${q.id}/`}
               title={q.data.title}
               summary={q.data.summary}
               compact

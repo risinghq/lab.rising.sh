@@ -2,8 +2,8 @@
 
 A practice question is one markdown file in
 [`skills/system-design/references/questions/`](../skills/system-design/references/questions).
-The site builds a question page at `/questions/<file name>/` and a timed run at
-`/questions/<file name>/practice/`. The frontmatter holds the brief and the
+The site builds a question page at `/practice/<file name>/` and a timed run at
+`/practice/<file name>/run/`. The frontmatter holds the brief and the
 steps; the body is the example design.
 
 The question page keeps the requirements and the example design folded until the

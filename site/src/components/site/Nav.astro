@@ -2,11 +2,12 @@
 import EntryLink from "./EntryLink.astro";
 
 const path = Astro.url.pathname;
+const history = path.startsWith("/practice/history/");
 const links = [
-  { href: "/learn/", label: "Learn", current: /^\/(learn|concepts|lessons)\//.test(path) },
+  { href: "/learn/", label: "Learn", current: path.startsWith("/learn/") },
   { href: "/experiments/", label: "Experiments", current: path.startsWith("/experiments/") },
   { href: "/drills/", label: "Drills", current: path.startsWith("/drills/") },
-  { href: "/history/", label: "History", current: path.startsWith("/history/") },
+  { href: "/practice/history/", label: "History", current: history },
   { href: "/account/", label: "Account", current: path.startsWith("/account/") },
 ];
 ---
@@ -22,7 +23,7 @@ const links = [
         {link.label}
       </a>
     ))}
-    <EntryLink href="/questions/" current={path.startsWith("/questions/")}>
+    <EntryLink href="/practice/" current={path.startsWith("/practice/") && !history}>
       Practise
     </EntryLink>
   </div>

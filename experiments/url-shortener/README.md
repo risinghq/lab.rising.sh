@@ -18,8 +18,8 @@ every link created.
 
 ## Design
 
-The [lesson](/lessons/url-shortener/) goes through the design step by step, with
-diagrams. In short:
+The [lesson](../../skills/system-design/references/lessons/url-shortener.md) goes
+through the design step by step, with diagrams. In short:
 
 - Twenty servers lease blocks of 1,000 numbers from a Postgres sequence. Each
   number is shuffled and written as seven base62 characters.

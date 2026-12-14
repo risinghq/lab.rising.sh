@@ -13,8 +13,8 @@ Up to a hundred people type in one document. Some lose their connection, keep
 writing, and return later. Every copy must end the same, and an edit that was
 acknowledged must survive a crash.
 
-The [lesson](/lessons/collaborative-editor/) designs this with one server for each
-document, which puts its edits in order. The lesson was written before anything was
+The [lesson](../../skills/system-design/references/lessons/collaborative-editor.md)
+designs this with one server for each document, which puts its edits in order. The lesson was written before anything was
 built, and its capacity figures were estimates. This experiment builds the server
 and the editor's side of it, and checks each figure. It also compares the design
 with a CRDT, the other common way to merge.
@@ -204,8 +204,9 @@ does not.
 A library shows what a CRDT costs, and hides why. So we built one for plain text and
 ran it beside Yjs. Two copies that were changed apart put their letters in the order
 of FugueMax, from a [paper by Matthew Weidner and Martin
-Kleppmann](https://arxiv.org/abs/2305.00583). The [concept](/concepts/crdts/) explains
-how it works.
+Kleppmann](https://arxiv.org/abs/2305.00583). The
+[concept](../../skills/system-design/references/concepts/crdts.md) explains how it
+works.
 
 This part ran on a smaller machine, with an Intel i7-7700T of 2017, so its times do
 not compare with the ones above. Yjs uses its first format here. Where two runs

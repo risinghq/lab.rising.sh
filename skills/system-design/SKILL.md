@@ -87,12 +87,13 @@ answers away: the requirements, each step's points and the example design.
 
 To drill the decisions of one design in ten minutes, take a file from
 [references/quizzes/](references/quizzes). There is one for each lesson, and one
-for each of 21 designs without a lesson, such as payments or a chat. Ask one question at a time and show
-only its options. After a wrong choice, give that option's `why` and let the
-person choose again. A question counts when the first choice is right.
+for each of 21 designs without a lesson, such as payments or a chat. Ask one
+question at a time and show only its options. After a wrong choice, give that
+option's `why` and let the person choose again. A question counts when the first
+choice is right.
 
 To practise alone, work the steps against the clock at
-[lab.rising.sh/questions](https://lab.rising.sh/questions/).
+[lab.rising.sh/practice](https://lab.rising.sh/practice/).
 
 ## 1. Functional requirements
 
