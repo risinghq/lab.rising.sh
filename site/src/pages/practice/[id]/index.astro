@@ -79,24 +79,24 @@ const level = LEVELS.find((l) => l.id === q.level)!;
       </TryFirst>
     </Group>
 
-    {q.lesson && (
-      <Group title="Read after a run">
-        <RowList>
+    <Group title="Read after a run">
+      <RowList>
+        {q.lesson && (
           <Row
             href={`/learn/${q.lesson}/`}
             title="The worked lesson"
             summary="This question answered end to end, with the reason for each decision."
             compact
           />
-          <Row
-            href={`/drills/${q.lesson}/`}
-            title="The drill"
-            summary="A short quiz on the decisions that this question turns on."
-            compact
-          />
-        </RowList>
-      </Group>
-    )}
+        )}
+        <Row
+          href={`/drills/${entry.id}/`}
+          title="The drill"
+          summary="A short quiz on the decisions that this question turns on."
+          compact
+        />
+      </RowList>
+    </Group>
 
     <PracticeCard slot="aside" question={entry.id} steps={q.steps} />
   </WithAside>

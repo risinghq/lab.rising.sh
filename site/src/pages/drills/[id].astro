@@ -23,7 +23,7 @@ export async function getStaticPaths() {
 
 const { drill } = Astro.props;
 const { id, title, summary, sim } = drill;
-const question = (await sortedQuestions()).find((q) => q.data.lesson === id);
+const question = (await sortedQuestions()).find((q) => q.id === id);
 ---
 
 <Base
