@@ -1,0 +1,244 @@
+---
+import Button from "../ui/Button.astro";
+import Card from "../ui/Card.astro";
+import DashList from "../ui/DashList.astro";
+import CheckList from "./CheckList.astro";
+import KnobField from "./KnobField.astro";
+import RunChart from "./RunChart.astro";
+import { runSim, startOf, type Sim } from "../../drills/sim.ts";
+
+/** Set the knobs, run the model, and read what broke and when. */
+interface Props {
+  drill: string;
+  sim: Sim;
+}
+const { drill, sim } = Astro.props;
+// Labels are the same in every run, so one run at build time gives them.
+const { lines, checks } = runSim(sim, startOf(sim));
+---
+
+<drill-build data-drill={drill}>
+  <form>
+    {sim.knobs.map((knob) => (
+      <KnobField knob={knob} />
+    ))}
+    <div class="run">
+      <Button type="submit" size="lg">
+        Run it
+      </Button>
+      <p data-cost></p>
+    </div>
+  </form>
+
+  <div class="results" data-results>
+    <Card title="It must hold">
+      <p class="status" role="status" data-status>
+        Choose a setup and run it.
+      </p>
+      <CheckList checks={checks} />
+    </Card>
+    <div class="charts" data-charts hidden>
+      {lines.map((line) => (
+        <RunChart line={line} sim={sim} />
+      ))}
+      <ol>
+        {sim.events.map((event) => (
+          <li>
+            Minute {event.minute}: {event.label}
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+
+  <details>
+    <summary>What this model assumes</summary>
+    <p>This is a simple model, and its credits are made up.</p>
+    <DashList items={sim.facts} muted />
+  </details>
+</drill-build>
+
+<script>
+  import { plot } from "../../drills/plot.ts";
+  import { costOf, runSim, startOf, whole, type Settings, type Sim } from "../../drills/sim.ts";
+  import { SIMS } from "../../drills/sims.ts";
+  import { loadDrill, updateDrill } from "../../drills/store.ts";
+
+  class DrillBuild extends HTMLElement {
+    #drill = "";
+    #sim!: Sim;
+    #form!: HTMLFormElement;
+
+    connectedCallback() {
+      this.#drill = this.dataset.drill!;
+      this.#sim = SIMS[this.#drill]!;
+      this.#form = this.querySelector("form")!;
+      this.#restore();
+      this.#showCost();
+      this.#form.addEventListener("change", () => this.#changed());
+      this.#form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        this.#run();
+      });
+    }
+
+    #restore() {
+      // A setup saved before a knob changed may name an option that is gone.
+      const saved = loadDrill(this.#drill).settings ?? {};
+      for (const knob of this.#sim.knobs) {
+        const choice = saved[knob.id];
+        if (choice === undefined || !knob.options[choice]) continue;
+        (this.#form.elements.namedItem(knob.id) as RadioNodeList).value = String(choice);
+      }
+    }
+
+    #settings(): Settings {
+      const chosen = [...new FormData(this.#form)].map(([id, value]) => [id, Number(value)]);
+      return { ...startOf(this.#sim), ...Object.fromEntries(chosen) };
+    }
+
+    #showCost() {
+      const cost = costOf(this.#sim, this.#settings());
+      const label = this.querySelector<HTMLElement>("[data-cost]")!;
+      label.textContent = `${cost} of ${this.#sim.budget} credits`;
+      label.toggleAttribute("data-over", cost > this.#sim.budget);
+    }
+
+    #changed() {
+      this.#showCost();
+      if (this.querySelector<HTMLElement>("[data-charts]")!.hidden) return;
+      this.querySelector("[data-results]")!.setAttribute("data-old", "");
+      this.#say("The setup changed. Run it again.");
+    }
+
+    #say(text: string) {
+      this.querySelector("[data-status]")!.textContent = text;
+    }
+
+    #run() {
+      const settings = this.#settings();
+      const { lines, checks } = runSim(this.#sim, settings);
+      const charts = this.querySelector<HTMLElement>("[data-charts]")!;
+      charts.hidden = false;
+      this.querySelector("[data-results]")!.removeAttribute("data-old");
+
+      for (const [i, chart] of [...charts.querySelectorAll("[data-chart]")].entries()) {
+        const line = lines[i]!;
+        const { path, limitAt } = plot(line);
+        chart.querySelector("[data-path]")!.setAttribute("d", path);
+        const limit = chart.querySelector("[data-limit]");
+        limit?.setAttribute("y1", String(limitAt));
+        limit?.setAttribute("y2", String(limitAt));
+        chart.querySelector("[data-most]")!.textContent =
+          `peak ${whole(Math.max(...line.points))} ${line.unit}`;
+        for (const animation of chart.querySelector("svg")!.getAnimations()) {
+          animation.cancel();
+          animation.play();
+        }
+      }
+      for (const check of checks) {
+        const row = this.querySelector<HTMLElement>(`[data-check="${check.id}"]`)!;
+        row.dataset.pass = String(check.pass);
+        row.querySelector<HTMLElement>("[data-mark]")!.dataset.state = check.pass
+          ? "right"
+          : "wrong";
+        row.querySelector("[data-verdict]")!.textContent = check.pass ? "Holds." : "Fails.";
+        row.querySelector("[data-seen]")!.textContent = check.seen;
+      }
+
+      const failed = checks.filter((check) => !check.pass).length;
+      updateDrill(this.#drill, {
+        settings,
+        built: loadDrill(this.#drill).built || failed === 0,
+      });
+      this.#say(
+        failed === 0
+          ? "Everything holds. The gold star is yours."
+          : `${failed} of ${checks.length} fail${failed === 1 ? "s" : ""}. Change the setup and run it again.`,
+      );
+    }
+  }
+  customElements.define("drill-build", DrillBuild);
+</script>
+
+<style>
+  drill-build {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6) var(--space-7);
+    align-items: start;
+  }
+
+  form,
+  .results,
+  .charts {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+  }
+
+  .charts[hidden] {
+    display: none;
+  }
+
+  .run {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-5);
+  }
+
+  .run p {
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+  }
+
+  [data-over] {
+    color: var(--terracotta-ink);
+    font-weight: 600;
+  }
+
+  .status {
+    font-size: var(--text-body);
+    font-weight: 530;
+  }
+
+  [data-old] .charts {
+    opacity: 0.45;
+  }
+
+  ol {
+    padding-left: 1.4em;
+    list-style: decimal;
+    color: var(--fg-muted);
+    font-size: var(--text-xs);
+    line-height: 1.6;
+  }
+
+  summary {
+    padding-block: var(--space-2);
+    color: var(--blue-ink);
+    font-size: var(--text-sm);
+    font-weight: 530;
+    cursor: pointer;
+  }
+
+  details {
+    max-width: 720px;
+  }
+
+  details p {
+    margin-block: var(--space-2) var(--space-4);
+    color: var(--fg-muted);
+  }
+
+  @media (min-width: 901px) {
+    drill-build {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    details {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

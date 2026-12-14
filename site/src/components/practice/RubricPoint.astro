@@ -1,0 +1,93 @@
+---
+import type { Point } from "../../../shared/steps.ts";
+
+interface Props {
+  point: Point;
+  conceptTitle?: string;
+}
+const { point, conceptTitle } = Astro.props;
+---
+
+<li>
+  <label>
+    <input type="checkbox" value={point.id} />
+    <span>
+      {point.text}
+      {!point.required && <small>Optional</small>}
+    </span>
+  </label>
+  <p class="evidence" data-evidence={point.id} hidden>
+    <q></q> <small data-help></small>
+  </p>
+  <details>
+    <summary>What a strong answer says</summary>
+    <p>{point.answer}</p>
+    {point.concept && (
+      <p>
+        <a href={`/concepts/${point.concept}/`}>{conceptTitle}</a>
+      </p>
+    )}
+  </details>
+</li>
+
+<style>
+  li {
+    border: 1px solid var(--canvas-border);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-sm);
+    transition: background-color var(--duration-fast) var(--ease-out);
+  }
+
+  li:has(input:checked) {
+    border-color: color-mix(in srgb, var(--green) 40%, var(--canvas-border));
+    background: color-mix(in srgb, var(--green) 11%, var(--canvas-sheet));
+  }
+
+  label {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4) var(--space-1);
+    cursor: pointer;
+  }
+
+  input {
+    width: 18px;
+    height: 18px;
+    margin: 2px 0 0;
+    accent-color: var(--green);
+  }
+
+  small {
+    margin-left: var(--space-2);
+    color: var(--fg-muted);
+    font-size: var(--text-xs);
+  }
+
+  .evidence {
+    padding: 0 var(--space-4) var(--space-1) 46px;
+    color: var(--green-ink);
+    overflow-wrap: anywhere;
+  }
+
+  details {
+    padding: 0 var(--space-4) var(--space-2) 46px;
+  }
+
+  summary {
+    padding-block: var(--space-1);
+    color: var(--blue-ink);
+    font-size: var(--text-xs);
+    cursor: pointer;
+  }
+
+  details p {
+    padding-bottom: var(--space-2);
+  }
+
+  @media (pointer: coarse) {
+    summary {
+      padding-block: 10px;
+    }
+  }
+</style>

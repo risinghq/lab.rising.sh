@@ -1,0 +1,38 @@
+---
+import FileList from "../../../../components/experiment/FileList.astro";
+import FilePath from "../../../../components/experiment/FilePath.astro";
+import FileView from "../../../../components/experiment/FileView.astro";
+import BackLink from "../../../../components/ui/BackLink.astro";
+import Base from "../../../../layouts/Base.astro";
+import { experimentEntries, type RepoEntry } from "../../../../repo-files.ts";
+
+export function getStaticPaths() {
+  return experimentEntries().map((entry) => ({
+    params: { id: entry.experiment, path: entry.path || undefined },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props as { entry: RepoEntry };
+const root = `/experiments/${entry.experiment}/files/`;
+const here = entry.path ? `${root}${entry.path}/` : root;
+const files = entry.children.map((name) => ({
+  name,
+  href: `${here}${name.replace(/\/?$/, "/")}`,
+}));
+
+function parentHref(): string {
+  if (!entry.path) return `/experiments/${entry.experiment}/`;
+  const slash = entry.path.lastIndexOf("/");
+  return slash === -1 ? root : `${root}${entry.path.slice(0, slash)}/`;
+}
+---
+
+<Base
+  title={`${entry.experiment}/${entry.path}`}
+  measure={entry.text === null ? "article" : "index"}
+>
+  <BackLink href={parentHref()}>{entry.path ? "Up one folder" : "The experiment"}</BackLink>
+  <FilePath path={`experiments/${entry.experiment}/${entry.path}`} />
+  {entry.text === null ? <FileList files={files} /> : <FileView text={entry.text} />}
+</Base>

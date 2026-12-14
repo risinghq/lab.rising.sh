@@ -1,0 +1,65 @@
+---
+// The diagram of the run: the drawing, the tools for it, and its text.
+import DiagramBar from "./DiagramBar.astro";
+import DiagramDrawing from "./DiagramDrawing.astro";
+import DiagramFromAnswer from "./DiagramFromAnswer.astro";
+import DiagramText from "./DiagramText.astro";
+---
+
+<diagram-canvas>
+  <DiagramDrawing />
+  <div class="tools">
+    <DiagramFromAnswer />
+    <div class="by-hand">
+      <DiagramBar />
+      <DiagramText />
+    </div>
+  </div>
+</diagram-canvas>
+
+<script>
+  import { editor } from "../../practice/editor.ts";
+
+  class DiagramCanvas extends HTMLElement {
+    connectedCallback() {
+      const tools = this.querySelector<HTMLElement>(".tools")!;
+      // A finished run has no tools, except the one that undoes a move.
+      editor.subscribe(() => {
+        tools.hidden = !editor.isOpen && !editor.places;
+      });
+      this.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && editor.selection.kind !== "none") editor.clear();
+      });
+    }
+  }
+  customElements.define("diagram-canvas", DiagramCanvas);
+</script>
+
+<style>
+  diagram-canvas {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: var(--space-3);
+    height: 100%;
+  }
+
+  .tools {
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--canvas-border);
+    border-radius: var(--radius-md);
+    background: var(--canvas-sheet);
+  }
+
+  .by-hand {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  /* The reader chooses their arrows before they go on by hand. */
+  .tools[hidden],
+  .tools:has(:global([data-preview]:not([hidden]))) .by-hand {
+    display: none;
+  }
+</style>

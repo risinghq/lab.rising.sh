@@ -1,0 +1,47 @@
+---
+// Shows the one part that fits this browser: its account, a link to open, or
+// the way in. The parts are in the slots `in`, `link` and `out`.
+---
+
+<account-view>
+  <div data-view="out" hidden>
+    <slot name="out" />
+  </div>
+  <div data-view="link" hidden>
+    <slot name="link" />
+  </div>
+  <div data-view="in" hidden>
+    <slot name="in" />
+  </div>
+</account-view>
+<noscript>An account needs JavaScript in this browser.</noscript>
+
+<script>
+  import { forgetLink, linkTicket } from "../../account/link.ts";
+  import { onStateChange, readState } from "../../account/state.ts";
+
+  class AccountView extends HTMLElement {
+    connectedCallback() {
+      onStateChange(() => this.#render());
+      window.addEventListener("hashchange", () => this.#render());
+      if (readState() && linkTicket()) forgetLink();
+      this.#render();
+    }
+
+    #render() {
+      const view = readState() ? "in" : linkTicket() ? "link" : "out";
+      for (const part of this.querySelectorAll<HTMLElement>("[data-view]")) {
+        part.hidden = part.dataset.view !== view;
+      }
+    }
+  }
+  customElements.define("account-view", AccountView);
+</script>
+
+<style>
+  account-view {
+    display: block;
+    max-width: 720px;
+    margin-top: var(--space-6);
+  }
+</style>

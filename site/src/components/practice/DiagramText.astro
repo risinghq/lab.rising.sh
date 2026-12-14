@@ -1,0 +1,64 @@
+---
+// The same diagram as text. It is the quickest way to write many arrows, and
+// the form the interviewer reads.
+import { LIMITS } from "../../../shared/interview.ts";
+import TextField from "../ui/TextField.astro";
+---
+
+<diagram-text>
+  <details>
+    <summary>Edit as text</summary>
+    <TextField
+      label="Diagram"
+      hint="One arrow per line. The label is optional."
+      mono
+      rows={5}
+      maxlength={LIMITS.edges}
+      spellcheck="false"
+      placeholder={"Customer -> Waiter: order soup\nWaiter -> Kitchen: one soup\n[Cashier]"}
+    />
+  </details>
+</diagram-text>
+
+<script>
+  import { editor } from "../../practice/editor.ts";
+
+  class DiagramText extends HTMLElement {
+    connectedCallback() {
+      const field = this.querySelector("textarea")!;
+      field.addEventListener("input", () => editor.type(field.value));
+      editor.subscribe(() => {
+        this.hidden = !editor.isOpen;
+        if (field.value !== editor.text) field.value = editor.text;
+      });
+    }
+  }
+  customElements.define("diagram-text", DiagramText);
+</script>
+
+<style>
+  diagram-text {
+    display: block;
+  }
+
+  diagram-text[hidden] {
+    display: none;
+  }
+
+  summary {
+    width: fit-content;
+    color: var(--fg-muted);
+    font-size: var(--text-sm);
+    cursor: pointer;
+  }
+
+  details[open] summary {
+    margin-bottom: var(--space-3);
+  }
+
+  @media (pointer: coarse) {
+    summary {
+      padding-block: var(--space-2);
+    }
+  }
+</style>

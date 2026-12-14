@@ -1,0 +1,44 @@
+---
+import Actions from "../ui/Actions.astro";
+import Button from "../ui/Button.astro";
+import Card from "../ui/Card.astro";
+import Note from "../ui/Note.astro";
+import Message from "./Message.astro";
+
+// The doors to an account: a new one, or the passkey of one the reader has.
+---
+
+<signed-out>
+  <Card title="Keep your answers">
+    <p>
+      Start a run on your laptop and finish it on your phone. There is no email and no password. You
+      sign in with your fingerprint, your face or your PIN.
+    </p>
+    <Actions>
+      <Button data-create>Create an account</Button>
+      <Button data-sign-in variant="secondary">
+        Sign in
+      </Button>
+    </Actions>
+    <Message />
+    <Note>We cannot recover a lost account, so sign in on a second device too.</Note>
+  </Card>
+</signed-out>
+
+<script>
+  import { onPress } from "../../account/action.ts";
+  import { createAccount, signIn, supported } from "../../account/passkeys.ts";
+  import { join } from "../../account/sync.ts";
+
+  class SignedOut extends HTMLElement {
+    connectedCallback() {
+      onPress(this, "create", () => createAccount().then(join));
+      onPress(this, "sign-in", () => signIn().then(join));
+      if (supported()) return;
+      for (const button of this.querySelectorAll("button")) button.disabled = true;
+      this.querySelector("[data-message]")!.textContent =
+        "You cannot sign in from this browser. If you have an account, make a link on your other device and open it here.";
+    }
+  }
+  customElements.define("signed-out", SignedOut);
+</script>

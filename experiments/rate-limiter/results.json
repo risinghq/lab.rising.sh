@@ -1,0 +1,856 @@
+{
+  "summary": {
+    "quietAllowedShare": 1,
+    "runawayAllowedBeforeChange": 199,
+    "runawayBudgetBeforeChange": 200,
+    "runawayOverBudget": -0.0050000000000000044,
+    "runawayAllowedAfterChange": 10,
+    "runawayBudgetAfterChange": 10,
+    "runawayStoreCallsPerSecond": 51.290909090909096,
+    "runawayStoreCallsWithoutCache": 5000,
+    "limitChangeAppliedAfterSeconds": 0,
+    "liveBucketsAtEnd": 31
+  },
+  "series": [
+    {
+      "t": 0,
+      "runawayAllowed": 101,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 211
+    },
+    {
+      "t": 1,
+      "runawayAllowed": 2,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 112
+    },
+    {
+      "t": 2,
+      "runawayAllowed": 1,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 81
+    },
+    {
+      "t": 3,
+      "runawayAllowed": 2,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 112
+    },
+    {
+      "t": 4,
+      "runawayAllowed": 2,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 112
+    },
+    {
+      "t": 5,
+      "runawayAllowed": 1,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 81
+    },
+    {
+      "t": 6,
+      "runawayAllowed": 2,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 112
+    },
+    {
+      "t": 7,
+      "runawayAllowed": 2,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 112
+    },
+    {
+      "t": 8,
+      "runawayAllowed": 1,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 81
+    },
+    {
+      "t": 9,
+      "runawayAllowed": 2,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 112
+    },
+    {
+      "t": 10,
+      "runawayAllowed": 2,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 112
+    },
+    {
+      "t": 11,
+      "runawayAllowed": 1,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 81
+    },
+    {
+      "t": 12,
+      "runawayAllowed": 2,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 112
+    },
+    {
+      "t": 13,
+      "runawayAllowed": 2,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 112
+    },
+    {
+      "t": 14,
+      "runawayAllowed": 1,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 81
+    },
+    {
+      "t": 15,
+      "runawayAllowed": 2,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 112
+    },
+    {
+      "t": 16,
+      "runawayAllowed": 2,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 112
+    },
+    {
+      "t": 17,
+      "runawayAllowed": 1,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 81
+    },
+    {
+      "t": 18,
+      "runawayAllowed": 2,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 112
+    },
+    {
+      "t": 19,
+      "runawayAllowed": 2,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 112
+    },
+    {
+      "t": 20,
+      "runawayAllowed": 1,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 81
+    },
+    {
+      "t": 21,
+      "runawayAllowed": 2,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 112
+    },
+    {
+      "t": 22,
+      "runawayAllowed": 2,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 112
+    },
+    {
+      "t": 23,
+      "runawayAllowed": 1,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 81
+    },
+    {
+      "t": 24,
+      "runawayAllowed": 2,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 112
+    },
+    {
+      "t": 25,
+      "runawayAllowed": 2,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 112
+    },
+    {
+      "t": 26,
+      "runawayAllowed": 1,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 81
+    },
+    {
+      "t": 27,
+      "runawayAllowed": 2,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 112
+    },
+    {
+      "t": 28,
+      "runawayAllowed": 2,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 112
+    },
+    {
+      "t": 29,
+      "runawayAllowed": 1,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 81
+    },
+    {
+      "t": 30,
+      "runawayAllowed": 2,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 112
+    },
+    {
+      "t": 31,
+      "runawayAllowed": 2,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 112
+    },
+    {
+      "t": 32,
+      "runawayAllowed": 1,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 81
+    },
+    {
+      "t": 33,
+      "runawayAllowed": 2,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 112
+    },
+    {
+      "t": 34,
+      "runawayAllowed": 2,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 112
+    },
+    {
+      "t": 35,
+      "runawayAllowed": 1,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 81
+    },
+    {
+      "t": 36,
+      "runawayAllowed": 2,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 112
+    },
+    {
+      "t": 37,
+      "runawayAllowed": 2,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 112
+    },
+    {
+      "t": 38,
+      "runawayAllowed": 1,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 81
+    },
+    {
+      "t": 39,
+      "runawayAllowed": 2,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 112
+    },
+    {
+      "t": 40,
+      "runawayAllowed": 2,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 112
+    },
+    {
+      "t": 41,
+      "runawayAllowed": 1,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 81
+    },
+    {
+      "t": 42,
+      "runawayAllowed": 2,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 112
+    },
+    {
+      "t": 43,
+      "runawayAllowed": 2,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 112
+    },
+    {
+      "t": 44,
+      "runawayAllowed": 1,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 81
+    },
+    {
+      "t": 45,
+      "runawayAllowed": 2,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 112
+    },
+    {
+      "t": 46,
+      "runawayAllowed": 2,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 112
+    },
+    {
+      "t": 47,
+      "runawayAllowed": 1,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 81
+    },
+    {
+      "t": 48,
+      "runawayAllowed": 2,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 112
+    },
+    {
+      "t": 49,
+      "runawayAllowed": 2,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 112
+    },
+    {
+      "t": 50,
+      "runawayAllowed": 1,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 81
+    },
+    {
+      "t": 51,
+      "runawayAllowed": 2,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 112
+    },
+    {
+      "t": 52,
+      "runawayAllowed": 2,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 112
+    },
+    {
+      "t": 53,
+      "runawayAllowed": 1,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 81
+    },
+    {
+      "t": 54,
+      "runawayAllowed": 2,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 112
+    },
+    {
+      "t": 55,
+      "runawayAllowed": 2,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 112
+    },
+    {
+      "t": 56,
+      "runawayAllowed": 1,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 81
+    },
+    {
+      "t": 57,
+      "runawayAllowed": 2,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 112
+    },
+    {
+      "t": 58,
+      "runawayAllowed": 2,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 112
+    },
+    {
+      "t": 59,
+      "runawayAllowed": 1,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 81
+    },
+    {
+      "t": 60,
+      "runawayAllowed": 0,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 80
+    },
+    {
+      "t": 61,
+      "runawayAllowed": 0,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 50
+    },
+    {
+      "t": 62,
+      "runawayAllowed": 0,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 50
+    },
+    {
+      "t": 63,
+      "runawayAllowed": 0,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 50
+    },
+    {
+      "t": 64,
+      "runawayAllowed": 0,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 50
+    },
+    {
+      "t": 65,
+      "runawayAllowed": 1,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 81
+    },
+    {
+      "t": 66,
+      "runawayAllowed": 0,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 50
+    },
+    {
+      "t": 67,
+      "runawayAllowed": 0,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 50
+    },
+    {
+      "t": 68,
+      "runawayAllowed": 0,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 50
+    },
+    {
+      "t": 69,
+      "runawayAllowed": 0,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 50
+    },
+    {
+      "t": 70,
+      "runawayAllowed": 0,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 50
+    },
+    {
+      "t": 71,
+      "runawayAllowed": 1,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 81
+    },
+    {
+      "t": 72,
+      "runawayAllowed": 0,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 50
+    },
+    {
+      "t": 73,
+      "runawayAllowed": 0,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 50
+    },
+    {
+      "t": 74,
+      "runawayAllowed": 0,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 50
+    },
+    {
+      "t": 75,
+      "runawayAllowed": 0,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 50
+    },
+    {
+      "t": 76,
+      "runawayAllowed": 0,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 50
+    },
+    {
+      "t": 77,
+      "runawayAllowed": 1,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 81
+    },
+    {
+      "t": 78,
+      "runawayAllowed": 0,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 50
+    },
+    {
+      "t": 79,
+      "runawayAllowed": 0,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 50
+    },
+    {
+      "t": 80,
+      "runawayAllowed": 0,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 50
+    },
+    {
+      "t": 81,
+      "runawayAllowed": 0,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 50
+    },
+    {
+      "t": 82,
+      "runawayAllowed": 0,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 50
+    },
+    {
+      "t": 83,
+      "runawayAllowed": 1,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 81
+    },
+    {
+      "t": 84,
+      "runawayAllowed": 0,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 50
+    },
+    {
+      "t": 85,
+      "runawayAllowed": 0,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 50
+    },
+    {
+      "t": 86,
+      "runawayAllowed": 0,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 50
+    },
+    {
+      "t": 87,
+      "runawayAllowed": 0,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 50
+    },
+    {
+      "t": 88,
+      "runawayAllowed": 0,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 50
+    },
+    {
+      "t": 89,
+      "runawayAllowed": 1,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 81
+    },
+    {
+      "t": 90,
+      "runawayAllowed": 0,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 50
+    },
+    {
+      "t": 91,
+      "runawayAllowed": 0,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 50
+    },
+    {
+      "t": 92,
+      "runawayAllowed": 0,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 50
+    },
+    {
+      "t": 93,
+      "runawayAllowed": 0,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 50
+    },
+    {
+      "t": 94,
+      "runawayAllowed": 0,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 50
+    },
+    {
+      "t": 95,
+      "runawayAllowed": 1,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 81
+    },
+    {
+      "t": 96,
+      "runawayAllowed": 0,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 50
+    },
+    {
+      "t": 97,
+      "runawayAllowed": 0,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 50
+    },
+    {
+      "t": 98,
+      "runawayAllowed": 0,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 50
+    },
+    {
+      "t": 99,
+      "runawayAllowed": 0,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 50
+    },
+    {
+      "t": 100,
+      "runawayAllowed": 0,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 50
+    },
+    {
+      "t": 101,
+      "runawayAllowed": 1,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 81
+    },
+    {
+      "t": 102,
+      "runawayAllowed": 0,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 50
+    },
+    {
+      "t": 103,
+      "runawayAllowed": 0,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 50
+    },
+    {
+      "t": 104,
+      "runawayAllowed": 0,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 50
+    },
+    {
+      "t": 105,
+      "runawayAllowed": 0,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 50
+    },
+    {
+      "t": 106,
+      "runawayAllowed": 0,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 50
+    },
+    {
+      "t": 107,
+      "runawayAllowed": 1,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 81
+    },
+    {
+      "t": 108,
+      "runawayAllowed": 0,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 50
+    },
+    {
+      "t": 109,
+      "runawayAllowed": 0,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 50
+    },
+    {
+      "t": 110,
+      "runawayAllowed": 0,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 50
+    },
+    {
+      "t": 111,
+      "runawayAllowed": 0,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 50
+    },
+    {
+      "t": 112,
+      "runawayAllowed": 0,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 50
+    },
+    {
+      "t": 113,
+      "runawayAllowed": 1,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 81
+    },
+    {
+      "t": 114,
+      "runawayAllowed": 0,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 50
+    },
+    {
+      "t": 115,
+      "runawayAllowed": 0,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 50
+    },
+    {
+      "t": 116,
+      "runawayAllowed": 0,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 50
+    },
+    {
+      "t": 117,
+      "runawayAllowed": 0,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 50
+    },
+    {
+      "t": 118,
+      "runawayAllowed": 0,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 50
+    },
+    {
+      "t": 119,
+      "runawayAllowed": 1,
+      "quietAllowed": 50,
+      "quietSent": 50,
+      "storeCalls": 81
+    }
+  ]
+}

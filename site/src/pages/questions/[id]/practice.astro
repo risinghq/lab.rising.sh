@@ -1,0 +1,55 @@
+---
+import DiagramCanvas from "../../../components/practice/DiagramCanvas.astro";
+import PracticeHeader from "../../../components/practice/PracticeHeader.astro";
+import ProblemRecap from "../../../components/practice/ProblemRecap.astro";
+import Results from "../../../components/practice/Results.astro";
+import ResultsFoot from "../../../components/practice/ResultsFoot.astro";
+import StepFoot from "../../../components/practice/StepFoot.astro";
+import StepPanel from "../../../components/practice/StepPanel.astro";
+import StepRail from "../../../components/practice/StepRail.astro";
+import Workspace from "../../../components/practice/Workspace.astro";
+import JsonData from "../../../components/ui/JsonData.astro";
+import Practice from "../../../layouts/Practice.astro";
+import { PHASES, outlineNames, phaseOf, stepTitle } from "../../../../shared/steps.ts";
+import { practiceQuestion, sortedQuestions } from "../../../questions.ts";
+
+export async function getStaticPaths() {
+  const questions = await sortedQuestions();
+  return questions.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { title, summary } = entry.data;
+const question = await practiceQuestion(entry);
+const { steps, conceptTitles } = question;
+const names = outlineNames(steps);
+const phases = PHASES.map(({ name }) => ({
+  name,
+  steps: steps
+    .map((step, index) => ({
+      index,
+      outline: names[index]!,
+      title: stepTitle(step),
+      phase: phaseOf(step),
+    }))
+    .filter((step) => step.phase === name),
+})).filter((phase) => phase.steps.length > 0);
+---
+
+<Practice title={`Practise: ${title}`} description={summary}>
+  <PracticeHeader slot="header" question={entry.id} title={title} minutes={question.minutes} />
+  <StepRail slot="rail" phases={phases} />
+  <JsonData id="question" value={question} />
+  <Workspace>
+    <ProblemRecap question={question} />
+    {steps.map((step, index) => (
+      <StepPanel step={step} index={index} conceptTitles={conceptTitles} />
+    ))}
+    <Results />
+    <DiagramCanvas slot="canvas" />
+    <Fragment slot="foot">
+      <StepFoot />
+      <ResultsFoot question={entry.id} />
+    </Fragment>
+  </Workspace>
+</Practice>

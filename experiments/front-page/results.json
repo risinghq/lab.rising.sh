@@ -1,0 +1,2241 @@
+{
+  "machine": {
+    "cpu": "AMD EPYC 7B13",
+    "cpus": 24,
+    "memoryGb": 47
+  },
+  "share": {
+    "app": [
+      9,
+      21,
+      11,
+      23,
+      7,
+      19,
+      6,
+      18
+    ],
+    "postgres": [
+      5,
+      17,
+      4,
+      16,
+      3,
+      15,
+      2,
+      14
+    ],
+    "load": [
+      1,
+      13,
+      10,
+      22,
+      0,
+      12,
+      8,
+      20
+    ]
+  },
+  "sittings": [
+    {
+      "encodings": {
+        "gzip-6": {
+          "frontPage": {
+            "bytes": 2235,
+            "us": 68.4
+          },
+          "post": {
+            "bytes": 1250,
+            "us": 33.5
+          }
+        },
+        "gzip-1": {
+          "frontPage": {
+            "bytes": 2252,
+            "us": 41.5
+          },
+          "post": {
+            "bytes": 1253,
+            "us": 19.5
+          }
+        },
+        "zstd-1": {
+          "frontPage": {
+            "bytes": 2235,
+            "us": 38.2
+          },
+          "post": {
+            "bytes": 1272,
+            "us": 15.4
+          }
+        },
+        "none": {
+          "frontPage": {
+            "bytes": 6000,
+            "us": 18.5
+          },
+          "post": {
+            "bytes": 2458,
+            "us": 3.7
+          }
+        }
+      },
+      "hotPost": {
+        "count": {
+          "onePost": 19534,
+          "twentyPosts": 20311
+        },
+        "counter": {
+          "onePost": 755,
+          "twentyPosts": 5948
+        },
+        "batched": {
+          "onePost": 70200,
+          "twentyPosts": 61400
+        }
+      },
+      "steps": {
+        "countedOnFreshPosts": {
+          "best": {
+            "perSecond": 6442,
+            "peopleOnline": 150984,
+            "passed": true,
+            "statuses": {
+              "200": 60451,
+              "204": 3965
+            },
+            "latencyMs": {
+              "p50": 3.02,
+              "p95": 312,
+              "p99": 431,
+              "max": 559
+            },
+            "loadLagP99Ms": 0.146,
+            "cpuUs": {
+              "app": 243,
+              "postgres": 1009
+            },
+            "coresUsed": {
+              "app": 1.57,
+              "postgres": 6.5
+            },
+            "memoryMb": {
+              "app": 489,
+              "perConnectionKb": {
+                "app": 3.3,
+                "kernel": 2.9
+              }
+            }
+          },
+          "failed": {
+            "perSecond": 6727,
+            "peopleOnline": 157664,
+            "passed": false,
+            "statuses": {
+              "200": 63112,
+              "204": 4152
+            },
+            "latencyMs": {
+              "p50": 3.3,
+              "p95": 559,
+              "p99": 710,
+              "max": 921
+            },
+            "loadLagP99Ms": 0.162,
+            "cpuUs": {
+              "app": 238,
+              "postgres": 986
+            },
+            "coresUsed": {
+              "app": 1.6,
+              "postgres": 6.64
+            },
+            "memoryMb": {
+              "app": 480,
+              "perConnectionKb": {
+                "app": 4.9,
+                "kernel": 2.45
+              }
+            }
+          },
+          "probes": 6
+        },
+        "counted": {
+          "best": {
+            "perSecond": 130,
+            "peopleOnline": 3047,
+            "passed": true,
+            "statuses": {
+              "200": 1220,
+              "204": 76
+            },
+            "latencyMs": {
+              "p50": 28.8,
+              "p95": 292,
+              "p99": 404,
+              "max": 470
+            },
+            "loadLagP99Ms": 0.0113,
+            "cpuUs": {
+              "app": 738,
+              "postgres": 56669
+            },
+            "coresUsed": {
+              "app": 0.1,
+              "postgres": 7.37
+            },
+            "memoryMb": {
+              "app": 383,
+              "perConnectionKb": {
+                "app": 3,
+                "kernel": 2.4
+              }
+            }
+          },
+          "failed": {
+            "perSecond": 136,
+            "peopleOnline": 3188,
+            "passed": false,
+            "statuses": {
+              "200": 1276,
+              "204": 84
+            },
+            "latencyMs": {
+              "p50": 47.4,
+              "p95": 597,
+              "p99": 758,
+              "max": 1250
+            },
+            "loadLagP99Ms": 0.0761,
+            "cpuUs": {
+              "app": 728,
+              "postgres": 58500
+            },
+            "coresUsed": {
+              "app": 0.1,
+              "postgres": 7.96
+            },
+            "memoryMb": {
+              "app": 383,
+              "perConnectionKb": {
+                "app": 2.4,
+                "kernel": 2.25
+              }
+            }
+          },
+          "probes": 10
+        },
+        "counter": {
+          "best": {
+            "perSecond": 19027,
+            "peopleOnline": 445945,
+            "passed": true,
+            "statuses": {
+              "200": 178538,
+              "204": 11734
+            },
+            "latencyMs": {
+              "p50": 0.636,
+              "p95": 3.09,
+              "p99": 8.93,
+              "max": 262
+            },
+            "loadLagP99Ms": 0.181,
+            "cpuUs": {
+              "app": 218,
+              "postgres": 188
+            },
+            "coresUsed": {
+              "app": 4.14,
+              "postgres": 3.57
+            },
+            "memoryMb": {
+              "app": 494,
+              "perConnectionKb": {
+                "app": 4.8,
+                "kernel": 2.25
+              }
+            }
+          },
+          "failed": {
+            "perSecond": 19869,
+            "peopleOnline": 465680,
+            "passed": false,
+            "statuses": {
+              "200": 186429,
+              "204": 12259
+            },
+            "latencyMs": {
+              "p50": 2100,
+              "p95": 2970,
+              "p99": 3380,
+              "max": 4570
+            },
+            "loadLagP99Ms": 0.318,
+            "cpuUs": {
+              "app": 167,
+              "postgres": 337
+            },
+            "coresUsed": {
+              "app": 3.33,
+              "postgres": 6.69
+            },
+            "memoryMb": {
+              "app": 511,
+              "perConnectionKb": {
+                "app": 4,
+                "kernel": 2.5
+              }
+            }
+          },
+          "probes": 8
+        },
+        "batched": {
+          "best": {
+            "perSecond": 33417,
+            "peopleOnline": 783211,
+            "passed": true,
+            "statuses": {
+              "200": 313430,
+              "204": 20746
+            },
+            "latencyMs": {
+              "p50": 5.31,
+              "p95": 268,
+              "p99": 826,
+              "max": 2050
+            },
+            "loadLagP99Ms": 0.693,
+            "cpuUs": {
+              "app": 187,
+              "postgres": 201
+            },
+            "coresUsed": {
+              "app": 6.24,
+              "postgres": 6.72
+            },
+            "memoryMb": {
+              "app": 539,
+              "perConnectionKb": {
+                "app": 3.5,
+                "kernel": 2.5
+              }
+            }
+          },
+          "failed": {
+            "perSecond": 34896,
+            "peopleOnline": 817875,
+            "passed": false,
+            "statuses": {
+              "200": 327215,
+              "204": 21745
+            },
+            "latencyMs": {
+              "p50": 7.68,
+              "p95": 396,
+              "p99": 1070,
+              "max": 2290
+            },
+            "loadLagP99Ms": 0.636,
+            "cpuUs": {
+              "app": 183,
+              "postgres": 203
+            },
+            "coresUsed": {
+              "app": 6.39,
+              "postgres": 7.07
+            },
+            "memoryMb": {
+              "app": 539,
+              "perConnectionKb": {
+                "app": 5.4,
+                "kernel": 2.55
+              }
+            }
+          },
+          "probes": 9
+        },
+        "fastGzip": {
+          "best": {
+            "perSecond": 33417,
+            "peopleOnline": 783211,
+            "passed": true,
+            "statuses": {
+              "200": 313430,
+              "204": 20746
+            },
+            "latencyMs": {
+              "p50": 1,
+              "p95": 198,
+              "p99": 536,
+              "max": 2010
+            },
+            "loadLagP99Ms": 0.298,
+            "cpuUs": {
+              "app": 149,
+              "postgres": 196
+            },
+            "coresUsed": {
+              "app": 4.98,
+              "postgres": 6.56
+            },
+            "memoryMb": {
+              "app": 502,
+              "perConnectionKb": {
+                "app": 4.2,
+                "kernel": 2.2
+              }
+            }
+          },
+          "failed": {
+            "perSecond": 34896,
+            "peopleOnline": 817875,
+            "passed": false,
+            "statuses": {
+              "200": 327215,
+              "204": 21745
+            },
+            "latencyMs": {
+              "p50": 31.4,
+              "p95": 451,
+              "p99": 1690,
+              "max": 2840
+            },
+            "loadLagP99Ms": 0.47,
+            "cpuUs": {
+              "app": 133,
+              "postgres": 226
+            },
+            "coresUsed": {
+              "app": 4.65,
+              "postgres": 7.88
+            },
+            "memoryMb": {
+              "app": 523,
+              "perConnectionKb": {
+                "app": 4.3,
+                "kernel": 2.55
+              }
+            }
+          },
+          "probes": 9
+        },
+        "kept": {
+          "best": {
+            "perSecond": 245146,
+            "peopleOnline": 5745609,
+            "passed": true,
+            "statuses": {
+              "200": 2297435,
+              "204": 154021
+            },
+            "latencyMs": {
+              "p50": 235,
+              "p95": 333,
+              "p99": 513,
+              "max": 758
+            },
+            "loadLagP99Ms": 1.19,
+            "cpuUs": {
+              "app": 24,
+              "postgres": 5
+            },
+            "coresUsed": {
+              "app": 5.95,
+              "postgres": 1.26
+            },
+            "memoryMb": {
+              "app": 588,
+              "perConnectionKb": {
+                "app": 4.5,
+                "kernel": 2.3
+              }
+            }
+          },
+          "failed": {
+            "perSecond": 256000,
+            "peopleOnline": 6000000,
+            "passed": false,
+            "statuses": {
+              "200": 2399164,
+              "204": 160836
+            },
+            "latencyMs": {
+              "p50": 809,
+              "p95": 1050,
+              "p99": 1170,
+              "max": 1550
+            },
+            "loadLagP99Ms": 1.3,
+            "cpuUs": {
+              "app": 22,
+              "postgres": 5
+            },
+            "coresUsed": {
+              "app": 5.71,
+              "postgres": 1.24
+            },
+            "memoryMb": {
+              "app": 592,
+              "perConnectionKb": {
+                "app": 3.4,
+                "kernel": 2.4
+              }
+            }
+          },
+          "probes": 11
+        }
+      },
+      "otherEncodings": {
+        "zstd": {
+          "best": {
+            "perSecond": 33417,
+            "peopleOnline": 783211,
+            "passed": true,
+            "statuses": {
+              "200": 313430,
+              "204": 20746
+            },
+            "latencyMs": {
+              "p50": 0.773,
+              "p95": 22.2,
+              "p99": 88.8,
+              "max": 292
+            },
+            "loadLagP99Ms": 0.256,
+            "cpuUs": {
+              "app": 146,
+              "postgres": 189
+            },
+            "coresUsed": {
+              "app": 4.87,
+              "postgres": 6.32
+            },
+            "memoryMb": {
+              "app": 498,
+              "perConnectionKb": {
+                "app": 3.3,
+                "kernel": 2.4
+              }
+            }
+          },
+          "failed": {
+            "perSecond": 34896,
+            "peopleOnline": 817875,
+            "passed": false,
+            "statuses": {
+              "200": 327215,
+              "204": 21745
+            },
+            "latencyMs": {
+              "p50": 2.28,
+              "p95": 470,
+              "p99": 1330,
+              "max": 2600
+            },
+            "loadLagP99Ms": 0.47,
+            "cpuUs": {
+              "app": 136,
+              "postgres": 203
+            },
+            "coresUsed": {
+              "app": 4.74,
+              "postgres": 7.08
+            },
+            "memoryMb": {
+              "app": 517,
+              "perConnectionKb": {
+                "app": 4.3,
+                "kernel": 2.25
+              }
+            }
+          },
+          "probes": 9
+        },
+        "none": {
+          "best": {
+            "perSecond": 34896,
+            "peopleOnline": 817875,
+            "passed": true,
+            "statuses": {
+              "200": 327215,
+              "204": 21745
+            },
+            "latencyMs": {
+              "p50": 0.636,
+              "p95": 20.8,
+              "p99": 74.6,
+              "max": 292
+            },
+            "loadLagP99Ms": 0.23,
+            "cpuUs": {
+              "app": 118,
+              "postgres": 187
+            },
+            "coresUsed": {
+              "app": 4.11,
+              "postgres": 6.53
+            },
+            "memoryMb": {
+              "app": 517,
+              "perConnectionKb": {
+                "app": 5.7,
+                "kernel": 2.4
+              }
+            }
+          },
+          "failed": {
+            "perSecond": 36441,
+            "peopleOnline": 854086,
+            "passed": false,
+            "statuses": {
+              "200": 341797,
+              "204": 22619
+            },
+            "latencyMs": {
+              "p50": 1.8,
+              "p95": 524,
+              "p99": 1520,
+              "max": 2660
+            },
+            "loadLagP99Ms": 0.304,
+            "cpuUs": {
+              "app": 111,
+              "postgres": 203
+            },
+            "coresUsed": {
+              "app": 4.03,
+              "postgres": 7.38
+            },
+            "memoryMb": {
+              "app": 521,
+              "perConnectionKb": {
+                "app": 4.3,
+                "kernel": 2.4
+              }
+            }
+          },
+          "probes": 9
+        }
+      },
+      "processes": {
+        "1": {
+          "best": {
+            "perSecond": 12338,
+            "peopleOnline": 289172,
+            "passed": true,
+            "statuses": {
+              "200": 115755,
+              "204": 7621
+            },
+            "latencyMs": {
+              "p50": 90.7,
+              "p95": 235,
+              "p99": 460,
+              "max": 637
+            },
+            "loadLagP99Ms": 0.156,
+            "cpuUs": {
+              "app": 93,
+              "postgres": 167
+            },
+            "coresUsed": {
+              "app": 1.15,
+              "postgres": 2.06
+            },
+            "memoryMb": {
+              "app": 80,
+              "perConnectionKb": {
+                "app": 1.7,
+                "kernel": 2.65
+              }
+            }
+          },
+          "failed": {
+            "perSecond": 12884,
+            "peopleOnline": 301969,
+            "passed": false,
+            "statuses": {
+              "200": 120914,
+              "204": 7926
+            },
+            "latencyMs": {
+              "p50": 181,
+              "p95": 623,
+              "p99": 1100,
+              "max": 1480
+            },
+            "loadLagP99Ms": 0.17,
+            "cpuUs": {
+              "app": 90,
+              "postgres": 158
+            },
+            "coresUsed": {
+              "app": 1.15,
+              "postgres": 2.04
+            },
+            "memoryMb": {
+              "app": 104,
+              "perConnectionKb": {
+                "app": 1.8,
+                "kernel": 2.9
+              }
+            }
+          },
+          "probes": 7
+        },
+        "2": {
+          "best": {
+            "perSecond": 22627,
+            "peopleOnline": 530320,
+            "passed": true,
+            "statuses": {
+              "200": 212308,
+              "204": 13964
+            },
+            "latencyMs": {
+              "p50": 156,
+              "p95": 470,
+              "p99": 962,
+              "max": 1300
+            },
+            "loadLagP99Ms": 0.193,
+            "cpuUs": {
+              "app": 100,
+              "postgres": 152
+            },
+            "coresUsed": {
+              "app": 2.27,
+              "postgres": 3.45
+            },
+            "memoryMb": {
+              "app": 172,
+              "perConnectionKb": {
+                "app": 2.4,
+                "kernel": 2.8
+              }
+            }
+          },
+          "failed": {
+            "perSecond": 23629,
+            "peopleOnline": 553805,
+            "passed": false,
+            "statuses": {
+              "200": 221643,
+              "204": 14645
+            },
+            "latencyMs": {
+              "p50": 220,
+              "p95": 710,
+              "p99": 1120,
+              "max": 1480
+            },
+            "loadLagP99Ms": 0.279,
+            "cpuUs": {
+              "app": 97,
+              "postgres": 153
+            },
+            "coresUsed": {
+              "app": 2.29,
+              "postgres": 3.6
+            },
+            "memoryMb": {
+              "app": 174,
+              "perConnectionKb": {
+                "app": 1.8,
+                "kernel": 2.7
+              }
+            }
+          },
+          "probes": 8
+        },
+        "4": {
+          "best": {
+            "perSecond": 39740,
+            "peopleOnline": 931406,
+            "passed": true,
+            "statuses": {
+              "200": 372731,
+              "204": 24669
+            },
+            "latencyMs": {
+              "p50": 77.9,
+              "p95": 451,
+              "p99": 882,
+              "max": 1450
+            },
+            "loadLagP99Ms": 0.37,
+            "cpuUs": {
+              "app": 107,
+              "postgres": 158
+            },
+            "coresUsed": {
+              "app": 4.25,
+              "postgres": 6.27
+            },
+            "memoryMb": {
+              "app": 300,
+              "perConnectionKb": {
+                "app": 3.9,
+                "kernel": 2.7
+              }
+            }
+          },
+          "failed": {
+            "perSecond": 41499,
+            "peopleOnline": 972633,
+            "passed": false,
+            "statuses": {
+              "200": 389201,
+              "204": 25791
+            },
+            "latencyMs": {
+              "p50": 274,
+              "p95": 695,
+              "p99": 1140,
+              "max": 1730
+            },
+            "loadLagP99Ms": 0.311,
+            "cpuUs": {
+              "app": 103,
+              "postgres": 157
+            },
+            "coresUsed": {
+              "app": 4.29,
+              "postgres": 6.5
+            },
+            "memoryMb": {
+              "app": 303,
+              "perConnectionKb": {
+                "app": 4.1,
+                "kernel": 2.45
+              }
+            }
+          },
+          "probes": 9
+        }
+      },
+      "oneCpu": {
+        "sqlite": {
+          "best": {
+            "perSecond": 13455,
+            "peopleOnline": 315352,
+            "passed": true,
+            "statuses": {
+              "200": 126252,
+              "204": 8292
+            },
+            "latencyMs": {
+              "p50": 77.9,
+              "p95": 120,
+              "p99": 326,
+              "max": 774
+            },
+            "loadLagP99Ms": 0.149,
+            "cpuUs": {
+              "app": 72,
+              "postgres": 0
+            },
+            "coresUsed": {
+              "app": 0.97,
+              "postgres": 0
+            },
+            "memoryMb": {
+              "app": 164,
+              "perConnectionKb": {
+                "app": 0.8,
+                "kernel": 3.1
+              }
+            }
+          },
+          "failed": {
+            "perSecond": 14050,
+            "peopleOnline": 329297,
+            "passed": false,
+            "statuses": {
+              "200": 131790,
+              "204": 8706
+            },
+            "latencyMs": {
+              "p50": 149,
+              "p95": 637,
+              "p99": 2900,
+              "max": 3760
+            },
+            "loadLagP99Ms": 0.193,
+            "cpuUs": {
+              "app": 71,
+              "postgres": 0
+            },
+            "coresUsed": {
+              "app": 1,
+              "postgres": 0
+            },
+            "memoryMb": {
+              "app": 172,
+              "perConnectionKb": {
+                "app": 1.9,
+                "kernel": 2.9
+              }
+            }
+          },
+          "probes": 9
+        },
+        "sqliteKept": {
+          "best": {
+            "perSecond": 58688,
+            "peopleOnline": 1375500,
+            "passed": true,
+            "statuses": {
+              "200": 550140,
+              "204": 36740
+            },
+            "latencyMs": {
+              "p50": 40.7,
+              "p95": 211,
+              "p99": 710,
+              "max": 962
+            },
+            "loadLagP99Ms": 0.22,
+            "cpuUs": {
+              "app": 17,
+              "postgres": 0
+            },
+            "coresUsed": {
+              "app": 0.99,
+              "postgres": 0
+            },
+            "memoryMb": {
+              "app": 189,
+              "perConnectionKb": {
+                "app": 1.5,
+                "kernel": 2.65
+              }
+            }
+          },
+          "failed": {
+            "perSecond": 61286,
+            "peopleOnline": 1436391,
+            "passed": false,
+            "statuses": {
+              "200": 574505,
+              "204": 38359
+            },
+            "latencyMs": {
+              "p50": 379,
+              "p95": 665,
+              "p99": 1070,
+              "max": 1480
+            },
+            "loadLagP99Ms": 0.339,
+            "cpuUs": {
+              "app": 16,
+              "postgres": 0
+            },
+            "coresUsed": {
+              "app": 0.99,
+              "postgres": 0
+            },
+            "memoryMb": {
+              "app": 182,
+              "perConnectionKb": {
+                "app": 1.9,
+                "kernel": 2.75
+              }
+            }
+          },
+          "probes": 11
+        }
+      },
+      "connections": {
+        "1000": {
+          "perSecond": 42667,
+          "peopleOnline": 1000008,
+          "passed": true,
+          "statuses": {
+            "200": 400141,
+            "204": 26531
+          },
+          "latencyMs": {
+            "p50": 0.0713,
+            "p95": 14.7,
+            "p99": 48.4,
+            "max": 146
+          },
+          "loadLagP99Ms": 0.0886,
+          "cpuUs": {
+            "app": 44,
+            "postgres": 16
+          },
+          "coresUsed": {
+            "app": 1.87,
+            "postgres": 0.67
+          },
+          "memoryMb": {
+            "app": 522,
+            "perConnectionKb": {
+              "app": 17.2,
+              "kernel": 1.65
+            }
+          }
+        },
+        "10000": {
+          "perSecond": 42667,
+          "peopleOnline": 1000008,
+          "passed": true,
+          "statuses": {
+            "200": 400141,
+            "204": 26531
+          },
+          "latencyMs": {
+            "p50": 0.0729,
+            "p95": 14.4,
+            "p99": 50.5,
+            "max": 140
+          },
+          "loadLagP99Ms": 0.0987,
+          "cpuUs": {
+            "app": 46,
+            "postgres": 15
+          },
+          "coresUsed": {
+            "app": 1.96,
+            "postgres": 0.66
+          },
+          "memoryMb": {
+            "app": 524,
+            "perConnectionKb": {
+              "app": 1.8,
+              "kernel": 3.1
+            }
+          }
+        },
+        "100000": {
+          "perSecond": 42667,
+          "peopleOnline": 1000008,
+          "passed": true,
+          "statuses": {
+            "200": 400141,
+            "204": 26531
+          },
+          "latencyMs": {
+            "p50": 0.0729,
+            "p95": 14.4,
+            "p99": 47.4,
+            "max": 118
+          },
+          "loadLagP99Ms": 0.14,
+          "cpuUs": {
+            "app": 46,
+            "postgres": 15
+          },
+          "coresUsed": {
+            "app": 1.96,
+            "postgres": 0.64
+          },
+          "memoryMb": {
+            "app": 571,
+            "perConnectionKb": {
+              "app": 1,
+              "kernel": 3.8
+            }
+          }
+        },
+        "1000000": {
+          "perSecond": 42667,
+          "peopleOnline": 1000008,
+          "passed": true,
+          "statuses": {
+            "200": 400141,
+            "204": 26531
+          },
+          "latencyMs": {
+            "p50": 0.0745,
+            "p95": 14.1,
+            "p99": 47.4,
+            "max": 137
+          },
+          "loadLagP99Ms": 0.709,
+          "cpuUs": {
+            "app": 48,
+            "postgres": 15
+          },
+          "coresUsed": {
+            "app": 2.03,
+            "postgres": 0.66
+          },
+          "memoryMb": {
+            "app": 854,
+            "perConnectionKb": {
+              "app": 0.4,
+              "kernel": 3.85
+            }
+          }
+        }
+      },
+      "hold": {
+        "perSecond": 42667,
+        "peopleOnline": 1000008,
+        "passed": true,
+        "statuses": {
+          "200": 11998343,
+          "204": 801761
+        },
+        "latencyMs": {
+          "p50": 0.0729,
+          "p95": 13.2,
+          "p99": 42.5,
+          "max": 174
+        },
+        "loadLagP99Ms": 0.88,
+        "cpuUs": {
+          "app": 44,
+          "postgres": 15
+        },
+        "coresUsed": {
+          "app": 1.89,
+          "postgres": 0.63
+        },
+        "memoryMb": {
+          "app": 873,
+          "perConnectionKb": {
+            "app": 0.4,
+            "kernel": 3.85
+          }
+        },
+        "published": [
+          201,
+          201,
+          201,
+          201,
+          201,
+          201,
+          201,
+          201,
+          201,
+          201,
+          201,
+          201,
+          201,
+          201,
+          201,
+          201,
+          201,
+          201,
+          201,
+          201,
+          201,
+          201,
+          201,
+          201,
+          201,
+          201,
+          201,
+          201,
+          201,
+          201
+        ]
+      }
+    },
+    {
+      "encodings": {
+        "gzip-6": {
+          "frontPage": {
+            "bytes": 2235,
+            "us": 70.7
+          },
+          "post": {
+            "bytes": 1250,
+            "us": 33.9
+          }
+        },
+        "gzip-1": {
+          "frontPage": {
+            "bytes": 2252,
+            "us": 41.2
+          },
+          "post": {
+            "bytes": 1253,
+            "us": 19.7
+          }
+        },
+        "zstd-1": {
+          "frontPage": {
+            "bytes": 2235,
+            "us": 38.4
+          },
+          "post": {
+            "bytes": 1272,
+            "us": 15.4
+          }
+        },
+        "none": {
+          "frontPage": {
+            "bytes": 6000,
+            "us": 18.4
+          },
+          "post": {
+            "bytes": 2458,
+            "us": 3.8
+          }
+        }
+      },
+      "hotPost": {
+        "count": {
+          "onePost": 19755,
+          "twentyPosts": 20581
+        },
+        "counter": {
+          "onePost": 643,
+          "twentyPosts": 5502
+        },
+        "batched": {
+          "onePost": 71000,
+          "twentyPosts": 61800
+        }
+      },
+      "steps": {
+        "countedOnFreshPosts": {
+          "best": {
+            "perSecond": 6442,
+            "peopleOnline": 150984,
+            "passed": true,
+            "statuses": {
+              "200": 60451,
+              "204": 3965
+            },
+            "latencyMs": {
+              "p50": 2.33,
+              "p95": 246,
+              "p99": 355,
+              "max": 491
+            },
+            "loadLagP99Ms": 0.11,
+            "cpuUs": {
+              "app": 244,
+              "postgres": 975
+            },
+            "coresUsed": {
+              "app": 1.57,
+              "postgres": 6.28
+            },
+            "memoryMb": {
+              "app": 482,
+              "perConnectionKb": {
+                "app": 2.7,
+                "kernel": 2.45
+              }
+            }
+          },
+          "failed": {
+            "perSecond": 6727,
+            "peopleOnline": 157664,
+            "passed": false,
+            "statuses": {
+              "200": 63112,
+              "204": 4152
+            },
+            "latencyMs": {
+              "p50": 2.96,
+              "p95": 536,
+              "p99": 680,
+              "max": 809
+            },
+            "loadLagP99Ms": 0.123,
+            "cpuUs": {
+              "app": 242,
+              "postgres": 976
+            },
+            "coresUsed": {
+              "app": 1.63,
+              "postgres": 6.56
+            },
+            "memoryMb": {
+              "app": 483,
+              "perConnectionKb": {
+                "app": 4.1,
+                "kernel": 2.55
+              }
+            }
+          },
+          "probes": 6
+        },
+        "counted": {
+          "best": {
+            "perSecond": 130,
+            "peopleOnline": 3047,
+            "passed": true,
+            "statuses": {
+              "200": 1220,
+              "204": 76
+            },
+            "latencyMs": {
+              "p50": 26.4,
+              "p95": 286,
+              "p99": 404,
+              "max": 451
+            },
+            "loadLagP99Ms": 0.00911,
+            "cpuUs": {
+              "app": 700,
+              "postgres": 56931
+            },
+            "coresUsed": {
+              "app": 0.09,
+              "postgres": 7.4
+            },
+            "memoryMb": {
+              "app": 382,
+              "perConnectionKb": {
+                "app": 3.8,
+                "kernel": 2.25
+              }
+            }
+          },
+          "failed": {
+            "perSecond": 136,
+            "peopleOnline": 3188,
+            "passed": false,
+            "statuses": {
+              "200": 1276,
+              "204": 84
+            },
+            "latencyMs": {
+              "p50": 43.4,
+              "p95": 548,
+              "p99": 695,
+              "max": 826
+            },
+            "loadLagP99Ms": 0.0443,
+            "cpuUs": {
+              "app": 706,
+              "postgres": 58463
+            },
+            "coresUsed": {
+              "app": 0.1,
+              "postgres": 7.95
+            },
+            "memoryMb": {
+              "app": 385,
+              "perConnectionKb": {
+                "app": 4.8,
+                "kernel": 2.55
+              }
+            }
+          },
+          "probes": 10
+        },
+        "counter": {
+          "best": {
+            "perSecond": 18220,
+            "peopleOnline": 427031,
+            "passed": true,
+            "statuses": {
+              "200": 170933,
+              "204": 11267
+            },
+            "latencyMs": {
+              "p50": 0.622,
+              "p95": 2.71,
+              "p99": 6.18,
+              "max": 149
+            },
+            "loadLagP99Ms": 0.162,
+            "cpuUs": {
+              "app": 219,
+              "postgres": 180
+            },
+            "coresUsed": {
+              "app": 4,
+              "postgres": 3.29
+            },
+            "memoryMb": {
+              "app": 482,
+              "perConnectionKb": {
+                "app": 3.9,
+                "kernel": 2.1
+              }
+            }
+          },
+          "failed": {
+            "perSecond": 19027,
+            "peopleOnline": 445945,
+            "passed": false,
+            "statuses": {
+              "200": 178538,
+              "204": 11734
+            },
+            "latencyMs": {
+              "p50": 2240,
+              "p95": 3310,
+              "p99": 3680,
+              "max": 4880
+            },
+            "loadLagP99Ms": 0.318,
+            "cpuUs": {
+              "app": 164,
+              "postgres": 387
+            },
+            "coresUsed": {
+              "app": 3.12,
+              "postgres": 7.37
+            },
+            "memoryMb": {
+              "app": 516,
+              "perConnectionKb": {
+                "app": 3.5,
+                "kernel": 2.3
+              }
+            }
+          },
+          "probes": 8
+        },
+        "batched": {
+          "best": {
+            "perSecond": 32000,
+            "peopleOnline": 750000,
+            "passed": true,
+            "statuses": {
+              "200": 300183,
+              "204": 19817
+            },
+            "latencyMs": {
+              "p50": 2.28,
+              "p95": 128,
+              "p99": 481,
+              "max": 1880
+            },
+            "loadLagP99Ms": 0.386,
+            "cpuUs": {
+              "app": 199,
+              "postgres": 194
+            },
+            "coresUsed": {
+              "app": 6.36,
+              "postgres": 6.2
+            },
+            "memoryMb": {
+              "app": 532,
+              "perConnectionKb": {
+                "app": 3,
+                "kernel": 2.45
+              }
+            }
+          },
+          "failed": {
+            "perSecond": 33417,
+            "peopleOnline": 783211,
+            "passed": false,
+            "statuses": {
+              "200": 313430,
+              "204": 20746
+            },
+            "latencyMs": {
+              "p50": 220,
+              "p95": 882,
+              "p99": 2010,
+              "max": 3850
+            },
+            "loadLagP99Ms": 0.636,
+            "cpuUs": {
+              "app": 181,
+              "postgres": 217
+            },
+            "coresUsed": {
+              "app": 6.05,
+              "postgres": 7.26
+            },
+            "memoryMb": {
+              "app": 535,
+              "perConnectionKb": {
+                "app": 4.7,
+                "kernel": 2.4
+              }
+            }
+          },
+          "probes": 9
+        },
+        "fastGzip": {
+          "best": {
+            "perSecond": 33417,
+            "peopleOnline": 783211,
+            "passed": true,
+            "statuses": {
+              "200": 313430,
+              "204": 20746
+            },
+            "latencyMs": {
+              "p50": 0.843,
+              "p95": 22.7,
+              "p99": 81.4,
+              "max": 371
+            },
+            "loadLagP99Ms": 0.279,
+            "cpuUs": {
+              "app": 154,
+              "postgres": 186
+            },
+            "coresUsed": {
+              "app": 5.14,
+              "postgres": 6.23
+            },
+            "memoryMb": {
+              "app": 498,
+              "perConnectionKb": {
+                "app": 4.8,
+                "kernel": 2.45
+              }
+            }
+          },
+          "failed": {
+            "perSecond": 34896,
+            "peopleOnline": 817875,
+            "passed": false,
+            "statuses": {
+              "200": 327215,
+              "204": 21745
+            },
+            "latencyMs": {
+              "p50": 1.96,
+              "p95": 371,
+              "p99": 1190,
+              "max": 2490
+            },
+            "loadLagP99Ms": 0.431,
+            "cpuUs": {
+              "app": 144,
+              "postgres": 199
+            },
+            "coresUsed": {
+              "app": 5.04,
+              "postgres": 6.96
+            },
+            "memoryMb": {
+              "app": 514,
+              "perConnectionKb": {
+                "app": 5.3,
+                "kernel": 2.45
+              }
+            }
+          },
+          "probes": 9
+        },
+        "kept": {
+          "best": {
+            "perSecond": 245146,
+            "peopleOnline": 5745609,
+            "passed": true,
+            "statuses": {
+              "200": 2297435,
+              "204": 154021
+            },
+            "latencyMs": {
+              "p50": 319,
+              "p95": 441,
+              "p99": 610,
+              "max": 863
+            },
+            "loadLagP99Ms": 1.14,
+            "cpuUs": {
+              "app": 24,
+              "postgres": 5
+            },
+            "coresUsed": {
+              "app": 5.87,
+              "postgres": 1.25
+            },
+            "memoryMb": {
+              "app": 589,
+              "perConnectionKb": {
+                "app": 5.6,
+                "kernel": 2.25
+              }
+            }
+          },
+          "failed": {
+            "perSecond": 256000,
+            "peopleOnline": 6000000,
+            "passed": false,
+            "statuses": {
+              "200": 2399164,
+              "204": 160836
+            },
+            "latencyMs": {
+              "p50": 665,
+              "p95": 1030,
+              "p99": 1100,
+              "max": 1550
+            },
+            "loadLagP99Ms": 1.24,
+            "cpuUs": {
+              "app": 22,
+              "postgres": 5
+            },
+            "coresUsed": {
+              "app": 5.72,
+              "postgres": 1.27
+            },
+            "memoryMb": {
+              "app": 589,
+              "perConnectionKb": {
+                "app": 3,
+                "kernel": 2.5
+              }
+            }
+          },
+          "probes": 11
+        }
+      },
+      "otherEncodings": {
+        "zstd": {
+          "best": {
+            "perSecond": 34896,
+            "peopleOnline": 817875,
+            "passed": true,
+            "statuses": {
+              "200": 327215,
+              "204": 21745
+            },
+            "latencyMs": {
+              "p50": 1.09,
+              "p95": 274,
+              "p99": 809,
+              "max": 2100
+            },
+            "loadLagP99Ms": 0.298,
+            "cpuUs": {
+              "app": 140,
+              "postgres": 195
+            },
+            "coresUsed": {
+              "app": 4.9,
+              "postgres": 6.81
+            },
+            "memoryMb": {
+              "app": 511,
+              "perConnectionKb": {
+                "app": 2.6,
+                "kernel": 2.6
+              }
+            }
+          },
+          "failed": {
+            "perSecond": 36441,
+            "peopleOnline": 854086,
+            "passed": false,
+            "statuses": {
+              "200": 341797,
+              "204": 22619
+            },
+            "latencyMs": {
+              "p50": 1.42,
+              "p95": 340,
+              "p99": 1030,
+              "max": 2290
+            },
+            "loadLagP99Ms": 0.311,
+            "cpuUs": {
+              "app": 136,
+              "postgres": 196
+            },
+            "coresUsed": {
+              "app": 4.96,
+              "postgres": 7.14
+            },
+            "memoryMb": {
+              "app": 520,
+              "perConnectionKb": {
+                "app": 5.4,
+                "kernel": 2.35
+              }
+            }
+          },
+          "probes": 9
+        },
+        "none": {
+          "best": {
+            "perSecond": 30643,
+            "peopleOnline": 718195,
+            "passed": true,
+            "statuses": {
+              "200": 287460,
+              "204": 18972
+            },
+            "latencyMs": {
+              "p50": 0.523,
+              "p95": 14.7,
+              "p99": 50.5,
+              "max": 143
+            },
+            "loadLagP99Ms": 0.162,
+            "cpuUs": {
+              "app": 122,
+              "postgres": 188
+            },
+            "coresUsed": {
+              "app": 3.73,
+              "postgres": 5.76
+            },
+            "memoryMb": {
+              "app": 504,
+              "perConnectionKb": {
+                "app": 5.6,
+                "kernel": 2.15
+              }
+            }
+          },
+          "failed": {
+            "perSecond": 32000,
+            "peopleOnline": 750000,
+            "passed": false,
+            "statuses": {
+              "200": 300183,
+              "204": 19817
+            },
+            "latencyMs": {
+              "p50": 0.899,
+              "p95": 230,
+              "p99": 1300,
+              "max": 3030
+            },
+            "loadLagP99Ms": 0.298,
+            "cpuUs": {
+              "app": 115,
+              "postgres": 211
+            },
+            "coresUsed": {
+              "app": 3.68,
+              "postgres": 6.75
+            },
+            "memoryMb": {
+              "app": 509,
+              "perConnectionKb": {
+                "app": 3,
+                "kernel": 2.2
+              }
+            }
+          },
+          "probes": 8
+        }
+      },
+      "processes": {
+        "1": {
+          "best": {
+            "perSecond": 12338,
+            "peopleOnline": 289172,
+            "passed": true,
+            "statuses": {
+              "200": 115755,
+              "204": 7621
+            },
+            "latencyMs": {
+              "p50": 85,
+              "p95": 235,
+              "p99": 536,
+              "max": 791
+            },
+            "loadLagP99Ms": 0.152,
+            "cpuUs": {
+              "app": 92,
+              "postgres": 167
+            },
+            "coresUsed": {
+              "app": 1.14,
+              "postgres": 2.06
+            },
+            "memoryMb": {
+              "app": 85,
+              "perConnectionKb": {
+                "app": 1.8,
+                "kernel": 2.75
+              }
+            }
+          },
+          "failed": {
+            "perSecond": 12884,
+            "peopleOnline": 301969,
+            "passed": false,
+            "statuses": {
+              "200": 120914,
+              "204": 7926
+            },
+            "latencyMs": {
+              "p50": 198,
+              "p95": 610,
+              "p99": 1250,
+              "max": 2010
+            },
+            "loadLagP99Ms": 0.24,
+            "cpuUs": {
+              "app": 89,
+              "postgres": 158
+            },
+            "coresUsed": {
+              "app": 1.15,
+              "postgres": 2.03
+            },
+            "memoryMb": {
+              "app": 107,
+              "perConnectionKb": {
+                "app": 1.2,
+                "kernel": 2.9
+              }
+            }
+          },
+          "probes": 7
+        },
+        "2": {
+          "best": {
+            "perSecond": 21668,
+            "peopleOnline": 507844,
+            "passed": true,
+            "statuses": {
+              "200": 203338,
+              "204": 13342
+            },
+            "latencyMs": {
+              "p50": 6.6,
+              "p95": 51.6,
+              "p99": 103,
+              "max": 363
+            },
+            "loadLagP99Ms": 0.134,
+            "cpuUs": {
+              "app": 95,
+              "postgres": 172
+            },
+            "coresUsed": {
+              "app": 2.07,
+              "postgres": 3.73
+            },
+            "memoryMb": {
+              "app": 146,
+              "perConnectionKb": {
+                "app": 2.5,
+                "kernel": 2.5
+              }
+            }
+          },
+          "failed": {
+            "perSecond": 22627,
+            "peopleOnline": 530320,
+            "passed": false,
+            "statuses": {
+              "200": 212308,
+              "204": 13964
+            },
+            "latencyMs": {
+              "p50": 340,
+              "p95": 710,
+              "p99": 1330,
+              "max": 1730
+            },
+            "loadLagP99Ms": 0.267,
+            "cpuUs": {
+              "app": 101,
+              "postgres": 150
+            },
+            "coresUsed": {
+              "app": 2.28,
+              "postgres": 3.4
+            },
+            "memoryMb": {
+              "app": 180,
+              "perConnectionKb": {
+                "app": 2.2,
+                "kernel": 2.6
+              }
+            }
+          },
+          "probes": 8
+        },
+        "4": {
+          "best": {
+            "perSecond": 41499,
+            "peopleOnline": 972633,
+            "passed": true,
+            "statuses": {
+              "200": 389201,
+              "204": 25791
+            },
+            "latencyMs": {
+              "p50": 113,
+              "p95": 460,
+              "p99": 962,
+              "max": 1650
+            },
+            "loadLagP99Ms": 0.37,
+            "cpuUs": {
+              "app": 103,
+              "postgres": 154
+            },
+            "coresUsed": {
+              "app": 4.26,
+              "postgres": 6.4
+            },
+            "memoryMb": {
+              "app": 298,
+              "perConnectionKb": {
+                "app": 4.2,
+                "kernel": 2.65
+              }
+            }
+          },
+          "failed": {
+            "perSecond": 43336,
+            "peopleOnline": 1015688,
+            "passed": false,
+            "statuses": {
+              "200": 406398,
+              "204": 26962
+            },
+            "latencyMs": {
+              "p50": 502,
+              "p95": 863,
+              "p99": 1330,
+              "max": 2290
+            },
+            "loadLagP99Ms": 0.298,
+            "cpuUs": {
+              "app": 99,
+              "postgres": 147
+            },
+            "coresUsed": {
+              "app": 4.28,
+              "postgres": 6.35
+            },
+            "memoryMb": {
+              "app": 295,
+              "perConnectionKb": {
+                "app": 4,
+                "kernel": 2.4
+              }
+            }
+          },
+          "probes": 9
+        }
+      },
+      "oneCpu": {
+        "sqlite": {
+          "best": {
+            "perSecond": 13455,
+            "peopleOnline": 315352,
+            "passed": true,
+            "statuses": {
+              "200": 126252,
+              "204": 8292
+            },
+            "latencyMs": {
+              "p50": 77.9,
+              "p95": 118,
+              "p99": 292,
+              "max": 695
+            },
+            "loadLagP99Ms": 0.156,
+            "cpuUs": {
+              "app": 72,
+              "postgres": 0
+            },
+            "coresUsed": {
+              "app": 0.97,
+              "postgres": 0
+            },
+            "memoryMb": {
+              "app": 164,
+              "perConnectionKb": {
+                "app": 1,
+                "kernel": 2.9
+              }
+            }
+          },
+          "failed": {
+            "perSecond": 14050,
+            "peopleOnline": 329297,
+            "passed": false,
+            "statuses": {
+              "200": 131790,
+              "204": 8706
+            },
+            "latencyMs": {
+              "p50": 131,
+              "p95": 726,
+              "p99": 2900,
+              "max": 3850
+            },
+            "loadLagP99Ms": 0.235,
+            "cpuUs": {
+              "app": 71,
+              "postgres": 0
+            },
+            "coresUsed": {
+              "app": 1,
+              "postgres": 0
+            },
+            "memoryMb": {
+              "app": 175,
+              "perConnectionKb": {
+                "app": 1.4,
+                "kernel": 2.85
+              }
+            }
+          },
+          "probes": 9
+        },
+        "sqliteKept": {
+          "best": {
+            "perSecond": 58688,
+            "peopleOnline": 1375500,
+            "passed": true,
+            "statuses": {
+              "200": 550140,
+              "204": 36740
+            },
+            "latencyMs": {
+              "p50": 37.3,
+              "p95": 181,
+              "p99": 637,
+              "max": 941
+            },
+            "loadLagP99Ms": 0.215,
+            "cpuUs": {
+              "app": 17,
+              "postgres": 0
+            },
+            "coresUsed": {
+              "app": 0.98,
+              "postgres": 0
+            },
+            "memoryMb": {
+              "app": 187,
+              "perConnectionKb": {
+                "app": 1.2,
+                "kernel": 2.9
+              }
+            }
+          },
+          "failed": {
+            "perSecond": 61286,
+            "peopleOnline": 1436391,
+            "passed": false,
+            "statuses": {
+              "200": 574505,
+              "204": 38359
+            },
+            "latencyMs": {
+              "p50": 371,
+              "p95": 665,
+              "p99": 1070,
+              "max": 1480
+            },
+            "loadLagP99Ms": 0.325,
+            "cpuUs": {
+              "app": 16,
+              "postgres": 0
+            },
+            "coresUsed": {
+              "app": 0.98,
+              "postgres": 0
+            },
+            "memoryMb": {
+              "app": 181,
+              "perConnectionKb": {
+                "app": 1.4,
+                "kernel": 2.65
+              }
+            }
+          },
+          "probes": 11
+        }
+      },
+      "connections": {
+        "1000": {
+          "perSecond": 42667,
+          "peopleOnline": 1000008,
+          "passed": true,
+          "statuses": {
+            "200": 400141,
+            "204": 26531
+          },
+          "latencyMs": {
+            "p50": 0.0713,
+            "p95": 13.5,
+            "p99": 46.3,
+            "max": 126
+          },
+          "loadLagP99Ms": 0.083,
+          "cpuUs": {
+            "app": 44,
+            "postgres": 16
+          },
+          "coresUsed": {
+            "app": 1.87,
+            "postgres": 0.67
+          },
+          "memoryMb": {
+            "app": 519,
+            "perConnectionKb": {
+              "app": 13.4,
+              "kernel": 1.65
+            }
+          }
+        },
+        "10000": {
+          "perSecond": 42667,
+          "peopleOnline": 1000008,
+          "passed": true,
+          "statuses": {
+            "200": 400141,
+            "204": 26531
+          },
+          "latencyMs": {
+            "p50": 0.0729,
+            "p95": 13.5,
+            "p99": 46.3,
+            "max": 143
+          },
+          "loadLagP99Ms": 0.0945,
+          "cpuUs": {
+            "app": 45,
+            "postgres": 15
+          },
+          "coresUsed": {
+            "app": 1.94,
+            "postgres": 0.66
+          },
+          "memoryMb": {
+            "app": 527,
+            "perConnectionKb": {
+              "app": 1.9,
+              "kernel": 3.15
+            }
+          }
+        },
+        "100000": {
+          "perSecond": 42667,
+          "peopleOnline": 1000008,
+          "passed": true,
+          "statuses": {
+            "200": 400141,
+            "204": 26531
+          },
+          "latencyMs": {
+            "p50": 0.0729,
+            "p95": 13.5,
+            "p99": 44.4,
+            "max": 123
+          },
+          "loadLagP99Ms": 0.146,
+          "cpuUs": {
+            "app": 46,
+            "postgres": 15
+          },
+          "coresUsed": {
+            "app": 1.97,
+            "postgres": 0.63
+          },
+          "memoryMb": {
+            "app": 573,
+            "perConnectionKb": {
+              "app": 1.1,
+              "kernel": 3.8
+            }
+          }
+        },
+        "1000000": {
+          "perSecond": 42667,
+          "peopleOnline": 1000008,
+          "passed": true,
+          "statuses": {
+            "200": 400141,
+            "204": 26531
+          },
+          "latencyMs": {
+            "p50": 0.0778,
+            "p95": 16,
+            "p99": 53.9,
+            "max": 198
+          },
+          "loadLagP99Ms": 0.65,
+          "cpuUs": {
+            "app": 48,
+            "postgres": 14
+          },
+          "coresUsed": {
+            "app": 2.03,
+            "postgres": 0.61
+          },
+          "memoryMb": {
+            "app": 848,
+            "perConnectionKb": {
+              "app": 0.4,
+              "kernel": 3.85
+            }
+          }
+        }
+      },
+      "hold": {
+        "perSecond": 42667,
+        "peopleOnline": 1000008,
+        "passed": true,
+        "statuses": {
+          "200": 11998343,
+          "204": 801761
+        },
+        "latencyMs": {
+          "p50": 0.0729,
+          "p95": 12.9,
+          "p99": 41.6,
+          "max": 170
+        },
+        "loadLagP99Ms": 0.825,
+        "cpuUs": {
+          "app": 44,
+          "postgres": 15
+        },
+        "coresUsed": {
+          "app": 1.89,
+          "postgres": 0.65
+        },
+        "memoryMb": {
+          "app": 877,
+          "perConnectionKb": {
+            "app": 0.4,
+            "kernel": 3.85
+          }
+        },
+        "published": [
+          201,
+          201,
+          201,
+          201,
+          201,
+          201,
+          201,
+          201,
+          201,
+          201,
+          201,
+          201,
+          201,
+          201,
+          201,
+          201,
+          201,
+          201,
+          201,
+          201,
+          201,
+          201,
+          201,
+          201,
+          201,
+          201,
+          201,
+          201,
+          201,
+          201
+        ]
+      }
+    }
+  ]
+}

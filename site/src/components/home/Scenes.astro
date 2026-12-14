@@ -1,0 +1,20 @@
+---
+// The stack of full-height scenes of the home page. On a tall, wide screen the
+// page rests on one scene at a time.
+---
+
+<div class="scenes">
+  <slot />
+</div>
+
+<style>
+  .scenes {
+    padding-inline: var(--gutter);
+  }
+
+  @media (min-width: 761px) and (min-height: 640px) and (prefers-reduced-motion: no-preference) {
+    :global(html:has(.scenes)) {
+      scroll-snap-type: y proximity;
+    }
+  }
+</style>

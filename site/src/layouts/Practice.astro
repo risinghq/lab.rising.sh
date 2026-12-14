@@ -1,0 +1,66 @@
+---
+import Head from "../components/site/Head.astro";
+
+/** The full-screen canvas of a practice run: header, rail and workspace. */
+interface Props {
+  title: string;
+  description?: string;
+}
+const { title, description } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <Head title={title} description={description} />
+  </head>
+  <body>
+    <div class="header">
+      <slot name="header" />
+    </div>
+    <div class="rail">
+      <slot name="rail" />
+    </div>
+    <main>
+      <slot />
+    </main>
+  </body>
+</html>
+
+<style>
+  body {
+    display: grid;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    background: radial-gradient(var(--canvas-dot) 1px, transparent 1px) 0 0 / 22px 22px
+      var(--canvas);
+  }
+
+  .header {
+    border-bottom: 1px solid var(--canvas-border);
+    background: var(--canvas-sheet);
+  }
+
+  main {
+    min-width: 0;
+    min-height: 0;
+  }
+
+  @media (min-width: 1100px) {
+    body {
+      grid-template-rows: auto minmax(0, 1fr);
+      grid-template-columns: 64px minmax(0, 1fr);
+    }
+
+    .header {
+      grid-column: 1 / -1;
+    }
+
+    .rail {
+      align-self: center;
+    }
+  }
+</style>

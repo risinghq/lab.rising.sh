@@ -1,0 +1,37 @@
+---
+/** How many runs of a question this browser holds. Empty until there is one. */
+interface Props {
+  question: string;
+}
+---
+
+<question-progress data-question={Astro.props.question}></question-progress>
+
+<script>
+  import { attemptsFor, onAttemptsChange } from "../../practice/store.ts";
+
+  class QuestionProgress extends HTMLElement {
+    connectedCallback() {
+      onAttemptsChange(() => this.render());
+      this.render();
+    }
+
+    render() {
+      const attempts = attemptsFor(this.dataset.question!);
+      const finished = attempts.filter((attempt) => attempt.finishedAt).length;
+      const open = attempts.length - finished;
+      const parts = [];
+      if (finished > 0) parts.push(`${finished} finished`);
+      if (open > 0) parts.push(`${open} in progress`);
+      this.textContent = parts.length > 0 ? ` · ${parts.join(", ")}` : "";
+    }
+  }
+  customElements.define("question-progress", QuestionProgress);
+</script>
+
+<style>
+  question-progress {
+    color: var(--green-ink);
+    font-weight: 600;
+  }
+</style>

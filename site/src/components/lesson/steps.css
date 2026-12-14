@@ -1,0 +1,28 @@
+/* The sections src/markdown/steps.ts builds. The text keeps a readable width; a
+   wide diagram takes the full column, a tall one stands beside the text. */
+@layer prose {
+  .prose .step {
+    margin-top: var(--space-7);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--border);
+  }
+
+  .prose .step > :not(.mermaid, .step-figure) {
+    min-width: 0;
+    max-width: 680px;
+  }
+
+  @media (min-width: 1100px) {
+    .prose .step.has-figure {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-7);
+    }
+
+    .prose .step-figure {
+      position: sticky;
+      top: var(--space-5);
+      align-self: start;
+    }
+  }
+}

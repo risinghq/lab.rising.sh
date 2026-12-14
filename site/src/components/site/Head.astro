@@ -1,0 +1,32 @@
+---
+import "@fontsource-variable/geist/wght.css";
+import "@fontsource/cormorant-garamond/latin-400.css";
+import "@fontsource/kalam/latin-400.css";
+import "../../styles/tokens.css";
+import "../../styles/reset.css";
+import "../../styles/elements.css";
+
+interface Props {
+  title: string;
+  description?: string;
+}
+const { title, description } = Astro.props;
+const fullTitle = title === "lab.rising.sh" ? title : `${title} · lab.rising.sh`;
+---
+
+<meta charset="utf-8" />
+{/* The bundler orders the stylesheets, so the rank of the layers is set before any of them. */}
+<style is:inline>
+  @layer reset, elements, prose;
+</style>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{fullTitle}</title>
+{description && <meta name="description" content={description} />}
+<meta name="theme-color" content="#e6dbc7" />
+<link rel="icon" href="/mark.svg" type="image/svg+xml" />
+
+<script>
+  import { keepInSync } from "../../account/sync.ts";
+
+  keepInSync();
+</script>

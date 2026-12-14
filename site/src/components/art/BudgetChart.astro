@@ -1,0 +1,34 @@
+---
+import Crayon from "./Crayon.astro";
+import CrayonLabel from "./CrayonLabel.astro";
+import Drawing from "./Drawing.astro";
+
+// The rate limiter's result: calls keep climbing, spending stops at the budget.
+---
+
+<Drawing width={600} height={340}>
+  <Crayon color="fg">
+    <path d="M60 24c-3 90 1 180-2 280 160-4 330 2 500-2"></path>
+  </Crayon>
+  <Crayon color="yellow" dashed>
+    <path d="M62 182c160-3 320 2 490-2"></path>
+  </Crayon>
+  <Crayon color="terracotta">
+    <path d="M62 300c90-40 160-90 230-142S440 60 532 34"></path>
+  </Crayon>
+  <Crayon color="blue">
+    <path
+      d="M62 302c60-28 104-62 146-92 24-18 46-22 76-22 90 2 170-2 262 0"
+      stroke-width="6"
+    ></path>
+  </Crayon>
+  <Crayon color="green">
+    <path d="M508 226l16 20 36-46"></path>
+  </Crayon>
+  <CrayonLabel x={290} y={44} color="terracotta">
+    what they ask
+  </CrayonLabel>
+  <CrayonLabel x={330} y={234} color="blue">
+    what we pay for
+  </CrayonLabel>
+</Drawing>

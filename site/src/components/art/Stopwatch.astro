@@ -1,0 +1,35 @@
+---
+import Crayon from "./Crayon.astro";
+import Drawing from "./Drawing.astro";
+
+// A stopwatch on the table beside a sheet with the first boxes drawn.
+---
+
+<Drawing width={600} height={380}>
+  <Crayon color="terracotta">
+    <path d="M24 352c90-8 180-5 280-6s180-3 272 5"></path>
+  </Crayon>
+  <Crayon color="blue">
+    <path d="M208 108c68-2 116 48 116 112s-50 116-116 116S92 286 92 220s48-110 116-112z"></path>
+    <path d="M188 72l42-2M209 74v32M296 132l18-18M302 102l24 24"></path>
+  </Crayon>
+  <Crayon color="fg">
+    <path d="M208 134v14M208 296v14M120 222h14M284 220h14"></path>
+  </Crayon>
+  <Crayon color="terracotta">
+    <path d="M208 222l40-52M208 222l-24-14" stroke-width="6"></path>
+  </Crayon>
+  <Crayon color="yellow">
+    <path d="M382 132l164-14 16 208-166 14z"></path>
+  </Crayon>
+  <Crayon color="green">
+    <path d="M406 162l48-4 3 36-48 4z"></path>
+  </Crayon>
+  <Crayon color="blue">
+    <path d="M486 226l46-4 3 38-46 4z"></path>
+  </Crayon>
+  <Crayon color="fg">
+    <path d="M466 178c24 0 38 12 42 36M496 204l13 12 8-16"></path>
+    <path d="M420 272c10-8 14-6 20 0s14 0 22-2M422 298c12-2 22-2 36-4"></path>
+  </Crayon>
+</Drawing>

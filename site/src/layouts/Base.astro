@@ -1,0 +1,78 @@
+---
+import CrayonFilters from "../components/art/CrayonFilters.astro";
+import Footer from "../components/site/Footer.astro";
+import Head from "../components/site/Head.astro";
+import Header from "../components/site/Header.astro";
+import SkipLink from "../components/site/SkipLink.astro";
+
+/** The paper sheet every reading page sits on. */
+interface Props {
+  title: string;
+  description?: string;
+  /** How wide the content column grows. */
+  measure?: "article" | "index" | "full";
+}
+const { title, description, measure = "article" } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <Head title={title} description={description} />
+  </head>
+  <body>
+    <CrayonFilters />
+    <SkipLink />
+    <div class="sheet">
+      <Header />
+      <main id="main" class={measure}>
+        <slot />
+      </main>
+      <Footer />
+    </div>
+  </body>
+</html>
+
+<style>
+  body {
+    --margin: 16px;
+
+    padding: var(--margin);
+  }
+
+  .sheet {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100svh - 2 * var(--margin));
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--paper);
+    box-shadow: var(--shadow-shell);
+  }
+
+  main {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    margin-inline: auto;
+  }
+
+  .article,
+  .index {
+    padding: clamp(30px, 4vw, 50px) clamp(22px, 3vw, 38px) clamp(80px, 8vw, 110px);
+  }
+
+  .article {
+    max-width: 756px;
+  }
+
+  .index {
+    max-width: 1230px;
+  }
+
+  @media (max-width: 700px) {
+    body {
+      --margin: 8px;
+    }
+  }
+</style>

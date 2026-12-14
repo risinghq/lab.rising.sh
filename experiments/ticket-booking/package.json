@@ -1,0 +1,11 @@
+{
+  "name": "@lab/ticket-booking",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "simulate": "bun src/simulate.ts && bun src/chart.ts"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5"
+  }
+}

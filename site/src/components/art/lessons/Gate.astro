@@ -1,0 +1,36 @@
+---
+import Crayon from "../Crayon.astro";
+import CrayonLabel from "../CrayonLabel.astro";
+import Drawing from "../Drawing.astro";
+
+// A barrier that lets one request through and stops the queue behind it.
+---
+
+<Drawing width={460} height={300}>
+  <Crayon color="terracotta">
+    <path d="M14 270c90-7 250-6 432 1"></path>
+  </Crayon>
+  <Crayon color="blue">
+    <path d="M214 268l4-128c0-12 44-12 44 0l4 126M218 168c14 5 30 5 44 0"></path>
+    <path d="M240 120V92M240 92c-14-14 14-30 0 0"></path>
+  </Crayon>
+  <Crayon color="terracotta">
+    <path d="M222 152L76 138l1-16 146 12zM112 126l-4 15M150 129l-4 15M188 132l-4 15"></path>
+  </Crayon>
+  <Crayon color="yellow">
+    <path d="M150 214l46-3 2 42-46 3zM84 216l46-3 2 42-46 2zM18 218l46-3 2 41-46 2z"></path>
+    <path d="M150 215l24 19 22-22M84 217l24 19 22-22M18 219l24 19 22-22"></path>
+  </Crayon>
+  <Crayon color="green">
+    <path d="M326 202l50-4 3 46-50 3zM326 203l27 20 23-24"></path>
+  </Crayon>
+  <Crayon color="fg">
+    <path d="M290 222l22-1M288 238l26-1M394 220c14-3 24-2 38 0M420 208l13 12-12 12"></path>
+  </Crayon>
+  <CrayonLabel x={92} y={102} color="terracotta">
+    429
+  </CrayonLabel>
+  <CrayonLabel x={334} y={180} color="fg">
+    200
+  </CrayonLabel>
+</Drawing>

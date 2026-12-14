@@ -1,0 +1,87 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+/** A labelled text area. Other attributes go to the control. */
+type Props = {
+  label: string;
+  /** How to fill it in, beside the label. */
+  hint?: string;
+  /** A keyboard shortcut, beside the label. A touch screen does not show it. */
+  keys?: string;
+  mono?: boolean;
+} & Omit<HTMLAttributes<"textarea">, "class" | "class:list" | "style">;
+
+const { label, hint, keys, mono = false, ...rest } = Astro.props;
+---
+
+<label>
+  <span>
+    <strong>{label}</strong>
+    {hint && <small>{hint}</small>}
+    {keys && <small class="keys">{keys}</small>}
+  </span>
+  <textarea class:list={{ mono }} {...rest}></textarea>
+</label>
+
+<style>
+  label {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  span {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 var(--space-4);
+    font-size: var(--text-sm);
+  }
+
+  strong {
+    font-weight: 600;
+  }
+
+  small {
+    color: var(--fg-muted);
+    font-size: var(--text-xs);
+  }
+
+  textarea {
+    width: 100%;
+    padding: var(--space-3) var(--space-4);
+    resize: vertical;
+    border: 1px solid var(--canvas-dot);
+    border-radius: var(--radius-sm);
+    background: var(--canvas-sheet);
+    /* iOS zooms the page into a field under 16px. */
+    font-size: max(16px, 1rem);
+    line-height: 1.6;
+    transition: border-color var(--duration-fast) var(--ease-out);
+  }
+
+  textarea::placeholder {
+    color: var(--fg-muted);
+  }
+
+  textarea:focus {
+    border-color: var(--blue);
+    outline: 3px solid color-mix(in srgb, var(--blue) 18%, transparent);
+  }
+
+  .mono {
+    font-family: var(--font-mono);
+    font-size: max(16px, var(--text-sm));
+  }
+
+  @media (pointer: coarse) {
+    .keys {
+      display: none;
+    }
+  }
+
+  @media (pointer: fine) {
+    .mono {
+      font-size: var(--text-xs);
+    }
+  }
+</style>

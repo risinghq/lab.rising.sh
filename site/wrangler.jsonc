@@ -1,0 +1,31 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "lab",
+  "account_id": "87dbfa4b79d775c28dda68b15f58a0cb",
+  "compatibility_date": "2026-12-11",
+  // The interviewer needs the secret ANTHROPIC_API_KEY. Without it the practice
+  // run works and the reader marks their own answer.
+  "main": "./worker/index.ts",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"],
+  },
+  "ratelimits": [
+    { "name": "PACE", "namespace_id": "1001", "simple": { "limit": 12, "period": 60 } },
+  ],
+  "durable_objects": {
+    "bindings": [
+      { "name": "METER", "class_name": "Meter" },
+      { "name": "ACCOUNT", "class_name": "Account" },
+      { "name": "TICKET", "class_name": "Ticket" },
+    ],
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["Meter"] },
+    { "tag": "v2", "new_sqlite_classes": ["Account", "Ticket"] },
+  ],
+  "observability": { "enabled": true },
+  "routes": [{ "pattern": "lab.rising.sh", "custom_domain": true }],
+}

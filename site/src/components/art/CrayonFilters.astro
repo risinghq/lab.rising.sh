@@ -1,0 +1,64 @@
+---
+// The wax texture of every drawing. `#crayon` is for line art; `#crayon-fine`
+// is for a short thin stroke, where the coarse grain would break the line.
+---
+
+<svg width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="crayon" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence
+        type="fractalNoise"
+        baseFrequency="0.035"
+        numOctaves="2"
+        seed="4"
+        result="wobble"
+      ></feTurbulence>
+      <feDisplacementMap
+        in="SourceGraphic"
+        in2="wobble"
+        scale="5"
+        xChannelSelector="R"
+        yChannelSelector="G"
+        result="bent"
+      ></feDisplacementMap>
+      <feTurbulence
+        type="fractalNoise"
+        baseFrequency="0.55"
+        numOctaves="3"
+        seed="9"
+        result="grain"
+      ></feTurbulence>
+      <feDisplacementMap
+        in="bent"
+        in2="grain"
+        scale="3.2"
+        xChannelSelector="G"
+        yChannelSelector="B"
+        result="rough"
+      ></feDisplacementMap>
+      <feColorMatrix
+        in="grain"
+        type="matrix"
+        values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -9 6.1"
+        result="wax"
+      ></feColorMatrix>
+      <feComposite in="rough" in2="wax" operator="in"></feComposite>
+    </filter>
+    <filter id="crayon-fine" x="-5%" y="-40%" width="110%" height="180%">
+      <feTurbulence
+        type="fractalNoise"
+        baseFrequency="0.9"
+        numOctaves="2"
+        seed="3"
+        result="grain"
+      ></feTurbulence>
+      <feDisplacementMap in="SourceGraphic" in2="grain" scale="1.6"></feDisplacementMap>
+    </filter>
+  </defs>
+</svg>
+
+<style>
+  svg {
+    position: absolute;
+  }
+</style>

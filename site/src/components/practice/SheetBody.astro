@@ -1,0 +1,16 @@
+---
+// The padded column of a sheet.
+---
+
+<div>
+  <slot />
+</div>
+
+<style>
+  div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+    padding: clamp(20px, 2.4vw, 28px);
+  }
+</style>

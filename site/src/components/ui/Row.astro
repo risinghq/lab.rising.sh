@@ -1,0 +1,86 @@
+---
+/** One entry of an index. The whole row opens `href`. */
+interface Props {
+  href: string;
+  title: string;
+  summary?: string;
+  /** A smaller row, for a list that supports a page instead of being it. */
+  compact?: boolean;
+}
+const { href, title, summary, compact = false } = Astro.props;
+---
+
+<li class:list={{ compact }}>
+  <div>
+    <h3>
+      <a href={href}>{title}</a>
+    </h3>
+    {summary && <p>{summary}</p>}
+    <slot />
+  </div>
+  <span class="arrow" aria-hidden="true">
+    →
+  </span>
+</li>
+
+<style>
+  li {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--space-5);
+    padding-block: 20px 22px;
+    border-top: 1px solid var(--border);
+  }
+
+  h3 {
+    font-family: var(--font-display);
+    font-size: var(--text-subtitle);
+    font-weight: 400;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+  }
+
+  a {
+    text-decoration: none;
+  }
+
+  a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  p {
+    max-width: 640px;
+    margin-top: var(--space-1);
+    color: var(--fg-muted);
+    font-size: var(--text-sm);
+    line-height: 1.55;
+  }
+
+  .compact {
+    padding-block: var(--space-3) 14px;
+  }
+
+  .compact h3 {
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0;
+  }
+
+  .arrow {
+    color: var(--blue);
+    font-size: var(--text-lead);
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+
+  @media (hover: hover) {
+    li:hover .arrow {
+      transform: translateX(4px);
+    }
+  }
+</style>

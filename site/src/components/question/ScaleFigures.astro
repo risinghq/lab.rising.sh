@@ -1,0 +1,41 @@
+---
+interface Props {
+  figures: { figure: string; label: string }[];
+}
+---
+
+<dl>
+  {Astro.props.figures.map((item) => (
+    <div>
+      <dt>{item.figure}</dt>
+      <dd>{item.label}</dd>
+    </div>
+  ))}
+</dl>
+
+<style>
+  dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: var(--space-4) var(--space-5);
+    margin-top: var(--space-6);
+  }
+
+  div {
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--border);
+  }
+
+  dt {
+    color: var(--terracotta-ink);
+    font-family: var(--font-hand);
+    font-size: var(--text-subtitle);
+    line-height: 1.1;
+  }
+
+  dd {
+    margin-top: var(--space-1);
+    color: var(--fg-muted);
+    font-size: var(--text-xs);
+  }
+</style>

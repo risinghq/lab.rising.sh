@@ -1,0 +1,44 @@
+---
+import Actions from "../ui/Actions.astro";
+import Button from "../ui/Button.astro";
+import Card from "../ui/Card.astro";
+import Message from "./Message.astro";
+
+// Asks before it uses a link, so that a link from a stranger cannot put the
+// reader's answers in the stranger's account.
+---
+
+<open-link>
+  <Card title="Sign this browser in?">
+    <p>
+      Your answers in this browser will join the account that made this link. Sign in only if you
+      made the link yourself.
+    </p>
+    <Actions>
+      <Button data-open>Sign in</Button>
+      <Button data-ignore variant="plain">
+        Ignore the link
+      </Button>
+    </Actions>
+    <Message />
+  </Card>
+</open-link>
+
+<script>
+  import { onPress } from "../../account/action.ts";
+  import { call } from "../../account/api.ts";
+  import { forgetLink, linkTicket } from "../../account/link.ts";
+  import { join } from "../../account/sync.ts";
+
+  class OpenLink extends HTMLElement {
+    connectedCallback() {
+      onPress(this, "open", async () => {
+        await call("link/open", { ticket: linkTicket() });
+        await join();
+        forgetLink();
+      });
+      onPress(this, "ignore", async () => forgetLink());
+    }
+  }
+  customElements.define("open-link", OpenLink);
+</script>

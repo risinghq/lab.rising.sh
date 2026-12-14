@@ -1,0 +1,103 @@
+---
+import { render } from "astro:content";
+import Prose from "../../../components/prose/Prose.astro";
+import PracticeCard from "../../../components/question/PracticeCard.astro";
+import Problem from "../../../components/question/Problem.astro";
+import Requirements from "../../../components/question/Requirements.astro";
+import RubricOutline from "../../../components/question/RubricOutline.astro";
+import ScaleFigures from "../../../components/question/ScaleFigures.astro";
+import TryFirst from "../../../components/question/TryFirst.astro";
+import BackLink from "../../../components/ui/BackLink.astro";
+import Deck from "../../../components/ui/Deck.astro";
+import Eyebrow from "../../../components/ui/Eyebrow.astro";
+import Group from "../../../components/ui/Group.astro";
+import Note from "../../../components/ui/Note.astro";
+import Row from "../../../components/ui/Row.astro";
+import RowList from "../../../components/ui/RowList.astro";
+import WithAside from "../../../components/ui/WithAside.astro";
+import Base from "../../../layouts/Base.astro";
+import { LEVELS, conceptLookup, sortedQuestions } from "../../../questions.ts";
+
+export async function getStaticPaths() {
+  const questions = await sortedQuestions();
+  return questions.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const q = entry.data;
+const { Content } = await render(entry);
+const concept = await conceptLookup();
+const level = LEVELS.find((l) => l.id === q.level)!;
+---
+
+<Base title={q.title} description={q.summary} measure="index">
+  <WithAside>
+    <Fragment slot="header">
+      <BackLink href="/questions/">Practise</BackLink>
+      <Eyebrow>{level.label}</Eyebrow>
+      <h1>{q.title}</h1>
+      <Deck>{q.summary}</Deck>
+    </Fragment>
+
+    <Group title="The problem">
+      <Problem>{q.brief}</Problem>
+      <ScaleFigures figures={q.scale} />
+    </Group>
+
+    <Group title="What to build">
+      <TryFirst
+        question={entry.id}
+        reason="Finding the requirements is the first step of a run, so they open when you finish one."
+      >
+        <Requirements title="Functional" items={q.functional} />
+        <Requirements title="How well it must work" items={q.nonFunctional} />
+        <Requirements title="Out of scope" items={q.outOfScope} muted />
+      </TryFirst>
+    </Group>
+
+    <Group title="What the rubric checks">
+      <Note>A run meets the bar when every required point is met.</Note>
+      <RubricOutline steps={q.steps} />
+    </Group>
+
+    <Group title="Read first">
+      <RowList>
+        {q.concepts.map(concept).map((c) => (
+          <Row href={`/concepts/${c.id}/`} title={c.data.title} summary={c.data.summary} compact />
+        ))}
+      </RowList>
+    </Group>
+
+    <Group title="Example design" id="example">
+      <TryFirst
+        question={entry.id}
+        reason="Try it first. The example opens when you finish a practice run. Reading it first makes the run a memory test."
+      >
+        <Prose>
+          <Content />
+        </Prose>
+      </TryFirst>
+    </Group>
+
+    {q.lesson && (
+      <Group title="Read after a run">
+        <RowList>
+          <Row
+            href={`/lessons/${q.lesson}/`}
+            title="The worked lesson"
+            summary="This question answered end to end, with the reason for each decision."
+            compact
+          />
+          <Row
+            href={`/drills/${q.lesson}/`}
+            title="The drill"
+            summary="A short quiz on the decisions that this question turns on."
+            compact
+          />
+        </RowList>
+      </Group>
+    )}
+
+    <PracticeCard slot="aside" question={entry.id} steps={q.steps} />
+  </WithAside>
+</Base>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 196" font-family="system-ui, sans-serif" font-size="14" role="img" aria-labelledby="title desc">
+<title id="title">Edits a second that one server process keeps up with</title>
+<desc id="desc">Edits a second for one server process, with Postgres in memory and with Postgres on a rented disk that pauses.</desc>
+<rect width="720" height="196" rx="8" fill="#fff"/>
+<text x="16.0" y="30.0" fill="#1f2937" font-size="18" font-weight="600">Edits a second that one server process keeps up with</text>
+<text x="16.0" y="52.0" fill="#6b7280" font-size="13">48,000 people connected, 99% of edits seen by others inside 200 ms, the lower of two runs.</text>
+<line x1="366.3" x2="366.3" y1="92" y2="176" stroke="#1f2937" stroke-dasharray="3 3"/>
+<text x="366.3" y="86.0" fill="#6b7280" text-anchor="middle">50,000 people, one in ten typing</text>
+<text x="200.0" y="121.0" fill="#1f2937" text-anchor="end">Postgres in memory</text>
+<rect x="210" y="104" width="400.0" height="24" fill="#2563eb"/>
+<text x="704.0" y="121.0" fill="#1f2937" font-weight="600" text-anchor="end">64,000</text>
+<text x="200.0" y="161.0" fill="#1f2937" text-anchor="end">Postgres on the rented disk</text>
+<rect x="210" y="144" width="135.4" height="24" fill="#9ca3af"/>
+<text x="704.0" y="161.0" fill="#1f2937" font-weight="600" text-anchor="end">21,668</text>
+</svg>

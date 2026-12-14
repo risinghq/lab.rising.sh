@@ -1,0 +1,51 @@
+---
+// A circle that the script fills: `data-state` is "right", "wrong" or absent.
+// The words beside it say the same, so it is hidden from screen readers.
+---
+
+<span aria-hidden="true" data-mark>
+  <svg viewBox="0 0 12 12">
+    <path class="right" d="M2.5 6.4l2.4 2.4 4.6-5.4"></path>
+    <path class="wrong" d="M3 3l6 6M9 3l-6 6"></path>
+  </svg>
+</span>
+
+<style>
+  span {
+    display: grid;
+    place-content: center;
+    width: 22px;
+    height: 22px;
+    border: 1.5px solid var(--canvas-dot);
+    border-radius: 50%;
+  }
+
+  svg {
+    width: 12px;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  path {
+    visibility: hidden;
+  }
+
+  [data-state="right"] {
+    border-color: var(--green);
+    background: var(--green);
+    color: var(--sheet);
+  }
+
+  [data-state="wrong"] {
+    border-color: var(--terracotta);
+    color: var(--terracotta-ink);
+  }
+
+  [data-state="right"] .right,
+  [data-state="wrong"] .wrong {
+    visibility: visible;
+  }
+</style>

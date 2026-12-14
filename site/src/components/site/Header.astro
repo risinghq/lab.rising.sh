@@ -1,0 +1,20 @@
+---
+import Brand from "./Brand.astro";
+import Nav from "./Nav.astro";
+---
+
+<header>
+  <Brand />
+  <Nav />
+</header>
+
+<style>
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 72px;
+    padding: 14px var(--gutter);
+  }
+</style>

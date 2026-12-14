@@ -1,0 +1,51 @@
+@layer prose {
+  .prose :is(pre.mermaid, p:has(> img:only-child)) {
+    display: block;
+    margin-block: var(--space-6);
+    padding: clamp(14px, 2vw, 24px);
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--sheet);
+    line-height: 1.4;
+    text-align: center;
+  }
+
+  /* The source text waits here until diagrams/draw.ts replaces it. */
+  @media (scripting: enabled) {
+    .prose pre.mermaid:not([data-drawn]) {
+      min-height: 200px;
+      color: transparent;
+    }
+  }
+
+  .prose pre.mermaid[data-drawn="failed"] {
+    text-align: left;
+  }
+
+  /* Natural size, down to the width of the box. */
+  .prose pre.mermaid svg {
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    margin-inline: auto;
+  }
+
+  /* Mermaid keeps the space at the end of a wrapped line, which pushes the line off centre. */
+  .prose pre.mermaid foreignObject div {
+    white-space: normal !important;
+  }
+
+  /* Beside the text, from the width where steps.css makes two columns. */
+  @media (min-width: 1100px) {
+    .prose .step-figure pre.mermaid {
+      margin-top: 0;
+    }
+  }
+
+  .prose img {
+    display: block;
+    height: auto;
+    margin-inline: auto;
+  }
+}

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 380" font-family="system-ui, sans-serif" font-size="12" role="img" aria-labelledby="title desc">
+<title id="title">Dropping expired links from the cache loads the database</title>
+<desc id="desc">When the cache entry ends at the link's expiry, Postgres reads go from about 0 to about 1,340 a second and stay there. When the entry is kept for a day, they stay at 0.</desc>
+<rect width="720" height="380" rx="8" fill="#fff"/>
+<text x="16.0" y="30.0" fill="#1f2937" font-size="18" font-weight="600">Dropping expired links from the cache loads the database</text>
+<text x="16.0" y="52.0" fill="#6b7280" font-size="13">Postgres reads a second, with 2,000 opens a second on 1,000 links that expire together.</text>
+<line x1="60" x2="560" y1="336" y2="336" stroke="#e5e7eb"/><text x="52.0" y="340.0" fill="#6b7280" text-anchor="end">0</text>
+<line x1="60" x2="560" y1="252.66666666666669" y2="252.66666666666669" stroke="#e5e7eb"/><text x="52.0" y="256.7" fill="#6b7280" text-anchor="end">500</text>
+<line x1="60" x2="560" y1="169.33333333333334" y2="169.33333333333334" stroke="#e5e7eb"/><text x="52.0" y="173.3" fill="#6b7280" text-anchor="end">1,000</text>
+<line x1="60" x2="560" y1="86" y2="86" stroke="#e5e7eb"/><text x="52.0" y="90.0" fill="#6b7280" text-anchor="end">1,500</text>
+<text x="60.0" y="354.0" fill="#6b7280" text-anchor="middle">0 s</text>
+<text x="143.3" y="354.0" fill="#6b7280" text-anchor="middle">5 s</text>
+<text x="226.7" y="354.0" fill="#6b7280" text-anchor="middle">10 s</text>
+<text x="310.0" y="354.0" fill="#6b7280" text-anchor="middle">15 s</text>
+<text x="393.3" y="354.0" fill="#6b7280" text-anchor="middle">20 s</text>
+<text x="476.7" y="354.0" fill="#6b7280" text-anchor="middle">25 s</text>
+<text x="560.0" y="354.0" fill="#6b7280" text-anchor="middle">30 s</text>
+<line x1="226.66666666666666" x2="226.66666666666666" y1="80" y2="336" stroke="#6b7280" stroke-dasharray="2 3"/>
+<text x="226.7" y="76.0" fill="#1f2937" text-anchor="middle">All links expire</text>
+<path d="M68.3,336.0 L85.0,336.0 L101.7,336.0 L118.3,336.0 L135.0,336.0 L151.7,336.0 L168.3,336.0 L185.0,336.0 L201.7,336.0 L218.3,335.0 L235.0,114.5 L251.7,109.7 L268.3,116.2 L285.0,109.8 L301.7,116.5 L318.3,106.3 L335.0,108.7 L351.7,108.8 L368.3,114.5 L385.0,114.7 L401.7,115.7 L418.3,111.7 L435.0,123.7 L451.7,110.8 L468.3,113.5 L485.0,107.3 L501.7,113.3 L518.3,114.2 L535.0,108.0 L551.7,116.2" fill="none" stroke="#dc2626" stroke-width="2.5"/>
+<text x="564.0" y="120.2" fill="#dc2626" font-weight="600">Entry ends at expiry</text>
+<path d="M68.3,336.0 L85.0,336.0 L101.7,336.0 L118.3,336.0 L135.0,336.0 L151.7,336.0 L168.3,336.0 L185.0,336.0 L201.7,336.0 L218.3,336.0 L235.0,336.0 L251.7,336.0 L268.3,336.0 L285.0,336.0 L301.7,336.0 L318.3,336.0 L335.0,336.0 L351.7,336.0 L368.3,336.0 L385.0,336.0 L401.7,336.0 L418.3,336.0 L435.0,336.0 L451.7,336.0 L468.3,336.0 L485.0,336.0 L501.7,336.0 L518.3,336.0 L535.0,336.0 L551.7,336.0" fill="none" stroke="#2563eb" stroke-width="2.5"/>
+<text x="564.0" y="332.0" fill="#2563eb" font-weight="600">Entry kept for a day</text>
+</svg>

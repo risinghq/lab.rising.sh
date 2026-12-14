@@ -1,0 +1,29 @@
+---
+/** The opening of a lesson or a drill: what it is about, beside its drawing if it has one. */
+const art = (await Astro.slots.render("art"))?.trim();
+---
+
+<div class:list={["intro", art && "with-art"]}>
+  <div>
+    <slot />
+  </div>
+  {art && <div class="art" set:html={art} />}
+</div>
+
+<style>
+  .intro {
+    display: grid;
+    gap: var(--space-6);
+    align-items: center;
+  }
+
+  .art {
+    max-width: 22rem;
+  }
+
+  @media (min-width: 1000px) {
+    .with-art {
+      grid-template-columns: minmax(0, 1fr) 22rem;
+    }
+  }
+</style>

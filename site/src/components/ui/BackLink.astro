@@ -1,0 +1,30 @@
+---
+interface Props {
+  href: string;
+}
+---
+
+<a href={Astro.props.href}>
+  ← <slot />
+</a>
+
+<style>
+  a {
+    display: inline-block;
+    margin-bottom: clamp(28px, 3vw, 40px);
+    color: var(--blue-ink);
+    font-size: var(--text-sm);
+    text-decoration: none;
+  }
+
+  a:hover {
+    text-decoration: underline;
+  }
+
+  @media (pointer: coarse) {
+    a {
+      margin-block: -10px calc(clamp(28px, 3vw, 40px) - 10px);
+      padding-block: 10px;
+    }
+  }
+</style>

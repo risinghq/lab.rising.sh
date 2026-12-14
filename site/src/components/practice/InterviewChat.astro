@@ -1,0 +1,177 @@
+---
+import { LIMITS } from "../../../shared/interview.ts";
+import Button from "../ui/Button.astro";
+import TextField from "../ui/TextField.astro";
+
+/** The interview on one step: what was said so far, the open question and the reply to it. */
+interface Props {
+  index: number;
+}
+---
+
+<interview-chat data-index={Astro.props.index} hidden>
+  <h2 tabindex="-1">The interviewer asks</h2>
+  <ol data-turns></ol>
+  <template data-turn>
+    <li>
+      <p class="asked" data-asked></p>
+      <p class="reply" data-reply></p>
+    </li>
+  </template>
+  <p class="say" data-say aria-live="polite"></p>
+  <form>
+    <TextField
+      label="Your reply"
+      keys="Ctrl + Enter sends it"
+      rows={3}
+      maxlength={LIMITS.reply}
+      required
+    />
+    <div class="actions">
+      <p data-status role="status"></p>
+      <Button variant="plain" data-pass>
+        Pass
+      </Button>
+      <Button type="submit">Send</Button>
+    </div>
+  </form>
+</interview-chat>
+
+<script>
+  import type { Turn } from "../../../shared/interview.ts";
+  import { callOf, isInterviewing, passPoint, sendReply } from "../../practice/interviewer.ts";
+  import { session } from "../../practice/session.ts";
+  import { reveal } from "./reveal.ts";
+
+  class InterviewChat extends HTMLElement {
+    #index = Number(this.dataset.index);
+
+    connectedCallback() {
+      const form = this.querySelector("form")!;
+      const field = this.querySelector("textarea")!;
+      const send = this.querySelector<HTMLButtonElement>("[type=submit]")!;
+      const pass = this.querySelector<HTMLButtonElement>("[data-pass]")!;
+      const say = this.querySelector<HTMLElement>("[data-say]")!;
+      const status = this.querySelector<HTMLElement>("[data-status]")!;
+      const work = session.attempt.steps[this.#index]!;
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const reply = field.value.trim();
+        if (reply) void sendReply(this.#index, reply);
+      });
+      field.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) form.requestSubmit();
+      });
+      pass.addEventListener("click", () => passPoint(this.#index));
+
+      let asked = work.interview?.next;
+      let mounted = false;
+      session.subscribe(() => {
+        const opened = this.hidden && isInterviewing(this.#index);
+        this.hidden = !isInterviewing(this.#index);
+        if (this.hidden) return;
+
+        const { interview } = work;
+        const call = callOf(this.#index);
+        const waiting = call === "waiting";
+        form.hidden = !interview;
+        send.disabled = pass.disabled = field.readOnly = waiting;
+        this.drawTurns(interview?.turns ?? []);
+        const line = interview?.next?.say ?? "Reading your answer…";
+        if (say.textContent !== line) say.textContent = line;
+        status.textContent = {
+          idle: "",
+          waiting: "Reading your reply…",
+          failed: "No answer from the interviewer. Send it again, or open the checklist.",
+        }[call];
+
+        // A failed call keeps the same question, and with it the words of the reply.
+        if (interview?.next !== asked) {
+          asked = interview?.next;
+          field.value = "";
+          if (mounted && !opened && session.view === this.#index) field.focus();
+        }
+        if (opened && mounted) reveal(this, this.querySelector("h2")!);
+      });
+      mounted = true;
+    }
+
+    drawTurns(turns: Turn[]) {
+      const list = this.querySelector("[data-turns]")!;
+      const template = this.querySelector<HTMLTemplateElement>("[data-turn]")!;
+      for (const { say, reply } of turns.slice(list.childElementCount)) {
+        const row = template.content.cloneNode(true) as DocumentFragment;
+        row.querySelector("[data-asked]")!.textContent = say;
+        row.querySelector("[data-reply]")!.textContent = reply || "You passed.";
+        list.append(row);
+      }
+    }
+  }
+  customElements.define("interview-chat", InterviewChat);
+</script>
+
+<style>
+  interview-chat {
+    display: grid;
+    gap: var(--space-4);
+    padding: var(--space-4) var(--space-5) var(--space-5);
+    border-radius: var(--radius-sm);
+    background: color-mix(in srgb, var(--blue) 8%, var(--canvas-sheet));
+    scroll-margin-top: var(--space-4);
+  }
+
+  h2 {
+    font-size: var(--text-subtitle);
+    outline: none;
+  }
+
+  ol {
+    display: grid;
+    gap: var(--space-4);
+    font-size: var(--text-sm);
+  }
+
+  ol:empty {
+    display: none;
+  }
+
+  li {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .asked {
+    color: var(--fg-muted);
+  }
+
+  .reply {
+    padding-left: var(--space-3);
+    border-left: 2px solid var(--blue);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .say {
+    max-width: 66ch;
+    font-weight: 500;
+  }
+
+  form {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  [data-status] {
+    flex: 1 1 14rem;
+    color: var(--fg-muted);
+    font-size: var(--text-sm);
+  }
+</style>

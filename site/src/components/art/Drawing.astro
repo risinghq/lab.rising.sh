@@ -1,0 +1,26 @@
+---
+/** A crayon drawing. It only decorates, so it is hidden from screen readers. */
+interface Props {
+  width: number;
+  height: number;
+}
+const { width, height } = Astro.props;
+---
+
+<svg viewBox={`0 0 ${width} ${height}`} width={width} height={height} aria-hidden="true">
+  <slot />
+</svg>
+
+<style>
+  svg {
+    width: 100%;
+    height: auto;
+    max-height: 100%;
+    overflow: visible;
+    fill: none;
+    stroke-width: 4.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    filter: url("#crayon");
+  }
+</style>

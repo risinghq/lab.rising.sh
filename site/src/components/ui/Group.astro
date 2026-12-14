@@ -1,0 +1,37 @@
+---
+/** A titled block of an index or a question page. */
+interface Props {
+  title: string;
+  id?: string;
+  /** A short fact beside the title, such as a count. */
+  note?: string;
+}
+const { title, id, note } = Astro.props;
+---
+
+<section id={id}>
+  <h2>
+    {title}
+    {note && <small>{note}</small>}
+  </h2>
+  <slot />
+</section>
+
+<style>
+  section {
+    margin-top: var(--space-7);
+    scroll-margin-top: var(--space-5);
+  }
+
+  h2 {
+    margin-bottom: var(--space-4);
+  }
+
+  small {
+    margin-left: var(--space-3);
+    color: var(--fg-muted);
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    letter-spacing: 0;
+  }
+</style>

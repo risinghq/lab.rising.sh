@@ -1,0 +1,121 @@
+---
+import EntryLink from "./EntryLink.astro";
+
+const path = Astro.url.pathname;
+const links = [
+  { href: "/learn/", label: "Learn", current: /^\/(learn|concepts|lessons)\//.test(path) },
+  { href: "/experiments/", label: "Experiments", current: path.startsWith("/experiments/") },
+  { href: "/drills/", label: "Drills", current: path.startsWith("/drills/") },
+  { href: "/history/", label: "History", current: path.startsWith("/history/") },
+  { href: "/account/", label: "Account", current: path.startsWith("/account/") },
+];
+---
+
+<button type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu" data-menu>
+  <span></span>
+  <span></span>
+</button>
+<nav id="site-nav" aria-label="Site">
+  <div class="links">
+    {links.map((link) => (
+      <a class="link" href={link.href} aria-current={link.current ? "page" : undefined}>
+        {link.label}
+      </a>
+    ))}
+    <EntryLink href="/questions/" current={path.startsWith("/questions/")}>
+      Practise
+    </EntryLink>
+  </div>
+</nav>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>("[data-menu]")!;
+  button.addEventListener("click", () => {
+    const open = button.getAttribute("aria-expanded") === "true";
+    button.setAttribute("aria-expanded", String(!open));
+  });
+</script>
+
+<style>
+  .links {
+    display: flex;
+    gap: clamp(18px, 2.5vw, 34px);
+    font-size: var(--text-sm);
+    font-weight: 530;
+  }
+
+  .link {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    text-decoration: none;
+  }
+
+  .link:hover,
+  .link[aria-current] {
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+
+  button {
+    display: none;
+  }
+
+  @media (max-width: 700px) {
+    button {
+      display: grid;
+      place-content: center;
+      gap: 7px;
+      width: 44px;
+      height: 44px;
+      margin-right: -10px;
+      border: 0;
+      background: none;
+      cursor: pointer;
+    }
+
+    span {
+      width: 20px;
+      height: 2px;
+      border-radius: 1px;
+      background: var(--fg);
+      transition: transform var(--duration-base) var(--ease-out);
+    }
+
+    [aria-expanded="true"] span:first-child {
+      transform: translateY(4.5px) rotate(45deg);
+    }
+
+    [aria-expanded="true"] span:last-child {
+      transform: translateY(-4.5px) rotate(-45deg);
+    }
+
+    nav {
+      display: grid;
+      flex-basis: 100%;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows var(--duration-base) var(--ease-out);
+    }
+
+    .links {
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0;
+      min-height: 0;
+      overflow: hidden;
+      visibility: hidden;
+      font-size: var(--text-body);
+      transition: visibility var(--duration-base);
+    }
+
+    [aria-expanded="true"] + nav {
+      grid-template-rows: 1fr;
+    }
+
+    [aria-expanded="true"] + nav .links {
+      padding: var(--space-2) var(--space-1) var(--space-4);
+      border-top: 1px solid var(--border);
+      visibility: visible;
+    }
+  }
+</style>

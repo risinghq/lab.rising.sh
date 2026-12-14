@@ -1,0 +1,70 @@
+---
+import Actions from "../ui/Actions.astro";
+import Button from "../ui/Button.astro";
+import Card from "../ui/Card.astro";
+import Message from "./Message.astro";
+
+// What the account holds, and when this browser last agreed with it.
+---
+
+<account-kept>
+  <Card title="Your answers are saved">
+    <p>
+      <span data-count></span> <span data-saved></span>
+    </p>
+    <Actions>
+      <Button data-download variant="plain">
+        Download my answers
+      </Button>
+    </Actions>
+    <Message />
+  </Card>
+</account-kept>
+
+<script>
+  import type { AccountSummary } from "../../../shared/account.ts";
+  import { onPress } from "../../account/action.ts";
+  import { localRecords } from "../../account/records.ts";
+  import { onStateChange, readState } from "../../account/state.ts";
+  import { onSummary, refreshSummary } from "../../account/summary.ts";
+  import { sync } from "../../account/sync.ts";
+
+  const TIME = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
+  const count = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
+
+  class AccountKept extends HTMLElement {
+    #savedAt = 0;
+
+    connectedCallback() {
+      onPress(this, "download", () => this.#download());
+      onSummary((summary) => this.#renderCount(summary));
+      onStateChange(() => this.#renderSaved());
+      this.#renderSaved();
+    }
+
+    #renderCount({ runs, drills }: AccountSummary) {
+      this.querySelector("[data-count]")!.textContent =
+        `You have ${count(runs, "practice run")} and ${count(drills, "drill")}.`;
+    }
+
+    /** A save may have changed what the account holds, so the count follows it. */
+    #renderSaved() {
+      const syncedAt = readState()?.syncedAt;
+      if (!syncedAt || syncedAt === this.#savedAt) return;
+      this.#savedAt = syncedAt;
+      this.querySelector("[data-saved]")!.textContent = `Last saved ${TIME.format(syncedAt)}.`;
+      refreshSummary().catch(() => {});
+    }
+
+    async #download() {
+      await sync();
+      const text = JSON.stringify(localRecords(), null, 2);
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+      link.download = "lab-answers.json";
+      link.click();
+      URL.revokeObjectURL(link.href);
+    }
+  }
+  customElements.define("account-kept", AccountKept);
+</script>

@@ -1,0 +1,12 @@
+---
+/** Build-time data for a script in the browser, which parses its text. */
+interface Props {
+  id: string;
+  value: unknown;
+}
+const { id, value } = Astro.props;
+// A "</script>" inside a string would close the element.
+const json = JSON.stringify(value).replaceAll("<", "\\u003c");
+---
+
+<script is:inline id={id} type="application/json" set:html={json} />

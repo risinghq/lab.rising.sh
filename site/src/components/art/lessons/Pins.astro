@@ -1,0 +1,30 @@
+---
+import Crayon from "../Crayon.astro";
+import CrayonLabel from "../CrayonLabel.astro";
+import Drawing from "../Drawing.astro";
+
+// A folded map with a circle around the reader and places inside it.
+---
+
+<Drawing width={460} height={300}>
+  <Crayon color="blue">
+    <path d="M28 62l130-26 140 28 130-28v200l-130 28-140-28-130 26zM158 36v200M298 64v200"></path>
+  </Crayon>
+  <Crayon color="terracotta" dashed>
+    <path d="M230 78c50 0 84 32 84 74s-36 76-84 76-86-32-86-74 36-76 86-76"></path>
+  </Crayon>
+  <Crayon color="green">
+    <path d="M190 150c-16-20-18-40 0-42s18 22 0 42zM272 186c-16-20-18-40 0-42s18 22 0 42z"></path>
+    <path d="M190 122h.5M272 158h.5" stroke-width="8"></path>
+  </Crayon>
+  <Crayon color="yellow">
+    <path d="M84 148c-16-20-18-40 0-42s18 22 0 42zM374 130c-16-20-18-40 0-42s18 22 0 42z"></path>
+  </Crayon>
+  <Crayon color="fg">
+    <path d="M222 144l16 16M238 144l-16 16"></path>
+    <path d="M44 196c30-12 50 8 84-6M330 214c22-12 40 4 76-12"></path>
+  </Crayon>
+  <CrayonLabel x={204} y={206} color="terracotta">
+    1 km
+  </CrayonLabel>
+</Drawing>

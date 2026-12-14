@@ -1,0 +1,36 @@
+---
+import Crayon from "./Crayon.astro";
+import Drawing from "./Drawing.astro";
+
+// An open notebook: the idea drawn on one page, the notes on the other.
+---
+
+<Drawing width={600} height={380}>
+  <Crayon color="terracotta">
+    <path d="M20 356c90-8 180-6 280-6s190-4 280 5"></path>
+  </Crayon>
+  <Crayon color="blue">
+    <path d="M300 78c-50-30-140-34-220-18v252c80-16 170-12 220 18M300 78c50-30 140-34 220-18v252c-80-16-170-12-220 18V78"></path>
+  </Crayon>
+  <Crayon color="green">
+    <path d="M112 110l64-4 2 42-64 4z"></path>
+  </Crayon>
+  <Crayon color="yellow">
+    <path d="M204 198c0-10 56-8 56 2s-56 8-56-2v46c0 10 56 12 56 2v-46"></path>
+  </Crayon>
+  <Crayon color="terracotta">
+    <path d="M112 214l56-2 1 40-56 3z"></path>
+  </Crayon>
+  <Crayon color="fg">
+    <path d="M186 130c26 4 40 22 46 50M220 170l13 13 8-17M142 160v40M132 190l10 12 11-13"></path>
+    <path d="M336 118c10-10 16-8 22 0s14 2 24-2 50 0 92-4"></path>
+    <path d="M338 158c8-8 14-8 20 0s16 0 26-2 34 0 66-2"></path>
+  </Crayon>
+  <Crayon color="blue">
+    <path d="M338 204c10-9 16-7 22 0s16 2 26-1 40 0 84-2"></path>
+    <path d="M340 242c8-8 14-6 20 0s18 0 50-2"></path>
+  </Crayon>
+  <Crayon color="green">
+    <path d="M444 262l14 16 30-40"></path>
+  </Crayon>
+</Drawing>

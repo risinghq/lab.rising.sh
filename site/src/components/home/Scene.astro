@@ -1,0 +1,139 @@
+---
+/**
+ * One scene: a claim on one side and what shows it on the other. It rises in
+ * when it enters the screen.
+ */
+interface Props {
+  id: string;
+  title: string;
+  tone: "blue" | "terracotta" | "green";
+  /** The side the picture sits on. */
+  art: "left" | "right";
+  /** A short aside in handwriting. */
+  aside?: string;
+}
+const { id, title, tone, art, aside } = Astro.props;
+---
+
+<home-scene id={id} class:list={[tone, `art-${art}`]} data-scene>
+  <div class="text">
+    <h2>{title}</h2>
+    <div class="copy">
+      <slot />
+    </div>
+    {aside && <p class="aside">{aside}</p>}
+    <slot name="actions" />
+  </div>
+  <div class="art">
+    <slot name="art" />
+  </div>
+</home-scene>
+
+<script>
+  class HomeScene extends HTMLElement {
+    connectedCallback() {
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      // Hidden only once this script runs, so the page reads without it.
+      this.dataset.reveal = "waiting";
+      const observer = new IntersectionObserver(
+        ([entry]) => {
+          if (!entry!.isIntersecting) return;
+          this.dataset.reveal = "shown";
+          observer.disconnect();
+        },
+        { rootMargin: "0px 0px -20% 0px" },
+      );
+      observer.observe(this);
+    }
+  }
+  customElements.define("home-scene", HomeScene);
+</script>
+
+<style>
+  home-scene {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: var(--space-6);
+    max-width: 1280px;
+    margin-inline: auto;
+    padding-block: var(--space-8);
+  }
+
+  .text {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-5);
+  }
+
+  h2 {
+    font-size: var(--text-display);
+    line-height: 1;
+    text-wrap: balance;
+  }
+
+  .blue h2 {
+    color: var(--blue-ink);
+  }
+
+  .terracotta h2 {
+    color: var(--terracotta-ink);
+  }
+
+  .green h2 {
+    color: var(--green);
+  }
+
+  .copy {
+    max-width: 38ch;
+    font-size: var(--text-lead);
+    line-height: 1.55;
+  }
+
+  .aside {
+    max-width: 28ch;
+    color: var(--fg-muted);
+    font-family: var(--font-hand);
+    font-size: 1.25rem;
+    line-height: 1.5;
+    transform: rotate(-1.5deg);
+  }
+
+  .green .aside {
+    color: var(--green-ink);
+  }
+
+  @media (min-width: 761px) {
+    home-scene {
+      grid-template-columns: 0.82fr 1.18fr;
+      align-items: center;
+      gap: clamp(32px, 6vw, 104px);
+      min-height: calc(100svh - 104px);
+      scroll-snap-align: center;
+    }
+
+    .art-left {
+      grid-template-columns: 1.18fr 0.82fr;
+    }
+
+    .art-left .art {
+      order: -1;
+    }
+  }
+
+  .text,
+  .art {
+    transition:
+      opacity 0.5s var(--ease-reveal),
+      transform 0.65s var(--ease-reveal);
+  }
+
+  .art {
+    transition-delay: 90ms;
+  }
+
+  [data-reveal="waiting"] :is(.text, .art) {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+</style>

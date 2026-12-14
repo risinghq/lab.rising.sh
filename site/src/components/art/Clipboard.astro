@@ -1,0 +1,33 @@
+---
+import Crayon from "./Crayon.astro";
+import Drawing from "./Drawing.astro";
+
+// A rubric with two points met and one circled for another look.
+---
+
+<Drawing width={600} height={420}>
+  <Crayon color="fg">
+    <path d="M128 62l290-24 34 342-298 24z"></path>
+  </Crayon>
+  <Crayon color="yellow">
+    <path d="M222 66l-3-30 34-3c-2-28 34-30 36-3l34-3 3 30z"></path>
+  </Crayon>
+  <Crayon color="green">
+    <path d="M172 130l36-3 4 36-36 3zM180 144l12 12 30-40"></path>
+    <path d="M181 212l36-3 4 36-36 3zM190 226l12 12 30-40"></path>
+  </Crayon>
+  <Crayon color="blue">
+    <path d="M246 138c10-9 16-7 22 0s16 0 26-2 44-2 92-8M248 160c30 0 50-4 88-6"></path>
+    <path d="M254 220c10-9 16-7 22 0s16 0 26-2 44-2 88-8M256 242c30 0 60-4 104-8"></path>
+  </Crayon>
+  <Crayon color="fg" dashed>
+    <path d="M191 296l36-3 4 36-36 3z"></path>
+  </Crayon>
+  <Crayon color="fg">
+    <path d="M264 304c10-9 16-7 22 0s16 0 26-2 40-2 80-6"></path>
+  </Crayon>
+  <Crayon color="terracotta">
+    <path d="M236 276c-40-12-76 8-74 38s40 40 74 28 32-58-8-70"></path>
+    <path d="M492 300l58-92 18 12-58 92-24 12zM543 219l18 12"></path>
+  </Crayon>
+</Drawing>

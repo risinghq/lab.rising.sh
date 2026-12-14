@@ -1,0 +1,79 @@
+@layer prose {
+  .prose {
+    font-size: var(--text-body);
+    line-height: 1.75;
+  }
+
+  .prose :where(p, ul, ol, blockquote, pre, table, h2, h3) + * {
+    margin-top: 1.1em;
+  }
+
+  .prose h2 {
+    scroll-margin-top: var(--space-5);
+  }
+
+  .prose h3 {
+    font-size: 1.25em;
+    letter-spacing: -0.015em;
+  }
+
+  .prose * + h2 {
+    margin-top: 1.6em;
+  }
+
+  .prose * + h3 {
+    margin-top: 1.7em;
+  }
+
+  .prose :is(h2, h3) + * {
+    margin-top: 0.6em;
+  }
+
+  .prose :is(ul, ol) {
+    padding-left: 26px;
+  }
+
+  .prose ol {
+    list-style: decimal;
+  }
+
+  .prose ol > li::marker {
+    color: var(--blue-ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .prose ul > li {
+    position: relative;
+  }
+
+  .prose ul > li::before {
+    content: "–";
+    position: absolute;
+    left: -26px;
+    color: var(--blue);
+  }
+
+  .prose li + li {
+    margin-top: 0.45em;
+  }
+
+  .prose a {
+    color: var(--blue-ink);
+  }
+
+  .prose strong {
+    font-weight: 600;
+  }
+
+  .prose hr {
+    margin-block: var(--space-7);
+    border: 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .prose blockquote {
+    padding-left: 20px;
+    border-left: 3px solid var(--border);
+    color: var(--fg-muted);
+  }
+}

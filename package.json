@@ -1,0 +1,19 @@
+{
+  "name": "lab",
+  "private": true,
+  "type": "module",
+  "workspaces": ["site", "bench-kit", "experiments/*"],
+  "scripts": {
+    "dev": "bun run --cwd site dev",
+    "build": "bun run --cwd site build",
+    "deploy": "bun run --cwd site deploy",
+    "check": "bun run --cwd site check && bun test --pass-with-no-tests && bun run secrets",
+    "fix": "bun run --cwd site format",
+    "secrets": "gitleaks dir --no-banner --redact .",
+    "eval:interview": "bun site/eval/interview/run.ts",
+    "eval:draw": "bun site/eval/draw/run.ts"
+  },
+  "overrides": {
+    "css-what": "^8.1.0"
+  }
+}

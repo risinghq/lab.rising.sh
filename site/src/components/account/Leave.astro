@@ -1,0 +1,60 @@
+---
+import Actions from "../ui/Actions.astro";
+import Button from "../ui/Button.astro";
+import Group from "../ui/Group.astro";
+import Note from "../ui/Note.astro";
+import Stack from "../ui/Stack.astro";
+import Message from "./Message.astro";
+
+// The ways out: of this browser, of the others, and for good.
+---
+
+<leave-account>
+  <Group title="Sign out">
+    <Stack>
+      <Note>
+        Signing out clears your answers from this browser. They are back when you sign in again.
+      </Note>
+      <Actions>
+        <Button data-sign-out variant="plain">
+          Sign out
+        </Button>
+        <Button data-others variant="plain" hidden>
+          Sign out my other browsers
+        </Button>
+        <Button data-delete variant="plain">
+          Delete my account
+        </Button>
+      </Actions>
+      <Message />
+    </Stack>
+  </Group>
+</leave-account>
+
+<script>
+  import { onPress } from "../../account/action.ts";
+  import { call } from "../../account/api.ts";
+  import { writeState } from "../../account/state.ts";
+  import { onSummary, refreshSummary } from "../../account/summary.ts";
+  import { leave } from "../../account/sync.ts";
+
+  class LeaveAccount extends HTMLElement {
+    connectedCallback() {
+      onPress(this, "sign-out", leave);
+      onPress(this, "others", async () => {
+        await call("sign-out/others");
+        await refreshSummary();
+        return "Only this browser is signed in now.";
+      });
+      onPress(this, "delete", async () => {
+        if (!confirm("Delete your account for good? The answers in this browser stay.")) return;
+        await call("delete");
+        writeState(undefined);
+      });
+      onSummary(({ browsers }) => {
+        this.querySelector<HTMLElement>("[data-others]")!.hidden = browsers < 2;
+      });
+    }
+  }
+  customElements.define("leave-account", LeaveAccount);
+</script>

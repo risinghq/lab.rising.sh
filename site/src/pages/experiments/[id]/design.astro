@@ -1,0 +1,23 @@
+---
+import { getCollection, getEntry, render } from "astro:content";
+import Article from "../../../layouts/Article.astro";
+
+export async function getStaticPaths() {
+  const designs = await getCollection("designs");
+  return designs.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const experiment = await getEntry("experiments", entry.id);
+if (!experiment) throw new Error(`experiments/${entry.id}/agent-design.md has no README.md`);
+const { title } = experiment.data;
+const { Content } = await render(entry);
+---
+
+<Article
+  title={`Agent design: ${title}`}
+  deck="What an agent wrote before it read any reference answer."
+  back={{ href: `/experiments/${entry.id}/`, label: title }}
+>
+  <Content />
+</Article>

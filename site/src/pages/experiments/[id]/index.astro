@@ -1,0 +1,24 @@
+---
+import { getCollection, getEntry, render } from "astro:content";
+import Facts from "../../../components/experiment/Facts.astro";
+import Lesson from "../../../components/experiment/Lesson.astro";
+import Article from "../../../layouts/Article.astro";
+
+export async function getStaticPaths() {
+  const experiments = await getCollection("experiments");
+  return experiments.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { title, summary, status, source, lesson } = entry.data;
+const { Content } = await render(entry);
+const design = await getEntry("designs", entry.id);
+---
+
+<Article title={title} deck={summary} back={{ href: "/experiments/", label: "Experiments" }}>
+  <Fragment slot="meta">
+    <Facts id={entry.id} status={status} source={source} hasDesign={design !== undefined} />
+    {lesson && <Lesson>{lesson}</Lesson>}
+  </Fragment>
+  <Content />
+</Article>

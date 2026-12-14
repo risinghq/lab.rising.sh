@@ -1,0 +1,49 @@
+---
+interface Props {
+  experiments: { id: string; title: string; summary: string }[];
+}
+---
+
+<ul>
+  {Astro.props.experiments.map((experiment) => (
+    <li>
+      <a href={`/experiments/${experiment.id}/`}>
+        <strong>{experiment.title}</strong>
+        <span>{experiment.summary}</span>
+      </a>
+    </li>
+  ))}
+</ul>
+
+<style>
+  ul {
+    width: 100%;
+    max-width: 46ch;
+  }
+
+  li {
+    border-top: 1px solid var(--border);
+  }
+
+  a {
+    display: grid;
+    gap: var(--space-1);
+    padding-block: var(--space-3);
+    text-decoration: none;
+  }
+
+  strong {
+    font-weight: 600;
+  }
+
+  a:hover strong {
+    color: var(--blue-ink);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  span {
+    color: var(--fg-muted);
+    font-size: var(--text-sm);
+  }
+</style>

@@ -1,0 +1,20 @@
+---
+import AttemptHistory from "../components/attempts/AttemptHistory.astro";
+import IndexHeader from "../components/ui/IndexHeader.astro";
+import Base from "../layouts/Base.astro";
+import { sortedQuestions } from "../questions.ts";
+
+const questions = (await sortedQuestions()).map((q) => ({
+  id: q.id,
+  title: q.data.title,
+  steps: q.data.steps,
+}));
+---
+
+<Base title="History" description="Your practice attempts." measure="index">
+  <IndexHeader title="History">
+    Every practice run you started. An <a href="/account/">account</a> keeps them on all your
+    devices.
+  </IndexHeader>
+  <AttemptHistory questions={questions} />
+</Base>

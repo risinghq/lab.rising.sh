@@ -1,0 +1,63 @@
+---
+title: When a dependency fails
+family: load
+summary: Fail fast, choose fail open or fail closed, and make the outage rarer. A complete answer has all three.
+---
+
+# When a dependency fails
+
+A limiter adds a dependency to every request. When its store stops
+answering, the question is not whether limits still apply; it is whether the
+API still answers.
+
+## What breaks first: the wait
+
+The network to the store drops every packet. Nothing refuses the connection, so
+a server learns nothing until its client library gives up, often after several
+seconds. At 50,000 requests a second, one second of waiting keeps 50,000
+requests open. The servers run out of connections, and customers who never came
+near a limit get errors. The limiter has become the outage.
+
+## 1. Fail fast
+
+Give the call a timeout inside the latency budget: the check may add 5 ms, so
+time out at 5 ms. Then add a circuit breaker. After enough timeouts it stops
+calling the store, so requests skip even those 5 ms.
+
+```mermaid
+stateDiagram-v2
+  [*] --> Closed
+  Closed --> Open: calls time out
+  Open --> HalfOpen: after a pause
+  HalfOpen --> Closed: test call works
+  HalfOpen --> Open: test call fails
+```
+
+While the breaker is open, no request calls the store. Each one uses the
+fallback below.
+
+## 2. Fail open or fail closed
+
+With the store gone, each server decides alone.
+
+| Choice | Users see | Risk |
+| --- | --- | --- |
+| Fail closed: refuse all | the API down | a limiter outage becomes an API outage |
+| Fail open: allow all | the API up | no limit applies until the store returns |
+| Fail open to a local limit | the API up | each server allows limit / N; a key that lands mostly on one server is refused early |
+
+For a rate limiter, fail open to a local limit: the limiter exists to protect
+the API, so it must not take it down. A sensitive endpoint, such as login
+attempts, may fail closed instead. Say which, and why.
+
+## 3. Make the outage rarer and shorter
+
+Fail fast and fail open keep the API up during an outage. A replica or
+standby that takes over when the primary stays down makes the outage itself
+shorter. Interview graders and incident reviews both look for this third
+part, and it is the one most often left out.
+
+## Alert
+
+An open breaker is an incident even when users notice nothing. Alert on it,
+or the fallback quietly becomes the system.

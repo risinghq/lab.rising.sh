@@ -1,0 +1,22 @@
+/* A grader's note in a worked lesson: src/markdown/steps.ts sets the classes. */
+@layer prose {
+  .prose blockquote.feedback {
+    --tone: var(--green-ink);
+
+    padding: var(--space-3) var(--space-4);
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: color-mix(in srgb, var(--tone) 11%, var(--sheet));
+    color: var(--fg);
+    font-size: var(--text-sm);
+    line-height: 1.6;
+  }
+
+  .prose blockquote.missed {
+    --tone: var(--terracotta-ink);
+  }
+
+  .prose blockquote.feedback strong:first-child {
+    color: var(--tone);
+  }
+}

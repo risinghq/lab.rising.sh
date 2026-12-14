@@ -1,0 +1,62 @@
+---
+title: Waiting room
+family: load
+summary: When millions arrive for thousands of seats, let people in by a fair order, no faster than the seat database can work, and give every pass an end.
+---
+
+# Waiting room
+
+Two million fans arrive in the first minutes for 50,000 seats. If they all
+reach the booking service, the database runs out of connections, holds take
+seconds, and whoever retries fastest wins. A waiting room in front of the
+booking path takes the crowd instead.
+
+## Size it from the brief
+
+Take the arrival figure from the problem, not a smaller one that is easier to
+reason about. If two million fans open the page within five minutes, that is
+about 7,000 new visitors a second, and far more in the first seconds. The seat
+store can write a few thousand holds a second. The waiting room holds the
+difference.
+
+## Admit in a fair order
+
+```mermaid
+flowchart LR
+  F[Fans] --> W[Waiting room]
+  W -->|signed pass, at the hold path's rate| B[Booking service]
+  W -->|position, wait estimate| F
+  B -->|checks pass| D[(Seat store)]
+```
+
+- Fans who arrived before the start get a random order, so refreshing at 09:59
+  gives no edge. Later fans join by arrival.
+- Two numbers control the door: how many fans enter each second, and how many can
+  be inside at once. Measure the hold path to choose both.
+- The room signs a pass for each fan it lets in. The booking service checks the
+  signature on every hold and payment, so the room needs no shared state with it.
+- Everyone else polls a position and a wait estimate from the room. On a normal
+  day the room lets everyone straight through.
+
+## Every pass ends
+
+A cap on fans inside only works if fans leave. A pass ends when:
+
+- The fan's order completes, fails or expires.
+- The pass expires, for a fan who closed the tab.
+
+Free the slot at each of those points. A pass released only on the happy path
+leaks a slot per abandoned fan, and the room slowly stops admitting anyone.
+
+## Measure the queue, not the crowd
+
+A simulation of the burst must count as queued only the fans who have arrived
+and are not yet admitted. Counting fans scheduled to arrive later inflates the
+queue and hides what the room actually does. Report the peak queue, the
+admission rate and the wait each fan saw, at p50 and at the maximum.
+
+## What it costs
+
+Most fans see a queue before they see a seat, and many wait for nothing. Those who
+get in have a booking page that works, and nobody passes them. Shedding load
+instead is simpler, but it rewards whoever retries fastest.

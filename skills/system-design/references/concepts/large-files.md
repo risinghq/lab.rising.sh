@@ -1,0 +1,85 @@
+---
+title: Large files
+family: writes
+summary: Keep bytes out of the database and away from your servers. Cut them into parts, name each part by its content, and serve them from near the reader.
+---
+
+# Large files
+
+A photo, a video or a synced folder has two kinds of data. The facts about the
+file are small and change often, such as its name, its owner and its state. The
+bytes are large and never change once written. Keep them apart.
+
+## Facts in the database, bytes in object storage
+
+The database has one row for each file, with the key of the object that holds
+the bytes. Object storage keeps the bytes on several machines for a fraction of
+the price of a database disk.
+
+With the bytes in the database, its backup, its cache and its replicas all grow
+with every video.
+
+## Let the client talk to the storage
+
+A 2 GB upload through your server fills its connections and its network twice,
+on the way in and on the way out. Give the client a signed address instead. The
+address allows one upload of one object for some minutes.
+
+```mermaid
+sequenceDiagram
+  participant C as Client
+  participant S as Your server
+  participant O as Object storage
+  C->>S: I want to upload a file of 2 GB
+  S-->>C: one signed address for each part
+  C->>O: the parts, several at a time
+  C->>S: all parts are there
+  S->>O: join them and check the size
+  S-->>C: the file is ready
+```
+
+The server checks the person, the size and the type before it signs. It marks
+the file as ready only after it has looked at the object. Some uploads never
+finish, so a rule deletes loose parts after a day.
+
+## Cut it into parts
+
+A phone loses its connection at 1.9 GB of 2. In one piece, it starts again at
+zero. In parts of 8 MB, it repeats one part out of 250.
+
+Parts can also go at the same time, and the client can ask the server which
+parts it already has.
+
+## Name a part by its content
+
+Take the SHA-256 of a part as its name. Then:
+
+- The same part has the same name, so it is stored once, however many people
+  upload it.
+- A part never changes, so every cache may keep it for ever.
+- A changed file needs only its changed parts. The new version is a new list of
+  names.
+
+Cut parts at fixed places, and one byte added at the front shifts every part
+after it. All names change. Sync tools therefore cut where the content has a
+certain pattern. An added byte then changes one part or two.
+
+Sharing parts between people has a catch. If the server answers "I already have
+this one" to anybody, a stranger can test whether a certain file exists. Share
+parts inside one account or one company, or ask for proof that the client has
+the bytes.
+
+## Serve it from near the reader
+
+Put a CDN in front of the storage. The first reader in a city fetches the file
+from far away, and the next ones get the copy nearby. Names that depend on the
+content make this safe, because a new version has a new address.
+
+For private files, the server signs an address that ends soon. The CDN checks
+the signature and does not need to ask you.
+
+## In the interview
+
+Say which data goes where, and then follow one upload that breaks halfway. "The
+client sends parts straight to storage. After a lost connection it asks which
+parts are there and sends the rest."

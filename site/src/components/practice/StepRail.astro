@@ -1,0 +1,193 @@
+---
+/** One tick per step, grouped by phase: where the reader is and what is done. */
+interface Props {
+  /** `title` replaces `outline` once the reader has opened the step. */
+  phases: { name: string; steps: { index: number; outline: string; title: string }[] }[];
+}
+---
+
+<step-rail>
+  <nav aria-label="Steps">
+    {Astro.props.phases.map((phase) => (
+      <ol aria-label={phase.name} style={{ "--steps": phase.steps.length }}>
+        {phase.steps.map((step) => (
+          <li>
+            <button
+              type="button"
+              data-step={step.index}
+              data-title={step.title}
+              aria-label={step.outline}
+            >
+              <span class="tick" />
+              <span class="name" aria-hidden="true">
+                <small>{phase.name}</small>
+                <span data-name>{step.outline}</span>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ol>
+    ))}
+  </nav>
+</step-rail>
+
+<script>
+  import { stepMet } from "../../practice/score.ts";
+  import { session } from "../../practice/session.ts";
+
+  class StepRail extends HTMLElement {
+    connectedCallback() {
+      const buttons = [...this.querySelectorAll("button")];
+      for (const button of buttons) {
+        button.addEventListener("click", () => session.go(Number(button.dataset.step)));
+      }
+      session.subscribe(() => {
+        for (const button of buttons) {
+          const index = Number(button.dataset.step);
+          button.dataset.state = this.state(index);
+          if (this.opened(index)) {
+            button.setAttribute("aria-label", button.dataset.title!);
+            button.querySelector("[data-name]")!.textContent = button.dataset.title!;
+          }
+          if (session.view === index) button.setAttribute("aria-current", "step");
+          else button.removeAttribute("aria-current");
+        }
+      });
+    }
+
+    opened(index: number): boolean {
+      const { view, attempt } = session;
+      return (
+        attempt.finishedAt !== undefined || view === index || attempt.steps[index]!.seconds > 0
+      );
+    }
+
+    state(index: number): "met" | "missed" | "written" | "empty" {
+      const work = session.attempt.steps[index]!;
+      if (!work.checked) return work.text || work.edges ? "written" : "empty";
+      return stepMet(session.question.steps[index]!, work.ticked) ? "met" : "missed";
+    }
+  }
+  customElements.define("step-rail", StepRail);
+</script>
+
+<style>
+  step-rail {
+    display: block;
+  }
+
+  nav,
+  ol {
+    display: flex;
+    gap: 6px;
+  }
+
+  nav {
+    gap: 14px;
+    padding: 0 var(--space-4);
+  }
+
+  ol {
+    flex: var(--steps) 1 0;
+  }
+
+  li {
+    position: relative;
+    flex: 1 1 0;
+  }
+
+  button {
+    display: block;
+    width: 100%;
+    padding: 14px 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  .tick {
+    display: block;
+    height: 3px;
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--fg-muted) 38%, var(--canvas));
+    transition:
+      width var(--duration-base) var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out);
+  }
+
+  [data-state="written"] .tick {
+    background: var(--fg);
+  }
+
+  [data-state="met"] .tick {
+    background: var(--green);
+  }
+
+  [data-state="missed"] .tick {
+    background: var(--terracotta);
+  }
+
+  [aria-current] .tick {
+    height: 4px;
+    background: var(--blue);
+  }
+
+  .name {
+    display: none;
+  }
+
+  @media (min-width: 1100px) {
+    nav,
+    ol {
+      flex-direction: column;
+      gap: 0;
+    }
+
+    nav {
+      gap: var(--space-3);
+      padding: 0 0 0 20px;
+    }
+
+    button {
+      width: 44px;
+      padding-block: 8px;
+    }
+
+    .tick {
+      width: 16px;
+    }
+
+    [aria-current] .tick {
+      width: 36px;
+    }
+
+    .name {
+      position: absolute;
+      top: 50%;
+      left: 100%;
+      z-index: var(--z-sticky);
+      display: grid;
+      padding: var(--space-2) var(--space-3);
+      border: 1px solid var(--canvas-border);
+      border-radius: var(--radius-sm);
+      background: var(--canvas-sheet);
+      box-shadow: var(--shadow-sheet);
+      font-size: var(--text-sm);
+      text-align: left;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-50%);
+      transition: opacity var(--duration-fast) var(--ease-out);
+    }
+
+    button:is(:hover, :focus-visible) .name {
+      opacity: 1;
+    }
+
+    small {
+      color: var(--fg-muted);
+      font-size: var(--text-xs);
+    }
+  }
+</style>

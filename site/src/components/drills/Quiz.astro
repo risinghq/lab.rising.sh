@@ -1,0 +1,157 @@
+---
+import Actions from "../ui/Actions.astro";
+import Button from "../ui/Button.astro";
+import QuizQuestion from "./QuizQuestion.astro";
+import type { Drill } from "../../drills/catalog.ts";
+
+/**
+ * One question at a time. A wrong choice shows why it fails and leaves the
+ * others open. A star goes to a question whose first choice is right.
+ */
+interface Props {
+  drill: Drill;
+}
+const { id, questions, sim } = Astro.props.drill;
+---
+
+<drill-quiz data-drill={id}>
+  {questions.map((question, i) => (
+    <QuizQuestion question={question} number={i + 1} total={questions.length} />
+  ))}
+  <div class="result" data-result tabindex="-1" hidden>
+    <p data-score></p>
+    <Actions>
+      {sim && <Button href="#build">Go to the build</Button>}
+      <Button variant="secondary" data-again>
+        Start again
+      </Button>
+    </Actions>
+  </div>
+  <p class="spoken" role="status" data-spoken></p>
+</drill-quiz>
+
+<script>
+  import { loadDrill, onDrillChange, updateDrill } from "../../drills/store.ts";
+
+  class DrillQuiz extends HTMLElement {
+    #drill = "";
+    #questions: HTMLElement[] = [];
+    /** The question on screen. Past the last one, the result shows. */
+    #at = 0;
+
+    connectedCallback() {
+      this.#drill = this.dataset.drill!;
+      this.#questions = [...this.querySelectorAll<HTMLElement>("[data-question]")];
+      const open = this.#questions.findIndex((question) => !this.#solved(question));
+      this.#at = open < 0 ? this.#questions.length : open;
+      onDrillChange(() => this.#render());
+      this.#render();
+      this.addEventListener("click", (event) => this.#click(event.target as Element));
+    }
+
+    #picks(question: HTMLElement): number[] {
+      return loadDrill(this.#drill).picks[question.dataset.question!] ?? [];
+    }
+
+    #options(question: HTMLElement): HTMLElement[] {
+      return [...question.querySelectorAll<HTMLElement>("[data-option]")];
+    }
+
+    #solved(question: HTMLElement): boolean {
+      const options = this.#options(question);
+      return this.#picks(question).some((pick) => options[pick]?.hasAttribute("data-right"));
+    }
+
+    #click(target: Element) {
+      const option = target.closest<HTMLElement>("[data-option]");
+      if (option && target.closest("button:enabled")) this.#choose(option);
+      else if (target.closest("[data-next] button")) this.#go(this.#at + 1);
+      else if (target.closest("[data-again]")) {
+        updateDrill(this.#drill, { picks: {} });
+        this.#go(0);
+      }
+    }
+
+    #choose(option: HTMLElement) {
+      const question = this.#questions[this.#at]!;
+      const id = question.dataset.question!;
+      const before = this.#picks(question);
+      const right = option.hasAttribute("data-right");
+      const { picks, stars } = loadDrill(this.#drill);
+      const earned = right && before.length === 0 && !stars.includes(id);
+      updateDrill(this.#drill, {
+        picks: { ...picks, [id]: [...before, this.#options(question).indexOf(option)] },
+        stars: earned ? [...stars, id] : stars,
+      });
+      const why = option.querySelector("p")!.textContent;
+      this.querySelector("[data-spoken]")!.textContent =
+        `${right ? "Right." : "Not this one."} ${why}`;
+      // The chosen button is disabled now, so the keyboard needs a new place.
+      const next = right ? "[data-next] button" : "button:enabled";
+      question.querySelector<HTMLElement>(next)?.focus({ preventScroll: true });
+    }
+
+    #go(to: number) {
+      this.#at = to;
+      this.#render();
+      this.querySelector("[data-spoken]")!.textContent = "";
+      const heading = this.#questions[to]?.querySelector("h3");
+      (heading ?? this.querySelector<HTMLElement>("[data-result]"))?.focus();
+    }
+
+    #render() {
+      for (const [i, question] of this.#questions.entries()) {
+        const picks = this.#picks(question);
+        const solved = this.#solved(question);
+        question.toggleAttribute("data-current", i === this.#at);
+        question.querySelector<HTMLElement>("[data-next]")!.hidden = !solved;
+        for (const [at, option] of this.#options(question).entries()) {
+          option.toggleAttribute("data-chosen", picks.includes(at));
+          const mark = option.querySelector<HTMLElement>("[data-mark]")!;
+          if (!picks.includes(at)) delete mark.dataset.state;
+          else mark.dataset.state = option.hasAttribute("data-right") ? "right" : "wrong";
+          option.querySelector("button")!.disabled = solved || picks.includes(at);
+        }
+      }
+      const done = this.#at >= this.#questions.length;
+      this.querySelector<HTMLElement>("[data-result]")!.hidden = !done;
+      const first = this.#questions.filter((question) => {
+        const pick = this.#picks(question)[0];
+        return pick !== undefined && this.#options(question)[pick]?.hasAttribute("data-right");
+      });
+      this.querySelector("[data-score]")!.textContent =
+        `${first.length} of ${this.#questions.length} right at the first choice.`;
+    }
+  }
+  customElements.define("drill-quiz", DrillQuiz);
+</script>
+
+<style>
+  drill-quiz {
+    display: block;
+  }
+
+  .result {
+    display: grid;
+    gap: var(--space-5);
+    outline: none;
+  }
+
+  .result[hidden] {
+    display: none;
+  }
+
+  .result p {
+    font-size: var(--text-lead);
+    font-weight: 530;
+  }
+
+  .spoken {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+</style>

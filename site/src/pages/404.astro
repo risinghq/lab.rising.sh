@@ -1,0 +1,19 @@
+---
+import Actions from "../components/ui/Actions.astro";
+import Button from "../components/ui/Button.astro";
+import Deck from "../components/ui/Deck.astro";
+import Stack from "../components/ui/Stack.astro";
+import TextLink from "../components/ui/TextLink.astro";
+import Base from "../layouts/Base.astro";
+---
+
+<Base title="Not found">
+  <Stack>
+    <h1>Nothing lives here.</h1>
+    <Deck>The address is wrong, or the page moved.</Deck>
+    <Actions>
+      <Button href="/learn/">Start learning</Button>
+      <TextLink href="/questions/">See the questions</TextLink>
+    </Actions>
+  </Stack>
+</Base>

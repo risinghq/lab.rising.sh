@@ -1,0 +1,51 @@
+---
+title: Per-node caches and invalidation
+family: reads
+summary: A cache on every server does its work once per server. Freshness needs a push and a TTL, and every claim needs multiplying by N.
+---
+
+# Per-node caches and invalidation
+
+Reading a key's limit from the database on every request would add a
+database round trip to each of 50,000 requests a second. So each server
+caches the limit in memory. That raises two questions: how a change reaches
+every copy, and what the cache's effect really is across the fleet.
+
+## Freshness: push and TTL together
+
+```mermaid
+flowchart LR
+  S[Support tool] --> A[Admin service]
+  A -->|1. new limit| D[(Limits DB)]
+  A -->|2. changed key| C[Channel]
+  C -->|3. drop the key| G[Caches of 30 API servers]
+  G -.->|4. read again| D
+```
+
+- A TTL alone (refresh every 60 s) is simple and bounds staleness, but a
+  change takes up to a minute.
+- A push alone (pub/sub invalidation) applies a change within a second, but a
+  missed message leaves a server stale forever.
+- Both: the push gives speed, the TTL bounds the damage of a lost message.
+
+Pass the limit to the store with every check rather than storing it there,
+so a changed limit applies to the existing state with no reset.
+
+## Multiply by N
+
+A cache on each of N servers does its work N times. The rate-limiter design
+claimed that a local "refused until" cache cuts a runaway key's store calls
+to about one per retry period. The measurement found 51 a second, not 1.7:
+each of the 30 servers checked once per retry period.
+
+```mermaid
+xychart-beta
+  title "Runaway key: measured store calls are 30 times the claim"
+  x-axis ["Claimed", "Measured, 30 servers"]
+  y-axis "Calls per second" 0 --> 60
+  bar [1.7, 51]
+```
+
+Without the cache the key made 5,000 calls a second, so the cache still
+removed 99% of the load. The design was sound and the claim was wrong. Before stating any per-node mechanism's effect (a cache, a
+counter, a breaker, a local fallback), multiply it by the node count.

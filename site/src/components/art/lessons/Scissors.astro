@@ -1,0 +1,30 @@
+---
+import Crayon from "../Crayon.astro";
+import CrayonLabel from "../CrayonLabel.astro";
+import Drawing from "../Drawing.astro";
+
+// Scissors cut a long address down to a short tag.
+---
+
+<Drawing width={460} height={300}>
+  <Crayon color="blue">
+    <path d="M16 92l246-12 2 46-246 12z"></path>
+  </Crayon>
+  <Crayon color="fg">
+    <path d="M34 114c8-9 14-8 20 0s14 2 22-2 12-8 20 0 14 2 24-2 14-6 22 0 16 2 26-2 12-7 20-1 14 2 24-2 12-4 18-3"></path>
+  </Crayon>
+  <Crayon color="terracotta">
+    <path d="M300 44c-14 30-22 72-26 122M252 40c8 36 26 78 50 118"></path>
+    <path d="M272 166c-22-6-40 8-38 28s34 24 42 4c4-12 4-22-4-32zM302 158c22-8 42 4 42 24s-32 28-42 8c-4-12-6-22 0-32z"></path>
+  </Crayon>
+  <Crayon color="yellow">
+    <path d="M318 226l104-6c8 0 12 4 12 10l2 32c0 6-4 10-12 10l-104 5-24-24z"></path>
+    <path d="M320 250h.5" stroke-width="10"></path>
+  </Crayon>
+  <Crayon color="green">
+    <path d="M102 158c4 52 60 88 152 90M240 234l16 14-17 13"></path>
+  </Crayon>
+  <CrayonLabel x={338} y={258} color="fg">
+    k3x9Qa
+  </CrayonLabel>
+</Drawing>

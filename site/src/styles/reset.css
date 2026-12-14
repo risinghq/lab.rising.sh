@@ -1,0 +1,59 @@
+/* Head.astro ranks the layers: reset, elements, prose. */
+@layer reset {
+  *,
+  ::before,
+  ::after {
+    box-sizing: border-box;
+  }
+
+  body,
+  h1,
+  h2,
+  h3,
+  p,
+  ul,
+  ol,
+  dl,
+  dd,
+  figure,
+  blockquote,
+  pre {
+    margin: 0;
+  }
+
+  ul,
+  ol {
+    padding: 0;
+    list-style: none;
+  }
+
+  img,
+  svg {
+    max-width: 100%;
+  }
+
+  button,
+  input,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+
+  /* A component that sets `display` must not show an element the script hid. */
+  [hidden] {
+    display: none !important;
+  }
+
+  /* Transitions are off, not very short. A short one delays every style change
+     by a frame, and Mermaid then measures its labels at the old size. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-delay: 0s !important;
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

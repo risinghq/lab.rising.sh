@@ -1,0 +1,62 @@
+---
+import type { Step } from "../../../shared/steps.ts";
+import Button from "../ui/Button.astro";
+import Group from "../ui/Group.astro";
+import Note from "../ui/Note.astro";
+import Stack from "../ui/Stack.astro";
+import AttemptList from "./AttemptList.astro";
+
+/** Every question with a run in this browser, or the way to start one. */
+interface Props {
+  questions: { id: string; title: string; steps: Step[] }[];
+}
+---
+
+<attempt-history>
+  {Astro.props.questions.map((question) => (
+    <div data-question={question.id} hidden>
+      <Group title={question.title}>
+        <AttemptList question={question.id} steps={question.steps} deletable />
+      </Group>
+    </div>
+  ))}
+  <div class="empty" data-empty hidden>
+    <Stack>
+      <Note>No attempts yet. Pick a question and your run shows here.</Note>
+      <div>
+        <Button href="/questions/">Pick a question</Button>
+      </div>
+    </Stack>
+  </div>
+</attempt-history>
+
+<script>
+  import { loadAttempts, onAttemptsChange } from "../../practice/store.ts";
+
+  class AttemptHistory extends HTMLElement {
+    connectedCallback() {
+      onAttemptsChange(() => this.update());
+      this.update();
+    }
+
+    update() {
+      const attempted = new Set(loadAttempts().map((attempt) => attempt.question));
+      for (const group of this.querySelectorAll<HTMLElement>(":scope > [data-question]")) {
+        group.hidden = !attempted.has(group.dataset.question!);
+      }
+      this.querySelector<HTMLElement>("[data-empty]")!.hidden = attempted.size > 0;
+    }
+  }
+  customElements.define("attempt-history", AttemptHistory);
+</script>
+
+<style>
+  attempt-history {
+    display: block;
+    max-width: 720px;
+  }
+
+  .empty {
+    margin-top: var(--space-7);
+  }
+</style>

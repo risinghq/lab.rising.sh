@@ -1,0 +1,158 @@
+import { defineCollection, reference } from "astro:content";
+import { glob } from "astro/loaders";
+import { z } from "astro/zod";
+
+// Each experiment is a folder in experiments/, and its README.md is the page.
+// The README stays the folder's own document so GitHub renders it too.
+const experiments = defineCollection({
+  loader: glob({
+    base: "../experiments",
+    pattern: "*/README.{md,mdx}",
+    generateId: ({ entry }) => entry.split("/")[0],
+  }),
+  schema: z.object({
+    title: z.string(),
+    summary: z.string(),
+    source: z.url().optional(),
+    started: z.coerce.date(),
+    status: z.enum(["designing", "building", "measured", "graded", "done"]),
+    lesson: z.string().optional(),
+  }),
+});
+
+// Concepts live inside the system-design skill, so an agent that installs the
+// skill reads the same pages the site renders.
+const concepts = defineCollection({
+  loader: glob({
+    base: "../skills/system-design/references/concepts",
+    pattern: "*.md",
+  }),
+  schema: z.object({
+    title: z.string(),
+    // The group on /learn/ that lists it.
+    family: z.enum(["reads", "counting", "writes", "load", "writers", "interfaces"]),
+    summary: z.string(),
+  }),
+});
+
+// A lesson is a skill's worked example. The site renders each h2 as a step
+// (src/markdown/steps.ts).
+const lessons = defineCollection({
+  loader: glob({
+    base: "../skills/system-design/references/lessons",
+    pattern: "*.md",
+  }),
+  schema: z.object({
+    title: z.string(),
+    summary: z.string(),
+  }),
+});
+
+// The design an agent wrote blind for an experiment, rendered beside it.
+const designs = defineCollection({
+  loader: glob({
+    base: "../experiments",
+    pattern: "*/agent-design.md",
+    generateId: ({ entry }) => entry.split("/")[0],
+  }),
+});
+
+// An interview question to practise. The frontmatter is the brief and the
+// rubric; the body is the example design, shown after an attempt.
+const point = z
+  .object({
+    id: z.string(),
+    required: z.boolean(),
+    text: z.string(),
+    ask: z.string().optional(),
+    answer: z.string(),
+    concept: z.string().optional(),
+  })
+  .refine((each) => !each.required || each.ask, {
+    error: "A required point needs `ask`, the interviewer's question for it.",
+  });
+
+const step = z.object({
+  kind: z.enum(["functional", "non-functional", "entities", "api", "design", "deep-dive"]),
+  title: z.string().optional(),
+  minutes: z.number().positive(),
+  prompt: z.string().optional(),
+  scenario: z.string().optional(),
+  points: z.array(point).min(1),
+});
+
+const questions = defineCollection({
+  loader: glob({
+    base: "../skills/system-design/references/questions",
+    pattern: "*.md",
+  }),
+  schema: z.object({
+    title: z.string(),
+    level: z.enum(["foundation", "intermediate", "advanced"]),
+    order: z.number(),
+    summary: z.string(),
+    brief: z.string(),
+    scale: z.array(z.object({ figure: z.string(), label: z.string() })),
+    functional: z.array(z.string()),
+    nonFunctional: z.array(z.string()),
+    outOfScope: z.array(z.string()),
+    concepts: z.array(z.string()),
+    lesson: z.string().optional(),
+    steps: z.array(step),
+  }),
+});
+
+// The skill's own SKILL.md is the method page on the site.
+const method = defineCollection({
+  loader: glob({
+    base: "../skills/system-design",
+    pattern: "SKILL.md",
+    generateId: () => "system-design",
+  }),
+  schema: z.object({ name: z.string(), description: z.string() }),
+});
+
+const option = z.object({ text: z.string(), right: z.boolean().default(false), why: z.string() });
+
+// A quiz with the file name of a lesson drills that lesson. Any other quiz names
+// its own topic.
+const quizzes = defineCollection({
+  loader: glob({ base: "../skills/system-design/references/quizzes", pattern: "*.md" }),
+  schema: z.object({
+    topic: z
+      .object({
+        title: z.string(),
+        summary: z.string(),
+        // The group on /drills/ that lists it, and its place there.
+        group: z.enum(["people", "media", "money", "scale"]),
+        order: z.number(),
+      })
+      .optional(),
+    concepts: z.array(reference("concepts")).default([]),
+    sources: z.array(z.object({ title: z.string(), url: z.url() })).default([]),
+    questions: z
+      .array(
+        z.object({
+          id: z.string(),
+          ask: z.string(),
+          options: z
+            .array(option)
+            .min(3)
+            .refine((options) => options.filter(({ right }) => right).length === 1, {
+              message: "Exactly one option is right.",
+            }),
+        }),
+      )
+      .min(1),
+  }),
+});
+
+export const collections = {
+  experiments,
+  concepts,
+  lessons,
+  designs,
+  questions,
+  quizzes,
+  method,
+};

@@ -1,0 +1,214 @@
+---
+// The tools for what is selected on the canvas. One panel shows at a time.
+import Button from "../ui/Button.astro";
+import LineField from "../ui/LineField.astro";
+---
+
+<diagram-bar tabindex="-1" aria-label="Diagram tools" role="group">
+  <form data-panel="none">
+    <LineField label="Add a component" name="add" maxlength="60" placeholder="Such as a cache" />
+    <Button type="submit" variant="secondary">
+      Add
+    </Button>
+  </form>
+
+  <div data-panel="connecting" hidden>
+    <p>
+      Choose what <b data-from></b> connects to.
+    </p>
+    <Button variant="plain" data-clear>
+      Cancel
+    </Button>
+  </div>
+
+  <form data-panel="arrow" hidden>
+    <LineField
+      label="Arrow"
+      name="label"
+      maxlength="160"
+      placeholder="What goes along it, such as GET /cart"
+    />
+    <Button type="submit" variant="secondary">
+      Done
+    </Button>
+    <Button variant="plain" data-remove>
+      Remove
+    </Button>
+  </form>
+
+  <form data-panel="part" hidden>
+    <LineField label="Component" name="name" maxlength="60" />
+    <Button variant="secondary" data-connect>
+      Connect
+    </Button>
+    <Button variant="plain" data-remove>
+      Remove
+    </Button>
+  </form>
+
+  <div class="foot">
+    <p role="status" data-message></p>
+    <button type="button" data-undo hidden>
+      Undo
+    </button>
+    <button type="button" class="tidy" data-tidy hidden>
+      Tidy up
+    </button>
+  </div>
+</diagram-bar>
+
+<script>
+  import { editor } from "../../practice/editor.ts";
+
+  class DiagramBar extends HTMLElement {
+    #shown = "";
+
+    connectedCallback() {
+      const add = this.field("add");
+      this.panel("none").addEventListener("submit", (event) => {
+        event.preventDefault();
+        if (editor.add(add.value)) add.value = "";
+      });
+
+      const label = this.field("label");
+      label.addEventListener("change", () => editor.relabel(label.value));
+      const name = this.field("name");
+      name.addEventListener("change", () => editor.rename(name.value));
+      for (const kind of ["arrow", "part"]) {
+        this.panel(kind).addEventListener("submit", (event) => {
+          event.preventDefault();
+          editor.clear();
+        });
+      }
+
+      this.on("[data-connect]", () => {
+        const { selection } = editor;
+        if (selection.kind === "part") editor.select({ kind: "connecting", from: selection.key });
+      });
+      this.on("[data-remove]", () => editor.remove());
+      this.on("[data-clear]", () => editor.clear());
+      this.on("[data-undo]", () => editor.undo?.());
+      this.on("[data-tidy]", () => editor.tidy());
+
+      editor.subscribe(() => this.draw());
+    }
+
+    on(selector: string, act: () => void) {
+      for (const button of this.querySelectorAll(selector)) button.addEventListener("click", act);
+    }
+
+    panel(kind: string) {
+      return this.querySelector<HTMLElement>(`[data-panel="${kind}"]`)!;
+    }
+
+    field(name: string) {
+      return this.querySelector<HTMLInputElement>(`input[name="${name}"]`)!;
+    }
+
+    draw() {
+      const { selection, selectedArrow: arrow } = editor;
+      const held = this.contains(document.activeElement);
+      for (const panel of this.querySelectorAll<HTMLElement>("[data-panel]")) {
+        panel.hidden = !editor.isOpen || panel.dataset.panel !== selection.kind;
+      }
+      this.querySelector("[data-message]")!.textContent = editor.message;
+      this.querySelector<HTMLElement>("[data-undo]")!.hidden = !editor.undo;
+      this.querySelector<HTMLElement>("[data-tidy]")!.hidden = !editor.places;
+
+      const shown = JSON.stringify(selection);
+      const changed = shown !== this.#shown;
+      this.#shown = shown;
+
+      if (selection.kind === "connecting") {
+        this.querySelector("[data-from]")!.textContent = editor.nameOf(selection.from);
+      }
+      if (arrow) {
+        const title = `${editor.nameOf(arrow.from)} to ${editor.nameOf(arrow.to)}`;
+        this.panel("arrow").querySelector("[data-label]")!.textContent = title;
+        const label = this.field("label");
+        if (changed) {
+          label.value = arrow.label;
+          label.focus({ preventScroll: true });
+        }
+      }
+      if (selection.kind === "part") {
+        const name = this.field("name");
+        const owned = editor.owns(selection.key);
+        if (changed) name.value = editor.nameOf(selection.key);
+        name.disabled = !owned;
+        this.panel("part").querySelector<HTMLElement>("[data-remove]")!.hidden = !owned;
+      }
+      // The panel that had the focus may be gone.
+      if (held && changed && !arrow) this.focus({ preventScroll: true });
+    }
+  }
+  customElements.define("diagram-bar", DiagramBar);
+</script>
+
+<style>
+  diagram-bar {
+    display: grid;
+    gap: var(--space-2);
+    outline: none;
+  }
+
+  [data-panel] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--space-2);
+    /* Every panel has one height, so a selection does not resize the canvas. */
+    min-height: 72px;
+  }
+
+  [data-panel="connecting"] {
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  [data-panel][hidden],
+  [data-remove][hidden] {
+    display: none;
+  }
+
+  input:disabled {
+    background: var(--canvas);
+    color: var(--fg-muted);
+  }
+
+  .foot {
+    display: flex;
+    gap: var(--space-3);
+    align-items: baseline;
+    min-height: 24px;
+    line-height: 24px;
+    color: var(--fg-muted);
+    font-size: var(--text-sm);
+  }
+
+  .foot button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--blue-ink);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+
+  .foot button[hidden] {
+    display: none;
+  }
+
+  .foot .tidy {
+    margin-left: auto;
+  }
+
+  @media (pointer: coarse) {
+    .foot button {
+      margin-block: -8px;
+      padding-block: 8px;
+    }
+  }
+</style>

@@ -1,0 +1,97 @@
+---
+import { LINK_MINUTES } from "../../../shared/account.ts";
+import Actions from "../ui/Actions.astro";
+import Button from "../ui/Button.astro";
+import Group from "../ui/Group.astro";
+import LineField from "../ui/LineField.astro";
+import Note from "../ui/Note.astro";
+import Stack from "../ui/Stack.astro";
+import Message from "./Message.astro";
+
+// A link and its QR code that sign another device in once.
+---
+
+<add-device>
+  <Group title="Another device">
+    <Stack>
+      <Note>
+        Make a link, then open it on the other device or scan its code with your phone. It works
+        once, for {LINK_MINUTES} minutes. Keep it to yourself, because it signs in whoever opens it.
+      </Note>
+      <div class="link" data-link hidden>
+        <div class="code" data-code role="img" aria-label="QR code of the link"></div>
+        <LineField label="Link" data-address readonly />
+      </div>
+      <Actions>
+        <Button data-make variant="secondary">
+          Make a link
+        </Button>
+        <Button data-copy variant="plain" hidden>
+          Copy the link
+        </Button>
+      </Actions>
+      <Message />
+    </Stack>
+  </Group>
+</add-device>
+
+<script>
+  import { renderSVG } from "uqr";
+  import { onPress } from "../../account/action.ts";
+  import { call } from "../../account/api.ts";
+  import { linkFor } from "../../account/link.ts";
+
+  class AddDevice extends HTMLElement {
+    connectedCallback() {
+      onPress(this, "make", () => this.#make());
+      onPress(this, "copy", async () => {
+        await navigator.clipboard.writeText(this.#address.value);
+        return "The link is copied.";
+      });
+    }
+
+    get #address() {
+      return this.querySelector<HTMLInputElement>("[data-address]")!;
+    }
+
+    async #make() {
+      const { ticket } = await call<{ ticket: string }>("link");
+      this.#address.value = linkFor(ticket);
+      this.querySelector("[data-code]")!.innerHTML = renderSVG(this.#address.value);
+      this.querySelector<HTMLElement>("[data-link]")!.hidden = false;
+      this.querySelector<HTMLElement>("[data-copy]")!.hidden = false;
+    }
+  }
+  customElements.define("add-device", AddDevice);
+</script>
+
+<style>
+  .link {
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-5);
+  }
+
+  .code {
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+
+  .code :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  @media (max-width: 560px) {
+    .link {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .code {
+      max-width: 220px;
+    }
+  }
+</style>

@@ -1,0 +1,37 @@
+---
+interface Props {
+  files: { href: string; name: string }[];
+}
+---
+
+<ul>
+  {Astro.props.files.map((file) => (
+    <li>
+      <a href={file.href}>{file.name}</a>
+    </li>
+  ))}
+</ul>
+
+<style>
+  ul {
+    margin-top: var(--space-5);
+    border-bottom: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+  }
+
+  li {
+    border-top: 1px solid var(--border);
+  }
+
+  a {
+    display: block;
+    padding-block: var(--space-3);
+    text-decoration: none;
+  }
+
+  a:hover {
+    color: var(--blue-ink);
+    text-decoration: underline;
+  }
+</style>

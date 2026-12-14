@@ -1,0 +1,629 @@
+---
+// Draws the diagram. Components are buttons over an SVG of the arrows: drag one
+// to move it, or drag its dot to another component to connect them.
+---
+
+<diagram-drawing tabindex="-1">
+  <p class="empty" data-empty>
+    Write your answer, then let its sentences draw the diagram. Or add your first component below,
+    such as the client, and drag its dot to the next one.
+  </p>
+  <p id="diagram-keys" hidden>
+    Enter selects it. The arrow keys move it. Delete removes it.
+  </p>
+  <div class="frame" data-frame>
+    <div class="plane" data-plane role="group" aria-label="Diagram">
+      <svg aria-hidden="true">
+        <defs>
+          <marker
+            id="diagram-tip"
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="9"
+            markerHeight="9"
+            markerUnits="userSpaceOnUse"
+            orient="auto"
+          >
+            <path d="M0 0.5 L10 5 L0 9.5 z" fill="context-stroke"></path>
+          </marker>
+        </defs>
+        <g data-arrows></g>
+        <path class="pulled" data-pulled marker-end="url(#diagram-tip)"></path>
+      </svg>
+      <div data-labels></div>
+      <div data-parts></div>
+    </div>
+  </div>
+</diagram-drawing>
+
+<script>
+  import { editor } from "../../practice/editor.ts";
+  import type { DrawnEdge, DrawnNode } from "../../../shared/diagram.ts";
+  import {
+    arrange,
+    route,
+    settle,
+    type Arrow,
+    type Places,
+    type Point,
+    type Size,
+  } from "../../practice/layout.ts";
+
+  /** A canvas narrower than this reads downwards. */
+  const NARROW = 560;
+  const SMALLEST = 0.6;
+  const MARGIN = 24;
+  const KEY_STEP = 16;
+  /** A press that moves less than this is a click. */
+  const SLOP = 4;
+  const GLIDE = 240;
+  const SVG = "http://www.w3.org/2000/svg";
+
+  const MOVES: Record<string, Point> = {
+    ArrowLeft: { x: -KEY_STEP, y: 0 },
+    ArrowRight: { x: KEY_STEP, y: 0 },
+    ArrowUp: { x: 0, y: -KEY_STEP },
+    ArrowDown: { x: 0, y: KEY_STEP },
+  };
+
+  class DiagramDrawing extends HTMLElement {
+    #parts = new Map<string, HTMLElement>();
+    /** Where the components are on the screen now. */
+    #places: Places = {};
+    #sizes = new Map<string, Size>();
+    #plane: Size = { width: 0, height: 0 };
+    #scale = 1;
+    #frame = 0;
+    #dragged = false;
+
+    connectedCallback() {
+      const plane = this.find("[data-plane]");
+      plane.addEventListener("pointerdown", (event) => this.press(event));
+      plane.addEventListener("click", (event) => this.pick(event));
+      this.addEventListener("click", (event) => {
+        if (!(event.target as Element).closest("button, path")) editor.clear();
+      });
+      this.addEventListener("keydown", (event) => this.key(event));
+      editor.subscribe(() => this.draw());
+      new ResizeObserver(() => this.draw(false)).observe(this);
+    }
+
+    find(selector: string) {
+      return this.querySelector<HTMLElement>(selector)!;
+    }
+
+    // --- Drawing ---
+
+    draw(glides = true) {
+      const { nodes, edges } = editor.diagram;
+      this.find("[data-empty]").hidden = nodes.length > 0;
+      this.find("[data-frame]").hidden = nodes.length === 0;
+      this.dataset.mode = editor.selection.kind;
+      this.drawParts(nodes);
+      this.drawArrows(edges);
+      if (this.clientWidth === 0 || nodes.length === 0) return;
+
+      this.#sizes = new Map([...this.#parts].map(([key, part]) => [key, sizeOf(part)]));
+      const isNarrow = this.clientWidth < NARROW;
+      const room = { width: this.clientWidth, height: isNarrow ? 0 : this.clientHeight };
+      const direction = isNarrow ? "down" : "right";
+      const arrows = this.arrows();
+      const target = editor.places
+        ? settle(editor.places, this.#sizes, arrows, direction, room)
+        : arrange(this.#sizes, arrows, direction, room);
+      this.fit(target, room);
+      this.glide(target, glides);
+    }
+
+    drawParts(nodes: DrawnNode[]) {
+      const { selection } = editor;
+      for (const [key, part] of this.#parts) {
+        if (nodes.some((node) => node.key === key)) continue;
+        part.remove();
+        this.#parts.delete(key);
+      }
+      for (const { key, name, current } of nodes) {
+        const part = this.#parts.get(key) ?? this.addPart(key);
+        const [body, dot] = part.children as unknown as [HTMLElement, HTMLElement];
+        const isSelected =
+          (selection.kind === "part" && selection.key === key) ||
+          (selection.kind === "connecting" && selection.from === key);
+        body.textContent = name;
+        body.setAttribute("aria-pressed", String(isSelected));
+        part.classList.toggle("current", current);
+        part.classList.toggle("selected", isSelected);
+        dot.hidden = !editor.isOpen;
+      }
+    }
+
+    addPart(key: string) {
+      const part = document.createElement("div");
+      part.className = "part";
+      part.dataset.key = key;
+      const body = document.createElement("button");
+      body.type = "button";
+      body.className = "body";
+      body.setAttribute("aria-describedby", "diagram-keys");
+      // The tools offer the same action to a keyboard.
+      const dot = document.createElement("button");
+      dot.type = "button";
+      dot.className = "dot";
+      dot.tabIndex = -1;
+      dot.setAttribute("aria-hidden", "true");
+      part.append(body, dot);
+      this.#parts.set(key, part);
+      this.find("[data-parts]").append(part);
+      return part;
+    }
+
+    drawArrows(edges: DrawnEdge[]) {
+      const lines = this.find("[data-arrows]");
+      const labels = this.find("[data-labels]");
+      while (lines.childElementCount < edges.length) {
+        const group = document.createElementNS(SVG, "g");
+        group.append(document.createElementNS(SVG, "path"), document.createElementNS(SVG, "path"));
+        group.lastElementChild!.setAttribute("marker-end", "url(#diagram-tip)");
+        lines.append(group);
+      }
+      while (lines.childElementCount > edges.length) lines.lastElementChild!.remove();
+      while (labels.childElementCount > edges.length) labels.lastElementChild!.remove();
+
+      const chosen = editor.selectedArrow;
+      edges.forEach((edge, i) => {
+        const isSelected = edge === chosen;
+        const group = lines.children[i] as SVGGElement;
+        group.classList.toggle("current", edge.line !== undefined);
+        group.classList.toggle("selected", isSelected);
+        group.dataset.line = String(edge.line ?? "");
+        this.drawLabel(labels, edge, i, isSelected);
+      });
+    }
+
+    /** An arrow of the open step is edited through its label, so it always has one. */
+    drawLabel(labels: HTMLElement, edge: DrawnEdge, i: number, isSelected: boolean) {
+      const isOwn = edge.line !== undefined;
+      const tag = isOwn ? "button" : "span";
+      let label = labels.children[i] as HTMLElement | undefined;
+      if (label?.localName !== tag) {
+        const fresh = document.createElement(tag);
+        if (label) label.replaceWith(fresh);
+        else labels.append(fresh);
+        label = fresh;
+      }
+      const about = `${editor.nameOf(edge.from)} to ${editor.nameOf(edge.to)}`;
+      label.className = "label";
+      label.classList.toggle("bare", !edge.label);
+      label.classList.toggle("selected", isSelected);
+      label.textContent = edge.label || (isOwn ? "+" : "");
+      label.setAttribute("aria-label", edge.label ? `${about}: ${edge.label}` : about);
+      label.dataset.line = String(edge.line ?? "");
+      if (isOwn) (label as HTMLButtonElement).type = "button";
+      else label.setAttribute("role", "img");
+    }
+
+    arrows(): Arrow[] {
+      const labels = this.find("[data-labels]").children;
+      return editor.diagram.edges.map(({ from, to }, i) => ({
+        from,
+        to,
+        label: sizeOf(labels[i] as HTMLElement),
+      }));
+    }
+
+    /** Sizes the plane to its content and scales it down to the room it has. */
+    fit(places: Places, room: Size) {
+      const { boxes, routes, arrows } = this.geometry(places);
+      const ends = [...boxes.values()].map((b) => ({ x: b.x + b.width, y: b.y + b.height }));
+      routes.forEach(({ label }, i) =>
+        ends.push({
+          x: label.x + arrows[i]!.label.width / 2,
+          y: label.y + arrows[i]!.label.height / 2,
+        }),
+      );
+      const width = Math.max(...ends.map((end) => end.x)) + MARGIN;
+      const height = Math.max(...ends.map((end) => end.y)) + MARGIN;
+      const fits = Math.min(1, room.width / width, room.height ? room.height / height : 1);
+      this.#scale = Math.max(SMALLEST, fits);
+      this.#plane = {
+        width: Math.max(width, room.width / this.#scale),
+        height: Math.max(height, room.height / this.#scale),
+      };
+      const plane = this.find("[data-plane]");
+      plane.style.width = `${this.#plane.width}px`;
+      plane.style.height = `${this.#plane.height}px`;
+      plane.style.transform = `scale(${this.#scale})`;
+      const frame = this.find("[data-frame]");
+      frame.style.width = `${Math.floor(this.#plane.width * this.#scale)}px`;
+      frame.style.height = `${Math.floor(this.#plane.height * this.#scale)}px`;
+    }
+
+    geometry(places: Places) {
+      const boxes = new Map(
+        [...this.#sizes].map(([key, size]) => [key, { ...places[key]!, ...size }] as const),
+      );
+      const arrows = this.arrows();
+      return { boxes, arrows, routes: route(boxes, arrows) };
+    }
+
+    /** Moves the components that were on the screen to their new places. */
+    glide(target: Places, glides: boolean) {
+      cancelAnimationFrame(this.#frame);
+      const from = this.#places;
+      const isStill = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const moved = Object.keys(target).some(
+        (key) => from[key] && (from[key].x !== target[key]!.x || from[key].y !== target[key]!.y),
+      );
+      if (!glides || isStill || !moved) return this.paint(target);
+      const start = performance.now();
+      const step = (now: number) => {
+        const t = Math.min(1, Math.max(0, (now - start) / GLIDE));
+        const eased = 1 - (1 - t) ** 3;
+        const places: Places = {};
+        for (const [key, to] of Object.entries(target)) {
+          const was = from[key] ?? to;
+          places[key] = {
+            x: was.x + (to.x - was.x) * eased,
+            y: was.y + (to.y - was.y) * eased,
+          };
+        }
+        this.paint(t === 1 ? target : places);
+        if (t < 1) this.#frame = requestAnimationFrame(step);
+      };
+      this.#frame = requestAnimationFrame(step);
+    }
+
+    paint(places: Places) {
+      this.#places = places;
+      for (const [key, part] of this.#parts) {
+        const { x, y } = places[key]!;
+        part.style.transform = `translate(${x}px, ${y}px)`;
+      }
+      const lines = this.find("[data-arrows]").children;
+      const labels = this.find("[data-labels]").children;
+      this.geometry(places).routes.forEach(({ path, label }, i) => {
+        for (const line of lines[i]!.children) line.setAttribute("d", path);
+        (labels[i] as HTMLElement).style.transform =
+          `translate(${label.x}px, ${label.y}px) translate(-50%, -50%)`;
+      });
+    }
+
+    // --- Pointer ---
+
+    pick(event: MouseEvent) {
+      // The click that ends a drag is not a press.
+      if (this.#dragged) {
+        this.#dragged = false;
+        event.stopPropagation();
+        return;
+      }
+      const target = event.target as HTMLElement;
+      const key = target.closest<HTMLElement>(".part")?.dataset.key;
+      const line = target.closest<HTMLElement>("[data-line]")?.dataset.line;
+      if (key) this.choose(key, target.matches(".dot"));
+      else if (line) editor.select({ kind: "arrow", line: Number(line) });
+    }
+
+    choose(key: string, isDot: boolean) {
+      if (editor.selection.kind === "connecting") editor.connectTo(key);
+      else editor.select(isDot ? { kind: "connecting", from: key } : { kind: "part", key });
+    }
+
+    press(event: PointerEvent) {
+      this.#dragged = false;
+      const target = event.target as HTMLElement;
+      const key = target.closest<HTMLElement>(".part")?.dataset.key;
+      if (!key || event.button !== 0 || !event.isPrimary) return;
+      const isDot = target.matches(".dot");
+      const start = { x: event.clientX, y: event.clientY };
+      const place = this.#places[key]!;
+      target.setPointerCapture(event.pointerId);
+
+      const move = (now: PointerEvent) => {
+        const by = { x: now.clientX - start.x, y: now.clientY - start.y };
+        if (!this.#dragged && Math.hypot(by.x, by.y) < SLOP) return;
+        if (!this.#dragged) {
+          this.#dragged = true;
+          cancelAnimationFrame(this.#frame);
+          this.classList.add("dragging");
+          if (isDot) editor.select({ kind: "connecting", from: key });
+        }
+        if (isDot) this.pull(key, now);
+        else this.paint(this.moved(key, place, { x: by.x / this.#scale, y: by.y / this.#scale }));
+      };
+      const end = (now: PointerEvent) => {
+        target.removeEventListener("pointermove", move);
+        target.removeEventListener("pointerup", end);
+        target.removeEventListener("pointercancel", end);
+        this.classList.remove("dragging");
+        if (!this.#dragged) return;
+        if (isDot) this.drop(key, now);
+        else if (now.type === "pointerup") editor.move(this.#places);
+        else this.draw();
+      };
+      target.addEventListener("pointermove", move);
+      target.addEventListener("pointerup", end);
+      target.addEventListener("pointercancel", end);
+    }
+
+    /** Every place, with one component moved and kept on the plane. */
+    moved(key: string, from: Point, by: Point): Places {
+      const size = this.#sizes.get(key)!;
+      const within = (value: number, most: number) =>
+        Math.round(Math.max(0, Math.min(value, most)));
+      return {
+        ...this.#places,
+        [key]: {
+          x: within(from.x + by.x, this.#plane.width - size.width),
+          y: within(from.y + by.y, this.#plane.height - size.height),
+        },
+      };
+    }
+
+    /** Draws the arrow that follows the pointer. */
+    pull(key: string, { clientX, clientY }: PointerEvent) {
+      const corner = this.find("[data-plane]").getBoundingClientRect();
+      const { x, y } = this.#places[key]!;
+      const { width, height } = this.#sizes.get(key)!;
+      const tip = {
+        x: (clientX - corner.x) / this.#scale,
+        y: (clientY - corner.y) / this.#scale,
+      };
+      const line = this.querySelector("[data-pulled]")!;
+      line.setAttribute("d", `M${x + width / 2} ${y + height / 2} L${tip.x} ${tip.y}`);
+      const over = this.partAt(clientX, clientY);
+      for (const [other, part] of this.#parts) {
+        part.classList.toggle("target", other === over && other !== key);
+      }
+    }
+
+    drop(key: string, { clientX, clientY, type }: PointerEvent) {
+      this.querySelector("[data-pulled]")!.removeAttribute("d");
+      for (const part of this.#parts.values()) part.classList.remove("target");
+      const over = type === "pointerup" ? this.partAt(clientX, clientY) : undefined;
+      if (over && over !== key) editor.connectTo(over);
+      else editor.clear();
+    }
+
+    partAt(x: number, y: number): string | undefined {
+      return document.elementFromPoint(x, y)?.closest<HTMLElement>(".part")?.dataset.key;
+    }
+
+    // --- Keyboard ---
+
+    key(event: KeyboardEvent) {
+      const key = (event.target as HTMLElement).closest<HTMLElement>(".part")?.dataset.key;
+      const line = (event.target as HTMLElement).dataset.line;
+      const by = MOVES[event.key];
+      if (key && by) {
+        editor.move(this.moved(key, this.#places[key]!, by));
+      } else if ((event.key === "Delete" || event.key === "Backspace") && editor.isOpen) {
+        if (key) editor.select({ kind: "part", key });
+        else if (line) editor.select({ kind: "arrow", line: Number(line) });
+        else return;
+        editor.remove();
+        // The element that had the focus may be gone.
+        if (document.activeElement === document.body) this.focus({ preventScroll: true });
+      } else return;
+      event.preventDefault();
+    }
+  }
+
+  function sizeOf(element: HTMLElement): Size {
+    return { width: element.offsetWidth, height: element.offsetHeight };
+  }
+
+  customElements.define("diagram-drawing", DiagramDrawing);
+</script>
+
+<style>
+  diagram-drawing {
+    position: relative;
+    display: block;
+    min-height: 220px;
+    overflow: auto;
+    outline: none;
+  }
+
+  .empty {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    padding: var(--space-4);
+    color: var(--fg-muted);
+    font-size: var(--text-sm);
+    text-align: center;
+  }
+
+  .empty[hidden],
+  .frame[hidden] {
+    display: none;
+  }
+
+  .frame {
+    overflow: hidden;
+  }
+
+  .plane {
+    position: relative;
+    transform-origin: 0 0;
+  }
+
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  /* The script makes everything below. */
+  .plane :global(g path) {
+    fill: none;
+    stroke: var(--fg-muted);
+    stroke-width: 1.5px;
+  }
+
+  .plane :global(g.current path) {
+    stroke: var(--blue);
+  }
+
+  .plane :global(g.current.selected path) {
+    stroke: var(--terracotta);
+    stroke-width: 2.5px;
+  }
+
+  /* A wide, unseen line under each arrow catches the pointer. */
+  .plane :global(g path:first-child) {
+    stroke: transparent !important;
+    stroke-width: 18px !important;
+  }
+
+  .plane :global(g:not(.current) path) {
+    pointer-events: none;
+  }
+
+  .plane :global(g.current path) {
+    cursor: pointer;
+  }
+
+  .pulled {
+    fill: none;
+    stroke: var(--terracotta);
+    stroke-width: 2px;
+    stroke-dasharray: 5 4;
+    pointer-events: none;
+  }
+
+  .plane :global(.part),
+  .plane :global(.label) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: max-content;
+  }
+
+  .plane :global(.body) {
+    display: block;
+    min-width: 72px;
+    max-width: 180px;
+    min-height: 44px;
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid var(--blue);
+    border-radius: var(--radius-sm);
+    background: var(--paper);
+    color: var(--fg);
+    font-size: var(--text-sm);
+    line-height: 1.3;
+    text-align: center;
+    overflow-wrap: anywhere;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .plane :global(.current .body) {
+    background: var(--canvas-sheet);
+    box-shadow: 0 0 0 1px var(--blue);
+  }
+
+  .plane :global(.selected .body),
+  .plane :global(.target .body) {
+    border-color: var(--terracotta);
+    box-shadow: 0 0 0 1px var(--terracotta);
+  }
+
+  [data-mode="connecting"] .plane :global(.body) {
+    cursor: pointer;
+  }
+
+  .dragging .plane :global(.body) {
+    cursor: grabbing;
+  }
+
+  .plane :global(.dot) {
+    position: absolute;
+    top: 50%;
+    right: -14px;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    background: none;
+    transform: translateY(-50%);
+    cursor: crosshair;
+    touch-action: none;
+  }
+
+  .plane :global(.dot[hidden]) {
+    display: none;
+  }
+
+  .plane :global(.dot::after) {
+    content: "";
+    position: absolute;
+    inset: 8px;
+    border: 2px solid var(--canvas-sheet);
+    border-radius: 50%;
+    background: var(--blue);
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+
+  @media (hover: hover) {
+    .plane :global(.dot:hover::after) {
+      transform: scale(1.4);
+    }
+  }
+
+  .plane :global(.label) {
+    max-width: 170px;
+    padding: 1px 6px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--canvas);
+    color: var(--fg);
+    font-size: var(--text-xs);
+    line-height: 1.35;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  .plane :global(button.label) {
+    color: var(--blue-ink);
+    cursor: pointer;
+  }
+
+  .plane :global(button.label.bare) {
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 1px solid var(--canvas-dot);
+    border-radius: 50%;
+    background: var(--canvas-sheet);
+  }
+
+  .plane :global(span.label.bare) {
+    padding: 0;
+  }
+
+  .plane :global(.label.selected) {
+    color: var(--terracotta-ink);
+    box-shadow: 0 0 0 1.5px var(--terracotta);
+  }
+
+  /* The layout makes room for the widest label, and the plane shrinks to fit. */
+  @media (max-width: 700px) {
+    .plane :global(.label) {
+      max-width: 120px;
+    }
+  }
+
+  @media (pointer: coarse) {
+    .plane :global(button.label::after) {
+      content: "";
+      position: absolute;
+      inset: -10px;
+    }
+  }
+</style>

@@ -1,0 +1,146 @@
+---
+import type { Scorable } from "../../practice/score.ts";
+import type { Step } from "../../../shared/steps.ts";
+
+/**
+ * This browser's runs of one question, newest first. Hidden while there are
+ * none.
+ */
+interface Props {
+  question: string;
+  steps: Step[];
+  deletable?: boolean;
+}
+const { question, steps, deletable = false } = Astro.props;
+const rubric: Scorable[] = steps.map((step) => ({
+  points: step.points.map(({ id, required }) => ({ id, required })),
+}));
+---
+
+<attempt-list data-question={question} data-rubric={JSON.stringify(rubric)} hidden>
+  <ul></ul>
+  <template>
+    <li>
+      <a data-open>
+        <span data-name></span> <small data-date></small>
+      </a>
+      <span class="status" data-status></span>
+      {deletable && (
+        <button type="button" data-delete>
+          Delete
+        </button>
+      )}
+    </li>
+  </template>
+</attempt-list>
+
+<script>
+  import { deleteRun } from "../../account/records.ts";
+  import { score, type Scorable } from "../../practice/score.ts";
+  import {
+    attemptsFor,
+    formatClock,
+    formatDate,
+    isCurrent,
+    onAttemptsChange,
+    type Attempt,
+  } from "../../practice/store.ts";
+
+  class AttemptList extends HTMLElement {
+    get rubric(): Scorable[] {
+      return JSON.parse(this.dataset.rubric!);
+    }
+
+    connectedCallback() {
+      onAttemptsChange(() => this.render());
+      this.render();
+    }
+
+    render() {
+      const attempts = attemptsFor(this.dataset.question!);
+      this.hidden = attempts.length === 0;
+      this.querySelector("ul")!.replaceChildren(
+        ...attempts.map((attempt, index) => this.row(attempt, attempts.length - index)),
+      );
+    }
+
+    row(attempt: Attempt, number: number): Node {
+      const row = this.querySelector("template")!.content.cloneNode(true) as DocumentFragment;
+      const name = `Attempt ${number}`;
+      if (isCurrent(attempt, this.rubric)) {
+        row.querySelector<HTMLAnchorElement>("[data-open]")!.href =
+          `/questions/${attempt.question}/practice/?attempt=${attempt.id}`;
+      }
+      row.querySelector("[data-name]")!.textContent = name;
+      row.querySelector("[data-date]")!.textContent = formatDate(attempt.startedAt);
+      row.querySelector("[data-status]")!.textContent = this.status(attempt);
+
+      const remove = row.querySelector("[data-delete]");
+      remove?.setAttribute("aria-label", `Delete ${name}`);
+      remove?.addEventListener("click", () => {
+        if (confirm(`Delete ${name}? Its answers cannot be recovered.`)) deleteRun(attempt.id);
+      });
+      return row;
+    }
+
+    status(attempt: Attempt): string {
+      if (!isCurrent(attempt, this.rubric)) return "Earlier version of this question";
+      if (!attempt.finishedAt) return `In progress, ${formatClock(attempt.seconds)}`;
+      const { requiredMet, required } = score(this.rubric, attempt);
+      return `${requiredMet} of ${required} required`;
+    }
+  }
+  customElements.define("attempt-list", AttemptList);
+</script>
+
+<style>
+  attempt-list {
+    display: block;
+  }
+
+  ul {
+    border-bottom: 1px solid var(--border);
+  }
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--space-4);
+    padding-block: var(--space-2);
+    border-top: 1px solid var(--border);
+    font-size: var(--text-sm);
+  }
+
+  a {
+    flex: 1;
+    padding-block: var(--space-1);
+    font-weight: 530;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  a[href]:hover [data-name] {
+    text-decoration: underline;
+  }
+
+  small,
+  .status {
+    color: var(--fg-muted);
+    font-size: var(--text-xs);
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
+
+  button {
+    min-height: 36px;
+    padding-inline: var(--space-1);
+    border: 0;
+    background: none;
+    color: var(--terracotta-ink);
+    font-size: var(--text-xs);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    cursor: pointer;
+  }
+</style>

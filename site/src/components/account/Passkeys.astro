@@ -1,0 +1,110 @@
+---
+import { MAX_PASSKEYS } from "../../../shared/account.ts";
+import Actions from "../ui/Actions.astro";
+import Button from "../ui/Button.astro";
+import Group from "../ui/Group.astro";
+import Note from "../ui/Note.astro";
+import Stack from "../ui/Stack.astro";
+import Message from "./Message.astro";
+
+// The passkeys that open this account. The last one cannot be removed.
+---
+
+<account-passkeys data-max={MAX_PASSKEYS}>
+  <Group title="Passkeys">
+    <Stack>
+      <Note>Add one on a second device, so you can still get in if you lose this one.</Note>
+      <ul></ul>
+      <template>
+        <li>
+          <span data-dates></span>
+          <button type="button" data-remove>
+            Remove
+          </button>
+        </li>
+      </template>
+      <Actions>
+        <Button data-add variant="secondary">
+          Add a passkey on this device
+        </Button>
+      </Actions>
+      <Message />
+    </Stack>
+  </Group>
+</account-passkeys>
+
+<script>
+  import type { AccountSummary, PasskeyInfo } from "../../../shared/account.ts";
+  import { act, onPress } from "../../account/action.ts";
+  import { call } from "../../account/api.ts";
+  import { addPasskey, supported } from "../../account/passkeys.ts";
+  import { onSummary, refreshSummary } from "../../account/summary.ts";
+  import { formatDate } from "../../practice/store.ts";
+
+  class AccountPasskeys extends HTMLElement {
+    connectedCallback() {
+      onPress(this, "add", async () => {
+        await addPasskey();
+        await refreshSummary();
+        return "The passkey is added.";
+      });
+      onSummary((summary) => this.#render(summary));
+    }
+
+    #render({ passkeys }: AccountSummary) {
+      const full = passkeys.length >= Number(this.dataset.max);
+      this.querySelector<HTMLElement>("[data-add]")!.hidden = full || !supported();
+      const removable = passkeys.length > 1;
+      this.querySelector("ul")!.replaceChildren(
+        ...passkeys.map((passkey) => this.#row(passkey, removable)),
+      );
+    }
+
+    #row({ id, addedAt, usedAt }: PasskeyInfo, removable: boolean): Node {
+      const row = this.querySelector("template")!.content.cloneNode(true) as DocumentFragment;
+      const added = `Added ${formatDate(addedAt)}`;
+      row.querySelector("[data-dates]")!.textContent = `${added}, last used ${formatDate(usedAt)}`;
+      const remove = row.querySelector<HTMLButtonElement>("[data-remove]")!;
+      remove.hidden = !removable;
+      remove.setAttribute("aria-label", `Remove the passkey: ${added}`);
+      remove.addEventListener("click", () => {
+        if (!confirm("Remove this passkey? You can no longer sign in with it.")) return;
+        void act(this, remove, async () => {
+          await call("passkey/remove", { id });
+          await refreshSummary();
+        });
+      });
+      return row;
+    }
+  }
+  customElements.define("account-passkeys", AccountPasskeys);
+</script>
+
+<style>
+  ul {
+    border-bottom: 1px solid var(--border);
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    min-height: 52px;
+    border-top: 1px solid var(--border);
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+  }
+
+  li button {
+    min-height: 44px;
+    padding-inline: var(--space-1);
+    border: 0;
+    background: none;
+    color: var(--terracotta-ink);
+    font-size: var(--text-xs);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    cursor: pointer;
+  }
+</style>

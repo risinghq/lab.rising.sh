@@ -1,0 +1,14 @@
+{
+  "name": "@lab/collaborative-editor",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "measure": "bun bench/measure.ts && bun bench/chart.ts",
+    "measure:crdt": "bun bench/crdt.ts"
+  },
+  "devDependencies": {
+    "@lab/bench-kit": "workspace:*",
+    "@types/bun": "^1.4.5",
+    "yjs": "13.6.33"
+  }
+}

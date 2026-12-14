@@ -1,0 +1,118 @@
+---
+// The frame of the open step: a sheet with a foot, and the diagram beside it
+// when the step draws one. Below 1100px the diagram follows the sheet, and the
+// foot stays at the bottom of the screen.
+---
+
+<practice-workspace data-layout="sheet">
+  <div class="sheet" data-sheet>
+    <slot />
+  </div>
+  <div class="canvas">
+    <slot name="canvas" />
+  </div>
+  <div class="foot">
+    <slot name="foot" />
+  </div>
+</practice-workspace>
+
+<script>
+  import { session } from "../../practice/session.ts";
+  import { drawsEdges } from "../../../shared/steps.ts";
+
+  class PracticeWorkspace extends HTMLElement {
+    connectedCallback() {
+      const sheet = this.querySelector("[data-sheet]")!;
+      let shown = session.view;
+      session.subscribe(() => {
+        this.dataset.layout = this.hasDiagram() ? "split" : "sheet";
+        if (session.view === shown) return;
+        shown = session.view;
+        // Which of the two scrolls depends on the width of the screen.
+        this.scrollTop = 0;
+        sheet.scrollTop = 0;
+      });
+    }
+
+    hasDiagram(): boolean {
+      const { view, question, attempt } = session;
+      if (view === "results") return attempt.steps.some((work) => work.edges.trim() !== "");
+      return drawsEdges(question.steps[view]!);
+    }
+  }
+  customElements.define("practice-workspace", PracticeWorkspace);
+</script>
+
+<style>
+  practice-workspace {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    height: 100%;
+    padding: 0 var(--space-3);
+    overflow-y: auto;
+  }
+
+  .sheet {
+    border: 1.5px solid var(--blue);
+    border-radius: var(--radius-md);
+    background: var(--canvas-sheet);
+  }
+
+  .foot {
+    position: sticky;
+    bottom: 0;
+    margin: auto calc(-1 * var(--space-3)) 0;
+    padding: var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--canvas-border);
+    background: var(--canvas-sheet);
+  }
+
+  [data-layout="sheet"] .canvas {
+    display: none;
+  }
+
+  @media (min-width: 1100px) {
+    practice-workspace {
+      display: grid;
+      grid-template-rows: minmax(0, 1fr) auto;
+      gap: 0 var(--space-5);
+      padding: var(--space-5);
+      overflow: hidden;
+    }
+
+    [data-layout="sheet"] {
+      grid-template-columns: minmax(0, 880px);
+      justify-content: center;
+      /* Balances the rail, so the sheet is centred on the screen. */
+      padding-right: 88px;
+    }
+
+    [data-layout="split"] {
+      grid-template-columns: clamp(380px, 34vw, 520px) minmax(0, 1fr);
+      padding-left: 0;
+    }
+
+    .sheet {
+      overflow-y: auto;
+      border-bottom: 0;
+      border-radius: var(--radius-md) var(--radius-md) 0 0;
+    }
+
+    .foot {
+      position: static;
+      grid-row: 2;
+      margin: 0;
+      padding: var(--space-3) var(--space-5);
+      border: 1.5px solid var(--blue);
+      border-top: 1px solid var(--canvas-border);
+      border-radius: 0 0 var(--radius-md) var(--radius-md);
+    }
+
+    .canvas {
+      grid-row: 1 / -1;
+      grid-column: 2;
+      min-height: 0;
+    }
+  }
+</style>

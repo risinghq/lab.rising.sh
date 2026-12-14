@@ -1,0 +1,52 @@
+---
+/** Where an experiment stands, and the files behind it. */
+interface Props {
+  id: string;
+  status: string;
+  source?: string;
+  hasDesign: boolean;
+}
+const { id, status, source, hasDesign } = Astro.props;
+const links = [
+  ...(source ? [{ href: source, label: "Question" }] : []),
+  ...(hasDesign ? [{ href: `/experiments/${id}/design/`, label: "Agent design" }] : []),
+  { href: `/experiments/${id}/files/`, label: "Files" },
+];
+---
+
+<p>
+  <span>{status}</span>
+  {links.map((link) => (
+    <a href={link.href}>{link.label}</a>
+  ))}
+</p>
+
+<style>
+  p {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-5);
+    margin-top: var(--space-5);
+    font-size: var(--text-sm);
+  }
+
+  span {
+    color: var(--green-ink);
+    font-weight: 600;
+  }
+
+  span::first-letter {
+    text-transform: uppercase;
+  }
+
+  a {
+    color: var(--blue-ink);
+  }
+
+  @media (pointer: coarse) {
+    a {
+      margin-block: -10px;
+      padding-block: 10px;
+    }
+  }
+</style>

@@ -1,0 +1,31 @@
+---
+import AccountView from "../components/account/AccountView.astro";
+import AddDevice from "../components/account/AddDevice.astro";
+import Kept from "../components/account/Kept.astro";
+import Leave from "../components/account/Leave.astro";
+import OpenLink from "../components/account/OpenLink.astro";
+import Passkeys from "../components/account/Passkeys.astro";
+import SignedOut from "../components/account/SignedOut.astro";
+import IndexHeader from "../components/ui/IndexHeader.astro";
+import Base from "../layouts/Base.astro";
+---
+
+<Base
+  title="Account"
+  description="Keep your practice runs and drills on all your devices."
+  measure="index"
+>
+  <IndexHeader title="Account">
+    Your practice runs and drills, on all your devices. You can use the whole lab without one.
+  </IndexHeader>
+  <AccountView>
+    <SignedOut slot="out" />
+    <OpenLink slot="link" />
+    <Fragment slot="in">
+      <Kept />
+      <AddDevice />
+      <Passkeys />
+      <Leave />
+    </Fragment>
+  </AccountView>
+</Base>

@@ -1,0 +1,61 @@
+---
+import DashList from "../ui/DashList.astro";
+import Note from "../ui/Note.astro";
+import CopyPrompt from "./CopyPrompt.astro";
+
+/** The questions of a step as a plain list, for a reader on their own: the interviewer did not answer. */
+interface Props {
+  index: number;
+  questions: string[];
+}
+const { index, questions } = Astro.props;
+---
+
+<interviewer-questions data-index={index} hidden>
+  <h2 tabindex="-1">Questions about your answer</h2>
+  <Note>
+    The AI interviewer is not available now. Add what your answer leaves out. Pass over a question
+    it already covers.
+  </Note>
+  <DashList items={questions} />
+  <CopyPrompt step={index}>Copy this step for an AI interviewer</CopyPrompt>
+</interviewer-questions>
+
+<script>
+  import { isInterviewing } from "../../practice/interviewer.ts";
+  import { session } from "../../practice/session.ts";
+  import { stageOf } from "../../practice/store.ts";
+  import { reveal } from "./reveal.ts";
+
+  class InterviewerQuestions extends HTMLElement {
+    connectedCallback() {
+      const index = Number(this.dataset.index);
+      const work = session.attempt.steps[index]!;
+      let mounted = false;
+      session.subscribe(() => {
+        const shown = stageOf(work) === "questions" && !isInterviewing(index);
+        const opened = this.hidden && shown;
+        this.hidden = !shown;
+        if (opened && mounted) reveal(this, this.querySelector("h2")!);
+        mounted = true;
+      });
+    }
+  }
+  customElements.define("interviewer-questions", InterviewerQuestions);
+</script>
+
+<style>
+  interviewer-questions {
+    display: grid;
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-5);
+    border-radius: var(--radius-sm);
+    background: color-mix(in srgb, var(--blue) 8%, var(--canvas-sheet));
+    scroll-margin-top: var(--space-4);
+  }
+
+  h2 {
+    font-size: var(--text-subtitle);
+    outline: none;
+  }
+</style>

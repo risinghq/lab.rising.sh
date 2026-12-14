@@ -1,0 +1,31 @@
+---
+import Crayon from "../Crayon.astro";
+import CrayonLabel from "../CrayonLabel.astro";
+import Drawing from "../Drawing.astro";
+
+// A front page, and the crowd of likes that arrives for it.
+---
+
+<Drawing width={460} height={300}>
+  <Crayon color="blue">
+    <path d="M40 40l230-8 8 224-230 8z"></path>
+    <path d="M62 92l186-6"></path>
+  </Crayon>
+  <Crayon color="yellow">
+    <path d="M64 112l82-3 3 62-82 3zM70 166l24-28 18 18 14-12 18 20"></path>
+  </Crayon>
+  <Crayon color="fg">
+    <path d="M166 118c8-7 14-6 20 0s14 1 22-1 20 0 42-2M167 142c8-7 14-6 20 0s14 1 62-2M168 166c8-7 14-6 20 0s14 1 40-1"></path>
+    <path d="M70 200c8-7 14-6 20 0s14 1 22-1 60 1 140-3M71 228c8-7 14-6 20 0s14 1 22-1 50 1 90-2"></path>
+  </Crayon>
+  <Crayon color="terracotta">
+    <path d="M350 180c-34-24-52-44-40-62s34-10 40 8c6-18 30-26 42-8s-8 38-42 62z"></path>
+    <path d="M414 92c-16-11-25-21-19-30s16-5 19 4c3-9 14-13 20-4s-4 19-20 30zM326 78c-12-9-19-16-14-23s12-4 14 3c2-7 11-10 15-3s-3 14-15 23z"></path>
+  </Crayon>
+  <Crayon color="green">
+    <path d="M318 222l2 40M332 220l2 40M346 220l2 40M360 218l2 40M308 252l64-26M392 218l2 40M406 218l2 40"></path>
+  </Crayon>
+  <CrayonLabel x={66} y={78} color="fg">
+    The Front Page
+  </CrayonLabel>
+</Drawing>

@@ -1,0 +1,209 @@
+---
+// Draws the reader's own sentences. Each arrow shows the words it came from, and
+// the reader keeps the ones that say what they meant.
+import Button from "../ui/Button.astro";
+---
+
+<diagram-from-answer>
+  <div class="ask" data-ask>
+    <Button variant="secondary" data-read>
+      Draw my answer
+    </Button>
+    <p role="status" data-message></p>
+  </div>
+  <form data-preview hidden>
+    <p class="title" tabindex="-1" data-title>
+      Your sentences, as arrows
+    </p>
+    <ul data-list></ul>
+    <div class="actions">
+      <Button type="submit" variant="secondary">
+        Add to the diagram
+      </Button>
+      <Button variant="plain" data-cancel>
+        Cancel
+      </Button>
+    </div>
+  </form>
+  <template data-row>
+    <li>
+      <label>
+        <input type="checkbox" checked />
+        <span>
+          <b data-arrow></b>
+          <q data-quote></q>
+        </span>
+      </label>
+    </li>
+  </template>
+</diagram-from-answer>
+
+<script>
+  import type { SaidArrow } from "../../../shared/draw.ts";
+  import { editor } from "../../practice/editor.ts";
+  import { session } from "../../practice/session.ts";
+  import { readArrows, wordsOfStep } from "../../practice/sketch.ts";
+
+  const ABOUT = "It takes the arrows from your own sentences.";
+
+  class DiagramFromAnswer extends HTMLElement {
+    #arrows: SaidArrow[] = [];
+    #view = session.view;
+
+    connectedCallback() {
+      this.find("[data-read]").addEventListener("click", () => void this.read());
+      this.find("[data-cancel]").addEventListener("click", () => this.close());
+      this.find("[data-preview]").addEventListener("submit", (event) => {
+        event.preventDefault();
+        this.add();
+      });
+      this.say(ABOUT);
+      session.subscribe(() => {
+        this.hidden = !editor.isOpen;
+        if (this.#view === session.view) return;
+        this.#view = session.view;
+        this.show([]);
+        this.say(ABOUT);
+      });
+    }
+
+    find<T extends HTMLElement = HTMLElement>(selector: string) {
+      return this.querySelector<T>(selector)!;
+    }
+
+    say(message: string) {
+      this.find("[data-message]").textContent = message;
+    }
+
+    async read() {
+      const words = wordsOfStep();
+      if (!words) return this.say("Write your answer first. Its sentences become the arrows.");
+      const button = this.find<HTMLButtonElement>("[data-read]");
+      const { view } = session;
+      button.disabled = true;
+      this.say("Reading your answer…");
+      const arrows = await readArrows(words);
+      button.disabled = false;
+      // The words belong to a step that the reader has left.
+      if (view !== session.view) return;
+      if (!arrows) return this.say("That did not work. Try again, or add the components yourself.");
+      if (arrows.length === 0) {
+        return this.say("No new arrow found. Name two parts in a sentence, and what one sends.");
+      }
+      this.say(ABOUT);
+      this.show(arrows);
+      this.find("[data-title]").focus({ preventScroll: true });
+    }
+
+    show(arrows: SaidArrow[]) {
+      this.#arrows = arrows;
+      const row = this.find<HTMLTemplateElement>("[data-row]");
+      const rows = arrows.map(({ from, to, label, quote }) => {
+        const item = row.content.cloneNode(true) as DocumentFragment;
+        const arrow = `${from} → ${to}`;
+        item.querySelector("[data-arrow]")!.textContent = label ? `${arrow}: ${label}` : arrow;
+        item.querySelector("[data-quote]")!.textContent = quote;
+        return item;
+      });
+      this.find("[data-list]").replaceChildren(...rows);
+      this.find("[data-ask]").hidden = arrows.length > 0;
+      this.find("[data-preview]").hidden = arrows.length === 0;
+    }
+
+    add() {
+      const boxes = this.querySelectorAll<HTMLInputElement>("[data-list] input");
+      const kept = this.#arrows.filter((_, i) => boxes[i]!.checked);
+      if (kept.length === 0 || editor.addArrows(kept)) this.close();
+    }
+
+    close() {
+      this.show([]);
+      this.find("[data-read]").focus({ preventScroll: true });
+    }
+  }
+  customElements.define("diagram-from-answer", DiagramFromAnswer);
+</script>
+
+<style>
+  diagram-from-answer {
+    display: block;
+  }
+
+  diagram-from-answer[hidden],
+  .ask[hidden],
+  form[hidden] {
+    display: none;
+  }
+
+  .ask {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-3);
+    align-items: center;
+    color: var(--fg-muted);
+    font-size: var(--text-sm);
+  }
+
+  .ask p {
+    flex: 1 1 12rem;
+  }
+
+  form {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .title {
+    font-weight: 600;
+    outline: none;
+  }
+
+  ul {
+    max-height: 17rem;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+  }
+
+  li + li {
+    border-top: 1px solid var(--canvas-border);
+  }
+
+  label {
+    display: flex;
+    gap: var(--space-3);
+    padding-block: var(--space-2);
+    font-size: var(--text-sm);
+    cursor: pointer;
+  }
+
+  input {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: var(--blue);
+  }
+
+  b,
+  q {
+    display: block;
+    overflow-wrap: anywhere;
+  }
+
+  q {
+    color: var(--fg-muted);
+  }
+
+  label:has(input:not(:checked)) b {
+    color: var(--fg-muted);
+    font-weight: 400;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+</style>

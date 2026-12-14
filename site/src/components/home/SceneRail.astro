@@ -1,0 +1,91 @@
+---
+/** Dots at the right edge: which scene is on screen, and a way to the others. */
+interface Props {
+  scenes: { id: string; label: string }[];
+}
+---
+
+<scene-rail>
+  <nav aria-label="Scenes">
+    {Astro.props.scenes.map((scene) => (
+      <a href={`#${scene.id}`} aria-label={scene.label}>
+        <span />
+      </a>
+    ))}
+  </nav>
+</scene-rail>
+
+<script>
+  class SceneRail extends HTMLElement {
+    connectedCallback() {
+      const links = [...this.querySelectorAll("a")];
+      const observer = new IntersectionObserver(
+        (entries) => {
+          const shown = entries.find((entry) => entry.isIntersecting)?.target.id;
+          if (!shown) return;
+          const current = links.findIndex((link) => link.hash === `#${shown}`);
+          links.forEach((link, index) => {
+            link.toggleAttribute("data-passed", index < current);
+            if (index === current) link.setAttribute("aria-current", "true");
+            else link.removeAttribute("aria-current");
+          });
+        },
+        // One scene at a time crosses the middle line of the screen.
+        { rootMargin: "-50% 0px" },
+      );
+      for (const scene of document.querySelectorAll("[data-scene]")) observer.observe(scene);
+    }
+  }
+  customElements.define("scene-rail", SceneRail);
+</script>
+
+<style>
+  nav {
+    display: none;
+  }
+
+  @media (min-width: 1000px) {
+    nav {
+      position: fixed;
+      top: 50%;
+      right: 34px;
+      z-index: var(--z-sticky);
+      display: grid;
+      transform: translateY(-50%);
+    }
+
+    nav::before {
+      content: "";
+      position: absolute;
+      inset: 15px auto 15px 50%;
+      border-left: 1px solid var(--border);
+    }
+  }
+
+  a {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+  }
+
+  span {
+    position: relative;
+    width: 7px;
+    height: 7px;
+    border: 1px solid var(--fg-muted);
+    border-radius: 50%;
+    background: var(--paper);
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+
+  :is(a:hover, [aria-current]) span {
+    transform: scale(1.5);
+  }
+
+  [data-passed] span,
+  [aria-current] span {
+    border-color: var(--fg);
+    background: var(--fg);
+  }
+</style>

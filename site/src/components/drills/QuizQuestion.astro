@@ -1,0 +1,146 @@
+---
+import Actions from "../ui/Actions.astro";
+import Button from "../ui/Button.astro";
+import Mark from "./Mark.astro";
+import type { Drill } from "../../drills/catalog.ts";
+
+/** One question. Each option holds its reason, which opens when it is chosen. */
+interface Props {
+  question: Drill["questions"][number];
+  number: number;
+  total: number;
+}
+const { question, number, total } = Astro.props;
+---
+
+<section data-question={question.id} data-current={number === 1 || undefined}>
+  <p class="count">
+    Question {number} of {total}
+  </p>
+  <h3 tabindex="-1">{question.ask}</h3>
+  <ol>
+    {question.options.map((option) => (
+      <li data-option data-right={option.right || undefined}>
+        <button type="button">
+          <Mark />
+          {option.text}
+        </button>
+        <p>{option.why}</p>
+      </li>
+    ))}
+  </ol>
+  <div class="next" data-next hidden>
+    <Actions>
+      <Button>{number === total ? "See the result" : "Next question"}</Button>
+    </Actions>
+  </div>
+</section>
+
+<style>
+  section {
+    display: none;
+    max-width: 720px;
+  }
+
+  [data-current] {
+    display: block;
+  }
+
+  .count {
+    color: var(--fg-muted);
+    font-size: var(--text-xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  h3 {
+    margin-top: var(--space-2);
+    font-family: var(--font-sans);
+    font-size: var(--text-lead);
+    font-weight: 530;
+    line-height: 1.45;
+    letter-spacing: 0;
+    outline: none;
+  }
+
+  ol {
+    display: grid;
+    gap: var(--space-3);
+    margin-top: var(--space-5);
+  }
+
+  li {
+    --edge: var(--border);
+
+    border: 1.5px solid var(--edge);
+    border-radius: var(--radius-sm);
+    background: var(--sheet);
+  }
+
+  button {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr);
+    gap: var(--space-3);
+    width: 100%;
+    padding: var(--space-3) var(--space-4);
+    border: 0;
+    border-radius: inherit;
+    background: none;
+    color: inherit;
+    font-size: var(--text-body);
+    line-height: 1.5;
+    text-align: left;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  button:disabled {
+    cursor: default;
+  }
+
+  p {
+    font-size: var(--text-sm);
+    line-height: 1.55;
+  }
+
+  li p {
+    display: none;
+    padding: 0 var(--space-4) var(--space-4) calc(var(--space-4) + 22px + var(--space-3));
+    color: var(--fg-muted);
+  }
+
+  [data-chosen] p {
+    display: block;
+  }
+
+  [data-chosen] {
+    --edge: var(--terracotta);
+  }
+
+  [data-chosen][data-right] {
+    --edge: var(--green);
+  }
+
+  .next {
+    margin-top: var(--space-5);
+  }
+
+  @media (hover: hover) {
+    li:has(button:enabled:hover) {
+      --edge: var(--blue);
+    }
+  }
+
+  @media (scripting: none) {
+    section {
+      display: block;
+    }
+
+    section + section {
+      margin-top: var(--space-7);
+    }
+
+    li p {
+      display: block;
+    }
+  }
+</style>

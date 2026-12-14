@@ -1,0 +1,25 @@
+---
+import Cursors from "../art/lessons/Cursors.astro";
+import Gate from "../art/lessons/Gate.astro";
+import Newspaper from "../art/lessons/Newspaper.astro";
+import Pins from "../art/lessons/Pins.astro";
+import Scissors from "../art/lessons/Scissors.astro";
+import Seats from "../art/lessons/Seats.astro";
+
+/** The drawing of a lesson. A lesson without one shows nothing. */
+interface Props {
+  lesson: string;
+}
+
+const drawings: Record<string, typeof Gate | undefined> = {
+  "rate-limiter": Gate,
+  "url-shortener": Scissors,
+  "ticket-booking": Seats,
+  "nearby-places": Pins,
+  "collaborative-editor": Cursors,
+  "front-page": Newspaper,
+};
+const Art = drawings[Astro.props.lesson];
+---
+
+{Art && <Art />}

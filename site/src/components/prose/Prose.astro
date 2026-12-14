@@ -1,0 +1,18 @@
+---
+// Rendered Markdown. Each stylesheet owns one kind of content and reaches the
+// markup by tag, since Markdown output carries no classes of ours.
+import "./text.css";
+import "./code.css";
+import "./tables.css";
+import "./figures.css";
+import "./feedback.css";
+---
+
+<div class="prose">
+  <slot />
+</div>
+
+<script>
+  const diagrams = document.querySelectorAll<HTMLElement>("pre.mermaid");
+  if (diagrams.length) import("../../diagrams/draw.ts").then(({ drawAll }) => drawAll(diagrams));
+</script>

@@ -1,0 +1,1837 @@
+{
+  "summary": {
+    "seats": 5000,
+    "fans": 50000,
+    "confirmedOrders": 5000,
+    "seatsSold": 5000,
+    "seatsFreeAtEnd": 0,
+    "soldOutAfterSeconds": 224,
+    "doubleSales": 0,
+    "doubleCharges": 0,
+    "chargedButSeatless": 0,
+    "lapsedHolds": 182,
+    "heldSeatsBackOnSale": 286,
+    "refundsIssued": 103,
+    "gateWaitP50": 72.37589406315237,
+    "gateWaitP99": 124.65935924183577,
+    "gateWaitMax": 125.6730349753052,
+    "gateWaitExpectedMax": 166.66666666666666,
+    "peakConcurrentBookings": 400,
+    "gateCap": 400,
+    "processorChargeCalls": 5805,
+    "processorDeliveries": 5792,
+    "fansGaveUp": 273,
+    "fansFoundSoldOut": 44715
+  },
+  "series": [
+    {
+      "t": 0,
+      "queued": 0,
+      "active": 0,
+      "sold": 0,
+      "held": 0,
+      "refunded": 0,
+      "expired": 0
+    },
+    {
+      "t": 2,
+      "queued": 1081,
+      "active": 400,
+      "sold": 199,
+      "held": 400,
+      "refunded": 0,
+      "expired": 0
+    },
+    {
+      "t": 4,
+      "queued": 2295,
+      "active": 400,
+      "sold": 616,
+      "held": 399,
+      "refunded": 0,
+      "expired": 0
+    },
+    {
+      "t": 6,
+      "queued": 3570,
+      "active": 400,
+      "sold": 998,
+      "held": 398,
+      "refunded": 0,
+      "expired": 0
+    },
+    {
+      "t": 8,
+      "queued": 4911,
+      "active": 400,
+      "sold": 1353,
+      "held": 398,
+      "refunded": 0,
+      "expired": 0
+    },
+    {
+      "t": 10,
+      "queued": 6215,
+      "active": 400,
+      "sold": 1698,
+      "held": 394,
+      "refunded": 0,
+      "expired": 0
+    },
+    {
+      "t": 12,
+      "queued": 7596,
+      "active": 400,
+      "sold": 2021,
+      "held": 394,
+      "refunded": 0,
+      "expired": 0
+    },
+    {
+      "t": 14,
+      "queued": 8884,
+      "active": 400,
+      "sold": 2320,
+      "held": 394,
+      "refunded": 0,
+      "expired": 0
+    },
+    {
+      "t": 16,
+      "queued": 10312,
+      "active": 400,
+      "sold": 2572,
+      "held": 394,
+      "refunded": 0,
+      "expired": 0
+    },
+    {
+      "t": 18,
+      "queued": 11733,
+      "active": 400,
+      "sold": 2842,
+      "held": 394,
+      "refunded": 0,
+      "expired": 0
+    },
+    {
+      "t": 20,
+      "queued": 13103,
+      "active": 400,
+      "sold": 3087,
+      "held": 393,
+      "refunded": 0,
+      "expired": 0
+    },
+    {
+      "t": 22,
+      "queued": 14598,
+      "active": 400,
+      "sold": 3299,
+      "held": 391,
+      "refunded": 0,
+      "expired": 0
+    },
+    {
+      "t": 24,
+      "queued": 16015,
+      "active": 400,
+      "sold": 3521,
+      "held": 389,
+      "refunded": 0,
+      "expired": 0
+    },
+    {
+      "t": 26,
+      "queued": 17480,
+      "active": 400,
+      "sold": 3732,
+      "held": 388,
+      "refunded": 0,
+      "expired": 0
+    },
+    {
+      "t": 28,
+      "queued": 19013,
+      "active": 400,
+      "sold": 3914,
+      "held": 388,
+      "refunded": 0,
+      "expired": 0
+    },
+    {
+      "t": 30,
+      "queued": 20481,
+      "active": 400,
+      "sold": 4095,
+      "held": 388,
+      "refunded": 0,
+      "expired": 0
+    },
+    {
+      "t": 32,
+      "queued": 21982,
+      "active": 400,
+      "sold": 4258,
+      "held": 388,
+      "refunded": 0,
+      "expired": 0
+    },
+    {
+      "t": 34,
+      "queued": 23429,
+      "active": 400,
+      "sold": 4425,
+      "held": 388,
+      "refunded": 0,
+      "expired": 0
+    },
+    {
+      "t": 36,
+      "queued": 24886,
+      "active": 400,
+      "sold": 4579,
+      "held": 388,
+      "refunded": 0,
+      "expired": 0
+    },
+    {
+      "t": 38,
+      "queued": 25764,
+      "active": 299,
+      "sold": 4701,
+      "held": 287,
+      "refunded": 0,
+      "expired": 0
+    },
+    {
+      "t": 40,
+      "queued": 26844,
+      "active": 268,
+      "sold": 4732,
+      "held": 255,
+      "refunded": 0,
+      "expired": 0
+    },
+    {
+      "t": 42,
+      "queued": 27922,
+      "active": 267,
+      "sold": 4733,
+      "held": 254,
+      "refunded": 0,
+      "expired": 0
+    },
+    {
+      "t": 44,
+      "queued": 29046,
+      "active": 267,
+      "sold": 4733,
+      "held": 254,
+      "refunded": 0,
+      "expired": 0
+    },
+    {
+      "t": 46,
+      "queued": 30134,
+      "active": 267,
+      "sold": 4733,
+      "held": 254,
+      "refunded": 0,
+      "expired": 0
+    },
+    {
+      "t": 48,
+      "queued": 31184,
+      "active": 267,
+      "sold": 4733,
+      "held": 254,
+      "refunded": 0,
+      "expired": 0
+    },
+    {
+      "t": 50,
+      "queued": 32185,
+      "active": 267,
+      "sold": 4733,
+      "held": 254,
+      "refunded": 0,
+      "expired": 0
+    },
+    {
+      "t": 52,
+      "queued": 33353,
+      "active": 267,
+      "sold": 4733,
+      "held": 254,
+      "refunded": 0,
+      "expired": 0
+    },
+    {
+      "t": 54,
+      "queued": 34416,
+      "active": 267,
+      "sold": 4733,
+      "held": 254,
+      "refunded": 0,
+      "expired": 0
+    },
+    {
+      "t": 56,
+      "queued": 35466,
+      "active": 267,
+      "sold": 4733,
+      "held": 254,
+      "refunded": 0,
+      "expired": 0
+    },
+    {
+      "t": 58,
+      "queued": 36573,
+      "active": 267,
+      "sold": 4733,
+      "held": 254,
+      "refunded": 0,
+      "expired": 0
+    },
+    {
+      "t": 60,
+      "queued": 37627,
+      "active": 267,
+      "sold": 4733,
+      "held": 254,
+      "refunded": 0,
+      "expired": 0
+    },
+    {
+      "t": 62,
+      "queued": 37027,
+      "active": 285,
+      "sold": 4738,
+      "held": 274,
+      "refunded": 0,
+      "expired": 2
+    },
+    {
+      "t": 64,
+      "queued": 36427,
+      "active": 292,
+      "sold": 4759,
+      "held": 281,
+      "refunded": 0,
+      "expired": 2
+    },
+    {
+      "t": 66,
+      "queued": 35827,
+      "active": 283,
+      "sold": 4784,
+      "held": 275,
+      "refunded": 0,
+      "expired": 5
+    },
+    {
+      "t": 68,
+      "queued": 35227,
+      "active": 283,
+      "sold": 4802,
+      "held": 276,
+      "refunded": 0,
+      "expired": 6
+    },
+    {
+      "t": 70,
+      "queued": 34627,
+      "active": 288,
+      "sold": 4818,
+      "held": 281,
+      "refunded": 0,
+      "expired": 6
+    },
+    {
+      "t": 72,
+      "queued": 34027,
+      "active": 287,
+      "sold": 4838,
+      "held": 280,
+      "refunded": 0,
+      "expired": 6
+    },
+    {
+      "t": 74,
+      "queued": 33427,
+      "active": 289,
+      "sold": 4855,
+      "held": 282,
+      "refunded": 0,
+      "expired": 6
+    },
+    {
+      "t": 76,
+      "queued": 32827,
+      "active": 286,
+      "sold": 4869,
+      "held": 279,
+      "refunded": 0,
+      "expired": 6
+    },
+    {
+      "t": 78,
+      "queued": 32227,
+      "active": 284,
+      "sold": 4882,
+      "held": 280,
+      "refunded": 0,
+      "expired": 9
+    },
+    {
+      "t": 80,
+      "queued": 31627,
+      "active": 278,
+      "sold": 4900,
+      "held": 276,
+      "refunded": 0,
+      "expired": 11
+    },
+    {
+      "t": 82,
+      "queued": 31027,
+      "active": 281,
+      "sold": 4910,
+      "held": 280,
+      "refunded": 0,
+      "expired": 12
+    },
+    {
+      "t": 84,
+      "queued": 30427,
+      "active": 279,
+      "sold": 4919,
+      "held": 278,
+      "refunded": 0,
+      "expired": 12
+    },
+    {
+      "t": 86,
+      "queued": 29827,
+      "active": 281,
+      "sold": 4927,
+      "held": 280,
+      "refunded": 0,
+      "expired": 12
+    },
+    {
+      "t": 88,
+      "queued": 29227,
+      "active": 279,
+      "sold": 4936,
+      "held": 278,
+      "refunded": 0,
+      "expired": 12
+    },
+    {
+      "t": 90,
+      "queued": 28627,
+      "active": 284,
+      "sold": 4944,
+      "held": 283,
+      "refunded": 0,
+      "expired": 12
+    },
+    {
+      "t": 92,
+      "queued": 28027,
+      "active": 280,
+      "sold": 4958,
+      "held": 279,
+      "refunded": 0,
+      "expired": 12
+    },
+    {
+      "t": 94,
+      "queued": 27427,
+      "active": 280,
+      "sold": 4967,
+      "held": 279,
+      "refunded": 0,
+      "expired": 12
+    },
+    {
+      "t": 96,
+      "queued": 26827,
+      "active": 271,
+      "sold": 4975,
+      "held": 271,
+      "refunded": 7,
+      "expired": 13
+    },
+    {
+      "t": 98,
+      "queued": 26227,
+      "active": 255,
+      "sold": 4983,
+      "held": 255,
+      "refunded": 16,
+      "expired": 13
+    },
+    {
+      "t": 100,
+      "queued": 25627,
+      "active": 251,
+      "sold": 4983,
+      "held": 251,
+      "refunded": 20,
+      "expired": 13
+    },
+    {
+      "t": 102,
+      "queued": 25027,
+      "active": 243,
+      "sold": 4983,
+      "held": 243,
+      "refunded": 28,
+      "expired": 13
+    },
+    {
+      "t": 104,
+      "queued": 24427,
+      "active": 238,
+      "sold": 4983,
+      "held": 238,
+      "refunded": 33,
+      "expired": 13
+    },
+    {
+      "t": 106,
+      "queued": 23827,
+      "active": 219,
+      "sold": 4983,
+      "held": 219,
+      "refunded": 41,
+      "expired": 24
+    },
+    {
+      "t": 108,
+      "queued": 23227,
+      "active": 200,
+      "sold": 4983,
+      "held": 200,
+      "refunded": 50,
+      "expired": 34
+    },
+    {
+      "t": 110,
+      "queued": 22627,
+      "active": 175,
+      "sold": 4983,
+      "held": 175,
+      "refunded": 56,
+      "expired": 53
+    },
+    {
+      "t": 112,
+      "queued": 22027,
+      "active": 160,
+      "sold": 4983,
+      "held": 160,
+      "refunded": 59,
+      "expired": 65
+    },
+    {
+      "t": 114,
+      "queued": 21427,
+      "active": 143,
+      "sold": 4983,
+      "held": 143,
+      "refunded": 65,
+      "expired": 76
+    },
+    {
+      "t": 116,
+      "queued": 20827,
+      "active": 132,
+      "sold": 4983,
+      "held": 132,
+      "refunded": 67,
+      "expired": 85
+    },
+    {
+      "t": 118,
+      "queued": 20227,
+      "active": 115,
+      "sold": 4983,
+      "held": 115,
+      "refunded": 71,
+      "expired": 98
+    },
+    {
+      "t": 120,
+      "queued": 19627,
+      "active": 99,
+      "sold": 4983,
+      "held": 99,
+      "refunded": 76,
+      "expired": 109
+    },
+    {
+      "t": 122,
+      "queued": 19027,
+      "active": 88,
+      "sold": 4983,
+      "held": 88,
+      "refunded": 80,
+      "expired": 117
+    },
+    {
+      "t": 124,
+      "queued": 18427,
+      "active": 81,
+      "sold": 4983,
+      "held": 81,
+      "refunded": 84,
+      "expired": 122
+    },
+    {
+      "t": 126,
+      "queued": 17827,
+      "active": 72,
+      "sold": 4986,
+      "held": 72,
+      "refunded": 89,
+      "expired": 127
+    },
+    {
+      "t": 128,
+      "queued": 17227,
+      "active": 61,
+      "sold": 4988,
+      "held": 61,
+      "refunded": 91,
+      "expired": 135
+    },
+    {
+      "t": 130,
+      "queued": 16627,
+      "active": 51,
+      "sold": 4990,
+      "held": 51,
+      "refunded": 95,
+      "expired": 141
+    },
+    {
+      "t": 132,
+      "queued": 16027,
+      "active": 48,
+      "sold": 4990,
+      "held": 48,
+      "refunded": 96,
+      "expired": 143
+    },
+    {
+      "t": 134,
+      "queued": 15427,
+      "active": 42,
+      "sold": 4991,
+      "held": 42,
+      "refunded": 96,
+      "expired": 150
+    },
+    {
+      "t": 136,
+      "queued": 14827,
+      "active": 33,
+      "sold": 4992,
+      "held": 33,
+      "refunded": 96,
+      "expired": 158
+    },
+    {
+      "t": 138,
+      "queued": 14227,
+      "active": 26,
+      "sold": 4993,
+      "held": 26,
+      "refunded": 96,
+      "expired": 164
+    },
+    {
+      "t": 140,
+      "queued": 13627,
+      "active": 21,
+      "sold": 4994,
+      "held": 21,
+      "refunded": 96,
+      "expired": 169
+    },
+    {
+      "t": 142,
+      "queued": 13027,
+      "active": 21,
+      "sold": 4994,
+      "held": 21,
+      "refunded": 96,
+      "expired": 171
+    },
+    {
+      "t": 144,
+      "queued": 12427,
+      "active": 19,
+      "sold": 4996,
+      "held": 19,
+      "refunded": 96,
+      "expired": 171
+    },
+    {
+      "t": 146,
+      "queued": 11827,
+      "active": 20,
+      "sold": 4996,
+      "held": 20,
+      "refunded": 96,
+      "expired": 171
+    },
+    {
+      "t": 148,
+      "queued": 11227,
+      "active": 19,
+      "sold": 4997,
+      "held": 19,
+      "refunded": 96,
+      "expired": 171
+    },
+    {
+      "t": 150,
+      "queued": 10627,
+      "active": 19,
+      "sold": 4997,
+      "held": 19,
+      "refunded": 96,
+      "expired": 171
+    },
+    {
+      "t": 152,
+      "queued": 10027,
+      "active": 20,
+      "sold": 4997,
+      "held": 20,
+      "refunded": 96,
+      "expired": 171
+    },
+    {
+      "t": 154,
+      "queued": 9427,
+      "active": 19,
+      "sold": 4998,
+      "held": 19,
+      "refunded": 96,
+      "expired": 171
+    },
+    {
+      "t": 156,
+      "queued": 8827,
+      "active": 19,
+      "sold": 4998,
+      "held": 19,
+      "refunded": 96,
+      "expired": 171
+    },
+    {
+      "t": 158,
+      "queued": 8227,
+      "active": 18,
+      "sold": 4998,
+      "held": 18,
+      "refunded": 97,
+      "expired": 171
+    },
+    {
+      "t": 160,
+      "queued": 7627,
+      "active": 17,
+      "sold": 4998,
+      "held": 17,
+      "refunded": 98,
+      "expired": 171
+    },
+    {
+      "t": 162,
+      "queued": 7027,
+      "active": 16,
+      "sold": 4998,
+      "held": 16,
+      "refunded": 99,
+      "expired": 171
+    },
+    {
+      "t": 164,
+      "queued": 6427,
+      "active": 15,
+      "sold": 4998,
+      "held": 15,
+      "refunded": 100,
+      "expired": 171
+    },
+    {
+      "t": 166,
+      "queued": 5827,
+      "active": 14,
+      "sold": 4998,
+      "held": 14,
+      "refunded": 100,
+      "expired": 172
+    },
+    {
+      "t": 168,
+      "queued": 5227,
+      "active": 14,
+      "sold": 4998,
+      "held": 14,
+      "refunded": 100,
+      "expired": 172
+    },
+    {
+      "t": 170,
+      "queued": 4627,
+      "active": 12,
+      "sold": 4998,
+      "held": 12,
+      "refunded": 101,
+      "expired": 173
+    },
+    {
+      "t": 172,
+      "queued": 4027,
+      "active": 10,
+      "sold": 4998,
+      "held": 10,
+      "refunded": 101,
+      "expired": 175
+    },
+    {
+      "t": 174,
+      "queued": 3427,
+      "active": 9,
+      "sold": 4998,
+      "held": 9,
+      "refunded": 101,
+      "expired": 176
+    },
+    {
+      "t": 176,
+      "queued": 2827,
+      "active": 8,
+      "sold": 4998,
+      "held": 8,
+      "refunded": 101,
+      "expired": 177
+    },
+    {
+      "t": 178,
+      "queued": 2227,
+      "active": 6,
+      "sold": 4998,
+      "held": 6,
+      "refunded": 103,
+      "expired": 177
+    },
+    {
+      "t": 180,
+      "queued": 1627,
+      "active": 5,
+      "sold": 4998,
+      "held": 5,
+      "refunded": 103,
+      "expired": 178
+    },
+    {
+      "t": 182,
+      "queued": 1027,
+      "active": 6,
+      "sold": 4998,
+      "held": 6,
+      "refunded": 103,
+      "expired": 178
+    },
+    {
+      "t": 184,
+      "queued": 427,
+      "active": 4,
+      "sold": 4999,
+      "held": 4,
+      "refunded": 103,
+      "expired": 179
+    },
+    {
+      "t": 186,
+      "queued": 0,
+      "active": 4,
+      "sold": 4999,
+      "held": 4,
+      "refunded": 103,
+      "expired": 179
+    },
+    {
+      "t": 188,
+      "queued": 0,
+      "active": 4,
+      "sold": 4999,
+      "held": 4,
+      "refunded": 103,
+      "expired": 179
+    },
+    {
+      "t": 190,
+      "queued": 0,
+      "active": 3,
+      "sold": 4999,
+      "held": 3,
+      "refunded": 103,
+      "expired": 180
+    },
+    {
+      "t": 192,
+      "queued": 0,
+      "active": 3,
+      "sold": 4999,
+      "held": 3,
+      "refunded": 103,
+      "expired": 180
+    },
+    {
+      "t": 194,
+      "queued": 0,
+      "active": 3,
+      "sold": 4999,
+      "held": 3,
+      "refunded": 103,
+      "expired": 180
+    },
+    {
+      "t": 196,
+      "queued": 0,
+      "active": 3,
+      "sold": 4999,
+      "held": 3,
+      "refunded": 103,
+      "expired": 180
+    },
+    {
+      "t": 198,
+      "queued": 0,
+      "active": 2,
+      "sold": 4999,
+      "held": 2,
+      "refunded": 103,
+      "expired": 181
+    },
+    {
+      "t": 200,
+      "queued": 0,
+      "active": 2,
+      "sold": 4999,
+      "held": 2,
+      "refunded": 103,
+      "expired": 181
+    },
+    {
+      "t": 202,
+      "queued": 0,
+      "active": 2,
+      "sold": 4999,
+      "held": 2,
+      "refunded": 103,
+      "expired": 181
+    },
+    {
+      "t": 204,
+      "queued": 0,
+      "active": 2,
+      "sold": 4999,
+      "held": 2,
+      "refunded": 103,
+      "expired": 181
+    },
+    {
+      "t": 206,
+      "queued": 0,
+      "active": 2,
+      "sold": 4999,
+      "held": 2,
+      "refunded": 103,
+      "expired": 181
+    },
+    {
+      "t": 208,
+      "queued": 0,
+      "active": 2,
+      "sold": 4999,
+      "held": 2,
+      "refunded": 103,
+      "expired": 181
+    },
+    {
+      "t": 210,
+      "queued": 0,
+      "active": 2,
+      "sold": 4999,
+      "held": 2,
+      "refunded": 103,
+      "expired": 181
+    },
+    {
+      "t": 212,
+      "queued": 0,
+      "active": 2,
+      "sold": 4999,
+      "held": 2,
+      "refunded": 103,
+      "expired": 181
+    },
+    {
+      "t": 214,
+      "queued": 0,
+      "active": 2,
+      "sold": 4999,
+      "held": 2,
+      "refunded": 103,
+      "expired": 181
+    },
+    {
+      "t": 216,
+      "queued": 0,
+      "active": 2,
+      "sold": 4999,
+      "held": 2,
+      "refunded": 103,
+      "expired": 181
+    },
+    {
+      "t": 218,
+      "queued": 0,
+      "active": 2,
+      "sold": 4999,
+      "held": 2,
+      "refunded": 103,
+      "expired": 181
+    },
+    {
+      "t": 220,
+      "queued": 0,
+      "active": 2,
+      "sold": 4999,
+      "held": 2,
+      "refunded": 103,
+      "expired": 181
+    },
+    {
+      "t": 222,
+      "queued": 0,
+      "active": 2,
+      "sold": 4999,
+      "held": 2,
+      "refunded": 103,
+      "expired": 181
+    },
+    {
+      "t": 224,
+      "queued": 0,
+      "active": 1,
+      "sold": 5000,
+      "held": 1,
+      "refunded": 103,
+      "expired": 181
+    },
+    {
+      "t": 226,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 228,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 230,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 232,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 234,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 236,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 238,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 240,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 242,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 244,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 246,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 248,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 250,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 252,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 254,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 256,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 258,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 260,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 262,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 264,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 266,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 268,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 270,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 272,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 274,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 276,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 278,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 280,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 282,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 284,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 286,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 288,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 290,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 292,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 294,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 296,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 298,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 300,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 302,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 304,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 306,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 308,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 310,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 312,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 314,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 316,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 318,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 320,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 322,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 324,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 326,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 328,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 330,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 332,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 334,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 336,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 338,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 340,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 342,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 344,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 346,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 348,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 350,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 352,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 354,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 356,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 358,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 360,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 362,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 364,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 366,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 368,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 370,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 372,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 374,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 376,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 378,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 380,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 382,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 384,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 386,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 388,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 390,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 392,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 394,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 396,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 398,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    },
+    {
+      "t": 400,
+      "queued": 0,
+      "active": 0,
+      "sold": 5000,
+      "held": 0,
+      "refunded": 103,
+      "expired": 182
+    }
+  ]
+}

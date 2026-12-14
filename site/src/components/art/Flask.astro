@@ -1,0 +1,31 @@
+---
+import Crayon from "./Crayon.astro";
+import Drawing from "./Drawing.astro";
+
+// A flask on a bench, with a small design boiling out of it.
+---
+
+<Drawing width={460} height={300}>
+  <Crayon color="terracotta">
+    <path d="M22 284c70-7 130-5 208-5s146-3 210 4"></path>
+  </Crayon>
+  <Crayon color="blue">
+    <path d="M196 126h70M206 128v48l-60 86c-6 10 0 18 12 18h146c12 0 18-8 12-18l-60-86v-48"></path>
+    <path d="M172 228c20-12 38-12 58 0s40 12 60-2"></path>
+  </Crayon>
+  <Crayon color="green">
+    <path d="M92 44c0-10 52-10 52 0s-52 10-52 0v42c0 10 52 10 52 0V44M92 65c0 10 52 10 52 0"></path>
+    <path d="M196 250h.5M226 258h.5M262 246h.5" stroke-width="10"></path>
+  </Crayon>
+  <Crayon color="yellow">
+    <path d="M200 26l70-4 2 46-70 3zM214 42l40-2M215 54l26-1"></path>
+  </Crayon>
+  <Crayon color="terracotta">
+    <path d="M328 46l58 5-4 44-58-5z"></path>
+  </Crayon>
+  <Crayon color="fg">
+    <path d="M152 62c14-8 24-10 38-10M180 46l12 6-9 10"></path>
+    <path d="M280 48c16-2 26 2 38 12M312 46l7 15-16 1"></path>
+    <path d="M222 104c-2-8 4-12 3-20M246 108c-3-9 4-14 1-24"></path>
+  </Crayon>
+</Drawing>

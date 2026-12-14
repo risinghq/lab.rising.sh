@@ -1,0 +1,36 @@
+---
+interface Props {
+  items: string[];
+  muted?: boolean;
+}
+const { items, muted = false } = Astro.props;
+---
+
+<ul class:list={{ muted }}>
+  {items.map((item) => (
+    <li>{item}</li>
+  ))}
+</ul>
+
+<style>
+  li {
+    position: relative;
+    padding-left: 26px;
+    font-size: var(--text-body);
+  }
+
+  li + li {
+    margin-top: var(--space-2);
+  }
+
+  li::before {
+    content: "–";
+    position: absolute;
+    left: 0;
+    color: var(--blue);
+  }
+
+  .muted {
+    color: var(--fg-muted);
+  }
+</style>

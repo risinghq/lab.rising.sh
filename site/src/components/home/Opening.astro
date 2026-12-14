@@ -1,0 +1,79 @@
+---
+interface Props {
+  id: string;
+  /** Where "See how it works" goes. */
+  next: string;
+}
+const { id, next } = Astro.props;
+---
+
+<section id={id} data-scene>
+  <div class="art">
+    <slot name="art" />
+  </div>
+  <h1>
+    <span>Learn the ideas.</span> Practise the interview.
+  </h1>
+  <p>
+    <slot />
+  </p>
+  <a href={next}>
+    See how it works <span aria-hidden="true">↓</span>
+  </a>
+</section>
+
+<style>
+  section {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    min-height: calc(100svh - 104px);
+    padding-bottom: var(--space-8);
+    text-align: center;
+  }
+
+  .art {
+    width: min(420px, 78vw, 48svh);
+    margin-bottom: var(--space-5);
+  }
+
+  h1 {
+    font-size: var(--text-hero);
+    line-height: 0.98;
+  }
+
+  h1 span {
+    display: block;
+    color: var(--blue);
+  }
+
+  p {
+    max-width: 46ch;
+    margin-top: var(--space-5);
+    color: var(--fg-muted);
+    font-size: var(--text-lead);
+    text-wrap: balance;
+  }
+
+  a {
+    margin-top: var(--space-5);
+    padding: var(--space-3);
+    font-size: var(--text-sm);
+    font-weight: 530;
+    text-decoration: none;
+  }
+
+  a:hover {
+    color: var(--blue-ink);
+  }
+
+  a span {
+    display: inline-block;
+    margin-left: var(--space-1);
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+
+  a:hover span {
+    transform: translateY(3px);
+  }
+</style>

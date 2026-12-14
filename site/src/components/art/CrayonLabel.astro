@@ -1,0 +1,21 @@
+---
+/** A word written by hand inside a drawing. */
+interface Props {
+  x: number;
+  y: number;
+  color: "blue" | "terracotta" | "fg";
+}
+const { x, y, color } = Astro.props;
+---
+
+<text x={x} y={y} fill={`var(--${color})`}>
+  <slot />
+</text>
+
+<style>
+  text {
+    stroke: none;
+    font-family: var(--font-hand);
+    font-size: 24px;
+  }
+</style>

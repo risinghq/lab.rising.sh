@@ -1,0 +1,51 @@
+---
+import Mark from "./Mark.astro";
+import type { Check } from "../../drills/sim.ts";
+
+/** What a setup must achieve. The build fills in each verdict. */
+interface Props {
+  checks: Check[];
+}
+---
+
+<ul>
+  {Astro.props.checks.map((check) => (
+    <li data-check={check.id}>
+      <Mark />
+      <div>
+        <p>
+          <b data-verdict></b> {check.label}
+        </p>
+        <p class="seen" data-seen></p>
+      </div>
+    </li>
+  ))}
+</ul>
+
+<style>
+  ul {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr);
+    gap: var(--space-3);
+    font-size: var(--text-sm);
+    line-height: 1.5;
+  }
+
+  .seen {
+    color: var(--fg-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  [data-pass="true"] b {
+    color: var(--green-ink);
+  }
+
+  [data-pass="false"] b {
+    color: var(--terracotta-ink);
+  }
+</style>

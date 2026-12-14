@@ -1,0 +1,65 @@
+---
+import Actions from "../ui/Actions.astro";
+import Button from "../ui/Button.astro";
+import Card from "../ui/Card.astro";
+import Note from "../ui/Note.astro";
+
+/** Content that answers part of the question, closed until the reader has finished a run. */
+interface Props {
+  question: string;
+  /** What is closed and why. */
+  reason: string;
+}
+const { question, reason } = Astro.props;
+---
+
+<try-first data-question={question}>
+  <div data-gate>
+    <Card>
+      <Note>{reason}</Note>
+      <Actions>
+        <Button variant="secondary" data-show>
+          Show it anyway
+        </Button>
+      </Actions>
+    </Card>
+  </div>
+  <div class="closed" data-content>
+    <slot />
+  </div>
+</try-first>
+
+<script>
+  import { attemptsFor, onAttemptsChange } from "../../practice/store.ts";
+
+  class TryFirst extends HTMLElement {
+    connectedCallback() {
+      this.querySelector("[data-show]")!.addEventListener("click", () => this.open());
+      onAttemptsChange(() => this.openIfFinished());
+      this.openIfFinished();
+    }
+
+    openIfFinished() {
+      if (attemptsFor(this.dataset.question!).some((attempt) => attempt.finishedAt)) this.open();
+    }
+
+    open() {
+      this.querySelector<HTMLElement>("[data-gate]")!.hidden = true;
+      this.querySelector("[data-content]")!.classList.remove("closed");
+    }
+  }
+  customElements.define("try-first", TryFirst);
+</script>
+
+<style>
+  try-first {
+    display: block;
+  }
+
+  /* Kept in layout while closed, since Mermaid measures text to draw. */
+  .closed {
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+  }
+</style>

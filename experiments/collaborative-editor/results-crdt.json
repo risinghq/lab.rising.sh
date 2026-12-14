@@ -1,0 +1,237 @@
+{
+  "machine": {
+    "cpu": "Intel(R) Core(TM) i7-7700T CPU @ 2.90GHz",
+    "cpus": 8,
+    "memoryGb": 30
+  },
+  "sittings": [
+    {
+      "paper": {
+        "edits": 259778,
+        "text": 104852,
+        "ours": {
+          "typeMs": 438.6,
+          "openMs": 22.1,
+          "state": 206874,
+          "log": 4445155
+        },
+        "yjs": {
+          "typeMs": 1259.9,
+          "openMs": 12.1,
+          "state": 311034,
+          "log": 6324506
+        },
+        "kept": {
+          "characters": 182315,
+          "deletedCharacters": 77463,
+          "runs": 12387,
+          "deletedRuns": 6632,
+          "stateWithoutRuns": 1246294
+        }
+      },
+      "returning": {
+        "away": {
+          "ours": {
+            "down": 338975,
+            "up": 3985,
+            "receiveMs": 28.3
+          },
+          "yjs": {
+            "down": 502191,
+            "up": 4679,
+            "receiveMs": 20.5
+          },
+          "log": {
+            "down": 189119,
+            "up": 3701
+          }
+        },
+        "bothTyped": [
+          {
+            "edits": 1000,
+            "ours": {
+              "down": 1164,
+              "up": 1164,
+              "receiveMs": 0.1
+            },
+            "yjs": {
+              "down": 1412,
+              "up": 1412,
+              "receiveMs": 0.1
+            },
+            "log": {
+              "down": 1017,
+              "up": 1017
+            }
+          },
+          {
+            "edits": 10000,
+            "ours": {
+              "down": 10890,
+              "up": 10890,
+              "receiveMs": 0.8
+            },
+            "yjs": {
+              "down": 16001,
+              "up": 16001,
+              "receiveMs": 0.6
+            },
+            "log": {
+              "down": 7245,
+              "up": 7245
+            }
+          },
+          {
+            "edits": 100000,
+            "ours": {
+              "down": 96998,
+              "up": 96998,
+              "receiveMs": 7.7
+            },
+            "yjs": {
+              "down": 142607,
+              "up": 142607,
+              "receiveMs": 4.9
+            },
+            "log": {
+              "down": 58552,
+              "up": 58552
+            }
+          }
+        ]
+      },
+      "mixing": {
+        "rounds": 1000,
+        "ours": {
+          "forwards": 0,
+          "backwards": 0,
+          "backwardsReopened": 0
+        },
+        "yjs": {
+          "forwards": 0,
+          "backwards": 0,
+          "backwardsReopened": 621
+        }
+      },
+      "memory": {
+        "text": 104852,
+        "ours": 2604541,
+        "yjs": 2776369
+      }
+    },
+    {
+      "paper": {
+        "edits": 259778,
+        "text": 104852,
+        "ours": {
+          "typeMs": 445.7,
+          "openMs": 20.7,
+          "state": 206874,
+          "log": 4445155
+        },
+        "yjs": {
+          "typeMs": 1373.6,
+          "openMs": 12.3,
+          "state": 311034,
+          "log": 6324506
+        },
+        "kept": {
+          "characters": 182315,
+          "deletedCharacters": 77463,
+          "runs": 12387,
+          "deletedRuns": 6632,
+          "stateWithoutRuns": 1246294
+        }
+      },
+      "returning": {
+        "away": {
+          "ours": {
+            "down": 338975,
+            "up": 3985,
+            "receiveMs": 30.6
+          },
+          "yjs": {
+            "down": 502191,
+            "up": 4679,
+            "receiveMs": 19.2
+          },
+          "log": {
+            "down": 189119,
+            "up": 3701
+          }
+        },
+        "bothTyped": [
+          {
+            "edits": 1000,
+            "ours": {
+              "down": 1164,
+              "up": 1164,
+              "receiveMs": 0
+            },
+            "yjs": {
+              "down": 1412,
+              "up": 1412,
+              "receiveMs": 0
+            },
+            "log": {
+              "down": 1017,
+              "up": 1017
+            }
+          },
+          {
+            "edits": 10000,
+            "ours": {
+              "down": 10890,
+              "up": 10890,
+              "receiveMs": 0.8
+            },
+            "yjs": {
+              "down": 16001,
+              "up": 16001,
+              "receiveMs": 0.5
+            },
+            "log": {
+              "down": 7245,
+              "up": 7245
+            }
+          },
+          {
+            "edits": 100000,
+            "ours": {
+              "down": 96998,
+              "up": 96998,
+              "receiveMs": 7.8
+            },
+            "yjs": {
+              "down": 142607,
+              "up": 142607,
+              "receiveMs": 4.9
+            },
+            "log": {
+              "down": 58552,
+              "up": 58552
+            }
+          }
+        ]
+      },
+      "mixing": {
+        "rounds": 1000,
+        "ours": {
+          "forwards": 0,
+          "backwards": 0,
+          "backwardsReopened": 0
+        },
+        "yjs": {
+          "forwards": 0,
+          "backwards": 0,
+          "backwardsReopened": 621
+        }
+      },
+      "memory": {
+        "text": 104852,
+        "ours": 2604509,
+        "yjs": 2776554
+      }
+    }
+  ]
+}

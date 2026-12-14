@@ -1,0 +1,199 @@
+---
+import Eyebrow from "../ui/Eyebrow.astro";
+import SheetBody from "./SheetBody.astro";
+
+// How the run went: the verdict, each step, and what to study next.
+---
+
+<run-results hidden>
+  <SheetBody>
+    <div>
+      <Eyebrow>
+        Attempt complete in <span data-time></span>
+      </Eyebrow>
+      <h1 data-verdict tabindex="-1"></h1>
+      <p class="detail" data-detail></p>
+    </div>
+    <section>
+      <h2>Step by step</h2>
+      <ol data-steps></ol>
+      <template data-step-row>
+        <li>
+          <button type="button">
+            <span class="mark" data-mark aria-hidden="true"></span>
+            <span data-title></span>
+            <small data-step-time></small>
+          </button>
+        </li>
+      </template>
+    </section>
+    <section data-gaps-section>
+      <h2>Work on</h2>
+      <ul data-gaps></ul>
+      <template data-gap-row>
+        <li>
+          <strong data-gap-step></strong>
+          <span data-gap-point></span>
+          <a data-gap-concept></a>
+        </li>
+      </template>
+    </section>
+  </SheetBody>
+</run-results>
+
+<script>
+  import { results, type Gap, type StepResult } from "../../practice/results.ts";
+  import { session } from "../../practice/session.ts";
+  import { formatClock } from "../../practice/store.ts";
+
+  const MARKS = {
+    met: { sign: "✓", label: "Met" },
+    missed: { sign: "!", label: "Points to work on" },
+    unchecked: { sign: "–", label: "Not checked" },
+  };
+
+  class RunResults extends HTMLElement {
+    connectedCallback() {
+      let mounted = false;
+      session.subscribe(() => {
+        const opened = this.hidden && session.view === "results";
+        this.hidden = session.view !== "results";
+        if (opened) this.draw();
+        if (opened && mounted) this.slotted("[data-verdict]").focus({ preventScroll: true });
+        mounted = true;
+      });
+    }
+
+    draw() {
+      const { verdict, detail, steps, gaps } = results(session.question, session.attempt);
+      this.slotted("[data-time]").textContent = formatClock(session.attempt.seconds);
+      this.slotted("[data-verdict]").textContent = verdict;
+      this.slotted("[data-detail]").textContent = detail;
+      this.slotted("[data-steps]").replaceChildren(
+        ...steps.map((step, i) => this.stepRow(step, i)),
+      );
+      this.slotted("[data-gaps]").replaceChildren(...gaps.map((gap) => this.gapRow(gap)));
+      this.slotted("[data-gaps-section]").hidden = gaps.length === 0;
+    }
+
+    stepRow(step: StepResult, index: number): Node {
+      const row = this.clone("[data-step-row]");
+      const button = row.querySelector("button")!;
+      const mark = row.querySelector<HTMLElement>("[data-mark]")!;
+      const time = row.querySelector<HTMLElement>("[data-step-time]")!;
+      button.setAttribute("aria-label", `${step.title}. ${MARKS[step.state].label}. ${step.time}`);
+      button.addEventListener("click", () => session.go(index));
+      mark.textContent = MARKS[step.state].sign;
+      mark.dataset.state = step.state;
+      row.querySelector("[data-title]")!.textContent = step.title;
+      time.textContent = step.time;
+      time.toggleAttribute("data-slow", step.slow);
+      return row;
+    }
+
+    gapRow(gap: Gap): Node {
+      const row = this.clone("[data-gap-row]");
+      const concept = row.querySelector<HTMLAnchorElement>("[data-gap-concept]")!;
+      row.querySelector("[data-gap-step]")!.textContent = gap.step;
+      row.querySelector("[data-gap-point]")!.textContent = gap.point;
+      if (gap.concept) {
+        concept.href = gap.concept.href;
+        concept.textContent = `Read ${gap.concept.title}`;
+      } else {
+        concept.remove();
+      }
+      return row;
+    }
+
+    clone(template: string): DocumentFragment {
+      const { content } = this.querySelector<HTMLTemplateElement>(template)!;
+      return content.cloneNode(true) as DocumentFragment;
+    }
+
+    slotted(selector: string): HTMLElement {
+      return this.querySelector<HTMLElement>(selector)!;
+    }
+  }
+  customElements.define("run-results", RunResults);
+</script>
+
+<style>
+  run-results {
+    display: block;
+  }
+
+  h1 {
+    font-size: var(--text-title);
+    outline: none;
+  }
+
+  .detail {
+    margin-top: var(--space-2);
+    color: var(--fg-muted);
+  }
+
+  h2 {
+    margin-bottom: var(--space-2);
+    font-size: var(--text-subtitle);
+  }
+
+  li {
+    border-top: 1px solid var(--canvas-border);
+    font-size: var(--text-sm);
+  }
+
+  button {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr) auto;
+    gap: var(--space-3);
+    width: 100%;
+    padding: var(--space-3) 0;
+    border: 0;
+    background: none;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  button:hover [data-title] {
+    text-decoration: underline;
+  }
+
+  .mark {
+    font-weight: 700;
+    text-align: center;
+  }
+
+  [data-state="met"] {
+    color: var(--green);
+  }
+
+  [data-state="missed"] {
+    color: var(--terracotta);
+  }
+
+  [data-state="unchecked"],
+  small {
+    color: var(--fg-muted);
+  }
+
+  small {
+    font-size: var(--text-xs);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.8;
+  }
+
+  [data-slow] {
+    color: var(--terracotta-ink);
+  }
+
+  ul li {
+    display: grid;
+    gap: var(--space-1);
+    padding-block: var(--space-3);
+  }
+
+  a {
+    justify-self: start;
+    color: var(--blue-ink);
+  }
+</style>

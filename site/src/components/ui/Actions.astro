@@ -1,0 +1,16 @@
+---
+// A wrapping row of buttons and links.
+---
+
+<div>
+  <slot />
+</div>
+
+<style>
+  div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-5);
+  }
+</style>

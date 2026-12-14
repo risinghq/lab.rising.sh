@@ -1,0 +1,33 @@
+---
+import Crayon from "../Crayon.astro";
+import CrayonLabel from "../CrayonLabel.astro";
+import Drawing from "../Drawing.astro";
+
+// Rows of seats, with one of them held, and the ticket for it.
+---
+
+<Drawing width={460} height={300}>
+  <Crayon color="terracotta">
+    <path d="M40 46c90-20 210-20 300 0"></path>
+  </Crayon>
+  <Crayon color="blue">
+    <path d="M52 92l34-2 1 30-34 2zM104 88l34-2 1 30-34 2zM208 86l34 1-1 30-34-1zM260 88l34 2-1 30-34-2z"></path>
+    <path d="M52 146l34-2 1 30-34 2zM104 142l34-2 1 30-34 2zM156 141h34v30h-34zM208 140l34 1-1 30-34-1zM260 142l34 2-1 30-34-2z"></path>
+    <path d="M52 200l34-2 1 30-34 2zM104 196l34-2 1 30-34 2zM156 195h34v30h-34z"></path>
+  </Crayon>
+  <Crayon color="green">
+    <path d="M156 85h34v30h-34zM162 92l22 16M162 104l14 10M172 88l16 12"></path>
+  </Crayon>
+  <Crayon color="yellow">
+    <path d="M232 214l176-30 5 30c-14 3-12 24 4 22l5 30-176 30-5-30c14-3 12-24-4-22z"></path>
+  </Crayon>
+  <Crayon color="yellow" dashed>
+    <path d="M358 196l15 78"></path>
+  </Crayon>
+  <Crayon color="fg">
+    <path d="M196 96c40-30 120-30 148 64M332 150l13 13 8-17"></path>
+  </Crayon>
+  <CrayonLabel x={264} y={258} color="fg">
+    row A, 3
+  </CrayonLabel>
+</Drawing>

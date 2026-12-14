@@ -1,0 +1,4310 @@
+{
+  "machine": {
+    "cpu": "AMD EPYC 7B13",
+    "cpus": 24,
+    "memoryGb": 47
+  },
+  "share": {
+    "app": [ 9, 21, 11, 23, 7, 19, 6, 18 ],
+    "postgres": [ 5, 17, 4, 16, 3, 15, 2, 14 ],
+    "load": [ 1, 13, 10, 22, 0, 12, 8, 20 ]
+  },
+  "sittings": [
+    {
+      "cover": [
+        {
+          "geohashLength": 5,
+          "area": "Singapore",
+          "searches": 268,
+          "radius": 1000,
+          "missedPlaces": 0,
+          "wrongFirstPages": 0,
+          "cellsTouched": {
+            "min": 1,
+            "max": 4
+          }
+        },
+        {
+          "geohashLength": 5,
+          "area": "Singapore",
+          "searches": 268,
+          "radius": 2000,
+          "missedPlaces": 0,
+          "wrongFirstPages": 0,
+          "cellsTouched": {
+            "min": 1,
+            "max": 4
+          }
+        },
+        {
+          "geohashLength": 5,
+          "area": "Singapore",
+          "searches": 268,
+          "radius": 5000,
+          "missedPlaces": 0.00006215584337396412,
+          "wrongFirstPages": 0,
+          "cellsTouched": {
+            "min": 7,
+            "max": 10
+          }
+        },
+        {
+          "geohashLength": 5,
+          "area": "Helsinki",
+          "searches": 159,
+          "radius": 1000,
+          "missedPlaces": 0,
+          "wrongFirstPages": 0,
+          "cellsTouched": {
+            "min": 1,
+            "max": 4
+          }
+        },
+        {
+          "geohashLength": 5,
+          "area": "Helsinki",
+          "searches": 159,
+          "radius": 2000,
+          "missedPlaces": 0,
+          "wrongFirstPages": 0,
+          "cellsTouched": {
+            "min": 2,
+            "max": 6
+          }
+        },
+        {
+          "geohashLength": 5,
+          "area": "Helsinki",
+          "searches": 159,
+          "radius": 5000,
+          "missedPlaces": 0.08479081909091767,
+          "wrongFirstPages": 0,
+          "cellsTouched": {
+            "min": 12,
+            "max": 16
+          }
+        },
+        {
+          "geohashLength": 5,
+          "area": "World",
+          "searches": 500,
+          "radius": 1000,
+          "missedPlaces": 0,
+          "wrongFirstPages": 0,
+          "cellsTouched": {
+            "min": 1,
+            "max": 4
+          }
+        },
+        {
+          "geohashLength": 5,
+          "area": "World",
+          "searches": 500,
+          "radius": 2000,
+          "missedPlaces": 0,
+          "wrongFirstPages": 0,
+          "cellsTouched": {
+            "min": 1,
+            "max": 6
+          }
+        },
+        {
+          "geohashLength": 5,
+          "area": "World",
+          "searches": 500,
+          "radius": 5000,
+          "missedPlaces": 0.02135452113209992,
+          "wrongFirstPages": 0,
+          "cellsTouched": {
+            "min": 7,
+            "max": 16
+          }
+        },
+        {
+          "geohashLength": 6,
+          "area": "Singapore",
+          "searches": 268,
+          "radius": 1000,
+          "missedPlaces": 0.05299403877305537,
+          "wrongFirstPages": 0,
+          "cellsTouched": {
+            "min": 8,
+            "max": 13
+          }
+        },
+        {
+          "geohashLength": 6,
+          "area": "Singapore",
+          "searches": 268,
+          "radius": 2000,
+          "missedPlaces": 0.4392503394963924,
+          "wrongFirstPages": 0,
+          "cellsTouched": {
+            "min": 26,
+            "max": 32
+          }
+        },
+        {
+          "geohashLength": 6,
+          "area": "Singapore",
+          "searches": 268,
+          "radius": 5000,
+          "missedPlaces": 0.8418449675321659,
+          "wrongFirstPages": 0,
+          "cellsTouched": {
+            "min": 127,
+            "max": 134
+          }
+        },
+        {
+          "geohashLength": 6,
+          "area": "Helsinki",
+          "searches": 159,
+          "radius": 1000,
+          "missedPlaces": 0.11549916330669928,
+          "wrongFirstPages": 0.006289308176100629,
+          "cellsTouched": {
+            "min": 14,
+            "max": 21
+          }
+        },
+        {
+          "geohashLength": 6,
+          "area": "Helsinki",
+          "searches": 159,
+          "radius": 2000,
+          "missedPlaces": 0.6317120611089369,
+          "wrongFirstPages": 0.006289308176100629,
+          "cellsTouched": {
+            "min": 45,
+            "max": 52
+          }
+        },
+        {
+          "geohashLength": 6,
+          "area": "Helsinki",
+          "searches": 159,
+          "radius": 5000,
+          "missedPlaces": 0.8641729413565226,
+          "wrongFirstPages": 0.006289308176100629,
+          "cellsTouched": {
+            "min": 241,
+            "max": 253
+          }
+        },
+        {
+          "geohashLength": 6,
+          "area": "World",
+          "searches": 500,
+          "radius": 1000,
+          "missedPlaces": 0.059366743663534206,
+          "wrongFirstPages": 0.02,
+          "cellsTouched": {
+            "min": 8,
+            "max": 21
+          }
+        },
+        {
+          "geohashLength": 6,
+          "area": "World",
+          "searches": 500,
+          "radius": 2000,
+          "missedPlaces": 0.4904684410380247,
+          "wrongFirstPages": 0.072,
+          "cellsTouched": {
+            "min": 26,
+            "max": 48
+          }
+        },
+        {
+          "geohashLength": 6,
+          "area": "World",
+          "searches": 500,
+          "radius": 5000,
+          "missedPlaces": 0.8580962283648464,
+          "wrongFirstPages": 0.084,
+          "cellsTouched": {
+            "min": 129,
+            "max": 250
+          }
+        }
+      ],
+      "cells": [
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "all",
+          "area": "World",
+          "radius": 1000,
+          "category": null,
+          "meanUs": 443,
+          "p99Us": 4454,
+          "cellsRead": 2,
+          "placesRead": 8031
+        },
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "all",
+          "area": "World",
+          "radius": 1000,
+          "category": "as asked",
+          "meanUs": 75,
+          "p99Us": 789,
+          "cellsRead": 2,
+          "placesRead": 7620
+        },
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "all",
+          "area": "World",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 1242,
+          "p99Us": 12164,
+          "cellsRead": 10,
+          "placesRead": 23309
+        },
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "all",
+          "area": "World",
+          "radius": 5000,
+          "category": "as asked",
+          "meanUs": 192,
+          "p99Us": 1776,
+          "cellsRead": 10,
+          "placesRead": 22606
+        },
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "all",
+          "area": "Singapore",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 4693,
+          "p99Us": 4762,
+          "cellsRead": 8,
+          "placesRead": 90142
+        },
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "all",
+          "area": "Singapore",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 1241,
+          "p99Us": 2271,
+          "cellsRead": 8,
+          "placesRead": 90142
+        },
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "all",
+          "area": "Singapore",
+          "radius": 5000,
+          "category": "spiritual_advising",
+          "meanUs": 491,
+          "p99Us": 535,
+          "cellsRead": 8,
+          "placesRead": 90142
+        },
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "all",
+          "area": "Helsinki",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 1879,
+          "p99Us": 2008,
+          "cellsRead": 13,
+          "placesRead": 35561
+        },
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "all",
+          "area": "Helsinki",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 374,
+          "p99Us": 418,
+          "cellsRead": 13,
+          "placesRead": 35561
+        },
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "all",
+          "area": "Helsinki",
+          "radius": 5000,
+          "category": "spiritual_advising",
+          "meanUs": 201,
+          "p99Us": 219,
+          "cellsRead": 13,
+          "placesRead": 35561
+        },
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "all",
+          "area": "Tokyo",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 11699,
+          "p99Us": 11937,
+          "cellsRead": 10,
+          "placesRead": 231408
+        },
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "all",
+          "area": "Tokyo",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 4218,
+          "p99Us": 5294,
+          "cellsRead": 10,
+          "placesRead": 231408
+        },
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "all",
+          "area": "Tokyo",
+          "radius": 5000,
+          "category": "spiritual_advising",
+          "meanUs": 1281,
+          "p99Us": 1312,
+          "cellsRead": 10,
+          "placesRead": 231408
+        },
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "all",
+          "area": "Manhattan",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 16115,
+          "p99Us": 18411,
+          "cellsRead": 11,
+          "placesRead": 310532
+        },
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "all",
+          "area": "Manhattan",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 2933,
+          "p99Us": 3305,
+          "cellsRead": 11,
+          "placesRead": 310532
+        },
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "all",
+          "area": "Manhattan",
+          "radius": 5000,
+          "category": "spiritual_advising",
+          "meanUs": 1588,
+          "p99Us": 1963,
+          "cellsRead": 11,
+          "placesRead": 310532
+        },
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "nearest",
+          "area": "World",
+          "radius": 1000,
+          "category": null,
+          "meanUs": 270,
+          "p99Us": 2222,
+          "cellsRead": 1,
+          "placesRead": 4749
+        },
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "nearest",
+          "area": "World",
+          "radius": 1000,
+          "category": "as asked",
+          "meanUs": 62,
+          "p99Us": 508,
+          "cellsRead": 2,
+          "placesRead": 6772
+        },
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "nearest",
+          "area": "World",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 284,
+          "p99Us": 2297,
+          "cellsRead": 2,
+          "placesRead": 4756
+        },
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "nearest",
+          "area": "World",
+          "radius": 5000,
+          "category": "as asked",
+          "meanUs": 101,
+          "p99Us": 677,
+          "cellsRead": 6,
+          "placesRead": 10370
+        },
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "nearest",
+          "area": "Singapore",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 1907,
+          "p99Us": 2108,
+          "cellsRead": 1,
+          "placesRead": 35811
+        },
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "nearest",
+          "area": "Singapore",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 547,
+          "p99Us": 590,
+          "cellsRead": 1,
+          "placesRead": 35811
+        },
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "nearest",
+          "area": "Singapore",
+          "radius": 5000,
+          "category": "spiritual_advising",
+          "meanUs": 460,
+          "p99Us": 490,
+          "cellsRead": 8,
+          "placesRead": 90142
+        },
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "nearest",
+          "area": "Helsinki",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 1006,
+          "p99Us": 1037,
+          "cellsRead": 1,
+          "placesRead": 18946
+        },
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "nearest",
+          "area": "Helsinki",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 216,
+          "p99Us": 252,
+          "cellsRead": 1,
+          "placesRead": 18946
+        },
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "nearest",
+          "area": "Helsinki",
+          "radius": 5000,
+          "category": "spiritual_advising",
+          "meanUs": 195,
+          "p99Us": 226,
+          "cellsRead": 13,
+          "placesRead": 35561
+        },
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "nearest",
+          "area": "Tokyo",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 1156,
+          "p99Us": 1235,
+          "cellsRead": 1,
+          "placesRead": 20246
+        },
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "nearest",
+          "area": "Tokyo",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 428,
+          "p99Us": 446,
+          "cellsRead": 1,
+          "placesRead": 20246
+        },
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "nearest",
+          "area": "Tokyo",
+          "radius": 5000,
+          "category": "spiritual_advising",
+          "meanUs": 1267,
+          "p99Us": 1460,
+          "cellsRead": 10,
+          "placesRead": 231408
+        },
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "nearest",
+          "area": "Manhattan",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 2810,
+          "p99Us": 2929,
+          "cellsRead": 1,
+          "placesRead": 52538
+        },
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "nearest",
+          "area": "Manhattan",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 588,
+          "p99Us": 779,
+          "cellsRead": 1,
+          "placesRead": 52538
+        },
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "nearest",
+          "area": "Manhattan",
+          "radius": 5000,
+          "category": "spiritual_advising",
+          "meanUs": 1593,
+          "p99Us": 1687,
+          "cellsRead": 11,
+          "placesRead": 310532
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "World",
+          "radius": 1000,
+          "category": null,
+          "meanUs": 161,
+          "p99Us": 1326,
+          "cellsRead": 10,
+          "placesRead": 2395
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "World",
+          "radius": 1000,
+          "category": "as asked",
+          "meanUs": 34,
+          "p99Us": 234,
+          "cellsRead": 10,
+          "placesRead": 2269
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "World",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 906,
+          "p99Us": 8345,
+          "cellsRead": 113,
+          "placesRead": 15426
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "World",
+          "radius": 5000,
+          "category": "as asked",
+          "meanUs": 180,
+          "p99Us": 1332,
+          "cellsRead": 111,
+          "placesRead": 14857
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "Singapore",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 3837,
+          "p99Us": 4662,
+          "cellsRead": 116,
+          "placesRead": 70353
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "Singapore",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 1044,
+          "p99Us": 1070,
+          "cellsRead": 116,
+          "placesRead": 70353
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "Singapore",
+          "radius": 5000,
+          "category": "spiritual_advising",
+          "meanUs": 468,
+          "p99Us": 1289,
+          "cellsRead": 116,
+          "placesRead": 70353
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "Helsinki",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 1680,
+          "p99Us": 1746,
+          "cellsRead": 178,
+          "placesRead": 30114
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "Helsinki",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 389,
+          "p99Us": 655,
+          "cellsRead": 178,
+          "placesRead": 30114
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "Helsinki",
+          "radius": 5000,
+          "category": "spiritual_advising",
+          "meanUs": 221,
+          "p99Us": 271,
+          "cellsRead": 178,
+          "placesRead": 30114
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "Tokyo",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 7281,
+          "p99Us": 7662,
+          "cellsRead": 158,
+          "placesRead": 135102
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "Tokyo",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 2606,
+          "p99Us": 2896,
+          "cellsRead": 158,
+          "placesRead": 135102
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "Tokyo",
+          "radius": 5000,
+          "category": "spiritual_advising",
+          "meanUs": 780,
+          "p99Us": 1060,
+          "cellsRead": 158,
+          "placesRead": 135102
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "Manhattan",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 13515,
+          "p99Us": 14488,
+          "cellsRead": 166,
+          "placesRead": 255142
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "Manhattan",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 2653,
+          "p99Us": 3722,
+          "cellsRead": 166,
+          "placesRead": 255142
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "Manhattan",
+          "radius": 5000,
+          "category": "spiritual_advising",
+          "meanUs": 1377,
+          "p99Us": 1424,
+          "cellsRead": 166,
+          "placesRead": 255142
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "World",
+          "radius": 1000,
+          "category": null,
+          "meanUs": 53,
+          "p99Us": 270,
+          "cellsRead": 3,
+          "placesRead": 466
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "World",
+          "radius": 1000,
+          "category": "as asked",
+          "meanUs": 30,
+          "p99Us": 130,
+          "cellsRead": 9,
+          "placesRead": 1657
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "World",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 95,
+          "p99Us": 330,
+          "cellsRead": 3,
+          "placesRead": 468
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "World",
+          "radius": 5000,
+          "category": "as asked",
+          "meanUs": 99,
+          "p99Us": 335,
+          "cellsRead": 53,
+          "placesRead": 4339
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "Singapore",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 199,
+          "p99Us": 218,
+          "cellsRead": 1,
+          "placesRead": 2600
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "Singapore",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 90,
+          "p99Us": 132,
+          "cellsRead": 1,
+          "placesRead": 2600
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "Singapore",
+          "radius": 5000,
+          "category": "spiritual_advising",
+          "meanUs": 419,
+          "p99Us": 450,
+          "cellsRead": 116,
+          "placesRead": 70353
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "Helsinki",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 191,
+          "p99Us": 204,
+          "cellsRead": 1,
+          "placesRead": 2035
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "Helsinki",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 126,
+          "p99Us": 144,
+          "cellsRead": 2,
+          "placesRead": 4230
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "Helsinki",
+          "radius": 5000,
+          "category": "spiritual_advising",
+          "meanUs": 231,
+          "p99Us": 246,
+          "cellsRead": 178,
+          "placesRead": 30114
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "Tokyo",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 309,
+          "p99Us": 340,
+          "cellsRead": 1,
+          "placesRead": 3975
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "Tokyo",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 172,
+          "p99Us": 201,
+          "cellsRead": 1,
+          "placesRead": 3975
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "Tokyo",
+          "radius": 5000,
+          "category": "spiritual_advising",
+          "meanUs": 798,
+          "p99Us": 910,
+          "cellsRead": 158,
+          "placesRead": 135102
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "Manhattan",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 243,
+          "p99Us": 263,
+          "cellsRead": 1,
+          "placesRead": 3205
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "Manhattan",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 127,
+          "p99Us": 148,
+          "cellsRead": 1,
+          "placesRead": 3205
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "Manhattan",
+          "radius": 5000,
+          "category": "spiritual_advising",
+          "meanUs": 1497,
+          "p99Us": 1596,
+          "cellsRead": 166,
+          "placesRead": 255142
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "all",
+          "area": "World",
+          "radius": 1000,
+          "category": null,
+          "meanUs": 152,
+          "p99Us": 968,
+          "cellsRead": 99,
+          "placesRead": 1519
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "all",
+          "area": "World",
+          "radius": 1000,
+          "category": "as asked",
+          "meanUs": 65,
+          "p99Us": 305,
+          "cellsRead": 100,
+          "placesRead": 1449
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "all",
+          "area": "World",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 1168,
+          "p99Us": 8274,
+          "cellsRead": 1302,
+          "placesRead": 13903
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "all",
+          "area": "World",
+          "radius": 5000,
+          "category": "as asked",
+          "meanUs": 479,
+          "p99Us": 2187,
+          "cellsRead": 1264,
+          "placesRead": 13397
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "all",
+          "area": "Singapore",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 4153,
+          "p99Us": 5503,
+          "cellsRead": 2290,
+          "placesRead": 63801
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "all",
+          "area": "Singapore",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 1533,
+          "p99Us": 1579,
+          "cellsRead": 2290,
+          "placesRead": 63801
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "all",
+          "area": "Singapore",
+          "radius": 5000,
+          "category": "spiritual_advising",
+          "meanUs": 869,
+          "p99Us": 1029,
+          "cellsRead": 2290,
+          "placesRead": 63801
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "all",
+          "area": "Helsinki",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 2203,
+          "p99Us": 2267,
+          "cellsRead": 2408,
+          "placesRead": 29441
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "all",
+          "area": "Helsinki",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 928,
+          "p99Us": 966,
+          "cellsRead": 2408,
+          "placesRead": 29441
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "all",
+          "area": "Helsinki",
+          "radius": 5000,
+          "category": "spiritual_advising",
+          "meanUs": 741,
+          "p99Us": 775,
+          "cellsRead": 2408,
+          "placesRead": 29441
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "all",
+          "area": "Tokyo",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 7579,
+          "p99Us": 7860,
+          "cellsRead": 4124,
+          "placesRead": 120816
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "all",
+          "area": "Tokyo",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 3603,
+          "p99Us": 5090,
+          "cellsRead": 4124,
+          "placesRead": 120816
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "all",
+          "area": "Tokyo",
+          "radius": 5000,
+          "category": "spiritual_advising",
+          "meanUs": 1710,
+          "p99Us": 1840,
+          "cellsRead": 4124,
+          "placesRead": 120816
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "all",
+          "area": "Manhattan",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 14056,
+          "p99Us": 14516,
+          "cellsRead": 3415,
+          "placesRead": 245040
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "all",
+          "area": "Manhattan",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 3385,
+          "p99Us": 4952,
+          "cellsRead": 3415,
+          "placesRead": 245040
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "all",
+          "area": "Manhattan",
+          "radius": 5000,
+          "category": "spiritual_advising",
+          "meanUs": 2215,
+          "p99Us": 2370,
+          "cellsRead": 3415,
+          "placesRead": 245040
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "nearest",
+          "area": "World",
+          "radius": 1000,
+          "category": null,
+          "meanUs": 62,
+          "p99Us": 129,
+          "cellsRead": 9,
+          "placesRead": 66
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "nearest",
+          "area": "World",
+          "radius": 1000,
+          "category": "as asked",
+          "meanUs": 60,
+          "p99Us": 157,
+          "cellsRead": 80,
+          "placesRead": 905
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "nearest",
+          "area": "World",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 488,
+          "p99Us": 1559,
+          "cellsRead": 10,
+          "placesRead": 68
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "nearest",
+          "area": "World",
+          "radius": 5000,
+          "category": "as asked",
+          "meanUs": 532,
+          "p99Us": 1848,
+          "cellsRead": 445,
+          "placesRead": 3347
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "nearest",
+          "area": "Singapore",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 746,
+          "p99Us": 790,
+          "cellsRead": 1,
+          "placesRead": 103
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "nearest",
+          "area": "Singapore",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 740,
+          "p99Us": 776,
+          "cellsRead": 3,
+          "placesRead": 271
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "nearest",
+          "area": "Singapore",
+          "radius": 5000,
+          "category": "spiritual_advising",
+          "meanUs": 1199,
+          "p99Us": 1240,
+          "cellsRead": 2290,
+          "placesRead": 63801
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "nearest",
+          "area": "Helsinki",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 766,
+          "p99Us": 794,
+          "cellsRead": 2,
+          "placesRead": 162
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "nearest",
+          "area": "Helsinki",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 759,
+          "p99Us": 798,
+          "cellsRead": 5,
+          "placesRead": 398
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "nearest",
+          "area": "Helsinki",
+          "radius": 5000,
+          "category": "spiritual_advising",
+          "meanUs": 1045,
+          "p99Us": 1076,
+          "cellsRead": 2408,
+          "placesRead": 29441
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "nearest",
+          "area": "Tokyo",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 1417,
+          "p99Us": 1469,
+          "cellsRead": 1,
+          "placesRead": 121
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "nearest",
+          "area": "Tokyo",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 1425,
+          "p99Us": 1462,
+          "cellsRead": 4,
+          "placesRead": 717
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "nearest",
+          "area": "Tokyo",
+          "radius": 5000,
+          "category": "spiritual_advising",
+          "meanUs": 2366,
+          "p99Us": 2490,
+          "cellsRead": 4124,
+          "placesRead": 120816
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "nearest",
+          "area": "Manhattan",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 1204,
+          "p99Us": 1330,
+          "cellsRead": 2,
+          "placesRead": 190
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "nearest",
+          "area": "Manhattan",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 1198,
+          "p99Us": 1258,
+          "cellsRead": 4,
+          "placesRead": 358
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "nearest",
+          "area": "Manhattan",
+          "radius": 5000,
+          "category": "spiritual_advising",
+          "meanUs": 2694,
+          "p99Us": 3082,
+          "cellsRead": 3415,
+          "placesRead": 245040
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "World",
+          "radius": 1000,
+          "category": null,
+          "meanUs": 327,
+          "p99Us": 2994,
+          "cellsRead": 11,
+          "placesRead": 5274
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "World",
+          "radius": 1000,
+          "category": "as asked",
+          "meanUs": 68,
+          "p99Us": 540,
+          "cellsRead": 11,
+          "placesRead": 4999
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "World",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 1952,
+          "p99Us": 18924,
+          "cellsRead": 125,
+          "placesRead": 34151
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "World",
+          "radius": 5000,
+          "category": "as asked",
+          "meanUs": 318,
+          "p99Us": 2808,
+          "cellsRead": 123,
+          "placesRead": 32896
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "Singapore",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 8362,
+          "p99Us": 9595,
+          "cellsRead": 118,
+          "placesRead": 156201
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "Singapore",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 2225,
+          "p99Us": 3558,
+          "cellsRead": 118,
+          "placesRead": 156201
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "Singapore",
+          "radius": 5000,
+          "category": "ground_transport_facility_or_service",
+          "meanUs": 782,
+          "p99Us": 817,
+          "cellsRead": 118,
+          "placesRead": 156201
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "Helsinki",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 3568,
+          "p99Us": 3655,
+          "cellsRead": 197,
+          "placesRead": 66841
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "Helsinki",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 755,
+          "p99Us": 1035,
+          "cellsRead": 197,
+          "placesRead": 66841
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "Helsinki",
+          "radius": 5000,
+          "category": "ground_transport_facility_or_service",
+          "meanUs": 457,
+          "p99Us": 733,
+          "cellsRead": 197,
+          "placesRead": 66841
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "Tokyo",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 15807,
+          "p99Us": 16941,
+          "cellsRead": 158,
+          "placesRead": 298855
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "Tokyo",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 5611,
+          "p99Us": 5723,
+          "cellsRead": 158,
+          "placesRead": 298855
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "Tokyo",
+          "radius": 5000,
+          "category": "ground_transport_facility_or_service",
+          "meanUs": 1595,
+          "p99Us": 1945,
+          "cellsRead": 158,
+          "placesRead": 298855
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "Manhattan",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 29525,
+          "p99Us": 30194,
+          "cellsRead": 168,
+          "placesRead": 566621
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "Manhattan",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 5115,
+          "p99Us": 5210,
+          "cellsRead": 168,
+          "placesRead": 566621
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "Manhattan",
+          "radius": 5000,
+          "category": "ground_transport_facility_or_service",
+          "meanUs": 3032,
+          "p99Us": 4761,
+          "cellsRead": 168,
+          "placesRead": 566621
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "World",
+          "radius": 1000,
+          "category": null,
+          "meanUs": 76,
+          "p99Us": 478,
+          "cellsRead": 2,
+          "placesRead": 843
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "World",
+          "radius": 1000,
+          "category": "as asked",
+          "meanUs": 42,
+          "p99Us": 209,
+          "cellsRead": 9,
+          "placesRead": 3078
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "World",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 120,
+          "p99Us": 528,
+          "cellsRead": 3,
+          "placesRead": 844
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "World",
+          "radius": 5000,
+          "category": "as asked",
+          "meanUs": 119,
+          "p99Us": 459,
+          "cellsRead": 45,
+          "placesRead": 6892
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "Singapore",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 360,
+          "p99Us": 379,
+          "cellsRead": 1,
+          "placesRead": 5593
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "Singapore",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 130,
+          "p99Us": 144,
+          "cellsRead": 1,
+          "placesRead": 5593
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "Singapore",
+          "radius": 5000,
+          "category": "ground_transport_facility_or_service",
+          "meanUs": 854,
+          "p99Us": 874,
+          "cellsRead": 118,
+          "placesRead": 156201
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "Helsinki",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 300,
+          "p99Us": 327,
+          "cellsRead": 1,
+          "placesRead": 4040
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "Helsinki",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 171,
+          "p99Us": 183,
+          "cellsRead": 2,
+          "placesRead": 8265
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "Helsinki",
+          "radius": 5000,
+          "category": "ground_transport_facility_or_service",
+          "meanUs": 435,
+          "p99Us": 453,
+          "cellsRead": 197,
+          "placesRead": 66841
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "Tokyo",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 545,
+          "p99Us": 570,
+          "cellsRead": 1,
+          "placesRead": 8890
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "Tokyo",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 266,
+          "p99Us": 284,
+          "cellsRead": 1,
+          "placesRead": 8890
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "Tokyo",
+          "radius": 5000,
+          "category": "ground_transport_facility_or_service",
+          "meanUs": 1621,
+          "p99Us": 2096,
+          "cellsRead": 158,
+          "placesRead": 298855
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "Manhattan",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 428,
+          "p99Us": 457,
+          "cellsRead": 1,
+          "placesRead": 6678
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "Manhattan",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 179,
+          "p99Us": 204,
+          "cellsRead": 1,
+          "placesRead": 6678
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "Manhattan",
+          "radius": 5000,
+          "category": "ground_transport_facility_or_service",
+          "meanUs": 3182,
+          "p99Us": 3966,
+          "cellsRead": 168,
+          "placesRead": 566621
+        }
+      ],
+      "snapshot": {
+        "takenSeconds": 874.1790383599997,
+        "bytes": {
+          "cellStarts.bin": 26409256,
+          "nameStarts.bin": 361182996,
+          "manifest.json": 5559,
+          "cellColumns.bin": 26409252,
+          "names.bin": 2126654116,
+          "lat.bin": 361182992,
+          "rowStarts.bin": 131076,
+          "lng.bin": 361182992,
+          "id.bin": 361182992,
+          "category.bin": 180591496
+        },
+        "cold": {
+          "readyMs": 1081,
+          "firstSearchesMs": {
+            "p50": 0.2,
+            "p99": 0.6
+          },
+          "memory": {
+            "processes": 9,
+            "addedUp": 918,
+            "shared": 657
+          }
+        },
+        "warm": {
+          "readyMs": 596,
+          "firstSearchesMs": {
+            "p50": 0.2,
+            "p99": 0.5
+          },
+          "memory": {
+            "processes": 9,
+            "addedUp": 927,
+            "shared": 674
+          }
+        }
+      },
+      "edits": {
+        "visibleMs": {
+          "idle": {
+            "median": 997,
+            "max": 1017
+          },
+          "underLoad": {
+            "median": 998,
+            "max": 1026
+          }
+        },
+        "logBytesPerEdit": 15640,
+        "load": {
+          "perSecond": 5000,
+          "passed": true,
+          "statuses": {
+            "200": 300000
+          },
+          "latencyMs": {
+            "p50": 0.292,
+            "p95": 0.74,
+            "p99": 1.17,
+            "max": 30
+          },
+          "loadLagP99Ms": 0.0247,
+          "cpuUs": {
+            "app": 218,
+            "postgres": 1
+          },
+          "coresUsed": {
+            "app": 1.09,
+            "postgres": 0
+          }
+        },
+        "frozen": {
+          "seconds": 10,
+          "load": {
+            "perSecond": 5000,
+            "passed": true,
+            "statuses": {
+              "200": 150000
+            },
+            "latencyMs": {
+              "p50": 0.235,
+              "p95": 0.583,
+              "p99": 0.96,
+              "max": 11.3
+            },
+            "loadLagP99Ms": 0.0886,
+            "cpuUs": {
+              "app": 203,
+              "postgres": 0
+            },
+            "coresUsed": {
+              "app": 1.01,
+              "postgres": 0
+            }
+          },
+          "afterFreezeMs": 1000
+        },
+        "missed": {
+          "changes": 100000,
+          "startMs": 1895
+        }
+      },
+      "agreement": [
+        {
+          "form": "sorted",
+          "searches": 500,
+          "same": 500,
+          "planInSingapore": [
+            "Limit  (cost=113676.88..113676.93 rows=20 width=38) (actual time=97.156..97.160 rows=20.00 loops=1)",
+            "  Buffers: shared hit=7088",
+            "  ->  Sort  (cost=113676.88..113699.45 rows=9027 width=38) (actual time=97.155..97.157 rows=20.00 loops=1)",
+            "        Sort Key: (st_distance(\"position\", '0101000020E61000006666666666F65940CDCCCCCCCCCCF43F'::geography, false)), id",
+            "        Sort Method: top-N heapsort  Memory: 27kB",
+            "        Buffers: shared hit=7088",
+            "        ->  Index Scan using spots_position on spots  (cost=0.55..113436.68 rows=9027 width=38) (actual time=0.118..86.023 rows=62792.00 loops=1)",
+            "              Index Cond: (\"position\" && _st_expand('0101000020E61000006666666666F65940CDCCCCCCCCCCF43F'::geography, '5000'::double precision))",
+            "              Filter: st_dwithin(\"position\", '0101000020E61000006666666666F65940CDCCCCCCCCCCF43F'::geography, '5000'::double precision, false)",
+            "              Rows Removed by Filter: 10263",
+            "              Index Searches: 1",
+            "              Buffers: shared hit=7088",
+            "Planning Time: 0.899 ms",
+            "Execution Time: 97.180 ms"
+          ]
+        },
+        {
+          "form": "index-order",
+          "searches": 500,
+          "same": 500,
+          "planInSingapore": [
+            "Limit  (cost=0.55..6.87 rows=20 width=38) (actual time=0.176..0.212 rows=20.00 loops=1)",
+            "  Buffers: shared hit=20",
+            "  ->  Index Scan using spots_position on spots  (cost=0.55..2856.02 rows=9027 width=38) (actual time=0.176..0.209 rows=20.00 loops=1)",
+            "        Index Cond: (\"position\" && _st_expand('0101000020E61000006666666666F65940CDCCCCCCCCCCF43F'::geography, '5000'::double precision))",
+            "        Order By: (\"position\" <-> '0101000020E61000006666666666F65940CDCCCCCCCCCCF43F'::geography)",
+            "        Filter: st_dwithin(\"position\", '0101000020E61000006666666666F65940CDCCCCCCCCCCF43F'::geography, '5000'::double precision, false)",
+            "        Index Searches: 1",
+            "        Buffers: shared hit=20",
+            "Planning Time: 0.691 ms",
+            "Execution Time: 0.224 ms"
+          ]
+        }
+      ],
+      "capacities": {
+        "index": {
+          "best": {
+            "perSecond": 45255,
+            "passed": true,
+            "statuses": {
+              "200": 452544
+            },
+            "latencyMs": {
+              "p50": 1.27,
+              "p95": 13.2,
+              "p99": 33.5,
+              "max": 85
+            },
+            "loadLagP99Ms": 0.235,
+            "cpuUs": {
+              "app": 155,
+              "postgres": 0
+            },
+            "coresUsed": {
+              "app": 7.04,
+              "postgres": 0
+            }
+          },
+          "failed": {
+            "perSecond": 47259,
+            "passed": false,
+            "statuses": {
+              "200": 472592
+            },
+            "latencyMs": {
+              "p50": 6.46,
+              "p95": 153,
+              "p99": 202,
+              "max": 257
+            },
+            "loadLagP99Ms": 0.185,
+            "cpuUs": {
+              "app": 158,
+              "postgres": 0
+            },
+            "coresUsed": {
+              "app": 7.46,
+              "postgres": 0
+            }
+          },
+          "probes": 9
+        },
+        "indexGrown": {
+          "best": {
+            "perSecond": 36441,
+            "passed": true,
+            "statuses": {
+              "200": 364416
+            },
+            "latencyMs": {
+              "p50": 2.14,
+              "p95": 47.4,
+              "p99": 101,
+              "max": 149
+            },
+            "loadLagP99Ms": 0.166,
+            "cpuUs": {
+              "app": 197,
+              "postgres": 0
+            },
+            "coresUsed": {
+              "app": 7.17,
+              "postgres": 0
+            }
+          },
+          "failed": {
+            "perSecond": 38055,
+            "passed": false,
+            "statuses": {
+              "200": 380544
+            },
+            "latencyMs": {
+              "p50": 20.8,
+              "p95": 268,
+              "p99": 299,
+              "max": 363
+            },
+            "loadLagP99Ms": 0.146,
+            "cpuUs": {
+              "app": 198,
+              "postgres": 0
+            },
+            "coresUsed": {
+              "app": 7.55,
+              "postgres": 0
+            }
+          },
+          "probes": 9
+        },
+        "everyCellGrown": {
+          "best": {
+            "perSecond": 8354,
+            "passed": true,
+            "statuses": {
+              "200": 83536
+            },
+            "latencyMs": {
+              "p50": 16.7,
+              "p95": 96.8,
+              "p99": 159,
+              "max": 286
+            },
+            "loadLagP99Ms": 0.24,
+            "cpuUs": {
+              "app": 819,
+              "postgres": 0
+            },
+            "coresUsed": {
+              "app": 6.85,
+              "postgres": 0
+            }
+          },
+          "failed": {
+            "perSecond": 8724,
+            "passed": false,
+            "statuses": {
+              "200": 87240
+            },
+            "latencyMs": {
+              "p50": 85,
+              "p95": 292,
+              "p99": 363,
+              "max": 502
+            },
+            "loadLagP99Ms": 0.12,
+            "cpuUs": {
+              "app": 870,
+              "postgres": 0
+            },
+            "coresUsed": {
+              "app": 7.59,
+              "postgres": 0
+            }
+          },
+          "probes": 7
+        },
+        "postgisSorted": {
+          "best": {
+            "perSecond": 707,
+            "passed": true,
+            "statuses": {
+              "200": 7072
+            },
+            "latencyMs": {
+              "p50": 5.31,
+              "p95": 56.3,
+              "p99": 178,
+              "max": 1070
+            },
+            "loadLagP99Ms": 0.0252,
+            "cpuUs": {
+              "app": 228,
+              "postgres": 9122
+            },
+            "coresUsed": {
+              "app": 0.16,
+              "postgres": 6.45
+            }
+          },
+          "failed": {
+            "perSecond": 738,
+            "passed": false,
+            "statuses": {
+              "200": 7376
+            },
+            "latencyMs": {
+              "p50": 6.05,
+              "p95": 68.4,
+              "p99": 220,
+              "max": 1270
+            },
+            "loadLagP99Ms": 0.0252,
+            "cpuUs": {
+              "app": 224,
+              "postgres": 9267
+            },
+            "coresUsed": {
+              "app": 0.16,
+              "postgres": 6.84
+            }
+          },
+          "probes": 8,
+          "blocksRead": 0
+        },
+        "postgisIndexOrder": {
+          "best": {
+            "perSecond": 2181,
+            "passed": true,
+            "statuses": {
+              "200": 21808
+            },
+            "latencyMs": {
+              "p50": 6.74,
+              "p95": 51.6,
+              "p99": 166,
+              "max": 1330
+            },
+            "loadLagP99Ms": 0.0867,
+            "cpuUs": {
+              "app": 174,
+              "postgres": 3486
+            },
+            "coresUsed": {
+              "app": 0.38,
+              "postgres": 7.6
+            }
+          },
+          "failed": {
+            "perSecond": 2277,
+            "passed": false,
+            "statuses": {
+              "200": 22768
+            },
+            "latencyMs": {
+              "p50": 143,
+              "p95": 502,
+              "p99": 962,
+              "max": 3530
+            },
+            "loadLagP99Ms": 0.0293,
+            "cpuUs": {
+              "app": 162,
+              "postgres": 3515
+            },
+            "coresUsed": {
+              "app": 0.37,
+              "postgres": 8
+            }
+          },
+          "probes": 6,
+          "blocksRead": 0
+        }
+      },
+      "postgisMemory": {
+        "shared_buffers": "20GB",
+        "spots": "7861 MB",
+        "position_index": "7472 MB",
+        "key_index": "1934 MB",
+        "total": "17 GB"
+      }
+    },
+    {
+      "cover": [
+        {
+          "geohashLength": 5,
+          "area": "Singapore",
+          "searches": 272,
+          "radius": 1000,
+          "missedPlaces": 0,
+          "wrongFirstPages": 0,
+          "cellsTouched": {
+            "min": 1,
+            "max": 4
+          }
+        },
+        {
+          "geohashLength": 5,
+          "area": "Singapore",
+          "searches": 272,
+          "radius": 2000,
+          "missedPlaces": 0,
+          "wrongFirstPages": 0,
+          "cellsTouched": {
+            "min": 1,
+            "max": 4
+          }
+        },
+        {
+          "geohashLength": 5,
+          "area": "Singapore",
+          "searches": 272,
+          "radius": 5000,
+          "missedPlaces": 0.000037924859263072693,
+          "wrongFirstPages": 0,
+          "cellsTouched": {
+            "min": 7,
+            "max": 12
+          }
+        },
+        {
+          "geohashLength": 5,
+          "area": "Helsinki",
+          "searches": 157,
+          "radius": 1000,
+          "missedPlaces": 0,
+          "wrongFirstPages": 0,
+          "cellsTouched": {
+            "min": 1,
+            "max": 4
+          }
+        },
+        {
+          "geohashLength": 5,
+          "area": "Helsinki",
+          "searches": 157,
+          "radius": 2000,
+          "missedPlaces": 0,
+          "wrongFirstPages": 0,
+          "cellsTouched": {
+            "min": 2,
+            "max": 6
+          }
+        },
+        {
+          "geohashLength": 5,
+          "area": "Helsinki",
+          "searches": 157,
+          "radius": 5000,
+          "missedPlaces": 0.08635021641299051,
+          "wrongFirstPages": 0,
+          "cellsTouched": {
+            "min": 12,
+            "max": 16
+          }
+        },
+        {
+          "geohashLength": 5,
+          "area": "World",
+          "searches": 500,
+          "radius": 1000,
+          "missedPlaces": 0,
+          "wrongFirstPages": 0,
+          "cellsTouched": {
+            "min": 1,
+            "max": 4
+          }
+        },
+        {
+          "geohashLength": 5,
+          "area": "World",
+          "searches": 500,
+          "radius": 2000,
+          "missedPlaces": 0,
+          "wrongFirstPages": 0,
+          "cellsTouched": {
+            "min": 1,
+            "max": 6
+          }
+        },
+        {
+          "geohashLength": 5,
+          "area": "World",
+          "searches": 500,
+          "radius": 5000,
+          "missedPlaces": 0.01983722922726163,
+          "wrongFirstPages": 0,
+          "cellsTouched": {
+            "min": 7,
+            "max": 15
+          }
+        },
+        {
+          "geohashLength": 6,
+          "area": "Singapore",
+          "searches": 272,
+          "radius": 1000,
+          "missedPlaces": 0.05182676487711039,
+          "wrongFirstPages": 0,
+          "cellsTouched": {
+            "min": 8,
+            "max": 13
+          }
+        },
+        {
+          "geohashLength": 6,
+          "area": "Singapore",
+          "searches": 272,
+          "radius": 2000,
+          "missedPlaces": 0.44580115977954293,
+          "wrongFirstPages": 0,
+          "cellsTouched": {
+            "min": 26,
+            "max": 32
+          }
+        },
+        {
+          "geohashLength": 6,
+          "area": "Singapore",
+          "searches": 272,
+          "radius": 5000,
+          "missedPlaces": 0.8408023824600586,
+          "wrongFirstPages": 0,
+          "cellsTouched": {
+            "min": 127,
+            "max": 135
+          }
+        },
+        {
+          "geohashLength": 6,
+          "area": "Helsinki",
+          "searches": 157,
+          "radius": 1000,
+          "missedPlaces": 0.12304615323856889,
+          "wrongFirstPages": 0,
+          "cellsTouched": {
+            "min": 14,
+            "max": 19
+          }
+        },
+        {
+          "geohashLength": 6,
+          "area": "Helsinki",
+          "searches": 157,
+          "radius": 2000,
+          "missedPlaces": 0.6227719916746751,
+          "wrongFirstPages": 0,
+          "cellsTouched": {
+            "min": 45,
+            "max": 52
+          }
+        },
+        {
+          "geohashLength": 6,
+          "area": "Helsinki",
+          "searches": 157,
+          "radius": 5000,
+          "missedPlaces": 0.8633535640632237,
+          "wrongFirstPages": 0,
+          "cellsTouched": {
+            "min": 243,
+            "max": 252
+          }
+        },
+        {
+          "geohashLength": 6,
+          "area": "World",
+          "searches": 500,
+          "radius": 1000,
+          "missedPlaces": 0.05904071773636991,
+          "wrongFirstPages": 0.03,
+          "cellsTouched": {
+            "min": 8,
+            "max": 16
+          }
+        },
+        {
+          "geohashLength": 6,
+          "area": "World",
+          "searches": 500,
+          "radius": 2000,
+          "missedPlaces": 0.5073953629834125,
+          "wrongFirstPages": 0.088,
+          "cellsTouched": {
+            "min": 26,
+            "max": 50
+          }
+        },
+        {
+          "geohashLength": 6,
+          "area": "World",
+          "searches": 500,
+          "radius": 5000,
+          "missedPlaces": 0.8638344786213784,
+          "wrongFirstPages": 0.096,
+          "cellsTouched": {
+            "min": 128,
+            "max": 250
+          }
+        }
+      ],
+      "cells": [
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "all",
+          "area": "World",
+          "radius": 1000,
+          "category": null,
+          "meanUs": 400,
+          "p99Us": 4219,
+          "cellsRead": 2,
+          "placesRead": 8223
+        },
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "all",
+          "area": "World",
+          "radius": 1000,
+          "category": "as asked",
+          "meanUs": 75,
+          "p99Us": 720,
+          "cellsRead": 2,
+          "placesRead": 7314
+        },
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "all",
+          "area": "World",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 1275,
+          "p99Us": 12405,
+          "cellsRead": 10,
+          "placesRead": 23644
+        },
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "all",
+          "area": "World",
+          "radius": 5000,
+          "category": "as asked",
+          "meanUs": 189,
+          "p99Us": 1762,
+          "cellsRead": 9,
+          "placesRead": 22003
+        },
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "all",
+          "area": "Singapore",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 4768,
+          "p99Us": 4936,
+          "cellsRead": 8,
+          "placesRead": 90142
+        },
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "all",
+          "area": "Singapore",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 1216,
+          "p99Us": 2192,
+          "cellsRead": 8,
+          "placesRead": 90142
+        },
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "all",
+          "area": "Singapore",
+          "radius": 5000,
+          "category": "spiritual_advising",
+          "meanUs": 488,
+          "p99Us": 520,
+          "cellsRead": 8,
+          "placesRead": 90142
+        },
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "all",
+          "area": "Helsinki",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 1920,
+          "p99Us": 1968,
+          "cellsRead": 13,
+          "placesRead": 35561
+        },
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "all",
+          "area": "Helsinki",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 379,
+          "p99Us": 423,
+          "cellsRead": 13,
+          "placesRead": 35561
+        },
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "all",
+          "area": "Helsinki",
+          "radius": 5000,
+          "category": "spiritual_advising",
+          "meanUs": 206,
+          "p99Us": 240,
+          "cellsRead": 13,
+          "placesRead": 35561
+        },
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "all",
+          "area": "Tokyo",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 11948,
+          "p99Us": 12367,
+          "cellsRead": 10,
+          "placesRead": 231408
+        },
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "all",
+          "area": "Tokyo",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 4228,
+          "p99Us": 5142,
+          "cellsRead": 10,
+          "placesRead": 231408
+        },
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "all",
+          "area": "Tokyo",
+          "radius": 5000,
+          "category": "spiritual_advising",
+          "meanUs": 1294,
+          "p99Us": 1602,
+          "cellsRead": 10,
+          "placesRead": 231408
+        },
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "all",
+          "area": "Manhattan",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 16195,
+          "p99Us": 16480,
+          "cellsRead": 11,
+          "placesRead": 310532
+        },
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "all",
+          "area": "Manhattan",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 2879,
+          "p99Us": 2972,
+          "cellsRead": 11,
+          "placesRead": 310532
+        },
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "all",
+          "area": "Manhattan",
+          "radius": 5000,
+          "category": "spiritual_advising",
+          "meanUs": 1600,
+          "p99Us": 1657,
+          "cellsRead": 11,
+          "placesRead": 310532
+        },
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "nearest",
+          "area": "World",
+          "radius": 1000,
+          "category": null,
+          "meanUs": 280,
+          "p99Us": 2239,
+          "cellsRead": 1,
+          "placesRead": 4905
+        },
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "nearest",
+          "area": "World",
+          "radius": 1000,
+          "category": "as asked",
+          "meanUs": 61,
+          "p99Us": 490,
+          "cellsRead": 2,
+          "placesRead": 6608
+        },
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "nearest",
+          "area": "World",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 295,
+          "p99Us": 2330,
+          "cellsRead": 1,
+          "placesRead": 4911
+        },
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "nearest",
+          "area": "World",
+          "radius": 5000,
+          "category": "as asked",
+          "meanUs": 98,
+          "p99Us": 592,
+          "cellsRead": 6,
+          "placesRead": 9969
+        },
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "nearest",
+          "area": "Singapore",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 1948,
+          "p99Us": 2028,
+          "cellsRead": 1,
+          "placesRead": 35811
+        },
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "nearest",
+          "area": "Singapore",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 541,
+          "p99Us": 585,
+          "cellsRead": 1,
+          "placesRead": 35811
+        },
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "nearest",
+          "area": "Singapore",
+          "radius": 5000,
+          "category": "spiritual_advising",
+          "meanUs": 473,
+          "p99Us": 629,
+          "cellsRead": 8,
+          "placesRead": 90142
+        },
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "nearest",
+          "area": "Helsinki",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 1040,
+          "p99Us": 1072,
+          "cellsRead": 1,
+          "placesRead": 18946
+        },
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "nearest",
+          "area": "Helsinki",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 218,
+          "p99Us": 251,
+          "cellsRead": 1,
+          "placesRead": 18946
+        },
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "nearest",
+          "area": "Helsinki",
+          "radius": 5000,
+          "category": "spiritual_advising",
+          "meanUs": 194,
+          "p99Us": 232,
+          "cellsRead": 13,
+          "placesRead": 35561
+        },
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "nearest",
+          "area": "Tokyo",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 1158,
+          "p99Us": 1185,
+          "cellsRead": 1,
+          "placesRead": 20246
+        },
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "nearest",
+          "area": "Tokyo",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 420,
+          "p99Us": 462,
+          "cellsRead": 1,
+          "placesRead": 20246
+        },
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "nearest",
+          "area": "Tokyo",
+          "radius": 5000,
+          "category": "spiritual_advising",
+          "meanUs": 1299,
+          "p99Us": 1375,
+          "cellsRead": 10,
+          "placesRead": 231408
+        },
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "nearest",
+          "area": "Manhattan",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 2827,
+          "p99Us": 2955,
+          "cellsRead": 1,
+          "placesRead": 52538
+        },
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "nearest",
+          "area": "Manhattan",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 576,
+          "p99Us": 610,
+          "cellsRead": 1,
+          "placesRead": 52538
+        },
+        {
+          "world": "real",
+          "geohashLength": 5,
+          "order": "nearest",
+          "area": "Manhattan",
+          "radius": 5000,
+          "category": "spiritual_advising",
+          "meanUs": 1616,
+          "p99Us": 1796,
+          "cellsRead": 11,
+          "placesRead": 310532
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "World",
+          "radius": 1000,
+          "category": null,
+          "meanUs": 162,
+          "p99Us": 1270,
+          "cellsRead": 10,
+          "placesRead": 2395
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "World",
+          "radius": 1000,
+          "category": "as asked",
+          "meanUs": 33,
+          "p99Us": 216,
+          "cellsRead": 10,
+          "placesRead": 2239
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "World",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 935,
+          "p99Us": 8572,
+          "cellsRead": 114,
+          "placesRead": 15623
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "World",
+          "radius": 5000,
+          "category": "as asked",
+          "meanUs": 175,
+          "p99Us": 1408,
+          "cellsRead": 111,
+          "placesRead": 14467
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "Singapore",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 3814,
+          "p99Us": 3875,
+          "cellsRead": 116,
+          "placesRead": 70353
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "Singapore",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 1014,
+          "p99Us": 1061,
+          "cellsRead": 116,
+          "placesRead": 70353
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "Singapore",
+          "radius": 5000,
+          "category": "spiritual_advising",
+          "meanUs": 437,
+          "p99Us": 497,
+          "cellsRead": 116,
+          "placesRead": 70353
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "Helsinki",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 1687,
+          "p99Us": 1749,
+          "cellsRead": 178,
+          "placesRead": 30114
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "Helsinki",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 373,
+          "p99Us": 408,
+          "cellsRead": 178,
+          "placesRead": 30114
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "Helsinki",
+          "radius": 5000,
+          "category": "spiritual_advising",
+          "meanUs": 215,
+          "p99Us": 273,
+          "cellsRead": 178,
+          "placesRead": 30114
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "Tokyo",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 7338,
+          "p99Us": 7452,
+          "cellsRead": 158,
+          "placesRead": 135102
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "Tokyo",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 2602,
+          "p99Us": 2745,
+          "cellsRead": 158,
+          "placesRead": 135102
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "Tokyo",
+          "radius": 5000,
+          "category": "spiritual_advising",
+          "meanUs": 795,
+          "p99Us": 851,
+          "cellsRead": 158,
+          "placesRead": 135102
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "Manhattan",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 14094,
+          "p99Us": 17667,
+          "cellsRead": 166,
+          "placesRead": 255142
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "Manhattan",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 2435,
+          "p99Us": 2690,
+          "cellsRead": 166,
+          "placesRead": 255142
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "Manhattan",
+          "radius": 5000,
+          "category": "spiritual_advising",
+          "meanUs": 1405,
+          "p99Us": 1567,
+          "cellsRead": 166,
+          "placesRead": 255142
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "World",
+          "radius": 1000,
+          "category": null,
+          "meanUs": 54,
+          "p99Us": 240,
+          "cellsRead": 3,
+          "placesRead": 468
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "World",
+          "radius": 1000,
+          "category": "as asked",
+          "meanUs": 31,
+          "p99Us": 146,
+          "cellsRead": 9,
+          "placesRead": 1674
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "World",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 95,
+          "p99Us": 298,
+          "cellsRead": 3,
+          "placesRead": 470
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "World",
+          "radius": 5000,
+          "category": "as asked",
+          "meanUs": 97,
+          "p99Us": 304,
+          "cellsRead": 53,
+          "placesRead": 3991
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "Singapore",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 199,
+          "p99Us": 234,
+          "cellsRead": 1,
+          "placesRead": 2600
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "Singapore",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 90,
+          "p99Us": 101,
+          "cellsRead": 1,
+          "placesRead": 2600
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "Singapore",
+          "radius": 5000,
+          "category": "spiritual_advising",
+          "meanUs": 417,
+          "p99Us": 559,
+          "cellsRead": 116,
+          "placesRead": 70353
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "Helsinki",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 183,
+          "p99Us": 205,
+          "cellsRead": 1,
+          "placesRead": 2035
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "Helsinki",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 120,
+          "p99Us": 139,
+          "cellsRead": 2,
+          "placesRead": 4230
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "Helsinki",
+          "radius": 5000,
+          "category": "spiritual_advising",
+          "meanUs": 229,
+          "p99Us": 259,
+          "cellsRead": 178,
+          "placesRead": 30114
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "Tokyo",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 307,
+          "p99Us": 331,
+          "cellsRead": 1,
+          "placesRead": 3975
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "Tokyo",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 167,
+          "p99Us": 312,
+          "cellsRead": 1,
+          "placesRead": 3975
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "Tokyo",
+          "radius": 5000,
+          "category": "spiritual_advising",
+          "meanUs": 790,
+          "p99Us": 818,
+          "cellsRead": 158,
+          "placesRead": 135102
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "Manhattan",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 246,
+          "p99Us": 263,
+          "cellsRead": 1,
+          "placesRead": 3205
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "Manhattan",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 124,
+          "p99Us": 138,
+          "cellsRead": 1,
+          "placesRead": 3205
+        },
+        {
+          "world": "real",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "Manhattan",
+          "radius": 5000,
+          "category": "spiritual_advising",
+          "meanUs": 1493,
+          "p99Us": 1603,
+          "cellsRead": 166,
+          "placesRead": 255142
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "all",
+          "area": "World",
+          "radius": 1000,
+          "category": null,
+          "meanUs": 154,
+          "p99Us": 932,
+          "cellsRead": 101,
+          "placesRead": 1528
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "all",
+          "area": "World",
+          "radius": 1000,
+          "category": "as asked",
+          "meanUs": 63,
+          "p99Us": 290,
+          "cellsRead": 98,
+          "placesRead": 1437
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "all",
+          "area": "World",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 1192,
+          "p99Us": 8579,
+          "cellsRead": 1318,
+          "placesRead": 14076
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "all",
+          "area": "World",
+          "radius": 5000,
+          "category": "as asked",
+          "meanUs": 469,
+          "p99Us": 2261,
+          "cellsRead": 1253,
+          "placesRead": 13075
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "all",
+          "area": "Singapore",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 4317,
+          "p99Us": 5357,
+          "cellsRead": 2290,
+          "placesRead": 63801
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "all",
+          "area": "Singapore",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 1529,
+          "p99Us": 1562,
+          "cellsRead": 2290,
+          "placesRead": 63801
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "all",
+          "area": "Singapore",
+          "radius": 5000,
+          "category": "spiritual_advising",
+          "meanUs": 878,
+          "p99Us": 1107,
+          "cellsRead": 2290,
+          "placesRead": 63801
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "all",
+          "area": "Helsinki",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 2234,
+          "p99Us": 2547,
+          "cellsRead": 2408,
+          "placesRead": 29441
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "all",
+          "area": "Helsinki",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 929,
+          "p99Us": 953,
+          "cellsRead": 2408,
+          "placesRead": 29441
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "all",
+          "area": "Helsinki",
+          "radius": 5000,
+          "category": "spiritual_advising",
+          "meanUs": 748,
+          "p99Us": 778,
+          "cellsRead": 2408,
+          "placesRead": 29441
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "all",
+          "area": "Tokyo",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 7666,
+          "p99Us": 7862,
+          "cellsRead": 4124,
+          "placesRead": 120816
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "all",
+          "area": "Tokyo",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 3629,
+          "p99Us": 4890,
+          "cellsRead": 4124,
+          "placesRead": 120816
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "all",
+          "area": "Tokyo",
+          "radius": 5000,
+          "category": "spiritual_advising",
+          "meanUs": 1713,
+          "p99Us": 1791,
+          "cellsRead": 4124,
+          "placesRead": 120816
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "all",
+          "area": "Manhattan",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 14124,
+          "p99Us": 14791,
+          "cellsRead": 3415,
+          "placesRead": 245040
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "all",
+          "area": "Manhattan",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 3297,
+          "p99Us": 4632,
+          "cellsRead": 3415,
+          "placesRead": 245040
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "all",
+          "area": "Manhattan",
+          "radius": 5000,
+          "category": "spiritual_advising",
+          "meanUs": 2150,
+          "p99Us": 2319,
+          "cellsRead": 3415,
+          "placesRead": 245040
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "nearest",
+          "area": "World",
+          "radius": 1000,
+          "category": null,
+          "meanUs": 63,
+          "p99Us": 129,
+          "cellsRead": 9,
+          "placesRead": 69
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "nearest",
+          "area": "World",
+          "radius": 1000,
+          "category": "as asked",
+          "meanUs": 62,
+          "p99Us": 195,
+          "cellsRead": 81,
+          "placesRead": 922
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "nearest",
+          "area": "World",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 493,
+          "p99Us": 1588,
+          "cellsRead": 10,
+          "placesRead": 70
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "nearest",
+          "area": "World",
+          "radius": 5000,
+          "category": "as asked",
+          "meanUs": 518,
+          "p99Us": 1781,
+          "cellsRead": 430,
+          "placesRead": 3015
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "nearest",
+          "area": "Singapore",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 754,
+          "p99Us": 812,
+          "cellsRead": 1,
+          "placesRead": 103
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "nearest",
+          "area": "Singapore",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 741,
+          "p99Us": 773,
+          "cellsRead": 3,
+          "placesRead": 271
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "nearest",
+          "area": "Singapore",
+          "radius": 5000,
+          "category": "spiritual_advising",
+          "meanUs": 1204,
+          "p99Us": 1290,
+          "cellsRead": 2290,
+          "placesRead": 63801
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "nearest",
+          "area": "Helsinki",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 778,
+          "p99Us": 816,
+          "cellsRead": 2,
+          "placesRead": 162
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "nearest",
+          "area": "Helsinki",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 785,
+          "p99Us": 1030,
+          "cellsRead": 5,
+          "placesRead": 398
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "nearest",
+          "area": "Helsinki",
+          "radius": 5000,
+          "category": "spiritual_advising",
+          "meanUs": 1061,
+          "p99Us": 1122,
+          "cellsRead": 2408,
+          "placesRead": 29441
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "nearest",
+          "area": "Tokyo",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 1428,
+          "p99Us": 1513,
+          "cellsRead": 1,
+          "placesRead": 121
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "nearest",
+          "area": "Tokyo",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 1417,
+          "p99Us": 1537,
+          "cellsRead": 4,
+          "placesRead": 717
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "nearest",
+          "area": "Tokyo",
+          "radius": 5000,
+          "category": "spiritual_advising",
+          "meanUs": 2371,
+          "p99Us": 2442,
+          "cellsRead": 4124,
+          "placesRead": 120816
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "nearest",
+          "area": "Manhattan",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 1202,
+          "p99Us": 1256,
+          "cellsRead": 2,
+          "placesRead": 190
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "nearest",
+          "area": "Manhattan",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 1193,
+          "p99Us": 1268,
+          "cellsRead": 4,
+          "placesRead": 358
+        },
+        {
+          "world": "real",
+          "geohashLength": 7,
+          "order": "nearest",
+          "area": "Manhattan",
+          "radius": 5000,
+          "category": "spiritual_advising",
+          "meanUs": 2811,
+          "p99Us": 4182,
+          "cellsRead": 3415,
+          "placesRead": 245040
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "World",
+          "radius": 1000,
+          "category": null,
+          "meanUs": 333,
+          "p99Us": 2831,
+          "cellsRead": 11,
+          "placesRead": 5278
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "World",
+          "radius": 1000,
+          "category": "as asked",
+          "meanUs": 67,
+          "p99Us": 603,
+          "cellsRead": 11,
+          "placesRead": 4931
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "World",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 2000,
+          "p99Us": 19822,
+          "cellsRead": 125,
+          "placesRead": 34583
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "World",
+          "radius": 5000,
+          "category": "as asked",
+          "meanUs": 307,
+          "p99Us": 2789,
+          "cellsRead": 122,
+          "placesRead": 32041
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "Singapore",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 8443,
+          "p99Us": 8599,
+          "cellsRead": 120,
+          "placesRead": 156293
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "Singapore",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 2183,
+          "p99Us": 2495,
+          "cellsRead": 120,
+          "placesRead": 156293
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "Singapore",
+          "radius": 5000,
+          "category": "ground_transport_facility_or_service",
+          "meanUs": 839,
+          "p99Us": 879,
+          "cellsRead": 120,
+          "placesRead": 156293
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "Helsinki",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 3609,
+          "p99Us": 3731,
+          "cellsRead": 206,
+          "placesRead": 66822
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "Helsinki",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 728,
+          "p99Us": 766,
+          "cellsRead": 206,
+          "placesRead": 66822
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "Helsinki",
+          "radius": 5000,
+          "category": "ground_transport_facility_or_service",
+          "meanUs": 401,
+          "p99Us": 421,
+          "cellsRead": 206,
+          "placesRead": 66822
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "Tokyo",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 16076,
+          "p99Us": 17992,
+          "cellsRead": 158,
+          "placesRead": 298804
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "Tokyo",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 5567,
+          "p99Us": 5775,
+          "cellsRead": 158,
+          "placesRead": 298804
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "Tokyo",
+          "radius": 5000,
+          "category": "ground_transport_facility_or_service",
+          "meanUs": 1678,
+          "p99Us": 1738,
+          "cellsRead": 158,
+          "placesRead": 298804
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "Manhattan",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 30344,
+          "p99Us": 31541,
+          "cellsRead": 168,
+          "placesRead": 566637
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "Manhattan",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 5050,
+          "p99Us": 5425,
+          "cellsRead": 168,
+          "placesRead": 566637
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "all",
+          "area": "Manhattan",
+          "radius": 5000,
+          "category": "ground_transport_facility_or_service",
+          "meanUs": 3055,
+          "p99Us": 3273,
+          "cellsRead": 168,
+          "placesRead": 566637
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "World",
+          "radius": 1000,
+          "category": null,
+          "meanUs": 78,
+          "p99Us": 447,
+          "cellsRead": 2,
+          "placesRead": 877
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "World",
+          "radius": 1000,
+          "category": "as asked",
+          "meanUs": 41,
+          "p99Us": 215,
+          "cellsRead": 9,
+          "placesRead": 3123
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "World",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 122,
+          "p99Us": 490,
+          "cellsRead": 3,
+          "placesRead": 878
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "World",
+          "radius": 5000,
+          "category": "as asked",
+          "meanUs": 114,
+          "p99Us": 436,
+          "cellsRead": 46,
+          "placesRead": 6257
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "Singapore",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 366,
+          "p99Us": 490,
+          "cellsRead": 1,
+          "placesRead": 5569
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "Singapore",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 128,
+          "p99Us": 157,
+          "cellsRead": 1,
+          "placesRead": 5569
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "Singapore",
+          "radius": 5000,
+          "category": "ground_transport_facility_or_service",
+          "meanUs": 794,
+          "p99Us": 855,
+          "cellsRead": 120,
+          "placesRead": 156293
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "Helsinki",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 299,
+          "p99Us": 346,
+          "cellsRead": 1,
+          "placesRead": 3966
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "Helsinki",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 169,
+          "p99Us": 195,
+          "cellsRead": 2,
+          "placesRead": 8171
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "Helsinki",
+          "radius": 5000,
+          "category": "ground_transport_facility_or_service",
+          "meanUs": 425,
+          "p99Us": 467,
+          "cellsRead": 206,
+          "placesRead": 66822
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "Tokyo",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 558,
+          "p99Us": 588,
+          "cellsRead": 1,
+          "placesRead": 8934
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "Tokyo",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 271,
+          "p99Us": 314,
+          "cellsRead": 1,
+          "placesRead": 8934
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "Tokyo",
+          "radius": 5000,
+          "category": "ground_transport_facility_or_service",
+          "meanUs": 1694,
+          "p99Us": 1921,
+          "cellsRead": 158,
+          "placesRead": 298804
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "Manhattan",
+          "radius": 5000,
+          "category": null,
+          "meanUs": 429,
+          "p99Us": 455,
+          "cellsRead": 1,
+          "placesRead": 6685
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "Manhattan",
+          "radius": 5000,
+          "category": "restaurant",
+          "meanUs": 177,
+          "p99Us": 208,
+          "cellsRead": 1,
+          "placesRead": 6685
+        },
+        {
+          "world": "grown",
+          "geohashLength": 6,
+          "order": "nearest",
+          "area": "Manhattan",
+          "radius": 5000,
+          "category": "ground_transport_facility_or_service",
+          "meanUs": 3042,
+          "p99Us": 3372,
+          "cellsRead": 168,
+          "placesRead": 566637
+        }
+      ],
+      "snapshot": {
+        "takenSeconds": 882.6730794489998,
+        "bytes": {
+          "cellStarts.bin": 26409256,
+          "nameStarts.bin": 361182996,
+          "manifest.json": 5559,
+          "cellColumns.bin": 26409252,
+          "lat.bin": 361182992,
+          "lng.bin": 361182992,
+          "category.bin": 180591496,
+          "id.bin": 361182992,
+          "names.bin": 2126654116,
+          "rowStarts.bin": 131076
+        },
+        "cold": {
+          "readyMs": 972,
+          "firstSearchesMs": {
+            "p50": 0.2,
+            "p99": 0.6
+          },
+          "memory": {
+            "processes": 9,
+            "addedUp": 894,
+            "shared": 637
+          }
+        },
+        "warm": {
+          "readyMs": 662,
+          "firstSearchesMs": {
+            "p50": 0.2,
+            "p99": 0.6
+          },
+          "memory": {
+            "processes": 9,
+            "addedUp": 928,
+            "shared": 667
+          }
+        }
+      },
+      "edits": {
+        "visibleMs": {
+          "idle": {
+            "median": 999,
+            "max": 1036
+          },
+          "underLoad": {
+            "median": 999,
+            "max": 1021
+          }
+        },
+        "logBytesPerEdit": 15649,
+        "load": {
+          "perSecond": 5000,
+          "passed": true,
+          "statuses": {
+            "200": 300000
+          },
+          "latencyMs": {
+            "p50": 0.24,
+            "p95": 0.609,
+            "p99": 0.981,
+            "max": 12.4
+          },
+          "loadLagP99Ms": 0.0247,
+          "cpuUs": {
+            "app": 199,
+            "postgres": 1
+          },
+          "coresUsed": {
+            "app": 1,
+            "postgres": 0
+          }
+        },
+        "frozen": {
+          "seconds": 10,
+          "load": {
+            "perSecond": 5000,
+            "passed": true,
+            "statuses": {
+              "200": 150000
+            },
+            "latencyMs": {
+              "p50": 0.225,
+              "p95": 0.546,
+              "p99": 0.861,
+              "max": 13.8
+            },
+            "loadLagP99Ms": 0.0281,
+            "cpuUs": {
+              "app": 193,
+              "postgres": 0
+            },
+            "coresUsed": {
+              "app": 0.97,
+              "postgres": 0
+            }
+          },
+          "afterFreezeMs": 1000
+        },
+        "missed": {
+          "changes": 100000,
+          "startMs": 2216
+        }
+      },
+      "agreement": [
+        {
+          "form": "sorted",
+          "searches": 500,
+          "same": 500,
+          "planInSingapore": [
+            "Limit  (cost=113714.46..113714.51 rows=20 width=37) (actual time=93.575..93.578 rows=20.00 loops=1)",
+            "  Buffers: shared hit=6573",
+            "  ->  Sort  (cost=113714.46..113737.04 rows=9030 width=37) (actual time=93.574..93.576 rows=20.00 loops=1)",
+            "        Sort Key: (st_distance(\"position\", '0101000020E61000006666666666F65940CDCCCCCCCCCCF43F'::geography, false)), id",
+            "        Sort Method: top-N heapsort  Memory: 28kB",
+            "        Buffers: shared hit=6573",
+            "        ->  Index Scan using spots_position on spots  (cost=0.55..113474.18 rows=9030 width=37) (actual time=0.096..84.078 rows=62792.00 loops=1)",
+            "              Index Cond: (\"position\" && _st_expand('0101000020E61000006666666666F65940CDCCCCCCCCCCF43F'::geography, '5000'::double precision))",
+            "              Filter: st_dwithin(\"position\", '0101000020E61000006666666666F65940CDCCCCCCCCCCF43F'::geography, '5000'::double precision, false)",
+            "              Rows Removed by Filter: 10263",
+            "              Index Searches: 1",
+            "              Buffers: shared hit=6573",
+            "Planning Time: 0.896 ms",
+            "Execution Time: 93.596 ms"
+          ]
+        },
+        {
+          "form": "index-order",
+          "searches": 500,
+          "same": 500,
+          "planInSingapore": [
+            "Limit  (cost=0.55..6.87 rows=20 width=37) (actual time=0.398..0.458 rows=20.00 loops=1)",
+            "  Buffers: shared hit=36",
+            "  ->  Index Scan using spots_position on spots  (cost=0.55..2856.77 rows=9030 width=37) (actual time=0.398..0.456 rows=20.00 loops=1)",
+            "        Index Cond: (\"position\" && _st_expand('0101000020E61000006666666666F65940CDCCCCCCCCCCF43F'::geography, '5000'::double precision))",
+            "        Order By: (\"position\" <-> '0101000020E61000006666666666F65940CDCCCCCCCCCCF43F'::geography)",
+            "        Filter: st_dwithin(\"position\", '0101000020E61000006666666666F65940CDCCCCCCCCCCF43F'::geography, '5000'::double precision, false)",
+            "        Index Searches: 1",
+            "        Buffers: shared hit=36",
+            "Planning Time: 0.712 ms",
+            "Execution Time: 0.470 ms"
+          ]
+        }
+      ],
+      "capacities": {
+        "index": {
+          "best": {
+            "perSecond": 47259,
+            "passed": true,
+            "statuses": {
+              "200": 472592
+            },
+            "latencyMs": {
+              "p50": 2.44,
+              "p95": 134,
+              "p99": 198,
+              "max": 257
+            },
+            "loadLagP99Ms": 0.177,
+            "cpuUs": {
+              "app": 153,
+              "postgres": 0
+            },
+            "coresUsed": {
+              "app": 7.24,
+              "postgres": 0
+            }
+          },
+          "failed": {
+            "perSecond": 49351,
+            "passed": false,
+            "statuses": {
+              "200": 493504
+            },
+            "latencyMs": {
+              "p50": 7.84,
+              "p95": 240,
+              "p99": 292,
+              "max": 347
+            },
+            "loadLagP99Ms": 0.193,
+            "cpuUs": {
+              "app": 151,
+              "postgres": 0
+            },
+            "coresUsed": {
+              "app": 7.44,
+              "postgres": 0
+            }
+          },
+          "probes": 9
+        },
+        "indexGrown": {
+          "best": {
+            "perSecond": 36441,
+            "passed": true,
+            "statuses": {
+              "200": 364416
+            },
+            "latencyMs": {
+              "p50": 2.23,
+              "p95": 46.3,
+              "p99": 86.9,
+              "max": 134
+            },
+            "loadLagP99Ms": 0.211,
+            "cpuUs": {
+              "app": 196,
+              "postgres": 0
+            },
+            "coresUsed": {
+              "app": 7.16,
+              "postgres": 0
+            }
+          },
+          "failed": {
+            "perSecond": 38055,
+            "passed": false,
+            "statuses": {
+              "200": 380544
+            },
+            "latencyMs": {
+              "p50": 103,
+              "p95": 379,
+              "p99": 431,
+              "max": 491
+            },
+            "loadLagP99Ms": 0.156,
+            "cpuUs": {
+              "app": 200,
+              "postgres": 0
+            },
+            "coresUsed": {
+              "app": 7.59,
+              "postgres": 0
+            }
+          },
+          "probes": 9
+        },
+        "everyCellGrown": {
+          "best": {
+            "perSecond": 8724,
+            "passed": true,
+            "statuses": {
+              "200": 87240
+            },
+            "latencyMs": {
+              "p50": 24.7,
+              "p95": 103,
+              "p99": 163,
+              "max": 299
+            },
+            "loadLagP99Ms": 0.354,
+            "cpuUs": {
+              "app": 826,
+              "postgres": 0
+            },
+            "coresUsed": {
+              "app": 7.21,
+              "postgres": 0
+            }
+          },
+          "failed": {
+            "perSecond": 9110,
+            "passed": false,
+            "statuses": {
+              "200": 91104
+            },
+            "latencyMs": {
+              "p50": 280,
+              "p95": 379,
+              "p99": 431,
+              "max": 559
+            },
+            "loadLagP99Ms": 0.37,
+            "cpuUs": {
+              "app": 864,
+              "postgres": 0
+            },
+            "coresUsed": {
+              "app": 7.87,
+              "postgres": 0
+            }
+          },
+          "probes": 7
+        },
+        "postgisSorted": {
+          "best": {
+            "perSecond": 677,
+            "passed": true,
+            "statuses": {
+              "200": 6768
+            },
+            "latencyMs": {
+              "p50": 5.2,
+              "p95": 56.3,
+              "p99": 178,
+              "max": 941
+            },
+            "loadLagP99Ms": 0.0527,
+            "cpuUs": {
+              "app": 236,
+              "postgres": 9068
+            },
+            "coresUsed": {
+              "app": 0.16,
+              "postgres": 6.14
+            }
+          },
+          "failed": {
+            "perSecond": 707,
+            "passed": false,
+            "statuses": {
+              "200": 7072
+            },
+            "latencyMs": {
+              "p50": 5.55,
+              "p95": 61.4,
+              "p99": 202,
+              "max": 1070
+            },
+            "loadLagP99Ms": 0.0281,
+            "cpuUs": {
+              "app": 232,
+              "postgres": 9280
+            },
+            "coresUsed": {
+              "app": 0.16,
+              "postgres": 6.56
+            }
+          },
+          "probes": 8,
+          "blocksRead": 0
+        },
+        "postgisIndexOrder": {
+          "best": {
+            "perSecond": 2181,
+            "passed": true,
+            "statuses": {
+              "200": 21808
+            },
+            "latencyMs": {
+              "p50": 5.2,
+              "p95": 32.8,
+              "p99": 94.7,
+              "max": 1100
+            },
+            "loadLagP99Ms": 0.0389,
+            "cpuUs": {
+              "app": 166,
+              "postgres": 3387
+            },
+            "coresUsed": {
+              "app": 0.36,
+              "postgres": 7.39
+            }
+          },
+          "failed": {
+            "perSecond": 2277,
+            "passed": false,
+            "statuses": {
+              "200": 22768
+            },
+            "latencyMs": {
+              "p50": 69.9,
+              "p95": 340,
+              "p99": 726,
+              "max": 2140
+            },
+            "loadLagP99Ms": 0.0306,
+            "cpuUs": {
+              "app": 169,
+              "postgres": 3511
+            },
+            "coresUsed": {
+              "app": 0.39,
+              "postgres": 7.99
+            }
+          },
+          "probes": 6,
+          "blocksRead": 0
+        }
+      },
+      "postgisMemory": {
+        "shared_buffers": "20GB",
+        "spots": "7861 MB",
+        "position_index": "7474 MB",
+        "key_index": "1934 MB",
+        "total": "17 GB"
+      }
+    }
+  ]
+}

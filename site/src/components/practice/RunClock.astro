@@ -1,0 +1,58 @@
+---
+/** Time on this run against the suggested time. Counts while the page is seen. */
+interface Props {
+  minutes: number;
+}
+const { minutes } = Astro.props;
+---
+
+<run-clock data-limit={minutes * 60}>
+  <span data-time>0:00</span> <small>/ {minutes}:00</small>
+</run-clock>
+
+<script>
+  import { session } from "../../practice/session.ts";
+  import { formatClock } from "../../practice/store.ts";
+
+  const SAVE_EVERY = 5;
+
+  class RunClock extends HTMLElement {
+    connectedCallback() {
+      let ticks = 0;
+      setInterval(() => {
+        if (document.hidden) return;
+        session.addSecond();
+        this.draw();
+        if (++ticks % SAVE_EVERY === 0) session.save();
+      }, 1000);
+      window.addEventListener("pagehide", () => session.save());
+      this.draw();
+    }
+
+    draw() {
+      const { seconds } = session.attempt;
+      this.querySelector("[data-time]")!.textContent = formatClock(seconds);
+      this.toggleAttribute("data-over", seconds > Number(this.dataset.limit));
+    }
+  }
+  customElements.define("run-clock", RunClock);
+</script>
+
+<style>
+  run-clock {
+    font-size: var(--text-sm);
+    font-weight: 530;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  small {
+    color: var(--fg-muted);
+    font-size: var(--text-xs);
+    font-weight: 400;
+  }
+
+  [data-over] span {
+    color: var(--terracotta-ink);
+  }
+</style>

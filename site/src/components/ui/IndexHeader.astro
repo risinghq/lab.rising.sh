@@ -1,0 +1,25 @@
+---
+interface Props {
+  title: string;
+}
+---
+
+<header>
+  <h1>{Astro.props.title}</h1>
+  <p>
+    <slot />
+  </p>
+</header>
+
+<style>
+  h1 {
+    color: var(--blue-ink);
+  }
+
+  p {
+    max-width: 560px;
+    margin-top: var(--space-4);
+    color: var(--fg-muted);
+    font-size: var(--text-body);
+  }
+</style>

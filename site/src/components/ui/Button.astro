@@ -1,0 +1,131 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+/**
+ * A button with a ledge: its face sits on a base and goes down to it when
+ * pressed. Use one `primary` per view. With `href` it is a link.
+ */
+type Props = {
+  variant?: "primary" | "secondary" | "plain";
+  size?: "md" | "lg";
+  full?: boolean;
+  href?: string;
+} & Omit<HTMLAttributes<"button">, "class" | "class:list" | "style">;
+
+const { variant = "primary", size = "md", full = false, href, ...rest } = Astro.props;
+const Tag = href === undefined ? "button" : "a";
+const own = href === undefined ? { type: "button" as const } : { href };
+---
+
+<Tag class:list={["button", variant, size, { full }]} {...own} {...rest}>
+  <span class="face" data-label>
+    <slot />
+  </span>
+</Tag>
+
+<style>
+  .button {
+    --height: 2.5rem;
+    --pad: 1.05rem;
+    --depth: 5px;
+    --lift: 1px;
+
+    position: relative;
+    display: inline-block;
+    padding: 0 0 var(--depth);
+    border: 0;
+    background: none;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .button::before {
+    content: "";
+    position: absolute;
+    inset: var(--depth) 0 0;
+    border: 1.5px solid var(--edge);
+    border-radius: var(--radius-sm);
+    background: var(--base);
+  }
+
+  .button:focus-visible {
+    border-radius: var(--radius-sm);
+  }
+
+  .face {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--height);
+    padding: 0 var(--pad);
+    border: 1.5px solid var(--edge);
+    border-radius: var(--radius-sm);
+    background: var(--face);
+    color: var(--text);
+    white-space: nowrap;
+    transition:
+      transform var(--duration-fast) var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out);
+  }
+
+  @media (hover: hover) {
+    .button:hover .face {
+      transform: translateY(calc(-1 * var(--lift)));
+      background: var(--face-hover);
+    }
+  }
+
+  .button:active .face {
+    transform: translateY(var(--depth));
+    transition-duration: var(--duration-press);
+  }
+
+  .button:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+
+  .primary {
+    --face: var(--blue);
+    --face-hover: var(--blue-hover);
+    --text: var(--on-blue);
+    --base: var(--blue-ink);
+    --edge: var(--blue-edge);
+  }
+
+  .secondary {
+    --face: var(--sheet);
+    --face-hover: var(--canvas-sheet);
+    --text: var(--fg);
+    --base: var(--blue);
+    --edge: var(--blue-ink);
+  }
+
+  .plain {
+    --face: var(--canvas-sheet);
+    --face-hover: var(--canvas-sheet);
+    --text: var(--fg);
+    --base: var(--canvas-border);
+    --edge: var(--canvas-dot);
+    --depth: 3px;
+  }
+
+  .lg {
+    --height: 3rem;
+    --pad: 1.5rem;
+    --depth: 6px;
+    --lift: 2px;
+  }
+
+  .full {
+    display: block;
+    width: 100%;
+    text-align: center;
+  }
+</style>

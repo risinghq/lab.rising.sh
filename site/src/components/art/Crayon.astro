@@ -1,0 +1,12 @@
+---
+/** The strokes one crayon draws. */
+interface Props {
+  color: "blue" | "terracotta" | "green" | "yellow" | "fg";
+  dashed?: boolean;
+}
+const { color, dashed = false } = Astro.props;
+---
+
+<g stroke={`var(--${color})`} stroke-dasharray={dashed ? "9 11" : undefined}>
+  <slot />
+</g>

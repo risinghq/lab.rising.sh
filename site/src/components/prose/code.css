@@ -1,0 +1,20 @@
+@layer prose {
+  .prose :not(pre) > code {
+    padding: 0.12em 0.32em;
+    border-radius: 3px;
+    background: var(--shade);
+    font-size: 0.84em;
+    overflow-wrap: anywhere;
+  }
+
+  .prose pre:not(.mermaid) {
+    padding: var(--space-4);
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    /* Shiki writes its theme background on the element. */
+    background: var(--sheet) !important;
+    font-size: var(--text-xs);
+    line-height: 1.6;
+  }
+}

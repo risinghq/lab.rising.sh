@@ -1,0 +1,71 @@
+---
+import { LIMITS } from "../../../shared/interview.ts";
+import Note from "../ui/Note.astro";
+import TextField from "../ui/TextField.astro";
+
+interface Props {
+  index: number;
+}
+---
+
+<answer-field data-index={Astro.props.index}>
+  <TextField
+    label="Your answer"
+    rows={7}
+    maxlength={LIMITS.answer}
+    placeholder="Write it as you would say it to the interviewer."
+  />
+  <div class="notice" data-notice>
+    <Note>“Ask me about it” and “Draw my answer” send your answer to Claude, an AI model.</Note>
+  </div>
+</answer-field>
+
+<script>
+  import { isInterviewing } from "../../practice/interviewer.ts";
+  import { session } from "../../practice/session.ts";
+  import { stageOf } from "../../practice/store.ts";
+
+  class AnswerField extends HTMLElement {
+    connectedCallback() {
+      const index = Number(this.dataset.index);
+      const work = session.attempt.steps[index]!;
+      const field = this.querySelector("textarea")!;
+      const notice = this.querySelector<HTMLElement>("[data-notice]")!;
+      field.addEventListener("input", () => session.update(index, { text: field.value }));
+      session.subscribe(() => {
+        // The same text again would move the caret to its end.
+        if (field.value !== work.text) field.value = work.text;
+        this.toggleAttribute("data-pinned", work.checked && work.text !== "");
+        notice.hidden = stageOf(work) !== "answer";
+        // The interviewer quotes these words, so they stay as they were sent.
+        field.readOnly = isInterviewing(index);
+      });
+    }
+  }
+  customElements.define("answer-field", AnswerField);
+</script>
+
+<style>
+  answer-field {
+    display: block;
+  }
+
+  .notice {
+    margin-top: var(--space-2);
+  }
+
+  /* The reader judges their own words, so the words stay above the checklist. */
+  [data-pinned] {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-sticky);
+    padding-block: var(--space-3);
+    border-bottom: 1px solid var(--canvas-border);
+    background: var(--canvas-sheet);
+  }
+
+  [data-pinned] :global(textarea) {
+    height: var(--pinned-answer);
+    resize: none;
+  }
+</style>

@@ -1,0 +1,56 @@
+---
+/** Copies a step, or the whole run, as a prompt for the reader's own AI assistant. */
+interface Props {
+  /** The step to copy. Without it, the whole run. */
+  step?: number;
+}
+---
+
+<copy-prompt data-step={Astro.props.step}>
+  <button type="button">
+    <slot />
+  </button>
+</copy-prompt>
+
+<script>
+  import { interviewPrompt, reviewPrompt } from "../../practice/prompts.ts";
+  import { session } from "../../practice/session.ts";
+
+  class CopyPrompt extends HTMLElement {
+    connectedCallback() {
+      const button = this.querySelector("button")!;
+      button.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(this.prompt());
+          button.textContent = "Copied. Paste it into any AI assistant.";
+        } catch {
+          button.textContent = "The browser refused to copy. Try again.";
+        }
+      });
+    }
+
+    prompt(): string {
+      const { question, attempt } = session;
+      const { step } = this.dataset;
+      return step === undefined
+        ? reviewPrompt(question, attempt)
+        : interviewPrompt(question, attempt, Number(step));
+    }
+  }
+  customElements.define("copy-prompt", CopyPrompt);
+</script>
+
+<style>
+  button {
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--blue-ink);
+    font-size: var(--text-sm);
+    text-align: left;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    cursor: pointer;
+  }
+</style>

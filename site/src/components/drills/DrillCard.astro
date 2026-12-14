@@ -1,0 +1,75 @@
+---
+import LessonArt from "../lesson/LessonArt.astro";
+import StarRow from "./StarRow.astro";
+import type { Drill } from "../../drills/catalog.ts";
+
+interface Props {
+  drill: Drill;
+}
+const { drill } = Astro.props;
+---
+
+<li>
+  {drill.group === "lesson" && (
+    <div class="art">
+      <LessonArt lesson={drill.id} />
+    </div>
+  )}
+  <h3>
+    <a href={`/drills/${drill.id}/`}>{drill.title}</a>
+  </h3>
+  {drill.summary && <p>{drill.summary}</p>}
+  <p class="size">
+    {drill.questions.length} questions{drill.sim && " and a build"}
+  </p>
+  <StarRow drill={drill} />
+</li>
+
+<style>
+  li {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-5);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--sheet);
+    transition: border-color var(--duration-fast) var(--ease-out);
+  }
+
+  .art {
+    max-width: 13rem;
+    margin: 0 auto var(--space-3);
+  }
+
+  h3 {
+    font-size: var(--text-subtitle);
+  }
+
+  .size {
+    margin-top: auto;
+  }
+
+  a {
+    text-decoration: none;
+  }
+
+  a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-md);
+  }
+
+  p {
+    color: var(--fg-muted);
+    font-size: var(--text-sm);
+  }
+
+  @media (hover: hover) {
+    li:hover {
+      border-color: var(--blue);
+    }
+  }
+</style>

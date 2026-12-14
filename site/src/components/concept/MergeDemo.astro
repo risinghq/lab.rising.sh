@@ -1,0 +1,237 @@
+---
+import Button from "../ui/Button.astro";
+import LineField from "../ui/LineField.astro";
+
+const laptops = ["Mila", "Omar"];
+---
+
+<merge-demo>
+  <p>
+    Lena wrote “The flood”. Mila and Omar each changed it on a train with no signal. Edit the two
+    texts, then connect the laptops.
+  </p>
+  <div class="laptops">
+    {laptops.map((name) => (
+      <div class="laptop" data-laptop={name}>
+        <LineField label={`${name}’s laptop`} maxlength="60" spellcheck="false" />
+        <ol aria-label={`What ${name}’s laptop stores`} data-runs></ol>
+      </div>
+    ))}
+  </div>
+  <div class="foot">
+    <Button data-connect>Connect</Button>
+    <Button variant="plain" data-restart>
+      Start again
+    </Button>
+    <p role="status" data-status></p>
+  </div>
+</merge-demo>
+
+<script>
+  import { encode } from "@lab/collaborative-editor/src/crdt/wire";
+  import { CrdtText } from "@lab/collaborative-editor/src/crdt/text";
+  import { endOf, type Run, type Update } from "@lab/collaborative-editor/src/crdt/run";
+  import { typedChange } from "../../concepts/typed-change.ts";
+
+  const AUTHORS = ["", "Lena", "Mila", "Omar"];
+  const FIRST = { Lena: "The flood", Mila: "s", Omar: "." };
+
+  interface Laptop {
+    name: string;
+    field: HTMLInputElement;
+    list: HTMLElement;
+    text: CrdtText;
+  }
+
+  class MergeDemo extends HTMLElement {
+    #laptops: Laptop[] = [];
+    #isConnected = false;
+    #connect!: HTMLButtonElement;
+    #status!: HTMLElement;
+
+    connectedCallback() {
+      this.#connect = this.querySelector("[data-connect]")!;
+      this.#status = this.querySelector("[data-status]")!;
+      this.#connect.addEventListener("click", () => this.toggle());
+      this.querySelector("[data-restart]")!.addEventListener("click", () => this.restart());
+      this.restart();
+      for (const laptop of this.#laptops)
+        laptop.field.addEventListener("input", () => this.type(laptop));
+    }
+
+    restart() {
+      const base = new CrdtText(AUTHORS.indexOf("Lena")).edit([FIRST.Lena]);
+      const elements = [...this.querySelectorAll<HTMLElement>("[data-laptop]")];
+      const texts = elements.map((element) => {
+        const name = element.dataset.laptop as "Mila" | "Omar";
+        const text = new CrdtText(AUTHORS.indexOf(name));
+        text.receive(base);
+        text.edit([FIRST.Lena.length, FIRST[name]]);
+        return text;
+      });
+      // The listeners hold the laptops, so a restart only changes their texts.
+      this.#laptops = elements.map((element, i) =>
+        Object.assign(this.#laptops[i] ?? {}, {
+          name: element.dataset.laptop!,
+          field: element.querySelector("input")!,
+          list: element.querySelector<HTMLElement>("[data-runs]")!,
+          text: texts[i]!,
+        }),
+      );
+      this.setConnected(false);
+      this.show("Offline. Each laptop has changes that the other does not.");
+    }
+
+    toggle() {
+      if (this.#isConnected) {
+        this.setConnected(false);
+        this.show("Offline. Each laptop keeps its own changes until you connect again.");
+        return;
+      }
+      this.setConnected(true);
+      const [mila, omar] = this.#laptops as [Laptop, Laptop];
+      const toOmar = mila.text.since(omar.text.version());
+      const toMila = omar.text.since(mila.text.version());
+      omar.text.receive(toOmar);
+      mila.text.receive(toMila);
+      this.show(
+        `Both laptops have the same text. ${mila.name} sent ${bytes(toOmar)}, ${omar.name} ${bytes(toMila)}.`,
+      );
+    }
+
+    /** Reads an edit from the field, and sends it when the laptops are connected. */
+    type(laptop: Laptop) {
+      const { field, text, name } = laptop;
+      // Half an emoji cannot be sent, and a paste can end in one.
+      const after = field.value.toWellFormed();
+      const before = text.toString();
+      if (after === before) return;
+      const update = text.edit(typedChange(before, after, field.selectionEnd ?? after.length));
+      if (!this.#isConnected) {
+        this.show("Offline. Each laptop keeps its own changes until you connect.");
+        return;
+      }
+      for (const other of this.#laptops) if (other !== laptop) other.text.receive(update);
+      this.show(`Both laptops have the same text. ${name} sent ${bytes(update)}.`);
+    }
+
+    setConnected(isConnected: boolean) {
+      this.#isConnected = isConnected;
+      this.#connect.querySelector("[data-label]")!.textContent = isConnected
+        ? "Go offline"
+        : "Connect";
+    }
+
+    show(status: string) {
+      for (const { field, list, text } of this.#laptops) {
+        // Writing the same value would still move the caret.
+        if (field.value !== text.toString()) field.value = text.toString();
+        list.replaceChildren(...text.runs().map(chip));
+      }
+      this.#status.textContent = status;
+    }
+  }
+
+  const bytes = (update: Update) => `${encode(update).length} bytes`;
+
+  function chip(run: Run): HTMLElement {
+    const item = document.createElement("li");
+    item.dataset.author = AUTHORS[run.author]!;
+    const text = document.createElement("span");
+    text.textContent = run.text ?? `${run.length} deleted`;
+    text.toggleAttribute("data-deleted", run.text === null);
+    const id = document.createElement("small");
+    const last = endOf(run) - 1;
+    const first = `${AUTHORS[run.author]!.toLowerCase()}-${run.clock}`;
+    id.textContent = last === run.clock ? first : `${first} to ${last}`;
+    item.append(text, id);
+    return item;
+  }
+
+  customElements.define("merge-demo", MergeDemo);
+</script>
+
+<style>
+  merge-demo {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .laptops {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: var(--space-4);
+  }
+
+  .laptop {
+    display: grid;
+    align-content: start;
+    gap: var(--space-4);
+    min-width: 0;
+    padding: var(--space-4);
+    border: 1px solid var(--canvas-border);
+    border-radius: var(--radius-md);
+    background: var(--canvas);
+  }
+
+  ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    min-height: 3.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  ol :global(li) {
+    --ink: var(--fg-muted);
+
+    display: grid;
+    min-width: 0;
+    margin: 0;
+    padding: var(--space-1) var(--space-2);
+    border: 1px solid var(--canvas-dot);
+    border-top: 3px solid var(--ink);
+    border-radius: var(--radius-sm);
+    background: var(--canvas-sheet);
+    font-size: var(--text-sm);
+  }
+
+  ol :global([data-author="Mila"]) {
+    --ink: var(--blue-ink);
+  }
+
+  ol :global([data-author="Omar"]) {
+    --ink: var(--terracotta-ink);
+  }
+
+  ol :global(span) {
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  ol :global([data-deleted]) {
+    color: var(--fg-muted);
+    font-style: italic;
+  }
+
+  ol :global(small) {
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+  }
+
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-4);
+  }
+
+  .foot p {
+    flex: 1 1 280px;
+    color: var(--fg-muted);
+    font-size: var(--text-sm);
+  }
+</style>

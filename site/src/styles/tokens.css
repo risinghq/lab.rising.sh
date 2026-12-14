@@ -1,0 +1,73 @@
+/* Every colour, size, space, radius, shadow and easing of the site. */
+:root {
+  color-scheme: light;
+
+  /* Surfaces, from the desk behind the page to the cards on it. */
+  --desk: #e6dbc7;
+  --paper: #f8f4eb;
+  --sheet: #fffcf5;
+  --shade: #eee8db;
+  --border: #d9d5ca;
+
+  --fg: #26302b;
+  --fg-muted: #5d635b;
+
+  --blue: #35689e;
+  --blue-hover: #3b70a8;
+  --blue-ink: #2c5a87;
+  --blue-edge: #1d3f63;
+  --on-blue: #fffaf2;
+  --terracotta: #c45832;
+  --terracotta-ink: #a84b2e;
+  --green: #3f7560;
+  --green-ink: #35654f;
+  --yellow: #d7a928;
+  --selection: #c9daea;
+
+  /* The practice canvas is neutral, so the diagram carries the colour. */
+  --canvas: #f1f3f2;
+  --canvas-dot: #d4d8d5;
+  --canvas-border: #dfe3e0;
+  --canvas-sheet: #fff;
+
+  --font-display: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
+  --font-hand: "Kalam", "Segoe Print", cursive;
+  --font-sans: "Geist Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-body: clamp(1rem, 0.93rem + 0.3vw, 1.125rem);
+  --text-lead: clamp(1.125rem, 1.05rem + 0.35vw, 1.3125rem);
+  --text-subtitle: clamp(1.5rem, 1.4rem + 0.4vw, 1.75rem);
+  --text-title: clamp(2.1rem, 1.9rem + 0.8vw, 2.5rem);
+  --text-display: clamp(2.75rem, 2rem + 3.2vw, 4.5rem);
+  --text-hero: clamp(2.5rem, min(6.6vw, 10svh), 6rem);
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+  --gutter: clamp(22px, 3.5vw, 52px);
+
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+
+  --shadow-shell: 0 22px 70px #30271b29;
+  --shadow-sheet: 0 14px 40px #26302b1a;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-reveal: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-press: 75ms;
+  --duration-fast: 150ms;
+  --duration-base: 240ms;
+
+  --z-sticky: 1;
+  --z-skip: 10;
+}

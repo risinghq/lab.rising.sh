@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 276" font-family="system-ui, sans-serif" font-size="14" role="img" aria-labelledby="title desc">
+<title id="title">Searches a second that one machine answers</title>
+<desc id="desc">Searches a second for PostGIS in two forms, and for the index with every cell read or the nearest cell first.</desc>
+<rect width="720" height="276" rx="8" fill="#fff"/>
+<text x="16.0" y="30.0" fill="#1f2937" font-size="18" font-weight="600">Searches a second that one machine answers</text>
+<text x="16.0" y="52.0" fill="#6b7280" font-size="13">With 99% of the answers inside 200 ms. PostGIS held 90 million places, the index 200 million.</text>
+<line x1="429.5" x2="429.5" y1="92" y2="256" stroke="#1f2937" stroke-dasharray="3 3"/>
+<text x="429.5" y="86.0" fill="#6b7280" text-anchor="middle">20,000 at peak</text>
+<text x="200.0" y="121.0" fill="#1f2937" text-anchor="end">PostGIS, sort by distance</text>
+<rect x="210" y="104" width="7.4" height="24" fill="#9ca3af"/>
+<text x="704.0" y="121.0" fill="#1f2937" font-weight="600" text-anchor="end">677</text>
+<text x="200.0" y="161.0" fill="#1f2937" text-anchor="end">PostGIS, in index order</text>
+<rect x="210" y="144" width="23.9" height="24" fill="#9ca3af"/>
+<text x="704.0" y="161.0" fill="#1f2937" font-weight="600" text-anchor="end">2,181</text>
+<text x="200.0" y="201.0" fill="#1f2937" text-anchor="end">Index, every cell</text>
+<rect x="210" y="184" width="91.7" height="24" fill="#9ca3af"/>
+<text x="704.0" y="201.0" fill="#1f2937" font-weight="600" text-anchor="end">8,354</text>
+<text x="200.0" y="241.0" fill="#1f2937" text-anchor="end">Index, nearest first</text>
+<rect x="210" y="224" width="400.0" height="24" fill="#2563eb"/>
+<text x="704.0" y="241.0" fill="#1f2937" font-weight="600" text-anchor="end">36,441</text>
+</svg>

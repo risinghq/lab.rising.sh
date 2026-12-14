@@ -1,0 +1,970 @@
+{
+  "machine": {
+    "cpu": "AMD EPYC 7B13",
+    "cpus": 24,
+    "memoryGb": 47
+  },
+  "share": {
+    "app": [ 9, 21, 11, 23, 7, 19, 6, 18 ],
+    "postgres": [ 5, 17, 4, 16, 3, 15, 2, 14 ],
+    "load": [ 1, 13, 10, 22, 0, 12, 8, 20 ]
+  },
+  "sittings": [
+    {
+      "logWrite": {
+        "disk": {
+          "1edits": {
+            "writes": 121855,
+            "ms": {
+              "p50": 1.22,
+              "p95": 1.51,
+              "p99": 1.84,
+              "max": 34.2
+            },
+            "pausesMs": []
+          },
+          "100edits": {
+            "writes": 75509,
+            "ms": {
+              "p50": 1.84,
+              "p95": 2.23,
+              "p99": 2.54,
+              "max": 741
+            },
+            "pausesMs": [ 251, 474, 416, 192, 150, 216, 730, 339, 246, 476, 418, 157, 173, 405, 675, 213 ]
+          }
+        },
+        "memory": {
+          "1edits": {
+            "writes": 1996864,
+            "ms": {
+              "p50": 0.101,
+              "p95": 0.101,
+              "p99": 0.101,
+              "max": 5.67
+            },
+            "pausesMs": []
+          },
+          "100edits": {
+            "writes": 339513,
+            "ms": {
+              "p50": 0.403,
+              "p95": 0.501,
+              "p99": 0.709,
+              "max": 6.74
+            },
+            "pausesMs": []
+          }
+        }
+      },
+      "oneDocument": {
+        "0ms": {
+          "perSecond": 500,
+          "passed": false,
+          "editsPerSecond": 492,
+          "messagesPerSecond": 47104,
+          "megabytesPerSecond": 4.7,
+          "seenMs": {
+            "p50": 1.58,
+            "p95": 85,
+            "p99": 481,
+            "max": 572
+          },
+          "loadLagP99Ms": 0.0515,
+          "closed": 0,
+          "lost": 0,
+          "coresUsed": {
+            "app": 0.22,
+            "postgres": 0.05
+          },
+          "serverMemoryMb": 59,
+          "editsPerWrite": 1
+        },
+        "20ms": {
+          "perSecond": 500,
+          "passed": true,
+          "editsPerSecond": 500,
+          "messagesPerSecond": 4980,
+          "megabytesPerSecond": 3.2,
+          "seenMs": {
+            "p50": 11.8,
+            "p95": 21.2,
+            "p99": 22.2,
+            "max": 25.8
+          },
+          "loadLagP99Ms": 0.0275,
+          "closed": 0,
+          "lost": 0,
+          "coresUsed": {
+            "app": 0.09,
+            "postgres": 0.05
+          },
+          "serverMemoryMb": 61,
+          "editsPerWrite": 1
+        },
+        "50ms": {
+          "perSecond": 500,
+          "passed": true,
+          "editsPerSecond": 500,
+          "messagesPerSecond": 1996,
+          "megabytesPerSecond": 3.1,
+          "seenMs": {
+            "p50": 27,
+            "p95": 49.5,
+            "p99": 51.6,
+            "max": 56.3
+          },
+          "loadLagP99Ms": 0.0453,
+          "closed": 0,
+          "lost": 0,
+          "coresUsed": {
+            "app": 0.08,
+            "postgres": 0.05
+          },
+          "serverMemoryMb": 62,
+          "editsPerWrite": 1
+        },
+        "100ms": {
+          "perSecond": 500,
+          "passed": true,
+          "editsPerSecond": 500,
+          "messagesPerSecond": 1000,
+          "megabytesPerSecond": 3,
+          "seenMs": {
+            "p50": 55.1,
+            "p95": 98.9,
+            "p99": 103,
+            "max": 106
+          },
+          "loadLagP99Ms": 0.064,
+          "closed": 0,
+          "lost": 0,
+          "coresUsed": {
+            "app": 0.07,
+            "postgres": 0.06
+          },
+          "serverMemoryMb": 59,
+          "editsPerWrite": 1
+        }
+      },
+      "manyDocuments": {
+        "disk": {
+          "3000people": {
+            "best": {
+              "perSecond": 45255,
+              "passed": true,
+              "editsPerSecond": 43443,
+              "messagesPerSecond": 43290,
+              "megabytesPerSecond": 9.2,
+              "seenMs": {
+                "p50": 42.5,
+                "p95": 149,
+                "p99": 194,
+                "max": 207
+              },
+              "loadLagP99Ms": 0.159,
+              "closed": 0,
+              "lost": 0,
+              "coresUsed": {
+                "app": 0.7,
+                "postgres": 0.19
+              },
+              "serverMemoryMb": 184,
+              "editsPerWrite": 199.2
+            },
+            "failed": {
+              "perSecond": 47259,
+              "passed": false,
+              "editsPerSecond": 39819,
+              "messagesPerSecond": 39857,
+              "megabytesPerSecond": 8.6,
+              "seenMs": {
+                "p50": 56.3,
+                "p95": 597,
+                "p99": 941,
+                "max": 1050
+              },
+              "loadLagP99Ms": 0.173,
+              "closed": 0,
+              "lost": 0,
+              "coresUsed": {
+                "app": 0.63,
+                "postgres": 0.16
+              },
+              "serverMemoryMb": 205,
+              "editsPerWrite": 261.1
+            },
+            "probes": 9
+          },
+          "48000people": {
+            "best": {
+              "perSecond": 64000,
+              "passed": true,
+              "editsPerSecond": 64000,
+              "messagesPerSecond": 64422,
+              "megabytesPerSecond": 13.4,
+              "seenMs": {
+                "p50": 83.2,
+                "p95": 149,
+                "p99": 159,
+                "max": 174
+              },
+              "loadLagP99Ms": 1.07,
+              "closed": 0,
+              "lost": 0,
+              "coresUsed": {
+                "app": 0.9,
+                "postgres": 0.23
+              },
+              "serverMemoryMb": 390,
+              "editsPerWrite": 859.5
+            },
+            "failed": {
+              "perSecond": 66833,
+              "passed": false,
+              "editsPerSecond": 42874,
+              "messagesPerSecond": 42880,
+              "megabytesPerSecond": 9.3,
+              "seenMs": {
+                "p50": 1390,
+                "p95": 3030,
+                "p99": 3160,
+                "max": 3230
+              },
+              "loadLagP99Ms": 1.12,
+              "closed": 0,
+              "lost": 0,
+              "coresUsed": {
+                "app": 0.59,
+                "postgres": 0.13
+              },
+              "serverMemoryMb": 398,
+              "editsPerWrite": 6925
+            },
+            "probes": 10
+          }
+        },
+        "memory": {
+          "3000people": {
+            "best": {
+              "perSecond": 206143,
+              "passed": true,
+              "editsPerSecond": 46630,
+              "messagesPerSecond": 46638,
+              "megabytesPerSecond": 11.9,
+              "seenMs": {
+                "p50": 96.8,
+                "p95": 181,
+                "p99": 198,
+                "max": 211
+              },
+              "loadLagP99Ms": 0.262,
+              "closed": 0,
+              "lost": 0,
+              "coresUsed": {
+                "app": 0.71,
+                "postgres": 0.17
+              },
+              "serverMemoryMb": 224,
+              "editsPerWrite": 1293.8
+            },
+            "failed": {
+              "perSecond": 215269,
+              "passed": false,
+              "editsPerSecond": 45230,
+              "messagesPerSecond": 45296,
+              "megabytesPerSecond": 11.8,
+              "seenMs": {
+                "p50": 98.9,
+                "p95": 189,
+                "p99": 202,
+                "max": 216
+              },
+              "loadLagP99Ms": 0.285,
+              "closed": 0,
+              "lost": 0,
+              "coresUsed": {
+                "app": 0.68,
+                "postgres": 0.17
+              },
+              "serverMemoryMb": 207,
+              "editsPerWrite": 1257.1
+            },
+            "probes": 11
+          },
+          "48000people": {
+            "best": {
+              "perSecond": 64000,
+              "passed": true,
+              "editsPerSecond": 64000,
+              "messagesPerSecond": 63820,
+              "megabytesPerSecond": 13.3,
+              "seenMs": {
+                "p50": 90.7,
+                "p95": 178,
+                "p99": 194,
+                "max": 211
+              },
+              "loadLagP99Ms": 1.05,
+              "closed": 0,
+              "lost": 0,
+              "coresUsed": {
+                "app": 0.99,
+                "postgres": 0.29
+              },
+              "serverMemoryMb": 372,
+              "editsPerWrite": 33.7
+            },
+            "failed": {
+              "perSecond": 66833,
+              "passed": false,
+              "editsPerSecond": 66833,
+              "messagesPerSecond": 66536,
+              "megabytesPerSecond": 13.9,
+              "seenMs": {
+                "p50": 120,
+                "p95": 220,
+                "p99": 262,
+                "max": 305
+              },
+              "loadLagP99Ms": 1.12,
+              "closed": 0,
+              "lost": 0,
+              "coresUsed": {
+                "app": 1.03,
+                "postgres": 0.28
+              },
+              "serverMemoryMb": 441,
+              "editsPerWrite": 45.2
+            },
+            "probes": 10
+          }
+        }
+      },
+      "opening": {
+        "0edits": {
+          "ms": 0.9,
+          "bytes": 108942
+        },
+        "1000edits": {
+          "ms": 2,
+          "bytes": 109958
+        },
+        "10000edits": {
+          "ms": 10.4,
+          "bytes": 116187
+        },
+        "100000edits": {
+          "ms": 86.7,
+          "bytes": 167489
+        },
+        "400000edits": {
+          "ms": 330.2,
+          "bytes": 297498
+        }
+      },
+      "merging": {
+        "edits": 400000,
+        "oneByOne": {
+          "ms": 2263.1,
+          "bytes": 4549545
+        },
+        "atOnce": {
+          "joinMs": 142.3,
+          "ms": 0,
+          "bytes": 189119
+        }
+      },
+      "crdt": {
+        "edits": 259778,
+        "text": 104852,
+        "ours": {
+          "log": 2702538,
+          "openMs": 0.3
+        },
+        "yjs": {
+          "log": 6324506,
+          "state": 311034,
+          "stateV2": 159925,
+          "openMs": 11.2
+        },
+        "away": {
+          "missed": 400000,
+          "yjs": {
+            "down": 470260,
+            "up": 4479,
+            "receiveMs": 16.1
+          },
+          "ours": {
+            "down": 189119,
+            "up": 3701
+          }
+        }
+      },
+      "behind": {
+        "missed": 400000,
+        "replay": {
+          "ms": 412.7,
+          "messages": 401,
+          "bytes": 331361
+        },
+        "backMs": 539.6,
+        "returns": 31,
+        "others": {
+          "alone": {
+            "p50": 27.6,
+            "p95": 50.5,
+            "p99": 86.9,
+            "max": 123
+          },
+          "meanwhile": {
+            "p50": 27.6,
+            "p95": 50.5,
+            "p99": 52.8,
+            "max": 55.1
+          }
+        }
+      },
+      "slow": {
+        "busy": {
+          "closedAfterMs": 4219,
+          "megabytesMeanwhile": 7.2,
+          "serverMemoryMb": {
+            "before": 59,
+            "most": 67
+          },
+          "othersSeenMs": {
+            "before": 46.7,
+            "meanwhile": 48.3
+          }
+        },
+        "quiet": {
+          "closedAfterMs": 25706,
+          "megabytesMeanwhile": 0,
+          "serverMemoryMb": {
+            "before": 65,
+            "most": 65
+          }
+        }
+      },
+      "crash": {
+        "documents": 20000,
+        "people": 40000,
+        "editsPerSecond": 2000,
+        "back": {
+          "halfMs": 9741,
+          "allMs": 10149
+        },
+        "found": {
+          "typed": 35015,
+          "missing": 0,
+          "twice": 0,
+          "differentTexts": 0
+        }
+      },
+      "frozen": {
+        "documents": 100,
+        "whereSomeoneTyped": {
+          "people": 100,
+          "behind": 0
+        },
+        "whereNobodyTyped": {
+          "people": 100,
+          "behind": 100
+        },
+        "found": {
+          "before": {
+            "typed": 100,
+            "missing": 0,
+            "twice": 0,
+            "differentTexts": 0
+          },
+          "after": {
+            "typed": 100,
+            "missing": 0,
+            "twice": 0,
+            "differentTexts": 0
+          }
+        }
+      }
+    },
+    {
+      "logWrite": {
+        "disk": {
+          "1edits": {
+            "writes": 107456,
+            "ms": {
+              "p50": 1.42,
+              "p95": 1.61,
+              "p99": 1.92,
+              "max": 44.4
+            },
+            "pausesMs": []
+          },
+          "100edits": {
+            "writes": 69883,
+            "ms": {
+              "p50": 2,
+              "p95": 2.33,
+              "p99": 2.71,
+              "max": 502
+            },
+            "pausesMs": [ 243, 457, 495, 220, 438, 428, 125, 248, 450, 397, 209, 398, 397, 210 ]
+          }
+        },
+        "memory": {
+          "1edits": {
+            "writes": 2045800,
+            "ms": {
+              "p50": 0.101,
+              "p95": 0.101,
+              "p99": 0.101,
+              "max": 10.6
+            },
+            "pausesMs": []
+          },
+          "100edits": {
+            "writes": 340623,
+            "ms": {
+              "p50": 0.403,
+              "p95": 0.501,
+              "p99": 0.709,
+              "max": 7.68
+            },
+            "pausesMs": []
+          }
+        }
+      },
+      "oneDocument": {
+        "0ms": {
+          "perSecond": 500,
+          "passed": true,
+          "editsPerSecond": 500,
+          "messagesPerSecond": 49873,
+          "megabytesPerSecond": 4.8,
+          "seenMs": {
+            "p50": 1.65,
+            "p95": 2.28,
+            "p99": 3.16,
+            "max": 17.5
+          },
+          "loadLagP99Ms": 0.0574,
+          "closed": 0,
+          "lost": 0,
+          "coresUsed": {
+            "app": 0.23,
+            "postgres": 0.06
+          },
+          "serverMemoryMb": 61,
+          "editsPerWrite": 1
+        },
+        "20ms": {
+          "perSecond": 500,
+          "passed": true,
+          "editsPerSecond": 500,
+          "messagesPerSecond": 4972,
+          "megabytesPerSecond": 3.2,
+          "seenMs": {
+            "p50": 11.8,
+            "p95": 21.2,
+            "p99": 22.2,
+            "max": 32.1
+          },
+          "loadLagP99Ms": 0.0258,
+          "closed": 0,
+          "lost": 0,
+          "coresUsed": {
+            "app": 0.09,
+            "postgres": 0.06
+          },
+          "serverMemoryMb": 59,
+          "editsPerWrite": 1
+        },
+        "50ms": {
+          "perSecond": 500,
+          "passed": true,
+          "editsPerSecond": 500,
+          "messagesPerSecond": 1996,
+          "megabytesPerSecond": 3.1,
+          "seenMs": {
+            "p50": 29.4,
+            "p95": 51.6,
+            "p99": 68.4,
+            "max": 76.3
+          },
+          "loadLagP99Ms": 0.0415,
+          "closed": 0,
+          "lost": 0,
+          "coresUsed": {
+            "app": 0.08,
+            "postgres": 0.05
+          },
+          "serverMemoryMb": 59,
+          "editsPerWrite": 1.1
+        },
+        "100ms": {
+          "perSecond": 500,
+          "passed": true,
+          "editsPerSecond": 500,
+          "messagesPerSecond": 1000,
+          "megabytesPerSecond": 3,
+          "seenMs": {
+            "p50": 55.1,
+            "p95": 98.9,
+            "p99": 103,
+            "max": 103
+          },
+          "loadLagP99Ms": 0.0313,
+          "closed": 0,
+          "lost": 0,
+          "coresUsed": {
+            "app": 0.08,
+            "postgres": 0.06
+          },
+          "serverMemoryMb": 61,
+          "editsPerWrite": 1
+        }
+      },
+      "manyDocuments": {
+        "disk": {
+          "3000people": {
+            "best": {
+              "perSecond": 49351,
+              "passed": true,
+              "editsPerSecond": 49351,
+              "messagesPerSecond": 49470,
+              "megabytesPerSecond": 10.5,
+              "seenMs": {
+                "p50": 40.7,
+                "p95": 68.4,
+                "p99": 83.2,
+                "max": 103
+              },
+              "loadLagP99Ms": 0.159,
+              "closed": 0,
+              "lost": 0,
+              "coresUsed": {
+                "app": 0.77,
+                "postgres": 0.21
+              },
+              "serverMemoryMb": 248,
+              "editsPerWrite": 220
+            },
+            "failed": {
+              "perSecond": 51536,
+              "passed": false,
+              "editsPerSecond": 44191,
+              "messagesPerSecond": 44052,
+              "megabytesPerSecond": 9.5,
+              "seenMs": {
+                "p50": 50.5,
+                "p95": 422,
+                "p99": 809,
+                "max": 882
+              },
+              "loadLagP99Ms": 0.166,
+              "closed": 0,
+              "lost": 0,
+              "coresUsed": {
+                "app": 0.66,
+                "postgres": 0.19
+              },
+              "serverMemoryMb": 196,
+              "editsPerWrite": 274.3
+            },
+            "probes": 9
+          },
+          "48000people": {
+            "best": {
+              "perSecond": 21668,
+              "passed": true,
+              "editsPerSecond": 21668,
+              "messagesPerSecond": 21748,
+              "megabytesPerSecond": 4.5,
+              "seenMs": {
+                "p50": 32.8,
+                "p95": 57.5,
+                "p99": 60.1,
+                "max": 65.5
+              },
+              "loadLagP99Ms": 1.02,
+              "closed": 0,
+              "lost": 0,
+              "coresUsed": {
+                "app": 0.41,
+                "postgres": 0.14
+              },
+              "serverMemoryMb": 213,
+              "editsPerWrite": 47.5
+            },
+            "failed": {
+              "perSecond": 22627,
+              "passed": false,
+              "editsPerSecond": 22627,
+              "messagesPerSecond": 22272,
+              "megabytesPerSecond": 4.6,
+              "seenMs": {
+                "p50": 33.5,
+                "p95": 60.1,
+                "p99": 333,
+                "max": 451
+              },
+              "loadLagP99Ms": 0.919,
+              "closed": 0,
+              "lost": 0,
+              "coresUsed": {
+                "app": 0.42,
+                "postgres": 0.14
+              },
+              "serverMemoryMb": 228,
+              "editsPerWrite": 49.6
+            },
+            "probes": 8
+          }
+        },
+        "memory": {
+          "3000people": {
+            "best": {
+              "perSecond": 469506,
+              "passed": true,
+              "editsPerSecond": 48126,
+              "messagesPerSecond": 48136,
+              "megabytesPerSecond": 15.6,
+              "seenMs": {
+                "p50": 92.7,
+                "p95": 178,
+                "p99": 198,
+                "max": 207
+              },
+              "loadLagP99Ms": 0.332,
+              "closed": 0,
+              "lost": 0,
+              "coresUsed": {
+                "app": 0.7,
+                "postgres": 0.18
+              },
+              "serverMemoryMb": 238,
+              "editsPerWrite": 1312.4
+            },
+            "failed": {
+              "perSecond": 490293,
+              "passed": false,
+              "editsPerSecond": 37908,
+              "messagesPerSecond": 37988,
+              "megabytesPerSecond": 13.8,
+              "seenMs": {
+                "p50": 126,
+                "p95": 194,
+                "p99": 202,
+                "max": 216
+              },
+              "loadLagP99Ms": 0.395,
+              "closed": 0,
+              "lost": 0,
+              "coresUsed": {
+                "app": 0.58,
+                "postgres": 0.15
+              },
+              "serverMemoryMb": 253,
+              "editsPerWrite": 1170.2
+            },
+            "probes": 12
+          },
+          "48000people": {
+            "best": {
+              "perSecond": 64000,
+              "passed": true,
+              "editsPerSecond": 64001,
+              "messagesPerSecond": 64143,
+              "megabytesPerSecond": 13.4,
+              "seenMs": {
+                "p50": 94.7,
+                "p95": 170,
+                "p99": 185,
+                "max": 246
+              },
+              "loadLagP99Ms": 1.12,
+              "closed": 0,
+              "lost": 0,
+              "coresUsed": {
+                "app": 1.01,
+                "postgres": 0.3
+              },
+              "serverMemoryMb": 362,
+              "editsPerWrite": 31.3
+            },
+            "failed": {
+              "perSecond": 66833,
+              "passed": false,
+              "editsPerSecond": 66833,
+              "messagesPerSecond": 66278,
+              "megabytesPerSecond": 13.8,
+              "seenMs": {
+                "p50": 86.9,
+                "p95": 189,
+                "p99": 216,
+                "max": 240
+              },
+              "loadLagP99Ms": 1.22,
+              "closed": 0,
+              "lost": 0,
+              "coresUsed": {
+                "app": 1.01,
+                "postgres": 0.3
+              },
+              "serverMemoryMb": 369,
+              "editsPerWrite": 38.4
+            },
+            "probes": 10
+          }
+        }
+      },
+      "opening": {
+        "0edits": {
+          "ms": 0.9,
+          "bytes": 108942
+        },
+        "1000edits": {
+          "ms": 1.9,
+          "bytes": 109958
+        },
+        "10000edits": {
+          "ms": 9.6,
+          "bytes": 116187
+        },
+        "100000edits": {
+          "ms": 84.2,
+          "bytes": 167489
+        },
+        "400000edits": {
+          "ms": 328.3,
+          "bytes": 297498
+        }
+      },
+      "merging": {
+        "edits": 400000,
+        "oneByOne": {
+          "ms": 2328.7,
+          "bytes": 4549545
+        },
+        "atOnce": {
+          "joinMs": 112.3,
+          "ms": 0,
+          "bytes": 189119
+        }
+      },
+      "crdt": {
+        "edits": 259778,
+        "text": 104852,
+        "ours": {
+          "log": 2702538,
+          "openMs": 0.3
+        },
+        "yjs": {
+          "log": 6324506,
+          "state": 311034,
+          "stateV2": 159925,
+          "openMs": 13
+        },
+        "away": {
+          "missed": 400000,
+          "yjs": {
+            "down": 504126,
+            "up": 4679,
+            "receiveMs": 16.1
+          },
+          "ours": {
+            "down": 189119,
+            "up": 3701
+          }
+        }
+      },
+      "behind": {
+        "missed": 400000,
+        "replay": {
+          "ms": 413.2,
+          "messages": 401,
+          "bytes": 331361
+        },
+        "backMs": 489.4,
+        "returns": 31,
+        "others": {
+          "alone": {
+            "p50": 29.4,
+            "p95": 379,
+            "p99": 623,
+            "max": 710
+          },
+          "meanwhile": {
+            "p50": 28.8,
+            "p95": 51.6,
+            "p99": 53.9,
+            "max": 57.5
+          }
+        }
+      },
+      "slow": {
+        "busy": {
+          "closedAfterMs": 4916,
+          "megabytesMeanwhile": 7,
+          "serverMemoryMb": {
+            "before": 57,
+            "most": 68
+          },
+          "othersSeenMs": {
+            "before": 48,
+            "meanwhile": 49.8
+          }
+        },
+        "quiet": {
+          "closedAfterMs": 29013,
+          "megabytesMeanwhile": 0,
+          "serverMemoryMb": {
+            "before": 64,
+            "most": 64
+          }
+        }
+      },
+      "crash": {
+        "documents": 20000,
+        "people": 40000,
+        "editsPerSecond": 2000,
+        "back": {
+          "halfMs": 10032,
+          "allMs": 10262
+        },
+        "found": {
+          "typed": 35220,
+          "missing": 0,
+          "twice": 0,
+          "differentTexts": 0
+        }
+      },
+      "frozen": {
+        "documents": 100,
+        "whereSomeoneTyped": {
+          "people": 100,
+          "behind": 0
+        },
+        "whereNobodyTyped": {
+          "people": 100,
+          "behind": 100
+        },
+        "found": {
+          "before": {
+            "typed": 100,
+            "missing": 0,
+            "twice": 0,
+            "differentTexts": 0
+          },
+          "after": {
+            "typed": 100,
+            "missing": 0,
+            "twice": 0,
+            "differentTexts": 0
+          }
+        }
+      }
+    }
+  ]
+}

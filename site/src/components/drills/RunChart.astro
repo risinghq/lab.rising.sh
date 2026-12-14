@@ -1,0 +1,122 @@
+---
+import type { Line, Sim } from "../../drills/sim.ts";
+
+/** One line of a run. The build fills in the path and the highest value. */
+interface Props {
+  line: Line;
+  sim: Pick<Sim, "minutes" | "events">;
+}
+const { line, sim } = Astro.props;
+---
+
+<figure data-chart>
+  <figcaption>
+    <strong>{line.label}</strong>
+    <span data-most></span>
+  </figcaption>
+  <div class="plot">
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      {line.limit && <line class="limit" x1="0" x2="100" data-limit />}
+      <path data-path></path>
+    </svg>
+    {sim.events.map((event, i) => (
+      <i style={`left: ${(event.minute / sim.minutes) * 100}%`} aria-hidden="true">
+        <b>{i + 1}</b>
+      </i>
+    ))}
+  </div>
+  <p>
+    <span>0 min</span>
+    {line.limit && <span class="key">{line.limit.label}</span>}
+    <span>{sim.minutes} min</span>
+  </p>
+</figure>
+
+<style>
+  figcaption,
+  p {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 var(--space-4);
+    font-size: var(--text-sm);
+  }
+
+  figcaption span,
+  p {
+    color: var(--fg-muted);
+    font-size: var(--text-xs);
+    font-variant-numeric: tabular-nums;
+  }
+
+  strong {
+    font-weight: 600;
+  }
+
+  .plot {
+    position: relative;
+    height: 110px;
+    margin-block: var(--space-2) var(--space-1);
+    border-bottom: 1.5px solid var(--canvas-dot);
+    background: var(--sheet);
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    animation: draw 700ms var(--ease-out);
+  }
+
+  path,
+  line {
+    fill: none;
+    stroke: var(--blue);
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .limit {
+    stroke: var(--terracotta);
+    stroke-width: 1.5;
+    stroke-dasharray: 5 5;
+  }
+
+  i {
+    position: absolute;
+    inset-block: 0;
+    border-left: 1px solid var(--canvas-dot);
+  }
+
+  b {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    display: grid;
+    place-content: center;
+    width: 18px;
+    height: 18px;
+    border: 1px solid var(--canvas-dot);
+    border-radius: 50%;
+    background: var(--sheet);
+    color: var(--fg-muted);
+    font-size: 0.6875rem;
+    font-style: normal;
+    line-height: 1;
+  }
+
+  .key::before {
+    content: "";
+    display: inline-block;
+    width: 22px;
+    margin-right: var(--space-2);
+    border-top: 1.5px dashed var(--terracotta);
+    vertical-align: middle;
+  }
+
+  @keyframes draw {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+  }
+</style>

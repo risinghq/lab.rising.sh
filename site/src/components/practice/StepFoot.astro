@@ -1,0 +1,79 @@
+---
+import Button from "../ui/Button.astro";
+---
+
+<step-foot>
+  <Button variant="plain" data-back>
+    Back
+  </Button>
+  <div>
+    <Button variant="plain" data-skip>
+      Skip
+    </Button>
+    <Button variant="plain" data-end>
+      Show the checklist
+    </Button>
+    <Button data-primary>Ask me about it</Button>
+  </div>
+</step-foot>
+
+<script>
+  import { isInterviewing, openChecklist, startInterview } from "../../practice/interviewer.ts";
+  import { session } from "../../practice/session.ts";
+  import { stageOf } from "../../practice/store.ts";
+
+  class StepFoot extends HTMLElement {
+    connectedCallback() {
+      const back = this.querySelector<HTMLElement>("[data-back]")!;
+      const skip = this.querySelector<HTMLElement>("[data-skip]")!;
+      const end = this.querySelector<HTMLElement>("[data-end]")!;
+      const primary = this.querySelector<HTMLElement>("[data-primary]")!;
+      const label = primary.querySelector("[data-label]")!;
+      const last = session.question.steps.length - 1;
+
+      back.addEventListener("click", () => this.move(-1));
+      skip.addEventListener("click", () => this.move(1));
+      end.addEventListener("click", () => openChecklist(session.view as number));
+      primary.addEventListener("click", () => {
+        const index = session.view as number;
+        const stage = stageOf(session.attempt.steps[index]!);
+        if (stage === "answer") void startInterview(index);
+        else if (stage === "questions") openChecklist(index);
+        else if (index === last) session.finish();
+        else this.move(1);
+      });
+
+      session.subscribe(() => {
+        this.hidden = session.view === "results";
+        if (session.view === "results") return;
+        const work = session.attempt.steps[session.view]!;
+        const stage = stageOf(work);
+        back.style.visibility = session.view === 0 ? "hidden" : "visible";
+        skip.hidden = stage === "check" || session.view === last;
+        // During an interview the main action is to send the reply.
+        end.hidden = !isInterviewing(session.view);
+        primary.hidden = !end.hidden;
+        label.textContent = {
+          answer: work.text.trim() ? "Ask me about it" : "Give me a hint",
+          questions: "Show the checklist",
+          check: session.view === last ? "See the results" : "Next step",
+        }[stage];
+      });
+    }
+
+    move(by: number) {
+      session.go((session.view as number) + by);
+    }
+  }
+  customElements.define("step-foot", StepFoot);
+</script>
+
+<style>
+  step-foot,
+  div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+</style>

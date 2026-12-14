@@ -1,0 +1,84 @@
+---
+import type { Drill } from "../../drills/catalog.ts";
+
+/** The stars of a drill: one for each question, and a gold one for the build. */
+interface Props {
+  drill: Drill;
+}
+const { id, questions, sim } = Astro.props.drill;
+const shape = "M12 2.6l2.8 6 6.6.8-4.9 4.5 1.3 6.5-5.8-3.2-5.8 3.2 1.3-6.5-4.9-4.5 6.6-.8z";
+---
+
+<star-row data-drill={id} role="img" aria-label="No stars yet">
+  {questions.map((question) => (
+    <svg viewBox="0 0 24 24" data-star={question.id}>
+      <path d={shape} />
+    </svg>
+  ))}
+  {sim && (
+    <svg class="gold" viewBox="0 0 24 24" data-star="build">
+      <path d={shape} />
+    </svg>
+  )}
+</star-row>
+
+<script>
+  import { loadDrill, onDrillChange } from "../../drills/store.ts";
+
+  class StarRow extends HTMLElement {
+    #gone = new AbortController();
+
+    connectedCallback() {
+      this.#render();
+      onDrillChange(() => this.#render(), this.#gone.signal);
+    }
+
+    disconnectedCallback() {
+      this.#gone.abort();
+    }
+
+    #render() {
+      const { stars, built } = loadDrill(this.dataset.drill!);
+      const all = [...this.querySelectorAll<SVGElement>("[data-star]")];
+      const lit = all.filter((star) => {
+        const name = star.dataset.star!;
+        const earned = name === "build" ? built : stars.includes(name);
+        star.toggleAttribute("data-lit", earned);
+        return earned;
+      });
+      this.ariaLabel = `${lit.length} of ${all.length} stars`;
+    }
+  }
+  customElements.define("star-row", StarRow);
+</script>
+
+<style>
+  star-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-height: 28px;
+  }
+
+  svg {
+    width: 20px;
+    fill: none;
+    stroke: var(--blue);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+  }
+
+  .gold {
+    width: 28px;
+    margin-left: var(--space-1);
+    stroke: var(--yellow);
+  }
+
+  [data-lit] {
+    fill: var(--blue);
+  }
+
+  .gold[data-lit] {
+    fill: var(--yellow);
+  }
+</style>

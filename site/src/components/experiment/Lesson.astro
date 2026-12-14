@@ -1,0 +1,27 @@
+---
+// The one thing an experiment changed in how we build.
+---
+
+<aside>
+  <h2>What it taught us</h2>
+  <p>
+    <slot />
+  </p>
+</aside>
+
+<style>
+  aside {
+    margin-top: var(--space-6);
+    padding: var(--space-5);
+    border-radius: var(--radius-md);
+    background: color-mix(in srgb, var(--green) 11%, var(--sheet));
+  }
+
+  h2 {
+    font-size: var(--text-subtitle);
+  }
+
+  p {
+    margin-top: var(--space-2);
+  }
+</style>

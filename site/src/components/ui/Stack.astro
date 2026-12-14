@@ -1,0 +1,25 @@
+---
+interface Props {
+  gap?: "sm" | "md";
+}
+const { gap = "md" } = Astro.props;
+---
+
+<div class={gap}>
+  <slot />
+</div>
+
+<style>
+  div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sm {
+    gap: var(--space-2);
+  }
+
+  .md {
+    gap: var(--space-5);
+  }
+</style>

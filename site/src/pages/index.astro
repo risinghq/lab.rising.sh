@@ -1,0 +1,113 @@
+---
+import { getCollection } from "astro:content";
+import BudgetChart from "../components/art/BudgetChart.astro";
+import Clipboard from "../components/art/Clipboard.astro";
+import Flask from "../components/art/Flask.astro";
+import Notebook from "../components/art/Notebook.astro";
+import Stopwatch from "../components/art/Stopwatch.astro";
+import DrawDemo from "../components/home/DrawDemo.astro";
+import ExperimentLinks from "../components/home/ExperimentLinks.astro";
+import Opening from "../components/home/Opening.astro";
+import Scene from "../components/home/Scene.astro";
+import SceneRail from "../components/home/SceneRail.astro";
+import Scenes from "../components/home/Scenes.astro";
+import Actions from "../components/ui/Actions.astro";
+import Button from "../components/ui/Button.astro";
+import TextLink from "../components/ui/TextLink.astro";
+import Base from "../layouts/Base.astro";
+import { sortedQuestions } from "../questions.ts";
+
+const experiments = (await getCollection("experiments"))
+  .sort((a, b) => b.data.started.valueOf() - a.data.started.valueOf())
+  .map(({ id, data }) => ({ id, title: data.title, summary: data.summary }));
+const concepts = await getCollection("concepts");
+const lessons = await getCollection("lessons");
+const questions = await sortedQuestions();
+
+const scenes = [
+  { id: "start", label: "Start" },
+  { id: "learn", label: "Learn the ideas" },
+  { id: "draw", label: "Draw your design" },
+  { id: "rubric", label: "Answer the follow-up" },
+  { id: "measured", label: "Built and measured" },
+  { id: "your-turn", label: "Your turn" },
+];
+---
+
+<Base
+  title="lab.rising.sh"
+  description="Learn system design from worked examples, then practise the interview with an AI interviewer."
+  measure="full"
+>
+  <SceneRail scenes={scenes} />
+  <Scenes>
+    <Opening id="start" next="#learn">
+      <Flask slot="art" />
+      Read how a system is designed, number by number. Then answer an interview question against the
+      clock, and check it point by point.
+    </Opening>
+
+    <Scene
+      id="learn"
+      title="Learn one idea at a time"
+      tone="blue"
+      art="right"
+      aside="What breaks, the fix, and its cost."
+    >
+      One method for every question. {lessons.length} designs worked from a blank page.{" "}
+      {concepts.length} concepts with their diagrams.
+      <TextLink slot="actions" href="/learn/">
+        Start reading
+      </TextLink>
+      <Notebook slot="art" />
+    </Scene>
+
+    <Scene
+      id="draw"
+      title="Draw your design"
+      tone="terracotta"
+      art="left"
+      aside="Move a box. Its arrows follow."
+    >
+      Connect the parts by hand, or write each arrow as a line of text. The same diagram grows with
+      every step.
+      <DrawDemo slot="art" />
+    </Scene>
+
+    <Scene
+      id="rubric"
+      title="Answer the follow-up"
+      tone="green"
+      art="right"
+      aside="Good codes. What about collisions?"
+    >
+      An AI interviewer reads each answer, says what it covers and asks about what is missing. Then
+      read what a strong answer says.
+      <Clipboard slot="art" />
+    </Scene>
+
+    <Scene id="measured" title="Built, then measured" tone="blue" art="left">
+      A worked design is a guess until it runs. We build some of them and publish the numbers, the
+      code and what we got wrong.
+      <ExperimentLinks slot="actions" experiments={experiments} />
+      <BudgetChart slot="art" />
+    </Scene>
+
+    <Scene
+      id="your-turn"
+      title="Your turn"
+      tone="terracotta"
+      art="right"
+      aside="The clock starts when you do."
+    >
+      Start with the URL shortener. You need no account.
+      <Actions slot="actions">
+        <Button href="/questions/url-shortener/" size="lg">
+          Try this question
+        </Button>
+        <TextLink href="/questions/">All {questions.length} questions</TextLink>
+      </Actions>
+      <Stopwatch slot="art" />
+    </Scene>
+  </Scenes>
+</Base>

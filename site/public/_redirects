@@ -1,0 +1,17 @@
+# The learn page lists both, so a trimmed address still lands on a list.
+/concepts/ /learn/ 302
+/lessons/ /learn/ 302
+
+# The experiments had these addresses at the root until December 2026.
+/rate-limiter /experiments/rate-limiter/ 301
+/rate-limiter/* /experiments/rate-limiter/:splat 301
+/ticket-booking /experiments/ticket-booking/ 301
+/ticket-booking/* /experiments/ticket-booking/:splat 301
+/url-shortener /experiments/url-shortener/ 301
+/url-shortener/* /experiments/url-shortener/:splat 301
+/front-page /experiments/front-page/ 301
+/front-page/* /experiments/front-page/:splat 301
+/nearby-places /experiments/nearby-places/ 301
+/nearby-places/* /experiments/nearby-places/:splat 301
+/collaborative-editor /experiments/collaborative-editor/ 301
+/collaborative-editor/* /experiments/collaborative-editor/:splat 301

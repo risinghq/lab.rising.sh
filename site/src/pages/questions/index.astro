@@ -1,0 +1,48 @@
+---
+import Progress from "../../components/question/Progress.astro";
+import Group from "../../components/ui/Group.astro";
+import IndexHeader from "../../components/ui/IndexHeader.astro";
+import Meta from "../../components/ui/Meta.astro";
+import Note from "../../components/ui/Note.astro";
+import Row from "../../components/ui/Row.astro";
+import RowList from "../../components/ui/RowList.astro";
+import Stack from "../../components/ui/Stack.astro";
+import Base from "../../layouts/Base.astro";
+import { totalMinutes } from "../../../shared/steps.ts";
+import { LEVELS, sortedQuestions } from "../../questions.ts";
+
+const questions = await sortedQuestions();
+const levels = LEVELS.map((level) => ({
+  ...level,
+  questions: questions.filter((q) => q.data.level === level.id),
+})).filter((level) => level.questions.length > 0);
+---
+
+<Base
+  title="Practise"
+  description="System design interview questions with timed steps and a rubric."
+  measure="index"
+>
+  <IndexHeader title="Practise">
+    Pick a question. A run walks the steps an interviewer expects, against the clock, and a rubric
+    checks each one.
+  </IndexHeader>
+
+  {levels.map((level) => (
+    <Group title={level.label}>
+      <Stack>
+        <Note>{level.blurb}</Note>
+        <RowList>
+          {level.questions.map((q) => (
+            <Row href={`/questions/${q.id}/`} title={q.data.title} summary={q.data.summary}>
+              <Meta>
+                {q.data.steps.length} steps · about {totalMinutes(q.data.steps)} min
+                <Progress question={q.id} />
+              </Meta>
+            </Row>
+          ))}
+        </RowList>
+      </Stack>
+    </Group>
+  ))}
+</Base>

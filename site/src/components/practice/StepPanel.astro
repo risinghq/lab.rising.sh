@@ -1,0 +1,82 @@
+---
+import { phaseOf, stepPrompt, stepQuestions, stepTitle, type Step } from "../../../shared/steps.ts";
+import Eyebrow from "../ui/Eyebrow.astro";
+import AnswerField from "./AnswerField.astro";
+import InterviewChat from "./InterviewChat.astro";
+import InterviewerQuestions from "./InterviewerQuestions.astro";
+import RubricCheck from "./RubricCheck.astro";
+import SheetBody from "./SheetBody.astro";
+
+/** One step of the run: what to answer, the answer, the questions about it and its rubric. */
+interface Props {
+  step: Step;
+  index: number;
+  conceptTitles: Record<string, string>;
+}
+const { step, index, conceptTitles } = Astro.props;
+const prompt = stepPrompt(step);
+---
+
+<step-panel data-index={index} hidden>
+  <SheetBody>
+    <div>
+      <Eyebrow>
+        {phaseOf(step)} · about {step.minutes} min
+      </Eyebrow>
+      <h1 tabindex="-1">{stepTitle(step)}</h1>
+    </div>
+    {prompt && <p class="prompt">{prompt}</p>}
+    {step.scenario && <p class="scenario">{step.scenario}</p>}
+    <InterviewerQuestions index={index} questions={stepQuestions(step)} />
+    <AnswerField index={index} />
+    <InterviewChat index={index} />
+    <RubricCheck index={index} points={step.points} conceptTitles={conceptTitles} />
+  </SheetBody>
+</step-panel>
+
+<script>
+  import { session } from "../../practice/session.ts";
+
+  class StepPanel extends HTMLElement {
+    connectedCallback() {
+      const index = Number(this.dataset.index);
+      let mounted = false;
+      session.subscribe(() => {
+        const opened = this.hidden && session.view === index;
+        this.hidden = session.view !== index;
+        // A reader on a screen reader hears the new step; the first load keeps
+        // focus at the top of the page.
+        if (opened && mounted) this.querySelector("h1")!.focus({ preventScroll: true });
+        mounted = true;
+      });
+    }
+  }
+  customElements.define("step-panel", StepPanel);
+</script>
+
+<style>
+  step-panel {
+    /* The height of the answer while it is pinned above its checklist. */
+    --pinned-answer: clamp(5.5rem, 18svh, 9rem);
+
+    display: block;
+  }
+
+  h1 {
+    font-size: var(--text-title);
+    outline: none;
+  }
+
+  .prompt {
+    max-width: 66ch;
+    font-size: var(--text-body);
+    font-weight: 500;
+  }
+
+  .scenario {
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-sm);
+    background: color-mix(in srgb, var(--yellow) 16%, var(--canvas-sheet));
+    font-size: var(--text-sm);
+  }
+</style>

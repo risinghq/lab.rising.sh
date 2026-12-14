@@ -1,0 +1,26 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+/** A standalone link that names where it goes. Links in prose stay bare. */
+type Props = { href: string } & Omit<HTMLAttributes<"a">, "class" | "class:list" | "style">;
+---
+
+<a {...Astro.props}>
+  <slot />
+</a>
+
+<style>
+  a {
+    color: var(--blue-ink);
+    font-size: var(--text-sm);
+    font-weight: 530;
+  }
+
+  @media (pointer: coarse) {
+    a {
+      display: inline-block;
+      margin-block: -10px;
+      padding-block: 10px;
+    }
+  }
+</style>

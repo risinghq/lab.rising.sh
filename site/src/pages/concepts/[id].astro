@@ -1,0 +1,58 @@
+---
+import { getCollection, render } from "astro:content";
+import MergeDemo from "../../components/concept/MergeDemo.astro";
+import Group from "../../components/ui/Group.astro";
+import Row from "../../components/ui/Row.astro";
+import RowList from "../../components/ui/RowList.astro";
+import { sortedDrills } from "../../drills/catalog.ts";
+import Article from "../../layouts/Article.astro";
+import { sortedQuestions } from "../../questions.ts";
+
+export async function getStaticPaths() {
+  const concepts = await getCollection("concepts");
+  return concepts.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const questions = (await sortedQuestions()).filter((q) => q.data.concepts.includes(entry.id));
+const drills = (await sortedDrills()).filter((d) => d.concepts.some((c) => c.id === entry.id));
+---
+
+<Article
+  title={entry.data.title}
+  deck={entry.data.summary}
+  back={{ href: "/learn/", label: "Learn" }}
+>
+  <Content />
+  <Fragment slot="after">
+    {entry.id === "crdts" && (
+      <Group title="Try it">
+        <MergeDemo />
+      </Group>
+    )}
+    {questions.length > 0 && (
+      <Group title="Use it in an answer">
+        <RowList>
+          {questions.map((q) => (
+            <Row
+              href={`/questions/${q.id}/`}
+              title={q.data.title}
+              summary={q.data.summary}
+              compact
+            />
+          ))}
+        </RowList>
+      </Group>
+    )}
+    {drills.length > 0 && (
+      <Group title="Decide with it in a drill">
+        <RowList>
+          {drills.map((d) => (
+            <Row href={`/drills/${d.id}/`} title={d.title} summary={d.summary} compact />
+          ))}
+        </RowList>
+      </Group>
+    )}
+  </Fragment>
+</Article>

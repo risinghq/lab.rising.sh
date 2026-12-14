@@ -1,0 +1,82 @@
+---
+import { getCollection, type CollectionEntry } from "astro:content";
+import MethodList from "../../components/learn/MethodList.astro";
+import Button from "../../components/ui/Button.astro";
+import Card from "../../components/ui/Card.astro";
+import Group from "../../components/ui/Group.astro";
+import IndexHeader from "../../components/ui/IndexHeader.astro";
+import Note from "../../components/ui/Note.astro";
+import Row from "../../components/ui/Row.astro";
+import RowList from "../../components/ui/RowList.astro";
+import TextLink from "../../components/ui/TextLink.astro";
+import WithAside from "../../components/ui/WithAside.astro";
+import Base from "../../layouts/Base.astro";
+
+const concepts = await getCollection("concepts");
+const lessons = await getCollection("lessons");
+
+const FAMILIES: Record<CollectionEntry<"concepts">["data"]["family"], string> = {
+  reads: "Reads and caching",
+  counting: "Counting and limits",
+  writes: "Writes that must happen once",
+  load: "Load and failure",
+  writers: "Many writers, live",
+  interfaces: "Interfaces",
+};
+const families = Object.entries(FAMILIES).map(([id, name]) => ({
+  name,
+  concepts: concepts.filter((concept) => concept.data.family === id),
+}));
+---
+
+<Base
+  title="Learn"
+  description="The system design method, worked lessons and the concepts behind each deep dive."
+  measure="index"
+>
+  <WithAside>
+    <IndexHeader slot="header" title="Learn">
+      The method first, then a whole design worked end to end. Each concept fixes one thing that
+      breaks in real systems.
+    </IndexHeader>
+
+    <Group title="The method" note="7 sections">
+      <MethodList />
+      <TextLink href="/learn/method/">Read the full method</TextLink>
+    </Group>
+
+    <Group title="Worked lessons" note={`${lessons.length} designs`}>
+      <RowList>
+        {lessons.map((lesson) => (
+          <Row
+            href={`/lessons/${lesson.id}/`}
+            title={lesson.data.title}
+            summary={lesson.data.summary}
+          />
+        ))}
+      </RowList>
+    </Group>
+
+    {families.map((family) => (
+      <Group title={family.name}>
+        <RowList>
+          {family.concepts.map((entry) => (
+            <Row
+              href={`/concepts/${entry.id}/`}
+              title={entry.data.title}
+              summary={entry.data.summary}
+              compact
+            />
+          ))}
+        </RowList>
+      </Group>
+    ))}
+
+    <Card slot="aside" title="Ready to try one?">
+      <Note>The questions use the same method, step by step, against the clock.</Note>
+      <Button href="/questions/" full>
+        Practise a question
+      </Button>
+    </Card>
+  </WithAside>
+</Base>

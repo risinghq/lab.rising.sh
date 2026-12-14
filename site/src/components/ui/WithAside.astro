@@ -1,0 +1,44 @@
+---
+// A column of content with a card that stays in view beside it. On a narrow
+// screen the card sits under the header, since it holds the page's action.
+---
+
+<div class="columns">
+  <header>
+    <slot name="header" />
+  </header>
+  <aside>
+    <slot name="aside" />
+  </aside>
+  <div class="main">
+    <slot />
+  </div>
+</div>
+
+<style>
+  .columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  aside {
+    margin-top: var(--space-6);
+  }
+
+  @media (min-width: 901px) {
+    .columns {
+      grid-template-columns: minmax(0, 680px) minmax(280px, 380px);
+      justify-content: space-between;
+      grid-template-rows: auto 1fr;
+      column-gap: 72px;
+    }
+
+    aside {
+      grid-area: 1 / 2 / span 2;
+      position: sticky;
+      top: var(--space-5);
+      align-self: start;
+      margin-top: 0;
+    }
+  }
+</style>

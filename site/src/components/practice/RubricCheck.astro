@@ -1,0 +1,123 @@
+---
+import type { Point } from "../../../shared/steps.ts";
+import Note from "../ui/Note.astro";
+import RubricPoint from "./RubricPoint.astro";
+
+/** The rubric of a step, closed until the reader checks their answer. */
+interface Props {
+  index: number;
+  points: Point[];
+  conceptTitles: Record<string, string>;
+}
+const { index, points, conceptTitles } = Astro.props;
+---
+
+<rubric-check data-index={index} hidden>
+  <h2 tabindex="-1">Check your answer</h2>
+  <div data-own>
+    <Note>Tick a point only when your words state it.</Note>
+  </div>
+  <div data-interviewed hidden>
+    <Note>
+      The interviewer ticked the points it found in your words. It can be wrong: change a tick you
+      disagree with.
+    </Note>
+  </div>
+  <div class="facts" data-facts hidden>
+    <h3>Facts to check</h3>
+    <ul data-corrections></ul>
+  </div>
+  <ul class="points">
+    {points.map((point) => (
+      <RubricPoint point={point} conceptTitle={point.concept && conceptTitles[point.concept]} />
+    ))}
+  </ul>
+</rubric-check>
+
+<script>
+  import type { Interview } from "../../../shared/interview.ts";
+  import { session } from "../../practice/session.ts";
+  import { reveal } from "./reveal.ts";
+
+  class RubricCheck extends HTMLElement {
+    connectedCallback() {
+      const index = Number(this.dataset.index);
+      const work = session.attempt.steps[index]!;
+      const boxes = [...this.querySelectorAll<HTMLInputElement>("input")];
+      for (const box of boxes) {
+        box.addEventListener("change", () => {
+          const ticked = boxes.filter((each) => each.checked).map((each) => each.value);
+          session.update(index, { ticked });
+        });
+      }
+
+      let mounted = false;
+      session.subscribe(() => {
+        for (const box of boxes) box.checked = work.ticked.includes(box.value);
+        const opened = this.hidden && work.checked;
+        this.hidden = !work.checked;
+        if (opened && work.interview) this.drawInterview(work.interview);
+        if (opened && mounted) reveal(this, this.querySelector("h2")!);
+        mounted = true;
+      });
+    }
+
+    drawInterview({ met, turns, corrections }: Interview) {
+      this.find("[data-own]").hidden = true;
+      this.find("[data-interviewed]").hidden = false;
+      this.find("[data-facts]").hidden = corrections.length === 0;
+      this.find("[data-corrections]").replaceChildren(
+        ...corrections.map((correction) => {
+          const item = document.createElement("li");
+          item.textContent = correction;
+          return item;
+        }),
+      );
+      for (const { id, quote } of met) {
+        const evidence = this.find(`[data-evidence="${id}"]`);
+        const last = turns.findLast((turn) => turn.point === id);
+        evidence.querySelector("q")!.textContent = quote;
+        evidence.querySelector("[data-help]")!.textContent = last ? `after a ${last.level}` : "";
+        evidence.hidden = false;
+      }
+    }
+
+    find(selector: string) {
+      return this.querySelector<HTMLElement>(selector)!;
+    }
+  }
+  customElements.define("rubric-check", RubricCheck);
+</script>
+
+<style>
+  rubric-check {
+    display: block;
+    /* Clears the answer pinned above it. */
+    scroll-margin-top: calc(var(--pinned-answer) + 5rem);
+  }
+
+  h2 {
+    margin-bottom: var(--space-1);
+    font-size: var(--text-subtitle);
+    outline: none;
+  }
+
+  .facts {
+    margin-top: var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-sm);
+    background: color-mix(in srgb, var(--yellow) 16%, var(--canvas-sheet));
+    font-size: var(--text-sm);
+  }
+
+  .facts ul {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .points {
+    display: grid;
+    gap: var(--space-3);
+    margin-top: var(--space-4);
+  }
+</style>

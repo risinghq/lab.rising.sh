@@ -1,0 +1,17 @@
+---
+interface Props {
+  path: string;
+}
+---
+
+<h1>{Astro.props.path}</h1>
+
+<style>
+  h1 {
+    font-family: var(--font-mono);
+    font-size: var(--text-body);
+    line-height: 1.5;
+    letter-spacing: 0;
+    overflow-wrap: anywhere;
+  }
+</style>

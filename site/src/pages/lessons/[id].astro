@@ -1,0 +1,87 @@
+---
+import { getCollection, getEntry, render } from "astro:content";
+import LessonArt from "../../components/lesson/LessonArt.astro";
+import LessonBody from "../../components/lesson/LessonBody.astro";
+import LessonIntro from "../../components/lesson/LessonIntro.astro";
+import Actions from "../../components/ui/Actions.astro";
+import BackLink from "../../components/ui/BackLink.astro";
+import Button from "../../components/ui/Button.astro";
+import Deck from "../../components/ui/Deck.astro";
+import Eyebrow from "../../components/ui/Eyebrow.astro";
+import Group from "../../components/ui/Group.astro";
+import Note from "../../components/ui/Note.astro";
+import Row from "../../components/ui/Row.astro";
+import RowList from "../../components/ui/RowList.astro";
+import Stack from "../../components/ui/Stack.astro";
+import Base from "../../layouts/Base.astro";
+import { sortedQuestions } from "../../questions.ts";
+import { readingMinutes } from "../../reading-time.ts";
+
+export async function getStaticPaths() {
+  const lessons = await getCollection("lessons");
+  return lessons.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+const steps = headings.filter((heading) => heading.depth === 2);
+const others = (await getCollection("lessons")).filter((lesson) => lesson.id !== entry.id);
+const question = (await sortedQuestions()).find((q) => q.data.lesson === entry.id);
+const quiz = await getEntry("quizzes", entry.id);
+---
+
+<Base title={entry.data.title} description={entry.data.summary} measure="index">
+  <BackLink href="/learn/">Learn</BackLink>
+  <LessonIntro>
+    <Eyebrow>Worked lesson</Eyebrow>
+    <h1>{entry.data.title}</h1>
+    <Stack>
+      <Deck>{entry.data.summary}</Deck>
+      <Note>
+        About {readingMinutes(entry.body ?? "")} min to read.
+        {question && "Try the question first, because the lesson gives the answer away."}
+      </Note>
+      {question && (
+        <Actions>
+          <Button href={`/questions/${question.id}/`} variant="secondary">
+            Practise this question
+          </Button>
+        </Actions>
+      )}
+    </Stack>
+    <LessonArt slot="art" lesson={entry.id} />
+  </LessonIntro>
+
+  <LessonBody steps={steps}>
+    <Content />
+  </LessonBody>
+
+  {question && (
+    <Group title="Now answer it yourself">
+      <Stack>
+        <Note>The same question, against the clock, with an interviewer who asks back.</Note>
+        <Actions>
+          <Button href={`/questions/${question.id}/`}>Practise this question</Button>
+          {quiz && (
+            <Button href={`/drills/${quiz.id}/`} variant="secondary">
+              Take the short drill
+            </Button>
+          )}
+        </Actions>
+      </Stack>
+    </Group>
+  )}
+
+  <Group title="Other lessons">
+    <RowList>
+      {others.map((lesson) => (
+        <Row
+          href={`/lessons/${lesson.id}/`}
+          title={lesson.data.title}
+          summary={lesson.data.summary}
+          compact
+        />
+      ))}
+    </RowList>
+  </Group>
+</Base>

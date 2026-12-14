@@ -1,0 +1,54 @@
+---
+interface Props {
+  steps: { slug: string; text: string }[];
+}
+---
+
+<nav aria-label="Steps">
+  <ol>
+    {Astro.props.steps.map((step) => (
+      <li>
+        <a href={`#${step.slug}`}>{step.text}</a>
+      </li>
+    ))}
+  </ol>
+</nav>
+
+<style>
+  ol {
+    counter-reset: step;
+    font-size: var(--text-xs);
+    line-height: 1.45;
+  }
+
+  li {
+    counter-increment: step;
+    display: grid;
+    grid-template-columns: 1.6rem minmax(0, 1fr);
+    color: var(--fg-muted);
+  }
+
+  li::before {
+    content: counter(step);
+    padding-block: 5px;
+    color: var(--blue-ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  a {
+    padding-block: 5px;
+    text-decoration: none;
+  }
+
+  a:hover {
+    color: var(--blue-ink);
+    text-decoration: underline;
+  }
+
+  @media (pointer: coarse) {
+    li::before,
+    a {
+      padding-block: 11px;
+    }
+  }
+</style>
