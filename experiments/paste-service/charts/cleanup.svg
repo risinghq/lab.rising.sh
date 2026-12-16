@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 196" font-family="system-ui, sans-serif" font-size="14" role="img" aria-labelledby="title desc">
+<title id="title">Expired pastes delete 7 to 14 times faster when the body is not in the row</title>
+<desc id="desc">Deleting a row that holds its body also deletes the body's stored chunks. With only a pointer in the row, each delete touches far fewer pages.</desc>
+<rect width="720" height="196" rx="8" fill="#fff"/>
+<text x="16.0" y="30.0" fill="#1f2937" font-size="18" font-weight="600">Expired pastes delete 7 to 14 times faster when the body is not in the row</text>
+<text x="16.0" y="52.0" fill="#6b7280" font-size="13">Rows deleted a second in the first sitting, ten thousand at a time, while eight readers keep reading</text>
+<text x="200.0" y="121.0" fill="#1f2937" text-anchor="end">bodies in rows</text>
+<rect x="210" y="104" width="57.4" height="24" fill="#2563eb"/>
+<text x="704.0" y="121.0" fill="#1f2937" font-weight="600" text-anchor="end">8,224 a second</text>
+<text x="200.0" y="161.0" fill="#1f2937" text-anchor="end">pointers</text>
+<rect x="210" y="144" width="400.0" height="24" fill="#2563eb"/>
+<text x="704.0" y="161.0" fill="#1f2937" font-weight="600" text-anchor="end">57,316 a second</text>
+</svg>

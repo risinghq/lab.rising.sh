@@ -4,7 +4,7 @@ export const RED = "#dc2626";
 export interface Line {
   label: string;
   color: string;
-  /** One value for each step of the x axis, a second unless the chart says otherwise. */
+  /** One value for each second of the run. */
   values: number[];
   /** Moves the label down from the end of the line, in pixels. */
   labelShift?: number;
@@ -17,9 +17,7 @@ export interface LineChart {
   lines: Line[];
   yTicks: number[];
   unit?: string;
-  event?: { second: number; label: string };
-  /** Labels a tick every `every` values. The default labels seconds. */
-  axis?: { every: number; label: (index: number) => string };
+  event: { second: number; label: string };
 }
 
 const WIDTH = 720;
@@ -30,7 +28,7 @@ const MUTED = "#6b7280";
 const GRID = "#e5e7eb";
 
 /** Draws one value per second as an SVG, with each line named at its end. */
-export function lineChart({ title, subtitle, description, lines, yTicks, unit = "", event, axis }: LineChart): string {
+export function lineChart({ title, subtitle, description, lines, yTicks, unit = "", event }: LineChart): string {
   const seconds = lines[0]!.values.length;
   const right = WIDTH - MARGIN.right;
   const bottom = HEIGHT - MARGIN.bottom;
@@ -42,12 +40,11 @@ export function lineChart({ title, subtitle, description, lines, yTicks, unit = 
       `<line x1="${MARGIN.left}" x2="${right}" y1="${y(tick)}" y2="${y(tick)}" stroke="${GRID}"/>` +
       text(MARGIN.left - 8, y(tick) + 4, `${tick.toLocaleString("en")}${unit}`, `text-anchor="end"`),
   );
-  const step = axis?.every ?? (seconds > 60 ? 10 : 5);
-  const label = axis?.label ?? ((i: number) => `${i} s`);
+  const step = seconds > 60 ? 10 : 5;
   const time = Array.from({ length: Math.floor(seconds / step) + 1 }, (_, i) =>
-    text(x(i * step), bottom + 18, label(i * step), `text-anchor="middle"`),
+    text(x(i * step), bottom + 18, `${i * step} s`, `text-anchor="middle"`),
   );
-  const marker = !event ? [] : [
+  const marker = [
     `<line x1="${x(event.second)}" x2="${x(event.second)}" y1="${MARGIN.top - 6}" y2="${bottom}" stroke="${MUTED}" stroke-dasharray="2 3"/>`,
     text(x(event.second), MARGIN.top - 10, event.label, `text-anchor="middle"`, INK),
   ];

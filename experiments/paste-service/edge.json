@@ -1,0 +1,57 @@
+{
+  "pastes": 20,
+  "bodyBytes": 10240,
+  "withoutRule": [
+    "DYNAMIC",
+    "DYNAMIC",
+    "DYNAMIC"
+  ],
+  "sittings": [
+    {
+      "firstRead": {
+        "cache": [
+          "MISS"
+        ],
+        "medianMs": 513
+      },
+      "hit": {
+        "medianMs": 307
+      },
+      "places": [
+        "GIG"
+      ],
+      "readsUntilHit": {
+        "median": 1,
+        "most": 1
+      },
+      "servedAfterDelete": 20,
+      "goneAfterPurgeMs": {
+        "median": 942,
+        "most": 1130
+      }
+    },
+    {
+      "firstRead": {
+        "cache": [
+          "MISS"
+        ],
+        "medianMs": 526
+      },
+      "hit": {
+        "medianMs": 243
+      },
+      "places": [
+        "GIG"
+      ],
+      "readsUntilHit": {
+        "median": 1,
+        "most": 1
+      },
+      "servedAfterDelete": 20,
+      "goneAfterPurgeMs": {
+        "median": 914,
+        "most": 1180
+      }
+    }
+  ]
+}

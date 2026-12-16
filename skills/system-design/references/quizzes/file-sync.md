@@ -1,4 +1,9 @@
 ---
+topic:
+  title: File sync
+  summary: A folder that is the same on a laptop, a phone and a colleague's computer, even after a flight without internet.
+  group: media
+  order: 4
 concepts: [large-files, crdts]
 questions:
   - id: small-change

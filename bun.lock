@@ -33,13 +33,6 @@
         "yjs": "13.6.33",
       },
     },
-    "experiments/file-sync": {
-      "name": "@lab/file-sync",
-      "devDependencies": {
-        "@lab/bench-kit": "workspace:*",
-        "@types/bun": "^1.4.5",
-      },
-    },
     "experiments/front-page": {
       "name": "@lab/front-page",
       "devDependencies": {
@@ -61,13 +54,6 @@
         "@types/bun": "^1.4.5",
       },
     },
-    "experiments/metrics": {
-      "name": "@lab/metrics",
-      "devDependencies": {
-        "@lab/bench-kit": "workspace:*",
-        "@types/bun": "^1.4.5",
-      },
-    },
     "experiments/nearby-places": {
       "name": "@lab/nearby-places",
       "devDependencies": {
@@ -77,6 +63,13 @@
     },
     "experiments/notifications": {
       "name": "@lab/notifications",
+      "devDependencies": {
+        "@lab/bench-kit": "workspace:*",
+        "@types/bun": "^1.4.5",
+      },
+    },
+    "experiments/paste-service": {
+      "name": "@lab/paste-service",
       "devDependencies": {
         "@lab/bench-kit": "workspace:*",
         "@types/bun": "^1.4.5",
@@ -126,13 +119,6 @@
     },
     "experiments/url-shortener": {
       "name": "@lab/url-shortener",
-      "devDependencies": {
-        "@lab/bench-kit": "workspace:*",
-        "@types/bun": "^1.4.5",
-      },
-    },
-    "experiments/web-crawler": {
-      "name": "@lab/web-crawler",
       "devDependencies": {
         "@lab/bench-kit": "workspace:*",
         "@types/bun": "^1.4.5",
@@ -451,19 +437,17 @@
 
     "@lab/collaborative-editor": ["@lab/collaborative-editor@workspace:experiments/collaborative-editor"],
 
-    "@lab/file-sync": ["@lab/file-sync@workspace:experiments/file-sync"],
-
     "@lab/front-page": ["@lab/front-page@workspace:experiments/front-page"],
 
     "@lab/job-scheduler": ["@lab/job-scheduler@workspace:experiments/job-scheduler"],
 
     "@lab/leaderboard": ["@lab/leaderboard@workspace:experiments/leaderboard"],
 
-    "@lab/metrics": ["@lab/metrics@workspace:experiments/metrics"],
-
     "@lab/nearby-places": ["@lab/nearby-places@workspace:experiments/nearby-places"],
 
     "@lab/notifications": ["@lab/notifications@workspace:experiments/notifications"],
+
+    "@lab/paste-service": ["@lab/paste-service@workspace:experiments/paste-service"],
 
     "@lab/payments": ["@lab/payments@workspace:experiments/payments"],
 
@@ -480,8 +464,6 @@
     "@lab/ticket-booking": ["@lab/ticket-booking@workspace:experiments/ticket-booking"],
 
     "@lab/url-shortener": ["@lab/url-shortener@workspace:experiments/url-shortener"],
-
-    "@lab/web-crawler": ["@lab/web-crawler@workspace:experiments/web-crawler"],
 
     "@levischuck/tiny-cbor": ["@levischuck/tiny-cbor@0.2.13", "", {}, "sha512-cGi6gJbe8/gC11KLNeBSUlq6jyuPTO4xQWka+8xn3m3JROdW062nu/x156z/7N4TnhMMBKSNOOpNw7++prLr5Q=="],
 

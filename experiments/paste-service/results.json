@@ -1,0 +1,551 @@
+{
+  "machine": {
+    "cpu": "AMD EPYC 7B13",
+    "cpus": 24,
+    "memoryGb": 47
+  },
+  "share": {
+    "app": [
+      9,
+      21,
+      11,
+      23,
+      7,
+      19,
+      6,
+      18
+    ],
+    "postgres": [
+      5,
+      17,
+      4,
+      16,
+      3,
+      15,
+      2,
+      14
+    ],
+    "load": [
+      1,
+      13,
+      10,
+      22,
+      0,
+      12,
+      8,
+      20
+    ]
+  },
+  "pastes": 2000000,
+  "meanBytes": 10240,
+  "lifetimes": [
+    [
+      null,
+      0.5
+    ],
+    [
+      31536000,
+      0.1
+    ],
+    [
+      2592000,
+      0.1
+    ],
+    [
+      604800,
+      0.1
+    ],
+    [
+      86400,
+      0.1
+    ],
+    [
+      3600,
+      0.1
+    ]
+  ],
+  "sittings": [
+    {
+      "fill": {
+        "pastes": 2000000,
+        "corpusBytes": 67108864,
+        "inline": {
+          "rowsSeconds": 226.82,
+          "pastes": 2000000,
+          "sentBytes": 20455216843,
+          "storedBodyBytes": 7515527486,
+          "compressedBodies": 1630626,
+          "heapBytes": 1174667264,
+          "toastBytes": 7344906240,
+          "indexBytes": 189054976,
+          "databaseBytes": 8717055679,
+          "compression": "pglz"
+        },
+        "pointer": {
+          "rowsSeconds": 11.11,
+          "pastes": 2000000,
+          "sentBytes": 20455216843,
+          "storedBodyBytes": 0,
+          "compressedBodies": 0,
+          "heapBytes": 177528832,
+          "toastBytes": 8192,
+          "indexBytes": 185720832,
+          "databaseBytes": 371291839,
+          "compression": "pglz"
+        }
+      },
+      "queries": {
+        "inline": {
+          "details": {
+            "times": 5000,
+            "p50": 0.055,
+            "p99": 0.0886
+          },
+          "latestOfOwner": {
+            "times": 5000,
+            "p50": 0.0713,
+            "p99": 0.105
+          },
+          "body": {
+            "times": 5000,
+            "p50": 0.0867,
+            "p99": 17.9
+          },
+          "lastHourScanMs": 61.6
+        },
+        "pointer": {
+          "details": {
+            "times": 5000,
+            "p50": 0.055,
+            "p99": 0.0778
+          },
+          "latestOfOwner": {
+            "times": 5000,
+            "p50": 0.0761,
+            "p99": 0.134
+          },
+          "lastHourScanMs": 54.7
+        }
+      },
+      "backup": {
+        "inline": {
+          "dumpSeconds": 608.76,
+          "dumpBytes": 5483591209,
+          "restoreSeconds": 450.72
+        },
+        "pointer": {
+          "dumpSeconds": 11.52,
+          "dumpBytes": 76814278,
+          "restoreSeconds": 8.71
+        }
+      },
+      "bot": {
+        "counting": {
+          "processes": 8,
+          "workers": 32,
+          "statuses": {
+            "200": 36386,
+            "410": 4116
+          },
+          "bytes": 376017321,
+          "readsPerSecond": 2426,
+          "megabytesPerSecond": 25.1,
+          "secondsForADay": 741
+        },
+        "guessing": {
+          "processes": 8,
+          "workers": 32,
+          "statuses": {
+            "404": 4225
+          },
+          "bytes": 0,
+          "guessesPerSecond": 282
+        }
+      },
+      "expiry": {
+        "ended": 192986,
+        "beforeTheJob": {
+          "ended": {
+            "410": 1000
+          },
+          "live": {
+            "200": 1000
+          }
+        },
+        "findMsWithoutIndex": 344,
+        "inline": {
+          "index": {
+            "seconds": 0.79,
+            "bytes": 22478848
+          },
+          "findWithIndex": {
+            "times": 20,
+            "p50": 27,
+            "p99": 29.4
+          },
+          "deleted": 193269,
+          "seconds": 23.5,
+          "rowsPerSecond": 8224,
+          "blocksRead": 11134,
+          "blocksHit": 9273573,
+          "readWaitSeconds": 12.9,
+          "readsIdle": {
+            "reads": 1301096,
+            "p50": 0.185,
+            "p99": 0.318
+          },
+          "readsDuringCleanup": {
+            "reads": 1039745,
+            "p50": 0.177,
+            "p99": 0.325
+          },
+          "vacuumSeconds": 5.17,
+          "sizes": {
+            "before": {
+              "pastes": 2000000,
+              "sentBytes": 20455216843,
+              "storedBodyBytes": 7515527486,
+              "compressedBodies": 1630626,
+              "heapBytes": 1174757376,
+              "toastBytes": 7344832512,
+              "indexBytes": 208584704,
+              "databaseBytes": 8736618175,
+              "compression": "pglz"
+            },
+            "afterDelete": {
+              "pastes": 1806731,
+              "sentBytes": 18484205507,
+              "storedBodyBytes": 6791040191,
+              "compressedBodies": 1473129,
+              "heapBytes": 1174757376,
+              "toastBytes": 7344832512,
+              "indexBytes": 208584704,
+              "databaseBytes": 8736618175,
+              "compression": "pglz"
+            },
+            "afterVacuum": {
+              "pastes": 1806731,
+              "sentBytes": 18484205507,
+              "storedBodyBytes": 6791040191,
+              "compressedBodies": 1473129,
+              "heapBytes": 1174757376,
+              "toastBytes": 7344832512,
+              "indexBytes": 208584704,
+              "databaseBytes": 8736618175,
+              "compression": "pglz"
+            }
+          }
+        },
+        "pointer": {
+          "index": {
+            "seconds": 0.5,
+            "bytes": 22478848
+          },
+          "findWithIndex": {
+            "times": 20,
+            "p50": 12.6,
+            "p99": 16
+          },
+          "deleted": 192007,
+          "seconds": 3.35,
+          "rowsPerSecond": 57316,
+          "blocksRead": 25,
+          "blocksHit": 2024835,
+          "readWaitSeconds": 0,
+          "readsIdle": {
+            "reads": 1715355,
+            "p50": 0.159,
+            "p99": 0.24
+          },
+          "readsDuringCleanup": {
+            "reads": 180051,
+            "p50": 0.159,
+            "p99": 0.318
+          },
+          "vacuumSeconds": 0.79,
+          "sizes": {
+            "before": {
+              "pastes": 2000000,
+              "sentBytes": 20455216843,
+              "storedBodyBytes": 0,
+              "compressedBodies": 0,
+              "heapBytes": 177504256,
+              "toastBytes": 8192,
+              "indexBytes": 207765504,
+              "databaseBytes": 393311935,
+              "compression": "pglz"
+            },
+            "afterDelete": {
+              "pastes": 1807993,
+              "sentBytes": 18497700819,
+              "storedBodyBytes": 0,
+              "compressedBodies": 0,
+              "heapBytes": 177504256,
+              "toastBytes": 8192,
+              "indexBytes": 207765504,
+              "databaseBytes": 393311935,
+              "compression": "pglz"
+            },
+            "afterVacuum": {
+              "pastes": 1807993,
+              "sentBytes": 18497700819,
+              "storedBodyBytes": 0,
+              "compressedBodies": 0,
+              "heapBytes": 177504256,
+              "toastBytes": 8192,
+              "indexBytes": 207765504,
+              "databaseBytes": 393311935,
+              "compression": "pglz"
+            }
+          }
+        },
+        "sweepEverySecond": {
+          "times": 100,
+          "p50": 0.0613,
+          "p99": 2.14
+        }
+      }
+    },
+    {
+      "fill": {
+        "pastes": 2000000,
+        "corpusBytes": 67108864,
+        "inline": {
+          "rowsSeconds": 224.13,
+          "pastes": 2000000,
+          "sentBytes": 20455216843,
+          "storedBodyBytes": 7515527486,
+          "compressedBodies": 1630626,
+          "heapBytes": 1174568960,
+          "toastBytes": 7348215808,
+          "indexBytes": 185851904,
+          "databaseBytes": 8717153983,
+          "compression": "pglz"
+        },
+        "pointer": {
+          "rowsSeconds": 10.12,
+          "pastes": 2000000,
+          "sentBytes": 20455216843,
+          "storedBodyBytes": 0,
+          "compressedBodies": 0,
+          "heapBytes": 177496064,
+          "toastBytes": 8192,
+          "indexBytes": 184279040,
+          "databaseBytes": 369825471,
+          "compression": "pglz"
+        }
+      },
+      "queries": {
+        "inline": {
+          "details": {
+            "times": 5000,
+            "p50": 0.0574,
+            "p99": 0.083
+          },
+          "latestOfOwner": {
+            "times": 5000,
+            "p50": 0.083,
+            "p99": 0.11
+          },
+          "body": {
+            "times": 5000,
+            "p50": 0.0867,
+            "p99": 0.193
+          },
+          "lastHourScanMs": 62
+        },
+        "pointer": {
+          "details": {
+            "times": 5000,
+            "p50": 0.055,
+            "p99": 0.0795
+          },
+          "latestOfOwner": {
+            "times": 5000,
+            "p50": 0.0848,
+            "p99": 0.125
+          },
+          "lastHourScanMs": 56
+        }
+      },
+      "backup": {
+        "inline": {
+          "dumpSeconds": 601.23,
+          "dumpBytes": 5483661571,
+          "restoreSeconds": 445.28
+        },
+        "pointer": {
+          "dumpSeconds": 12.35,
+          "dumpBytes": 76830655,
+          "restoreSeconds": 8.7
+        }
+      },
+      "bot": {
+        "counting": {
+          "processes": 8,
+          "workers": 32,
+          "statuses": {
+            "200": 29070,
+            "410": 3288
+          },
+          "bytes": 299662608,
+          "readsPerSecond": 1938,
+          "megabytesPerSecond": 20,
+          "secondsForADay": 927
+        },
+        "guessing": {
+          "processes": 8,
+          "workers": 32,
+          "statuses": {
+            "404": 3180
+          },
+          "bytes": 0,
+          "guessesPerSecond": 212
+        }
+      },
+      "expiry": {
+        "ended": 196200,
+        "beforeTheJob": {
+          "ended": {
+            "410": 1000
+          },
+          "live": {
+            "200": 1000
+          }
+        },
+        "findMsWithoutIndex": 343,
+        "inline": {
+          "index": {
+            "seconds": 0.64,
+            "bytes": 22478848
+          },
+          "findWithIndex": {
+            "times": 20,
+            "p50": 28.2,
+            "p99": 30
+          },
+          "deleted": 196523,
+          "seconds": 49.65,
+          "rowsPerSecond": 3958,
+          "blocksRead": 12006,
+          "blocksHit": 6969715,
+          "readWaitSeconds": 0.09,
+          "readsIdle": {
+            "reads": 1330805,
+            "p50": 0.177,
+            "p99": 0.325
+          },
+          "readsDuringCleanup": {
+            "reads": 682768,
+            "p50": 0.166,
+            "p99": 0.362
+          },
+          "vacuumSeconds": 7.4,
+          "sizes": {
+            "before": {
+              "pastes": 2000000,
+              "sentBytes": 20455216843,
+              "storedBodyBytes": 7515527486,
+              "compressedBodies": 1630626,
+              "heapBytes": 1175257088,
+              "toastBytes": 7343366144,
+              "indexBytes": 208936960,
+              "databaseBytes": 8736052927,
+              "compression": "pglz"
+            },
+            "afterDelete": {
+              "pastes": 1803477,
+              "sentBytes": 18451454185,
+              "storedBodyBytes": 6778919882,
+              "compressedBodies": 1470517,
+              "heapBytes": 1175257088,
+              "toastBytes": 7343366144,
+              "indexBytes": 208936960,
+              "databaseBytes": 8736052927,
+              "compression": "pglz"
+            },
+            "afterVacuum": {
+              "pastes": 1803477,
+              "sentBytes": 18451454185,
+              "storedBodyBytes": 6778919882,
+              "compressedBodies": 1470517,
+              "heapBytes": 1175257088,
+              "toastBytes": 7343366144,
+              "indexBytes": 208936960,
+              "databaseBytes": 8736052927,
+              "compression": "pglz"
+            }
+          }
+        },
+        "pointer": {
+          "index": {
+            "seconds": 0.81,
+            "bytes": 22478848
+          },
+          "findWithIndex": {
+            "times": 20,
+            "p50": 12.9,
+            "p99": 16
+          },
+          "deleted": 192288,
+          "seconds": 3.4,
+          "rowsPerSecond": 56555,
+          "blocksRead": 1,
+          "blocksHit": 1524915,
+          "readWaitSeconds": 0,
+          "readsIdle": {
+            "reads": 1710344,
+            "p50": 0.159,
+            "p99": 0.24
+          },
+          "readsDuringCleanup": {
+            "reads": 190685,
+            "p50": 0.156,
+            "p99": 0.304
+          },
+          "vacuumSeconds": 0.78,
+          "sizes": {
+            "before": {
+              "pastes": 2000000,
+              "sentBytes": 20455216843,
+              "storedBodyBytes": 0,
+              "compressedBodies": 0,
+              "heapBytes": 177496064,
+              "toastBytes": 8192,
+              "indexBytes": 208207872,
+              "databaseBytes": 393754303,
+              "compression": "pglz"
+            },
+            "afterDelete": {
+              "pastes": 1807712,
+              "sentBytes": 18494745172,
+              "storedBodyBytes": 0,
+              "compressedBodies": 0,
+              "heapBytes": 177496064,
+              "toastBytes": 8192,
+              "indexBytes": 208207872,
+              "databaseBytes": 393754303,
+              "compression": "pglz"
+            },
+            "afterVacuum": {
+              "pastes": 1807712,
+              "sentBytes": 18494745172,
+              "storedBodyBytes": 0,
+              "compressedBodies": 0,
+              "heapBytes": 177496064,
+              "toastBytes": 8192,
+              "indexBytes": 208207872,
+              "databaseBytes": 393754303,
+              "compression": "pglz"
+            }
+          }
+        },
+        "sweepEverySecond": {
+          "times": 100,
+          "p50": 0.202,
+          "p99": 0.636
+        }
+      }
+    }
+  ]
+}

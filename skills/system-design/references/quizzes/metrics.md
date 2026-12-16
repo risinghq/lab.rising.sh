@@ -1,4 +1,9 @@
 ---
+topic:
+  title: Metrics and alarms
+  summary: Collect numbers from 10,000 servers, draw a year in a second, and wake the right person once.
+  group: scale
+  order: 1
 concepts: [capacity-arithmetic, queues-and-retries]
 questions:
   - id: volume

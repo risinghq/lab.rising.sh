@@ -1,0 +1,13 @@
+{
+  "name": "@lab/paste-service",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "measure": "bun bench/measure.ts && bun bench/chart.ts",
+    "edge": "bun bench/edge.ts"
+  },
+  "devDependencies": {
+    "@lab/bench-kit": "workspace:*",
+    "@types/bun": "^1.4.5"
+  }
+}

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 276" font-family="system-ui, sans-serif" font-size="14" role="img" aria-labelledby="title desc">
+<title id="title">Bodies in the rows make the database 23 times larger</title>
+<desc id="desc">With the bodies kept in the table, the database and its backup hold every byte of text. With only a pointer kept, both stay small, and the text lives in object storage.</desc>
+<rect width="720" height="276" rx="8" fill="#fff"/>
+<text x="16.0" y="30.0" fill="#1f2937" font-size="18" font-weight="600">Bodies in the rows make the database 23 times larger</text>
+<text x="16.0" y="52.0" fill="#6b7280" font-size="13">The size on disk for 2 million pastes, with the bodies in the rows or in object storage</text>
+<text x="200.0" y="121.0" fill="#1f2937" text-anchor="end">database, bodies in rows</text>
+<rect x="210" y="104" width="400.0" height="24" fill="#2563eb"/>
+<text x="704.0" y="121.0" fill="#1f2937" font-weight="600" text-anchor="end">8.7 GB</text>
+<text x="200.0" y="161.0" fill="#1f2937" text-anchor="end">database, pointers</text>
+<rect x="210" y="144" width="17.0" height="24" fill="#2563eb"/>
+<text x="704.0" y="161.0" fill="#1f2937" font-weight="600" text-anchor="end">0.37 GB</text>
+<text x="200.0" y="201.0" fill="#1f2937" text-anchor="end">backup, bodies in rows</text>
+<rect x="210" y="184" width="251.6" height="24" fill="#2563eb"/>
+<text x="704.0" y="201.0" fill="#1f2937" font-weight="600" text-anchor="end">5.5 GB</text>
+<text x="200.0" y="241.0" fill="#1f2937" text-anchor="end">backup, pointers</text>
+<rect x="210" y="224" width="3.5" height="24" fill="#2563eb"/>
+<text x="704.0" y="241.0" fill="#1f2937" font-weight="600" text-anchor="end">0.08 GB</text>
+</svg>
