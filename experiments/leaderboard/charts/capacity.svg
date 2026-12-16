@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 236" font-family="system-ui, sans-serif" font-size="14" role="img" aria-labelledby="title desc">
+<title id="title">One Redis core answers many times the traffic of 2,000 matches a second</title>
+<desc id="desc">At 2,000 matches a second, ten players each record a score and ask their place, and one match in ten asks for the top ten. One Redis core answers several times that mix.</desc>
+<rect width="720" height="236" rx="8" fill="#fff"/>
+<text x="16.0" y="30.0" fill="#1f2937" font-size="18" font-weight="600">One Redis core answers many times the traffic of 2,000 matches a second</text>
+<text x="16.0" y="52.0" fill="#6b7280" font-size="13">Requests answered each second by one Redis core, with every connection busy</text>
+<line x1="241.5" x2="241.5" y1="92" y2="216" stroke="#1f2937" stroke-dasharray="3 3"/>
+<text x="241.5" y="86.0" fill="#6b7280" text-anchor="middle">2,000 matches a second</text>
+<text x="200.0" y="121.0" fill="#1f2937" text-anchor="end">places only</text>
+<rect x="210" y="104" width="400.0" height="24" fill="#2563eb"/>
+<text x="704.0" y="121.0" fill="#1f2937" font-weight="600" text-anchor="end">533,421/s</text>
+<text x="200.0" y="161.0" fill="#1f2937" text-anchor="end">scores only</text>
+<rect x="210" y="144" width="213.2" height="24" fill="#2563eb"/>
+<text x="704.0" y="161.0" fill="#1f2937" font-weight="600" text-anchor="end">284,321/s</text>
+<text x="200.0" y="201.0" fill="#1f2937" text-anchor="end">the evening mix</text>
+<rect x="210" y="184" width="270.5" height="24" fill="#2563eb"/>
+<text x="704.0" y="201.0" fill="#1f2937" font-weight="600" text-anchor="end">360,736/s</text>
+</svg>
