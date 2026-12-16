@@ -33,6 +33,13 @@
         "yjs": "13.6.33",
       },
     },
+    "experiments/file-sync": {
+      "name": "@lab/file-sync",
+      "devDependencies": {
+        "@lab/bench-kit": "workspace:*",
+        "@types/bun": "^1.4.5",
+      },
+    },
     "experiments/front-page": {
       "name": "@lab/front-page",
       "devDependencies": {
@@ -436,6 +443,8 @@
     "@lab/chat": ["@lab/chat@workspace:experiments/chat"],
 
     "@lab/collaborative-editor": ["@lab/collaborative-editor@workspace:experiments/collaborative-editor"],
+
+    "@lab/file-sync": ["@lab/file-sync@workspace:experiments/file-sync"],
 
     "@lab/front-page": ["@lab/front-page@workspace:experiments/front-page"],
 
