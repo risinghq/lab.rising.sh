@@ -1,9 +1,4 @@
 ---
-topic:
-  title: Video streaming
-  summary: Take uploads of any format, and play them without a pause on a fast TV and on a slow phone.
-  group: media
-  order: 3
 concepts: [large-files, queues-and-retries]
 questions:
   - id: bandwidth
