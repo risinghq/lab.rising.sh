@@ -16,6 +16,8 @@ export interface PostgresOptions {
   port?: number;
   cpus: number[];
   config?: Record<string, string | number>;
+  /** Starts as a streaming copy of this server instead of an empty one. */
+  copyOf?: PostgresServer;
 }
 
 /** A Postgres 18 server of the bench's own. */
@@ -23,7 +25,7 @@ export class PostgresServer {
   private constructor(
     private readonly process: Bun.Subprocess,
     private readonly directory: string,
-    private readonly port: number,
+    readonly port: number,
   ) {}
 
   static async start({
@@ -31,19 +33,30 @@ export class PostgresServer {
     port = DEFAULT_PORT,
     cpus,
     config,
+    copyOf,
   }: PostgresOptions): Promise<PostgresServer> {
     rmSync(directory, { recursive: true, force: true });
-    mkdirSync(directory, { recursive: true });
+    // Postgres refuses a data directory that others may read.
+    mkdirSync(directory, { recursive: true, mode: 0o700 });
     const asOwner = ownerOf(directory);
     const made = Bun.spawnSync([
       ...asOwner,
-      `${BIN}/initdb`,
-      "-D",
-      directory,
-      "-U",
-      "postgres",
-      "-A",
-      "trust",
+      ...(copyOf
+        ? [
+            `${BIN}/pg_basebackup`,
+            "-D",
+            directory,
+            "-h",
+            "127.0.0.1",
+            "-p",
+            String(copyOf.port),
+            "-U",
+            "postgres",
+            "-X",
+            "stream",
+            "-R",
+          ]
+        : [`${BIN}/initdb`, "-D", directory, "-U", "postgres", "-A", "trust"]),
     ]);
     if (!made.success) throw new Error(made.stderr.toString());
 

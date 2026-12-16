@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 356" font-family="system-ui, sans-serif" font-size="14" role="img" aria-labelledby="title desc">
+<title id="title">A little overbooking sells empty rooms; more sends guests away</title>
+<desc id="desc">Holding more bookings than rooms fills the rooms that guests cancel late. Each bar is the room-nights a guest found no room, for every 100 room-nights gained over no overbooking.</desc>
+<rect width="720" height="356" rx="8" fill="#fff"/>
+<text x="16.0" y="30.0" fill="#1f2937" font-size="18" font-weight="600">A little overbooking sells empty rooms; more sends guests away</text>
+<text x="16.0" y="52.0" fill="#6b7280" font-size="13">Room-nights sent away for every 100 gained; 78,999 real bookings, 200 rooms</text>
+<text x="200.0" y="121.0" fill="#1f2937" text-anchor="end">1% over</text>
+<rect x="210" y="104" width="15.8" height="24" fill="#2563eb"/>
+<text x="704.0" y="121.0" fill="#1f2937" font-weight="600" text-anchor="end">5</text>
+<text x="200.0" y="161.0" fill="#1f2937" text-anchor="end">2% over</text>
+<rect x="210" y="144" width="43.5" height="24" fill="#2563eb"/>
+<text x="704.0" y="161.0" fill="#1f2937" font-weight="600" text-anchor="end">15</text>
+<text x="200.0" y="201.0" fill="#1f2937" text-anchor="end">3% over</text>
+<rect x="210" y="184" width="78.5" height="24" fill="#2563eb"/>
+<text x="704.0" y="201.0" fill="#1f2937" font-weight="600" text-anchor="end">27</text>
+<text x="200.0" y="241.0" fill="#1f2937" text-anchor="end">5% over</text>
+<rect x="210" y="224" width="152.3" height="24" fill="#2563eb"/>
+<text x="704.0" y="241.0" fill="#1f2937" font-weight="600" text-anchor="end">53</text>
+<text x="200.0" y="281.0" fill="#1f2937" text-anchor="end">10% over</text>
+<rect x="210" y="264" width="313.9" height="24" fill="#2563eb"/>
+<text x="704.0" y="281.0" fill="#1f2937" font-weight="600" text-anchor="end">109</text>
+<text x="200.0" y="321.0" fill="#1f2937" text-anchor="end">20% over</text>
+<rect x="210" y="304" width="400.0" height="24" fill="#2563eb"/>
+<text x="704.0" y="321.0" fill="#1f2937" font-weight="600" text-anchor="end">139</text>
+</svg>

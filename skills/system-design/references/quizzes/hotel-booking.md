@@ -53,7 +53,7 @@ questions:
       For one booking, people do 500 searches such as "Lisbon, 3 nights, 2 persons". Where do
       the searches go?
     options:
-      - text: To a copy made for searching that is a few seconds old. The booking checks again.
+      - text: To a copy that streams the changes and is a moment behind. The booking checks again.
         right: true
         why: >-
           A search may be slightly wrong, and a booking may not. The copy takes the load, and the

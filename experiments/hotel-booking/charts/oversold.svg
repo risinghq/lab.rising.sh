@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 316" font-family="system-ui, sans-serif" font-size="14" role="img" aria-labelledby="title desc">
+<title id="title">Only a guard in the database stops the double sale</title>
+<desc id="desc">Read then write, with no check in the table, sold 5,144 room-nights twice. Every way with the check sold none twice.</desc>
+<rect width="720" height="316" rx="8" fill="#fff"/>
+<text x="16.0" y="30.0" fill="#1f2937" font-size="18" font-weight="600">Only a guard in the database stops the double sale</text>
+<text x="16.0" y="52.0" fill="#6b7280" font-size="13">Room-nights sold twice, 20 rounds of 64 guests on 280 room-nights</text>
+<text x="200.0" y="121.0" fill="#1f2937" text-anchor="end">read then write, no check</text>
+<rect x="210" y="104" width="400.0" height="24" fill="#2563eb"/>
+<text x="704.0" y="121.0" fill="#1f2937" font-weight="600" text-anchor="end">5,144</text>
+<text x="200.0" y="161.0" fill="#1f2937" text-anchor="end">read then write</text>
+<rect x="210" y="144" width="2.0" height="24" fill="#2563eb"/>
+<text x="704.0" y="161.0" fill="#1f2937" font-weight="600" text-anchor="end">0</text>
+<text x="200.0" y="201.0" fill="#1f2937" text-anchor="end">night by night, any order</text>
+<rect x="210" y="184" width="2.0" height="24" fill="#2563eb"/>
+<text x="704.0" y="201.0" fill="#1f2937" font-weight="600" text-anchor="end">0</text>
+<text x="200.0" y="241.0" fill="#1f2937" text-anchor="end">night by night, in date order</text>
+<rect x="210" y="224" width="2.0" height="24" fill="#2563eb"/>
+<text x="704.0" y="241.0" fill="#1f2937" font-weight="600" text-anchor="end">0</text>
+<text x="200.0" y="281.0" fill="#1f2937" text-anchor="end">one statement</text>
+<rect x="210" y="264" width="2.0" height="24" fill="#2563eb"/>
+<text x="704.0" y="281.0" fill="#1f2937" font-weight="600" text-anchor="end">0</text>
+</svg>

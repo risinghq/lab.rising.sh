@@ -1,0 +1,804 @@
+{
+  "machine": {
+    "cpu": "AMD EPYC 7B13",
+    "cpus": 24,
+    "memoryGb": 47
+  },
+  "share": {
+    "app": [
+      9,
+      21,
+      11,
+      23,
+      7,
+      19,
+      6,
+      18
+    ],
+    "postgres": [
+      5,
+      17,
+      4,
+      16,
+      3,
+      15,
+      2,
+      14
+    ],
+    "load": [
+      1,
+      13,
+      10,
+      22,
+      0,
+      12,
+      8,
+      20
+    ]
+  },
+  "hotels": 5000,
+  "roomTypes": 20000,
+  "nights": 365,
+  "sittings": [
+    {
+      "contention": {
+        "roomNights": 280,
+        "rounds": 20,
+        "cases": [
+          {
+            "method": "read then write",
+            "check": false,
+            "booked": 3077,
+            "full": 7868,
+            "deadlocks": 0,
+            "gaveUp": 0,
+            "checkRefused": 0,
+            "oversold": 5144,
+            "roundsOversold": 20,
+            "roomNightsSold": 212091,
+            "roomNightsBooked": 10651,
+            "bookP99Ms": 240,
+            "seconds": 6.05,
+            "errors": {}
+          },
+          {
+            "method": "read then write",
+            "check": true,
+            "booked": 2387,
+            "full": 8910,
+            "deadlocks": 0,
+            "gaveUp": 0,
+            "checkRefused": 1546,
+            "oversold": 0,
+            "roundsOversold": 0,
+            "roomNightsSold": 206814,
+            "roomNightsBooked": 5374,
+            "bookP99Ms": 140,
+            "seconds": 4.76,
+            "errors": {}
+          },
+          {
+            "method": "night by night, any order",
+            "check": true,
+            "booked": 899,
+            "full": 0,
+            "deadlocks": 7746,
+            "gaveUp": 1698,
+            "checkRefused": 0,
+            "oversold": 0,
+            "roundsOversold": 0,
+            "roomNightsSold": 203343,
+            "roomNightsBooked": 1903,
+            "bookP99Ms": 134000,
+            "seconds": 3823.72,
+            "errors": {}
+          },
+          {
+            "method": "night by night, in date order",
+            "check": true,
+            "booked": 2287,
+            "full": 8190,
+            "deadlocks": 0,
+            "gaveUp": 0,
+            "checkRefused": 0,
+            "oversold": 0,
+            "roundsOversold": 0,
+            "roomNightsSold": 206723,
+            "roomNightsBooked": 5283,
+            "bookP99Ms": 251,
+            "seconds": 6.27,
+            "errors": {}
+          },
+          {
+            "method": "one statement",
+            "check": true,
+            "booked": 2280,
+            "full": 8161,
+            "deadlocks": 0,
+            "gaveUp": 0,
+            "checkRefused": 0,
+            "oversold": 0,
+            "roundsOversold": 0,
+            "roomNightsSold": 206711,
+            "roomNightsBooked": 5271,
+            "bookP99Ms": 194,
+            "seconds": 5.15,
+            "errors": {}
+          }
+        ]
+      },
+      "search": [
+        {
+          "phase": "bookings only",
+          "primaryCores": 0.14,
+          "copyCores": 0.05,
+          "bookings": {
+            "booked": 4937,
+            "full": 2567,
+            "gaveUp": 0,
+            "deadlocks": 0,
+            "checkRefused": 0,
+            "bookMs": {
+              "p50": 4.56,
+              "p99": 13.2,
+              "longest": 28.8
+            },
+            "searches": 0,
+            "searchMs": null,
+            "noOffer": 0,
+            "fromSearch": {
+              "booked": 0,
+              "full": 0
+            },
+            "unanswered": 0,
+            "errors": {},
+            "perSecond": 500.26666666666665
+          },
+          "searches": null,
+          "copyLagMs": {
+            "p50": 15.7,
+            "p99": 207,
+            "longest": 305
+          }
+        },
+        {
+          "phase": "searches on the primary",
+          "primaryCores": 6.03,
+          "copyCores": 0.1,
+          "bookings": {
+            "booked": 5038,
+            "full": 2462,
+            "gaveUp": 0,
+            "deadlocks": 0,
+            "checkRefused": 0,
+            "bookMs": {
+              "p50": 5.2,
+              "p99": 17.1,
+              "longest": 41.6
+            },
+            "searches": 0,
+            "searchMs": null,
+            "noOffer": 0,
+            "fromSearch": {
+              "booked": 0,
+              "full": 0
+            },
+            "unanswered": 0,
+            "errors": {},
+            "perSecond": 500
+          },
+          "searches": {
+            "booked": 6900,
+            "full": 1,
+            "gaveUp": 0,
+            "deadlocks": 0,
+            "checkRefused": 0,
+            "bookMs": {
+              "p50": 11.3,
+              "p99": 22.7,
+              "longest": 38.1
+            },
+            "searches": 68773,
+            "searchMs": {
+              "p50": 5.79,
+              "p99": 12.6,
+              "longest": 39
+            },
+            "noOffer": 0,
+            "fromSearch": {
+              "booked": 6900,
+              "full": 1
+            },
+            "unanswered": 0,
+            "errors": {},
+            "perSecond": 4585
+          },
+          "copyLagMs": {
+            "p50": 8.55,
+            "p99": 211,
+            "longest": 312
+          }
+        },
+        {
+          "phase": "searches on the copy",
+          "primaryCores": 0.35,
+          "copyCores": 7.91,
+          "bookings": {
+            "booked": 5054,
+            "full": 2446,
+            "gaveUp": 0,
+            "deadlocks": 0,
+            "checkRefused": 0,
+            "bookMs": {
+              "p50": 2.71,
+              "p99": 16,
+              "longest": 101
+            },
+            "searches": 0,
+            "searchMs": null,
+            "noOffer": 0,
+            "fromSearch": {
+              "booked": 0,
+              "full": 0
+            },
+            "unanswered": 0,
+            "errors": {},
+            "perSecond": 500
+          },
+          "searches": {
+            "booked": 6741,
+            "full": 0,
+            "gaveUp": 0,
+            "deadlocks": 0,
+            "checkRefused": 0,
+            "bookMs": {
+              "p50": 2.96,
+              "p99": 19.1,
+              "longest": 98.9
+            },
+            "searches": 67505,
+            "searchMs": {
+              "p50": 5.79,
+              "p99": 19.5,
+              "longest": 57.5
+            },
+            "noOffer": 0,
+            "fromSearch": {
+              "booked": 6741,
+              "full": 0
+            },
+            "unanswered": 0,
+            "errors": {},
+            "perSecond": 4500
+          },
+          "copyLagMs": {
+            "p50": 7.84,
+            "p99": 225,
+            "longest": 312
+          }
+        }
+      ],
+      "overbooking": {
+        "hotel": "City Hotel",
+        "bookings": 78999,
+        "canceled": 32170,
+        "noShows": 909,
+        "cancelDaysAhead": {
+          "p10": 6,
+          "p25": 20,
+          "p50": 58,
+          "p75": 137
+        },
+        "canceledWithinADay": 996,
+        "replays": [
+          {
+            "rooms": 180,
+            "share": 0,
+            "booked": 70271,
+            "refused": 8728,
+            "roomNightsStayed": 115041,
+            "roomNightsWalked": 0,
+            "nightsWithAWalk": 0
+          },
+          {
+            "rooms": 180,
+            "share": 0.01,
+            "booked": 70499,
+            "refused": 8500,
+            "roomNightsStayed": 115520,
+            "roomNightsWalked": 18,
+            "nightsWithAWalk": 18
+          },
+          {
+            "rooms": 180,
+            "share": 0.02,
+            "booked": 70906,
+            "refused": 8093,
+            "roomNightsStayed": 116352,
+            "roomNightsWalked": 175,
+            "nightsWithAWalk": 102
+          },
+          {
+            "rooms": 180,
+            "share": 0.03,
+            "booked": 71360,
+            "refused": 7639,
+            "roomNightsStayed": 116981,
+            "roomNightsWalked": 536,
+            "nightsWithAWalk": 202
+          },
+          {
+            "rooms": 180,
+            "share": 0.05,
+            "booked": 72188,
+            "refused": 6811,
+            "roomNightsStayed": 117808,
+            "roomNightsWalked": 1629,
+            "nightsWithAWalk": 314
+          },
+          {
+            "rooms": 180,
+            "share": 0.1,
+            "booked": 74019,
+            "refused": 4980,
+            "roomNightsStayed": 119066,
+            "roomNightsWalked": 4716,
+            "nightsWithAWalk": 409
+          },
+          {
+            "rooms": 180,
+            "share": 0.2,
+            "booked": 77236,
+            "refused": 1763,
+            "roomNightsStayed": 120129,
+            "roomNightsWalked": 11242,
+            "nightsWithAWalk": 461
+          },
+          {
+            "rooms": 200,
+            "share": 0,
+            "booked": 74400,
+            "refused": 4599,
+            "roomNightsStayed": 124756,
+            "roomNightsWalked": 0,
+            "nightsWithAWalk": 0
+          },
+          {
+            "rooms": 200,
+            "share": 0.01,
+            "booked": 74780,
+            "refused": 4219,
+            "roomNightsStayed": 125616,
+            "roomNightsWalked": 47,
+            "nightsWithAWalk": 37
+          },
+          {
+            "rooms": 200,
+            "share": 0.02,
+            "booked": 75131,
+            "refused": 3868,
+            "roomNightsStayed": 126297,
+            "roomNightsWalked": 232,
+            "nightsWithAWalk": 118
+          },
+          {
+            "rooms": 200,
+            "share": 0.03,
+            "booked": 75514,
+            "refused": 3485,
+            "roomNightsStayed": 126801,
+            "roomNightsWalked": 556,
+            "nightsWithAWalk": 194
+          },
+          {
+            "rooms": 200,
+            "share": 0.05,
+            "booked": 76216,
+            "refused": 2783,
+            "roomNightsStayed": 127593,
+            "roomNightsWalked": 1497,
+            "nightsWithAWalk": 273
+          },
+          {
+            "rooms": 200,
+            "share": 0.1,
+            "booked": 77766,
+            "refused": 1233,
+            "roomNightsStayed": 128564,
+            "roomNightsWalked": 4141,
+            "nightsWithAWalk": 342
+          },
+          {
+            "rooms": 200,
+            "share": 0.2,
+            "booked": 78717,
+            "refused": 282,
+            "roomNightsStayed": 129052,
+            "roomNightsWalked": 5954,
+            "nightsWithAWalk": 362
+          }
+        ]
+      }
+    },
+    {
+      "contention": {
+        "roomNights": 280,
+        "rounds": 20,
+        "cases": [
+          {
+            "method": "read then write",
+            "check": false,
+            "booked": 3025,
+            "full": 7814,
+            "deadlocks": 0,
+            "gaveUp": 0,
+            "checkRefused": 0,
+            "oversold": 5098,
+            "roundsOversold": 20,
+            "roomNightsSold": 212119,
+            "roomNightsBooked": 10619,
+            "bookP99Ms": 246,
+            "seconds": 6,
+            "errors": {}
+          },
+          {
+            "method": "read then write",
+            "check": true,
+            "booked": 2386,
+            "full": 8739,
+            "deadlocks": 0,
+            "gaveUp": 0,
+            "checkRefused": 1579,
+            "oversold": 0,
+            "roundsOversold": 0,
+            "roomNightsSold": 206911,
+            "roomNightsBooked": 5411,
+            "bookP99Ms": 137,
+            "seconds": 4.7,
+            "errors": {}
+          },
+          {
+            "method": "night by night, any order",
+            "check": true,
+            "booked": 861,
+            "full": 0,
+            "deadlocks": 7606,
+            "gaveUp": 1667,
+            "checkRefused": 0,
+            "oversold": 0,
+            "roundsOversold": 0,
+            "roomNightsSold": 203440,
+            "roomNightsBooked": 1940,
+            "bookP99Ms": 134000,
+            "seconds": 3841.38,
+            "errors": {}
+          },
+          {
+            "method": "night by night, in date order",
+            "check": true,
+            "booked": 2277,
+            "full": 8088,
+            "deadlocks": 0,
+            "gaveUp": 0,
+            "checkRefused": 0,
+            "oversold": 0,
+            "roundsOversold": 0,
+            "roomNightsSold": 206777,
+            "roomNightsBooked": 5277,
+            "bookP99Ms": 246,
+            "seconds": 6.21,
+            "errors": {}
+          },
+          {
+            "method": "one statement",
+            "check": true,
+            "booked": 2241,
+            "full": 8133,
+            "deadlocks": 0,
+            "gaveUp": 0,
+            "checkRefused": 0,
+            "oversold": 0,
+            "roundsOversold": 0,
+            "roomNightsSold": 206752,
+            "roomNightsBooked": 5252,
+            "bookP99Ms": 189,
+            "seconds": 5.03,
+            "errors": {}
+          }
+        ]
+      },
+      "search": [
+        {
+          "phase": "bookings only",
+          "primaryCores": 0.18,
+          "copyCores": 0.04,
+          "bookings": {
+            "booked": 5012,
+            "full": 2492,
+            "gaveUp": 0,
+            "deadlocks": 0,
+            "checkRefused": 0,
+            "bookMs": {
+              "p50": 4.56,
+              "p99": 7.35,
+              "longest": 14.4
+            },
+            "searches": 0,
+            "searchMs": null,
+            "noOffer": 0,
+            "fromSearch": {
+              "booked": 0,
+              "full": 0
+            },
+            "unanswered": 0,
+            "errors": {},
+            "perSecond": 500.26666666666665
+          },
+          "searches": null,
+          "copyLagMs": {
+            "p50": 15.4,
+            "p99": 207,
+            "longest": 305
+          }
+        },
+        {
+          "phase": "searches on the primary",
+          "primaryCores": 2.87,
+          "copyCores": 0.1,
+          "bookings": {
+            "booked": 4963,
+            "full": 2537,
+            "gaveUp": 0,
+            "deadlocks": 0,
+            "checkRefused": 0,
+            "bookMs": {
+              "p50": 5.09,
+              "p99": 355,
+              "longest": 431
+            },
+            "searches": 0,
+            "searchMs": null,
+            "noOffer": 0,
+            "fromSearch": {
+              "booked": 0,
+              "full": 0
+            },
+            "unanswered": 0,
+            "errors": {},
+            "perSecond": 500
+          },
+          "searches": {
+            "booked": 6503,
+            "full": 2,
+            "gaveUp": 0,
+            "deadlocks": 0,
+            "checkRefused": 0,
+            "bookMs": {
+              "p50": 11.3,
+              "p99": 118,
+              "longest": 181
+            },
+            "searches": 66095,
+            "searchMs": {
+              "p50": 5.55,
+              "p99": 12.6,
+              "longest": 44.4
+            },
+            "noOffer": 0,
+            "fromSearch": {
+              "booked": 6503,
+              "full": 2
+            },
+            "unanswered": 0,
+            "errors": {},
+            "perSecond": 4406
+          },
+          "copyLagMs": {
+            "p50": 8.37,
+            "p99": 246,
+            "longest": 312
+          }
+        },
+        {
+          "phase": "searches on the copy",
+          "primaryCores": 0.29,
+          "copyCores": 7.5,
+          "bookings": {
+            "booked": 4929,
+            "full": 2571,
+            "gaveUp": 0,
+            "deadlocks": 0,
+            "checkRefused": 0,
+            "bookMs": {
+              "p50": 2.33,
+              "p99": 5.67,
+              "longest": 23.2
+            },
+            "searches": 0,
+            "searchMs": null,
+            "noOffer": 0,
+            "fromSearch": {
+              "booked": 0,
+              "full": 0
+            },
+            "unanswered": 0,
+            "errors": {},
+            "perSecond": 500
+          },
+          "searches": {
+            "booked": 6805,
+            "full": 0,
+            "gaveUp": 0,
+            "deadlocks": 0,
+            "checkRefused": 0,
+            "bookMs": {
+              "p50": 2.54,
+              "p99": 6.18,
+              "longest": 24.2
+            },
+            "searches": 67866,
+            "searchMs": {
+              "p50": 5.92,
+              "p99": 19.5,
+              "longest": 45.3
+            },
+            "noOffer": 0,
+            "fromSearch": {
+              "booked": 6805,
+              "full": 0
+            },
+            "unanswered": 0,
+            "errors": {},
+            "perSecond": 4524
+          },
+          "copyLagMs": {
+            "p50": 6.32,
+            "p99": 220,
+            "longest": 326
+          }
+        }
+      ],
+      "overbooking": {
+        "hotel": "City Hotel",
+        "bookings": 78999,
+        "canceled": 32170,
+        "noShows": 909,
+        "cancelDaysAhead": {
+          "p10": 6,
+          "p25": 20,
+          "p50": 58,
+          "p75": 137
+        },
+        "canceledWithinADay": 996,
+        "replays": [
+          {
+            "rooms": 180,
+            "share": 0,
+            "booked": 70271,
+            "refused": 8728,
+            "roomNightsStayed": 115041,
+            "roomNightsWalked": 0,
+            "nightsWithAWalk": 0
+          },
+          {
+            "rooms": 180,
+            "share": 0.01,
+            "booked": 70499,
+            "refused": 8500,
+            "roomNightsStayed": 115520,
+            "roomNightsWalked": 18,
+            "nightsWithAWalk": 18
+          },
+          {
+            "rooms": 180,
+            "share": 0.02,
+            "booked": 70906,
+            "refused": 8093,
+            "roomNightsStayed": 116352,
+            "roomNightsWalked": 175,
+            "nightsWithAWalk": 102
+          },
+          {
+            "rooms": 180,
+            "share": 0.03,
+            "booked": 71360,
+            "refused": 7639,
+            "roomNightsStayed": 116981,
+            "roomNightsWalked": 536,
+            "nightsWithAWalk": 202
+          },
+          {
+            "rooms": 180,
+            "share": 0.05,
+            "booked": 72188,
+            "refused": 6811,
+            "roomNightsStayed": 117808,
+            "roomNightsWalked": 1629,
+            "nightsWithAWalk": 314
+          },
+          {
+            "rooms": 180,
+            "share": 0.1,
+            "booked": 74019,
+            "refused": 4980,
+            "roomNightsStayed": 119066,
+            "roomNightsWalked": 4716,
+            "nightsWithAWalk": 409
+          },
+          {
+            "rooms": 180,
+            "share": 0.2,
+            "booked": 77236,
+            "refused": 1763,
+            "roomNightsStayed": 120129,
+            "roomNightsWalked": 11242,
+            "nightsWithAWalk": 461
+          },
+          {
+            "rooms": 200,
+            "share": 0,
+            "booked": 74400,
+            "refused": 4599,
+            "roomNightsStayed": 124756,
+            "roomNightsWalked": 0,
+            "nightsWithAWalk": 0
+          },
+          {
+            "rooms": 200,
+            "share": 0.01,
+            "booked": 74780,
+            "refused": 4219,
+            "roomNightsStayed": 125616,
+            "roomNightsWalked": 47,
+            "nightsWithAWalk": 37
+          },
+          {
+            "rooms": 200,
+            "share": 0.02,
+            "booked": 75131,
+            "refused": 3868,
+            "roomNightsStayed": 126297,
+            "roomNightsWalked": 232,
+            "nightsWithAWalk": 118
+          },
+          {
+            "rooms": 200,
+            "share": 0.03,
+            "booked": 75514,
+            "refused": 3485,
+            "roomNightsStayed": 126801,
+            "roomNightsWalked": 556,
+            "nightsWithAWalk": 194
+          },
+          {
+            "rooms": 200,
+            "share": 0.05,
+            "booked": 76216,
+            "refused": 2783,
+            "roomNightsStayed": 127593,
+            "roomNightsWalked": 1497,
+            "nightsWithAWalk": 273
+          },
+          {
+            "rooms": 200,
+            "share": 0.1,
+            "booked": 77766,
+            "refused": 1233,
+            "roomNightsStayed": 128564,
+            "roomNightsWalked": 4141,
+            "nightsWithAWalk": 342
+          },
+          {
+            "rooms": 200,
+            "share": 0.2,
+            "booked": 78717,
+            "refused": 282,
+            "roomNightsStayed": 129052,
+            "roomNightsWalked": 5954,
+            "nightsWithAWalk": 362
+          }
+        ]
+      }
+    }
+  ]
+}

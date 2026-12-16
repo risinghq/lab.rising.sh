@@ -47,6 +47,13 @@
         "@types/bun": "^1.4.5",
       },
     },
+    "experiments/hotel-booking": {
+      "name": "@lab/hotel-booking",
+      "devDependencies": {
+        "@lab/bench-kit": "workspace:*",
+        "@types/bun": "^1.4.5",
+      },
+    },
     "experiments/job-scheduler": {
       "name": "@lab/job-scheduler",
       "devDependencies": {
@@ -461,6 +468,8 @@
     "@lab/file-sync": ["@lab/file-sync@workspace:experiments/file-sync"],
 
     "@lab/front-page": ["@lab/front-page@workspace:experiments/front-page"],
+
+    "@lab/hotel-booking": ["@lab/hotel-booking@workspace:experiments/hotel-booking"],
 
     "@lab/job-scheduler": ["@lab/job-scheduler@workspace:experiments/job-scheduler"],
 

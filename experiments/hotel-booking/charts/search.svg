@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 236" font-family="system-ui, sans-serif" font-size="14" role="img" aria-labelledby="title desc">
+<title id="title">Searches on a copy leave the primary to bookings</title>
+<desc id="desc">The same searches run first on the primary and then on a copy that streams its changes. On the copy they cost the primary almost nothing.</desc>
+<rect width="720" height="236" rx="8" fill="#fff"/>
+<text x="16.0" y="30.0" fill="#1f2937" font-size="18" font-weight="600">Searches on a copy leave the primary to bookings</text>
+<text x="16.0" y="52.0" fill="#6b7280" font-size="13">Processor cores the primary used in each phase</text>
+<text x="200.0" y="121.0" fill="#1f2937" text-anchor="end">bookings only</text>
+<rect x="210" y="104" width="9.3" height="24" fill="#2563eb"/>
+<text x="704.0" y="121.0" fill="#1f2937" font-weight="600" text-anchor="end">0.14</text>
+<text x="200.0" y="161.0" fill="#1f2937" text-anchor="end">searches on the primary</text>
+<rect x="210" y="144" width="400.0" height="24" fill="#2563eb"/>
+<text x="704.0" y="161.0" fill="#1f2937" font-weight="600" text-anchor="end">6.03</text>
+<text x="200.0" y="201.0" fill="#1f2937" text-anchor="end">searches on the copy</text>
+<rect x="210" y="184" width="23.2" height="24" fill="#2563eb"/>
+<text x="704.0" y="201.0" fill="#1f2937" font-weight="600" text-anchor="end">0.35</text>
+</svg>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 276" font-family="system-ui, sans-serif" font-size="14" role="img" aria-labelledby="title desc">
+<title id="title">Taking the nights in date order ends the deadlocks</title>
+<desc id="desc">Two guests who lock the same nights in different orders can wait on each other for ever, and the database ends one of them. Locking in date order, or in one statement, gives every guest the same order.</desc>
+<rect width="720" height="276" rx="8" fill="#fff"/>
+<text x="16.0" y="30.0" fill="#1f2937" font-size="18" font-weight="600">Taking the nights in date order ends the deadlocks</text>
+<text x="16.0" y="52.0" fill="#6b7280" font-size="13">Deadlocks over 20 rounds of 64 guests</text>
+<text x="200.0" y="121.0" fill="#1f2937" text-anchor="end">read then write</text>
+<rect x="210" y="104" width="2.0" height="24" fill="#2563eb"/>
+<text x="704.0" y="121.0" fill="#1f2937" font-weight="600" text-anchor="end">0</text>
+<text x="200.0" y="161.0" fill="#1f2937" text-anchor="end">night by night, any order</text>
+<rect x="210" y="144" width="400.0" height="24" fill="#2563eb"/>
+<text x="704.0" y="161.0" fill="#1f2937" font-weight="600" text-anchor="end">7,746</text>
+<text x="200.0" y="201.0" fill="#1f2937" text-anchor="end">night by night, in date order</text>
+<rect x="210" y="184" width="2.0" height="24" fill="#2563eb"/>
+<text x="704.0" y="201.0" fill="#1f2937" font-weight="600" text-anchor="end">0</text>
+<text x="200.0" y="241.0" fill="#1f2937" text-anchor="end">one statement</text>
+<rect x="210" y="224" width="2.0" height="24" fill="#2563eb"/>
+<text x="704.0" y="241.0" fill="#1f2937" font-weight="600" text-anchor="end">0</text>
+</svg>
