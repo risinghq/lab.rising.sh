@@ -1,9 +1,4 @@
 ---
-topic:
-  title: Splitting a database
-  summary: The largest machine is full. Choose the key, keep one customer from filling a shard, and move data while people write.
-  group: scale
-  order: 2
 concepts: [sharding, replication]
 questions:
   - id: when
@@ -41,7 +36,8 @@ questions:
         right: true
         why: >-
           A table that says which part lies on which shard makes it a small change. If the
-          company outgrows that shard too, split its tasks further, such as by project.
+          company outgrows that shard too, split its tasks further, such as by project. A list of
+          the whole company then asks every shard.
       - text: Use twice as many shards.
         why: A company stays whole on one shard, so this one is as full as before.
       - text: Choose a better hash function.
@@ -67,8 +63,10 @@ questions:
       - text: Copy the rows, and then change the table.
         why: What people wrote during the copy stays on shard 2 and is lost to them.
       - text: >-
-          Copy, send the changes made meanwhile, compare, stop writes to this part for a moment,
-          change the table.
+          Copy, send the changes made meanwhile, stop writes to this part, wait for a marker row
+          from the old shard, change the table.
         right: true
-        why: Only this part stops, for about a second. Keep the old rows for some days, as the way back.
+        why: >-
+          Changes arrive in order, so the marker shows the rest has arrived. Only this part
+          stops, for a few milliseconds. Keep the old rows for some days, as the way back.
 ---

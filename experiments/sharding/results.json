@@ -1,0 +1,1209 @@
+{
+  "machine": {
+    "cpu": "AMD EPYC 7B13",
+    "cpus": 24,
+    "memoryGb": 47
+  },
+  "share": {
+    "app": [
+      9,
+      21,
+      11,
+      23,
+      7,
+      19,
+      6,
+      18
+    ],
+    "postgres": [
+      5,
+      17,
+      4,
+      16,
+      3,
+      15,
+      2,
+      14
+    ],
+    "load": [
+      1,
+      13,
+      10,
+      22,
+      0,
+      12,
+      8,
+      20
+    ]
+  },
+  "cores": [
+    [
+      5,
+      17
+    ],
+    [
+      4,
+      16
+    ],
+    [
+      3,
+      15
+    ],
+    [
+      2,
+      14
+    ]
+  ],
+  "sittings": [
+    {
+      "ninth": {
+        "companies": 10000,
+        "tasks": 2000000,
+        "modulo": {
+          "companiesMoved": 8848,
+          "companyShare": 0.885,
+          "taskShare": 0.875,
+          "imbalance": 1.081
+        },
+        "partMap": {
+          "companiesMoved": 1165,
+          "companyShare": 0.117,
+          "taskShare": 0.114,
+          "parts": 1024,
+          "partsMoved": 113,
+          "imbalance": 1.067
+        }
+      },
+      "writes": {
+        "1": {
+          "by": {
+            "all/write": {
+              "done": 400586,
+              "perSecond": 26706,
+              "errors": 0,
+              "p50": 3.02,
+              "p99": 33.5
+            }
+          },
+          "unanswered": 0,
+          "shardCores": [
+            1.99
+          ],
+          "sharesCores": false
+        },
+        "2": {
+          "by": {
+            "all/write": {
+              "done": 750096,
+              "perSecond": 50006,
+              "errors": 0,
+              "p50": 1.36,
+              "p99": 23.2
+            }
+          },
+          "unanswered": 0,
+          "shardCores": [
+            1.63,
+            1.91
+          ],
+          "sharesCores": false
+        },
+        "4": {
+          "by": {
+            "all/write": {
+              "done": 1310558,
+              "perSecond": 87371,
+              "errors": 0,
+              "p50": 0.215,
+              "p99": 17.9
+            }
+          },
+          "unanswered": 0,
+          "shardCores": [
+            1.56,
+            1.66,
+            1.44,
+            1.62
+          ],
+          "sharesCores": false
+        }
+      },
+      "scatter": {
+        "1": {
+          "capacity": {
+            "idKnown": {
+              "by": {
+                "any/idKnown": {
+                  "done": 629696,
+                  "perSecond": 41980,
+                  "errors": 0,
+                  "p50": 2.96,
+                  "p99": 5.09
+                }
+              },
+              "unanswered": 0,
+              "shardCores": [
+                1.93
+              ]
+            },
+            "idAsked": {
+              "by": {
+                "any/idAsked": {
+                  "done": 631528,
+                  "perSecond": 42102,
+                  "errors": 0,
+                  "p50": 2.96,
+                  "p99": 5.09
+                }
+              },
+              "unanswered": 0,
+              "shardCores": [
+                1.93
+              ]
+            }
+          },
+          "atRate": {
+            "perSecond": 12594,
+            "by": {
+              "all/read": {
+                "done": 62898,
+                "perSecond": 4193,
+                "errors": 0,
+                "p50": 0.412,
+                "p99": 25.3
+              },
+              "any/idAsked": {
+                "done": 63181,
+                "perSecond": 4212,
+                "errors": 0,
+                "p50": 0.318,
+                "p99": 27.6
+              },
+              "any/idKnown": {
+                "done": 62833,
+                "perSecond": 4189,
+                "errors": 0,
+                "p50": 0.311,
+                "p99": 27
+              }
+            },
+            "unanswered": 0,
+            "shardCores": [
+              0.66
+            ]
+          },
+          "sharesCores": false
+        },
+        "2": {
+          "capacity": {
+            "idKnown": {
+              "by": {
+                "any/idKnown": {
+                  "done": 1225049,
+                  "perSecond": 81670,
+                  "errors": 0,
+                  "p50": 1.51,
+                  "p99": 4.56
+                }
+              },
+              "unanswered": 0,
+              "shardCores": [
+                1.84,
+                1.9
+              ]
+            },
+            "idAsked": {
+              "by": {
+                "any/idAsked": {
+                  "done": 636748,
+                  "perSecond": 42450,
+                  "errors": 0,
+                  "p50": 2.96,
+                  "p99": 5.09
+                }
+              },
+              "unanswered": 0,
+              "shardCores": [
+                1.83,
+                1.92
+              ]
+            }
+          },
+          "atRate": {
+            "perSecond": 12594,
+            "by": {
+              "all/read": {
+                "done": 62904,
+                "perSecond": 4194,
+                "errors": 0,
+                "p50": 0.332,
+                "p99": 8.02
+              },
+              "any/idAsked": {
+                "done": 62696,
+                "perSecond": 4180,
+                "errors": 0,
+                "p50": 0.339,
+                "p99": 17.5
+              },
+              "any/idKnown": {
+                "done": 63312,
+                "perSecond": 4221,
+                "errors": 0,
+                "p50": 0.225,
+                "p99": 10.2
+              }
+            },
+            "unanswered": 0,
+            "shardCores": [
+              0.44,
+              0.44
+            ]
+          },
+          "sharesCores": false
+        },
+        "4": {
+          "capacity": {
+            "idKnown": {
+              "by": {
+                "any/idKnown": {
+                  "done": 2261703,
+                  "perSecond": 150780,
+                  "errors": 0,
+                  "p50": 0.215,
+                  "p99": 4.47
+                }
+              },
+              "unanswered": 0,
+              "shardCores": [
+                1.7,
+                1.72,
+                1.68,
+                1.69
+              ]
+            },
+            "idAsked": {
+              "by": {
+                "any/idAsked": {
+                  "done": 570049,
+                  "perSecond": 38003,
+                  "errors": 0,
+                  "p50": 3.23,
+                  "p99": 6.32
+                }
+              },
+              "unanswered": 0,
+              "shardCores": [
+                1.64,
+                1.73,
+                1.67,
+                1.66
+              ]
+            }
+          },
+          "atRate": {
+            "perSecond": 12594,
+            "by": {
+              "all/read": {
+                "done": 62797,
+                "perSecond": 4186,
+                "errors": 0,
+                "p50": 0.273,
+                "p99": 3.6
+              },
+              "any/idAsked": {
+                "done": 63157,
+                "perSecond": 4210,
+                "errors": 0,
+                "p50": 0.362,
+                "p99": 5.31
+              },
+              "any/idKnown": {
+                "done": 62958,
+                "perSecond": 4197,
+                "errors": 0,
+                "p50": 0.173,
+                "p99": 3.16
+              }
+            },
+            "unanswered": 0,
+            "shardCores": [
+              0.33,
+              0.34,
+              0.32,
+              0.34
+            ]
+          },
+          "sharesCores": false
+        }
+      },
+      "giant": {
+        "giantShard": 3,
+        "capacity": {
+          "perSecond": 25259,
+          "by": {
+            "beside/read": {
+              "done": 52863,
+              "perSecond": 3524,
+              "errors": 0,
+              "p50": 0.362,
+              "p99": 13.8
+            },
+            "beside/write": {
+              "done": 13131,
+              "perSecond": 875,
+              "errors": 0,
+              "p50": 0.285,
+              "p99": 13.8
+            },
+            "elsewhere/read": {
+              "done": 159382,
+              "perSecond": 10625,
+              "errors": 0,
+              "p50": 0.44,
+              "p99": 14.4
+            },
+            "elsewhere/write": {
+              "done": 39859,
+              "perSecond": 2657,
+              "errors": 0,
+              "p50": 0.354,
+              "p99": 15.4
+            },
+            "giant/read": {
+              "done": 90923,
+              "perSecond": 6062,
+              "errors": 0,
+              "p50": 11.3,
+              "p99": 21.7
+            },
+            "giant/write": {
+              "done": 22740,
+              "perSecond": 1516,
+              "errors": 0,
+              "p50": 0.332,
+              "p99": 16
+            }
+          },
+          "unanswered": 0,
+          "shardCores": [
+            1.62,
+            1.58,
+            1.69,
+            1.58
+          ],
+          "sharesCores": false
+        },
+        "perSecond": 15155,
+        "layouts": {
+          "even": {
+            "by": {
+              "beside/read": {
+                "done": 31930,
+                "perSecond": 2129,
+                "errors": 0,
+                "p50": 0.49,
+                "p99": 24.7
+              },
+              "beside/write": {
+                "done": 7854,
+                "perSecond": 524,
+                "errors": 0,
+                "p50": 0.378,
+                "p99": 39
+              },
+              "elsewhere/read": {
+                "done": 95813,
+                "perSecond": 6388,
+                "errors": 0,
+                "p50": 0.267,
+                "p99": 2.83
+              },
+              "elsewhere/write": {
+                "done": 23742,
+                "perSecond": 1583,
+                "errors": 0,
+                "p50": 0.215,
+                "p99": 3.16
+              },
+              "giant/read": {
+                "done": 54367,
+                "perSecond": 3624,
+                "errors": 0,
+                "p50": 0.501,
+                "p99": 23.2
+              },
+              "giant/write": {
+                "done": 13622,
+                "perSecond": 908,
+                "errors": 0,
+                "p50": 0.37,
+                "p99": 33.5
+              }
+            },
+            "unanswered": 0,
+            "shardCores": [
+              0.27,
+              0.29,
+              0.27,
+              0.95
+            ],
+            "sharesCores": false
+          },
+          "ownShard": {
+            "by": {
+              "beside/read": {
+                "done": 92,
+                "perSecond": 6,
+                "errors": 0,
+                "p50": 0.311,
+                "p99": 1.19
+              },
+              "beside/write": {
+                "done": 31,
+                "perSecond": 2,
+                "errors": 0,
+                "p50": 0.332,
+                "p99": 69.9
+              },
+              "elsewhere/read": {
+                "done": 127651,
+                "perSecond": 8510,
+                "errors": 0,
+                "p50": 0.279,
+                "p99": 3.37
+              },
+              "elsewhere/write": {
+                "done": 31565,
+                "perSecond": 2104,
+                "errors": 0,
+                "p50": 0.235,
+                "p99": 3.52
+              },
+              "giant/read": {
+                "done": 54367,
+                "perSecond": 3624,
+                "errors": 0,
+                "p50": 0.318,
+                "p99": 3.92
+              },
+              "giant/write": {
+                "done": 13622,
+                "perSecond": 908,
+                "errors": 0,
+                "p50": 0.262,
+                "p99": 6.6
+              }
+            },
+            "unanswered": 0,
+            "shardCores": [
+              0.33,
+              0.35,
+              0.34,
+              0.45
+            ],
+            "sharesCores": false
+          },
+          "splitByProject": {
+            "by": {
+              "beside/read": {
+                "done": 31930,
+                "perSecond": 2129,
+                "errors": 0,
+                "p50": 0.412,
+                "p99": 25.8
+              },
+              "beside/write": {
+                "done": 7854,
+                "perSecond": 524,
+                "errors": 0,
+                "p50": 0.325,
+                "p99": 39
+              },
+              "elsewhere/read": {
+                "done": 95813,
+                "perSecond": 6388,
+                "errors": 0,
+                "p50": 0.386,
+                "p99": 27
+              },
+              "elsewhere/write": {
+                "done": 23742,
+                "perSecond": 1583,
+                "errors": 0,
+                "p50": 0.298,
+                "p99": 33.5
+              },
+              "giant/read": {
+                "done": 54367,
+                "perSecond": 3624,
+                "errors": 0,
+                "p50": 0.861,
+                "p99": 40.7
+              },
+              "giant/write": {
+                "done": 13622,
+                "perSecond": 908,
+                "errors": 0,
+                "p50": 0.298,
+                "p99": 35
+              }
+            },
+            "unanswered": 0,
+            "shardCores": [
+              0.88,
+              0.93,
+              0.89,
+              0.92
+            ],
+            "sharesCores": false
+          }
+        }
+      },
+      "move": {
+        "switchFirst": {
+          "rowsInPart": 401034,
+          "companiesInPart": 12,
+          "moveMs": 4386,
+          "lostWrites": 0,
+          "writes": {
+            "done": 9434,
+            "p50": 0.679,
+            "p99": 2.9,
+            "p999": 4.98
+          },
+          "reads": {
+            "done": 4645,
+            "p50": 0.74,
+            "p99": 3.02,
+            "p999": 4.66
+          },
+          "shortReads": 2128,
+          "errors": 0,
+          "unanswered": 0,
+          "sharesCores": false
+        },
+        "copyFirst": {
+          "rowsInPart": 401034,
+          "companiesInPart": 12,
+          "moveMs": 3893,
+          "lostWrites": 3893,
+          "writes": {
+            "done": 8950,
+            "p50": 0.679,
+            "p99": 2.71,
+            "p999": 4.37
+          },
+          "reads": {
+            "done": 4387,
+            "p50": 0.74,
+            "p99": 2.9,
+            "p999": 4.1
+          },
+          "shortReads": 0,
+          "errors": 0,
+          "unanswered": 0,
+          "sharesCores": false
+        },
+        "replicated": {
+          "rowsInPart": 401034,
+          "companiesInPart": 12,
+          "moveMs": 2239,
+          "pauseMs": 3.3,
+          "lostWrites": 0,
+          "writes": {
+            "done": 7259,
+            "p50": 0.664,
+            "p99": 1.3,
+            "p999": 3.16
+          },
+          "reads": {
+            "done": 3600,
+            "p50": 0.709,
+            "p99": 1.51,
+            "p999": 2.96
+          },
+          "shortReads": 0,
+          "errors": 0,
+          "unanswered": 0,
+          "sharesCores": false
+        }
+      }
+    },
+    {
+      "ninth": {
+        "companies": 10000,
+        "tasks": 2000000,
+        "modulo": {
+          "companiesMoved": 8848,
+          "companyShare": 0.885,
+          "taskShare": 0.875,
+          "imbalance": 1.081
+        },
+        "partMap": {
+          "companiesMoved": 1165,
+          "companyShare": 0.117,
+          "taskShare": 0.114,
+          "parts": 1024,
+          "partsMoved": 113,
+          "imbalance": 1.067
+        }
+      },
+      "writes": {
+        "1": {
+          "by": {
+            "all/write": {
+              "done": 396481,
+              "perSecond": 26432,
+              "errors": 0,
+              "p50": 3.09,
+              "p99": 30.7
+            }
+          },
+          "unanswered": 0,
+          "shardCores": [
+            1.93
+          ],
+          "sharesCores": false
+        },
+        "2": {
+          "by": {
+            "all/write": {
+              "done": 751864,
+              "perSecond": 50124,
+              "errors": 0,
+              "p50": 1.36,
+              "p99": 22.7
+            }
+          },
+          "unanswered": 0,
+          "shardCores": [
+            1.76,
+            1.83
+          ],
+          "sharesCores": false
+        },
+        "4": {
+          "by": {
+            "all/write": {
+              "done": 1333914,
+              "perSecond": 88928,
+              "errors": 0,
+              "p50": 0.22,
+              "p99": 17.9
+            }
+          },
+          "unanswered": 0,
+          "shardCores": [
+            1.69,
+            1.62,
+            1.66,
+            1.71
+          ],
+          "sharesCores": false
+        }
+      },
+      "scatter": {
+        "1": {
+          "capacity": {
+            "idKnown": {
+              "by": {
+                "any/idKnown": {
+                  "done": 622901,
+                  "perSecond": 41527,
+                  "errors": 0,
+                  "p50": 3.02,
+                  "p99": 5.2
+                }
+              },
+              "unanswered": 0,
+              "shardCores": [
+                1.93
+              ]
+            },
+            "idAsked": {
+              "by": {
+                "any/idAsked": {
+                  "done": 628606,
+                  "perSecond": 41907,
+                  "errors": 0,
+                  "p50": 2.96,
+                  "p99": 5.09
+                }
+              },
+              "unanswered": 0,
+              "shardCores": [
+                1.93
+              ]
+            }
+          },
+          "atRate": {
+            "perSecond": 12458,
+            "by": {
+              "all/read": {
+                "done": 62227,
+                "perSecond": 4148,
+                "errors": 0,
+                "p50": 0.431,
+                "p99": 27
+              },
+              "any/idAsked": {
+                "done": 62494,
+                "perSecond": 4166,
+                "errors": 0,
+                "p50": 0.325,
+                "p99": 30
+              },
+              "any/idKnown": {
+                "done": 62159,
+                "perSecond": 4144,
+                "errors": 0,
+                "p50": 0.325,
+                "p99": 28.8
+              }
+            },
+            "unanswered": 0,
+            "shardCores": [
+              0.67
+            ]
+          },
+          "sharesCores": false
+        },
+        "2": {
+          "capacity": {
+            "idKnown": {
+              "by": {
+                "any/idKnown": {
+                  "done": 1204533,
+                  "perSecond": 80302,
+                  "errors": 0,
+                  "p50": 1.51,
+                  "p99": 4.56
+                }
+              },
+              "unanswered": 0,
+              "shardCores": [
+                1.81,
+                1.9
+              ]
+            },
+            "idAsked": {
+              "by": {
+                "any/idAsked": {
+                  "done": 634940,
+                  "perSecond": 42329,
+                  "errors": 0,
+                  "p50": 2.96,
+                  "p99": 5.2
+                }
+              },
+              "unanswered": 0,
+              "shardCores": [
+                1.86,
+                1.9
+              ]
+            }
+          },
+          "atRate": {
+            "perSecond": 12458,
+            "by": {
+              "all/read": {
+                "done": 62203,
+                "perSecond": 4147,
+                "errors": 0,
+                "p50": 0.318,
+                "p99": 7.19
+              },
+              "any/idAsked": {
+                "done": 62043,
+                "perSecond": 4136,
+                "errors": 0,
+                "p50": 0.325,
+                "p99": 14.4
+              },
+              "any/idKnown": {
+                "done": 62634,
+                "perSecond": 4176,
+                "errors": 0,
+                "p50": 0.22,
+                "p99": 7.35
+              }
+            },
+            "unanswered": 0,
+            "shardCores": [
+              0.43,
+              0.43
+            ]
+          },
+          "sharesCores": false
+        },
+        "4": {
+          "capacity": {
+            "idKnown": {
+              "by": {
+                "any/idKnown": {
+                  "done": 2186878,
+                  "perSecond": 145792,
+                  "errors": 0,
+                  "p50": 0.197,
+                  "p99": 4.66
+                }
+              },
+              "unanswered": 0,
+              "shardCores": [
+                1.7,
+                1.62,
+                1.65,
+                1.65
+              ]
+            },
+            "idAsked": {
+              "by": {
+                "any/idAsked": {
+                  "done": 561581,
+                  "perSecond": 37439,
+                  "errors": 0,
+                  "p50": 3.3,
+                  "p99": 6.6
+                }
+              },
+              "unanswered": 0,
+              "shardCores": [
+                1.68,
+                1.57,
+                1.68,
+                1.7
+              ]
+            }
+          },
+          "atRate": {
+            "perSecond": 12458,
+            "by": {
+              "all/read": {
+                "done": 62139,
+                "perSecond": 4143,
+                "errors": 0,
+                "p50": 0.267,
+                "p99": 4.37
+              },
+              "any/idAsked": {
+                "done": 62493,
+                "perSecond": 4166,
+                "errors": 0,
+                "p50": 0.354,
+                "p99": 6.6
+              },
+              "any/idKnown": {
+                "done": 62248,
+                "perSecond": 4150,
+                "errors": 0,
+                "p50": 0.17,
+                "p99": 3.37
+              }
+            },
+            "unanswered": 0,
+            "shardCores": [
+              0.33,
+              0.33,
+              0.32,
+              0.33
+            ]
+          },
+          "sharesCores": false
+        }
+      },
+      "giant": {
+        "giantShard": 3,
+        "capacity": {
+          "perSecond": 25394,
+          "by": {
+            "beside/read": {
+              "done": 53157,
+              "perSecond": 3544,
+              "errors": 0,
+              "p50": 0.412,
+              "p99": 14.1
+            },
+            "beside/write": {
+              "done": 13182,
+              "perSecond": 879,
+              "errors": 0,
+              "p50": 0.325,
+              "p99": 14.7
+            },
+            "elsewhere/read": {
+              "done": 160218,
+              "perSecond": 10681,
+              "errors": 0,
+              "p50": 0.44,
+              "p99": 14.4
+            },
+            "elsewhere/write": {
+              "done": 40049,
+              "perSecond": 2670,
+              "errors": 0,
+              "p50": 0.354,
+              "p99": 15
+            },
+            "giant/read": {
+              "done": 91432,
+              "perSecond": 6095,
+              "errors": 0,
+              "p50": 11.3,
+              "p99": 21.7
+            },
+            "giant/write": {
+              "done": 22870,
+              "perSecond": 1525,
+              "errors": 0,
+              "p50": 0.37,
+              "p99": 16
+            }
+          },
+          "unanswered": 0,
+          "shardCores": [
+            1.72,
+            1.6,
+            1.57,
+            1.63
+          ],
+          "sharesCores": false
+        },
+        "perSecond": 15236,
+        "layouts": {
+          "even": {
+            "by": {
+              "beside/read": {
+                "done": 32088,
+                "perSecond": 2139,
+                "errors": 0,
+                "p50": 0.47,
+                "p99": 27.6
+              },
+              "beside/write": {
+                "done": 7885,
+                "perSecond": 526,
+                "errors": 0,
+                "p50": 0.378,
+                "p99": 43.4
+              },
+              "elsewhere/read": {
+                "done": 96327,
+                "perSecond": 6422,
+                "errors": 0,
+                "p50": 0.262,
+                "p99": 2.83
+              },
+              "elsewhere/write": {
+                "done": 23873,
+                "perSecond": 1592,
+                "errors": 0,
+                "p50": 0.211,
+                "p99": 3.23
+              },
+              "giant/read": {
+                "done": 54691,
+                "perSecond": 3646,
+                "errors": 0,
+                "p50": 0.48,
+                "p99": 23.2
+              },
+              "giant/write": {
+                "done": 13680,
+                "perSecond": 912,
+                "errors": 0,
+                "p50": 0.354,
+                "p99": 43.4
+              }
+            },
+            "unanswered": 0,
+            "shardCores": [
+              0.26,
+              0.28,
+              0.27,
+              0.91
+            ],
+            "sharesCores": false
+          },
+          "ownShard": {
+            "by": {
+              "beside/read": {
+                "done": 92,
+                "perSecond": 6,
+                "errors": 0,
+                "p50": 0.318,
+                "p99": 2.38
+              },
+              "beside/write": {
+                "done": 31,
+                "perSecond": 2,
+                "errors": 0,
+                "p50": 0.292,
+                "p99": 73
+              },
+              "elsewhere/read": {
+                "done": 128323,
+                "perSecond": 8555,
+                "errors": 0,
+                "p50": 0.285,
+                "p99": 3.68
+              },
+              "elsewhere/write": {
+                "done": 31727,
+                "perSecond": 2115,
+                "errors": 0,
+                "p50": 0.24,
+                "p99": 3.84
+              },
+              "giant/read": {
+                "done": 54691,
+                "perSecond": 3646,
+                "errors": 0,
+                "p50": 0.325,
+                "p99": 4.47
+              },
+              "giant/write": {
+                "done": 13680,
+                "perSecond": 912,
+                "errors": 0,
+                "p50": 0.267,
+                "p99": 5.92
+              }
+            },
+            "unanswered": 0,
+            "shardCores": [
+              0.34,
+              0.35,
+              0.34,
+              0.46
+            ],
+            "sharesCores": false
+          },
+          "splitByProject": {
+            "by": {
+              "beside/read": {
+                "done": 32088,
+                "perSecond": 2139,
+                "errors": 0,
+                "p50": 0.421,
+                "p99": 20.3
+              },
+              "beside/write": {
+                "done": 7885,
+                "perSecond": 526,
+                "errors": 0,
+                "p50": 0.325,
+                "p99": 34.2
+              },
+              "elsewhere/read": {
+                "done": 96327,
+                "perSecond": 6422,
+                "errors": 0,
+                "p50": 0.395,
+                "p99": 25.3
+              },
+              "elsewhere/write": {
+                "done": 23873,
+                "perSecond": 1592,
+                "errors": 0,
+                "p50": 0.304,
+                "p99": 37.3
+              },
+              "giant/read": {
+                "done": 54691,
+                "perSecond": 3646,
+                "errors": 0,
+                "p50": 0.899,
+                "p99": 41.6
+              },
+              "giant/write": {
+                "done": 13680,
+                "perSecond": 912,
+                "errors": 0,
+                "p50": 0.311,
+                "p99": 35
+              }
+            },
+            "unanswered": 0,
+            "shardCores": [
+              0.93,
+              0.92,
+              0.9,
+              0.91
+            ],
+            "sharesCores": false
+          }
+        }
+      },
+      "move": {
+        "switchFirst": {
+          "rowsInPart": 401034,
+          "companiesInPart": 12,
+          "moveMs": 4376,
+          "lostWrites": 0,
+          "writes": {
+            "done": 9425,
+            "p50": 0.693,
+            "p99": 3.02,
+            "p999": 5.2
+          },
+          "reads": {
+            "done": 4637,
+            "p50": 0.74,
+            "p99": 2.83,
+            "p999": 5.09
+          },
+          "shortReads": 2134,
+          "errors": 0,
+          "unanswered": 0,
+          "sharesCores": false
+        },
+        "copyFirst": {
+          "rowsInPart": 401034,
+          "companiesInPart": 12,
+          "moveMs": 3739,
+          "lostWrites": 3748,
+          "writes": {
+            "done": 8792,
+            "p50": 0.679,
+            "p99": 2.77,
+            "p999": 4.01
+          },
+          "reads": {
+            "done": 4318,
+            "p50": 0.756,
+            "p99": 2.9,
+            "p999": 4.19
+          },
+          "shortReads": 0,
+          "errors": 0,
+          "unanswered": 0,
+          "sharesCores": false
+        },
+        "replicated": {
+          "rowsInPart": 401034,
+          "companiesInPart": 12,
+          "moveMs": 2092,
+          "pauseMs": 6.2,
+          "lostWrites": 0,
+          "writes": {
+            "done": 7107,
+            "p50": 0.664,
+            "p99": 1.45,
+            "p999": 4.19
+          },
+          "reads": {
+            "done": 3529,
+            "p50": 0.709,
+            "p99": 1.3,
+            "p999": 3.02
+          },
+          "shortReads": 0,
+          "errors": 0,
+          "unanswered": 0,
+          "sharesCores": false
+        }
+      }
+    }
+  ]
+}

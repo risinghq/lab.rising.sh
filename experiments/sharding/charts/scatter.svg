@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 356" font-family="system-ui, sans-serif" font-size="14" role="img" aria-labelledby="title desc">
+<title id="title">An id that names no shard gains nothing from more shards</title>
+<desc id="desc">When the id says which shard holds the task, four shards find 3.6 times as many as one. When it does not, every shard answers every ask, and four shards find fewer than one.</desc>
+<rect width="720" height="356" rx="8" fill="#fff"/>
+<text x="16.0" y="30.0" fill="#1f2937" font-size="18" font-weight="600">An id that names no shard gains nothing from more shards</text>
+<text x="16.0" y="52.0" fill="#6b7280" font-size="13">Tasks found by id each second, with every connection busy</text>
+<text x="200.0" y="121.0" fill="#1f2937" text-anchor="end">1 shard, shard known</text>
+<rect x="210" y="104" width="111.4" height="24" fill="#2563eb"/>
+<text x="704.0" y="121.0" fill="#1f2937" font-weight="600" text-anchor="end">41,980/s</text>
+<text x="200.0" y="161.0" fill="#1f2937" text-anchor="end">1 shard, every shard</text>
+<rect x="210" y="144" width="111.7" height="24" fill="#2563eb"/>
+<text x="704.0" y="161.0" fill="#1f2937" font-weight="600" text-anchor="end">42,102/s</text>
+<text x="200.0" y="201.0" fill="#1f2937" text-anchor="end">2 shards, shard known</text>
+<rect x="210" y="184" width="216.7" height="24" fill="#2563eb"/>
+<text x="704.0" y="201.0" fill="#1f2937" font-weight="600" text-anchor="end">81,670/s</text>
+<text x="200.0" y="241.0" fill="#1f2937" text-anchor="end">2 shards, every shard</text>
+<rect x="210" y="224" width="112.6" height="24" fill="#2563eb"/>
+<text x="704.0" y="241.0" fill="#1f2937" font-weight="600" text-anchor="end">42,450/s</text>
+<text x="200.0" y="281.0" fill="#1f2937" text-anchor="end">4 shards, shard known</text>
+<rect x="210" y="264" width="400.0" height="24" fill="#2563eb"/>
+<text x="704.0" y="281.0" fill="#1f2937" font-weight="600" text-anchor="end">150,780/s</text>
+<text x="200.0" y="321.0" fill="#1f2937" text-anchor="end">4 shards, every shard</text>
+<rect x="210" y="304" width="100.8" height="24" fill="#2563eb"/>
+<text x="704.0" y="321.0" fill="#1f2937" font-weight="600" text-anchor="end">38,003/s</text>
+</svg>

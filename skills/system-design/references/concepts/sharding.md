@@ -44,8 +44,8 @@ order id, or keep a small table that maps one to the other.
 
 ## Place the keys
 
-With `hash(key) % 8`, going from 8 shards to 9 moves 8 of every 9 rows. Cut the
-data into many more parts than you have shards, and move whole parts:
+With `hash(key) % 8`, going from 8 shards to 9 moves about 8 of every 9 rows,
+87.5% of them in [our build](../../../../experiments/sharding/). Cut the data into many more parts than you have shards, and move whole parts:
 
 ```mermaid
 flowchart TD
@@ -64,13 +64,17 @@ points on a ring, and a key belongs to the next point.
 
 ## Move a part while people write
 
-1. Copy the part to its new shard.
-2. Send every new change to both shards, or replay the changes from the log.
-3. Compare the two.
-4. Stop writes to this one part for a moment, let the last changes arrive, and
-   change the table.
+1. Copy the part to its new shard, and follow its later changes from the log,
+   such as with logical replication.
+2. When the copy has caught up, stop writes to this one part.
+3. Write a marker row on the old shard. Changes arrive in order, so when the
+   marker is on the new shard, every change before it is there too.
+4. Change the table and let writes go on.
 
-One part stops for a moment, and the rest of the data notices nothing.
+Change the table first, and reads miss rows until the copy is done. Copy first
+and switch, and the writes made during the copy stay behind. In our build the
+right order paused one part for 3 to 6 ms, and the rest of the data noticed
+nothing.
 
 ## The shard that gets too much
 
@@ -78,8 +82,9 @@ An even split of keys is not an even split of work. One customer can be larger
 than a whole shard.
 
 - Give a huge customer a shard of their own. The table of parts makes it easy.
-- Split that customer's rows further, such as by customer and month. Their
-  queries then ask several shards.
+- Split that customer's rows further, such as by customer and project, only
+  when one shard is too small for them. A query that names no project then asks
+  every shard, and every shard does its work.
 - When the problem is many reads of one key, use a cache.
 
 ## What you give up
