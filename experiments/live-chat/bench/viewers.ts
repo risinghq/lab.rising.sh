@@ -1,5 +1,6 @@
 /** Plays many viewers of the stream at once, and a few whose connection takes nothing. */
 import { Histogram } from "@lab/bench-kit/histogram";
+import { randomBytes } from "node:crypto";
 import { connect, type Socket } from "node:net";
 import type { Frame } from "../src/protocol";
 import { serve } from "./crew";
@@ -103,7 +104,8 @@ function stall(i: number): Promise<void> {
   const socket = connect(Number(port), host!, () => {
     socket.write(
       "GET /watch HTTP/1.1\r\nHost: lab\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n" +
-        "Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\n\r\n",
+        `Sec-WebSocket-Key: ${randomBytes(16).toString("base64")}\r\n` +
+        "Sec-WebSocket-Version: 13\r\n\r\n",
     );
   });
   socket.once("data", () => {
