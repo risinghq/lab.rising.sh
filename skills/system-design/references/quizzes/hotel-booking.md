@@ -1,9 +1,4 @@
 ---
-topic:
-  title: Hotel booking
-  summary: Sell each room for each night once, while people compare prices for an hour and then all book on Friday.
-  group: money
-  order: 2
 concepts: [holds-with-expiry, atomic-check-and-set, read-through-caching]
 questions:
   - id: nights
