@@ -68,6 +68,13 @@
         "@types/bun": "^1.4.5",
       },
     },
+    "experiments/live-chat": {
+      "name": "@lab/live-chat",
+      "devDependencies": {
+        "@lab/bench-kit": "workspace:*",
+        "@types/bun": "^1.4.5",
+      },
+    },
     "experiments/metrics": {
       "name": "@lab/metrics",
       "devDependencies": {
@@ -488,6 +495,8 @@
     "@lab/job-scheduler": ["@lab/job-scheduler@workspace:experiments/job-scheduler"],
 
     "@lab/leaderboard": ["@lab/leaderboard@workspace:experiments/leaderboard"],
+
+    "@lab/live-chat": ["@lab/live-chat@workspace:experiments/live-chat"],
 
     "@lab/metrics": ["@lab/metrics@workspace:experiments/metrics"],
 

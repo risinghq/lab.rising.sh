@@ -1,9 +1,4 @@
 ---
-topic:
-  title: Live stream chat
-  summary: 200,000 people watch one stream and write in one chat. Nobody can read it all, and nobody should notice.
-  group: people
-  order: 4
 concepts: [live-delivery, token-bucket]
 questions:
   - id: multiply

@@ -26,6 +26,12 @@ export function kernelBytes(): number {
   );
 }
 
+/** Bytes that wait in TCP buffers, sent or received, on the whole machine. */
+export function tcpBufferBytes(): number {
+  const pages = /^TCP:.* mem (\d+)/m.exec(readFileSync("/proc/net/sockstat", "utf8"))![1];
+  return Number(pages) * PAGE_BYTES;
+}
+
 /** A process and every process it started. */
 export function family(root: number): number[] {
   const children = new Map<number, number[]>();

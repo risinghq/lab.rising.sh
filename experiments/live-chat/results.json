@@ -1,0 +1,629 @@
+{
+  "machine": {
+    "cpu": "AMD EPYC 7B13",
+    "cpus": 24,
+    "memoryGb": 47
+  },
+  "share": {
+    "app": [
+      9,
+      21,
+      11,
+      23,
+      7,
+      19,
+      6,
+      18
+    ],
+    "postgres": [
+      5,
+      17,
+      4,
+      16,
+      3,
+      15,
+      2,
+      14
+    ],
+    "load": [
+      1,
+      13,
+      10,
+      22,
+      0,
+      12,
+      8,
+      20
+    ]
+  },
+  "viewers": 20000,
+  "seconds": 20,
+  "sittings": [
+    {
+      "fanout": {
+        "10": {
+          "eachLine": {
+            "cores": {
+              "servers": 1.63,
+              "redis": 0.00294,
+              "viewers": 2.27
+            },
+            "perViewerEachSecond": {
+              "frames": 11,
+              "kb": 1.42,
+              "lines": 9.94
+            },
+            "lagMs": {
+              "p50": 15,
+              "p99": 31.4,
+              "longest": 58.8
+            },
+            "removals": {
+              "sent": 17,
+              "seenEach": 17
+            },
+            "closed": 0
+          },
+          "bundled": {
+            "cores": {
+              "servers": 0.42,
+              "redis": 0.00176,
+              "viewers": 0.354
+            },
+            "perViewerEachSecond": {
+              "frames": 1.99,
+              "kb": 1.21,
+              "lines": 9.94
+            },
+            "lagMs": {
+              "p50": 286,
+              "p99": 513,
+              "longest": 524
+            },
+            "removals": {
+              "sent": 17,
+              "seenEach": 17
+            },
+            "closed": 0
+          }
+        },
+        "50": {
+          "eachLine": {
+            "cores": {
+              "servers": 7.39,
+              "redis": 0.00645,
+              "viewers": 7.92
+            },
+            "perViewerEachSecond": {
+              "frames": 50.9,
+              "kb": 6.93,
+              "lines": 49.8
+            },
+            "lagMs": {
+              "p50": 36.5,
+              "p99": 166,
+              "longest": 286
+            },
+            "removals": {
+              "sent": 17,
+              "seenEach": 17
+            },
+            "closed": 0
+          },
+          "bundled": {
+            "cores": {
+              "servers": 0.481,
+              "redis": 0.00588,
+              "viewers": 0.425
+            },
+            "perViewerEachSecond": {
+              "frames": 2,
+              "kb": 5.79,
+              "lines": 49.9
+            },
+            "lagMs": {
+              "p50": 274,
+              "p99": 524,
+              "longest": 548
+            },
+            "removals": {
+              "sent": 17,
+              "seenEach": 17
+            },
+            "closed": 0
+          }
+        },
+        "200": {
+          "eachLine": {
+            "cores": {
+              "servers": 7.99,
+              "redis": 0.00235,
+              "viewers": 7.9
+            },
+            "perViewerEachSecond": {
+              "frames": 54.9,
+              "kb": 7.44,
+              "lines": 31.9
+            },
+            "lagMs": {
+              "p50": 11900,
+              "p99": 15700,
+              "longest": 16100
+            },
+            "removals": {
+              "sent": 17,
+              "seenEach": 2
+            },
+            "closed": 0
+          },
+          "bundled": {
+            "cores": {
+              "servers": 0.83,
+              "redis": 0.0182,
+              "viewers": 0.671
+            },
+            "perViewerEachSecond": {
+              "frames": 2,
+              "kb": 23.1,
+              "lines": 200
+            },
+            "lagMs": {
+              "p50": 280,
+              "p99": 536,
+              "longest": 584
+            },
+            "removals": {
+              "sent": 17,
+              "seenEach": 17
+            },
+            "closed": 0
+          }
+        }
+      },
+      "sample": {
+        "10": {
+          "cores": {
+            "servers": 0.389,
+            "redis": 0.0782,
+            "viewers": 0.111
+          },
+          "perViewerEachSecond": {
+            "frames": 2,
+            "kb": 1.24,
+            "lines": 10.1
+          },
+          "lagMs": {
+            "p50": 305,
+            "p99": 513,
+            "longest": 524
+          },
+          "removals": {
+            "sent": 17,
+            "seenEach": 17
+          },
+          "closed": 0
+        },
+        "50": {
+          "cores": {
+            "servers": 0.416,
+            "redis": 0.0806,
+            "viewers": 0.136
+          },
+          "perViewerEachSecond": {
+            "frames": 2,
+            "kb": 5.86,
+            "lines": 50.6
+          },
+          "lagMs": {
+            "p50": 268,
+            "p99": 513,
+            "longest": 524
+          },
+          "removals": {
+            "sent": 17,
+            "seenEach": 17
+          },
+          "closed": 0
+        },
+        "all": {
+          "cores": {
+            "servers": 0.647,
+            "redis": 0.0794,
+            "viewers": 0.603
+          },
+          "perViewerEachSecond": {
+            "frames": 2,
+            "kb": 174,
+            "lines": 1500
+          },
+          "lagMs": {
+            "p50": 286,
+            "p99": 536,
+            "longest": 572
+          },
+          "removals": {
+            "sent": 17,
+            "seenEach": 17
+          },
+          "closed": 0
+        }
+      },
+      "slow": {
+        "keep": {
+          "cores": {
+            "servers": 0.651,
+            "redis": 0.0816,
+            "viewers": 0.601
+          },
+          "perViewerEachSecond": {
+            "frames": 2,
+            "kb": 174,
+            "lines": 1500
+          },
+          "lagMs": {
+            "p50": 280,
+            "p99": 536,
+            "longest": 572
+          },
+          "removals": {
+            "sent": 57,
+            "seenEach": 57
+          },
+          "closed": 0,
+          "serverClosed": 0,
+          "skippedEachSecond": 0,
+          "serverMb": 1838,
+          "serverGrowthMb": 1519,
+          "tcpBuffersMb": 842
+        },
+        "skip": {
+          "cores": {
+            "servers": 0.63,
+            "redis": 0.083,
+            "viewers": 0.589
+          },
+          "perViewerEachSecond": {
+            "frames": 2,
+            "kb": 174,
+            "lines": 1500
+          },
+          "lagMs": {
+            "p50": 280,
+            "p99": 536,
+            "longest": 572
+          },
+          "removals": {
+            "sent": 57,
+            "seenEach": 57
+          },
+          "closed": 0,
+          "serverClosed": 0,
+          "skippedEachSecond": 196,
+          "serverMb": 581,
+          "serverGrowthMb": 262,
+          "tcpBuffersMb": 853
+        },
+        "cut": {
+          "cores": {
+            "servers": 0.647,
+            "redis": 0.0826,
+            "viewers": 0.594
+          },
+          "perViewerEachSecond": {
+            "frames": 2,
+            "kb": 174,
+            "lines": 1500
+          },
+          "lagMs": {
+            "p50": 280,
+            "p99": 536,
+            "longest": 572
+          },
+          "removals": {
+            "sent": 57,
+            "seenEach": 57
+          },
+          "closed": 0,
+          "serverClosed": 200,
+          "skippedEachSecond": 0,
+          "serverMb": 355,
+          "serverGrowthMb": 37,
+          "tcpBuffersMb": 851
+        }
+      }
+    },
+    {
+      "fanout": {
+        "10": {
+          "eachLine": {
+            "cores": {
+              "servers": 1.63,
+              "redis": 0.00235,
+              "viewers": 2.24
+            },
+            "perViewerEachSecond": {
+              "frames": 11,
+              "kb": 1.42,
+              "lines": 9.94
+            },
+            "lagMs": {
+              "p50": 14.4,
+              "p99": 37.3,
+              "longest": 56.3
+            },
+            "removals": {
+              "sent": 17,
+              "seenEach": 17
+            },
+            "closed": 0
+          },
+          "bundled": {
+            "cores": {
+              "servers": 0.419,
+              "redis": 0.00235,
+              "viewers": 0.351
+            },
+            "perViewerEachSecond": {
+              "frames": 1.98,
+              "kb": 1.21,
+              "lines": 9.94
+            },
+            "lagMs": {
+              "p50": 292,
+              "p99": 513,
+              "longest": 536
+            },
+            "removals": {
+              "sent": 17,
+              "seenEach": 17
+            },
+            "closed": 0
+          }
+        },
+        "50": {
+          "eachLine": {
+            "cores": {
+              "servers": 7.44,
+              "redis": 0.00645,
+              "viewers": 7.91
+            },
+            "perViewerEachSecond": {
+              "frames": 51.1,
+              "kb": 6.95,
+              "lines": 49.8
+            },
+            "lagMs": {
+              "p50": 34.2,
+              "p99": 207,
+              "longest": 312
+            },
+            "removals": {
+              "sent": 17,
+              "seenEach": 17
+            },
+            "closed": 0
+          },
+          "bundled": {
+            "cores": {
+              "servers": 0.462,
+              "redis": 0.00529,
+              "viewers": 0.429
+            },
+            "perViewerEachSecond": {
+              "frames": 1.99,
+              "kb": 5.77,
+              "lines": 49.9
+            },
+            "lagMs": {
+              "p50": 274,
+              "p99": 524,
+              "longest": 548
+            },
+            "removals": {
+              "sent": 17,
+              "seenEach": 17
+            },
+            "closed": 0
+          }
+        },
+        "200": {
+          "eachLine": {
+            "cores": {
+              "servers": 7.9,
+              "redis": 0.00235,
+              "viewers": 7.98
+            },
+            "perViewerEachSecond": {
+              "frames": 53.9,
+              "kb": 7.31,
+              "lines": 30.7
+            },
+            "lagMs": {
+              "p50": 12400,
+              "p99": 15700,
+              "longest": 16400
+            },
+            "removals": {
+              "sent": 17,
+              "seenEach": 2
+            },
+            "closed": 0
+          },
+          "bundled": {
+            "cores": {
+              "servers": 0.821,
+              "redis": 0.0176,
+              "viewers": 0.679
+            },
+            "perViewerEachSecond": {
+              "frames": 2,
+              "kb": 23.1,
+              "lines": 200
+            },
+            "lagMs": {
+              "p50": 280,
+              "p99": 536,
+              "longest": 584
+            },
+            "removals": {
+              "sent": 17,
+              "seenEach": 17
+            },
+            "closed": 0
+          }
+        }
+      },
+      "sample": {
+        "10": {
+          "cores": {
+            "servers": 0.411,
+            "redis": 0.0794,
+            "viewers": 0.114
+          },
+          "perViewerEachSecond": {
+            "frames": 2,
+            "kb": 1.24,
+            "lines": 10.1
+          },
+          "lagMs": {
+            "p50": 312,
+            "p99": 513,
+            "longest": 524
+          },
+          "removals": {
+            "sent": 17,
+            "seenEach": 17
+          },
+          "closed": 0
+        },
+        "50": {
+          "cores": {
+            "servers": 0.42,
+            "redis": 0.0794,
+            "viewers": 0.135
+          },
+          "perViewerEachSecond": {
+            "frames": 2,
+            "kb": 5.86,
+            "lines": 50.6
+          },
+          "lagMs": {
+            "p50": 268,
+            "p99": 513,
+            "longest": 524
+          },
+          "removals": {
+            "sent": 17,
+            "seenEach": 17
+          },
+          "closed": 0
+        },
+        "all": {
+          "cores": {
+            "servers": 0.642,
+            "redis": 0.0835,
+            "viewers": 0.616
+          },
+          "perViewerEachSecond": {
+            "frames": 2,
+            "kb": 174,
+            "lines": 1500
+          },
+          "lagMs": {
+            "p50": 286,
+            "p99": 536,
+            "longest": 572
+          },
+          "removals": {
+            "sent": 17,
+            "seenEach": 17
+          },
+          "closed": 0
+        }
+      },
+      "slow": {
+        "keep": {
+          "cores": {
+            "servers": 0.656,
+            "redis": 0.0818,
+            "viewers": 0.602
+          },
+          "perViewerEachSecond": {
+            "frames": 2,
+            "kb": 174,
+            "lines": 1500
+          },
+          "lagMs": {
+            "p50": 280,
+            "p99": 536,
+            "longest": 572
+          },
+          "removals": {
+            "sent": 57,
+            "seenEach": 57
+          },
+          "closed": 0,
+          "serverClosed": 0,
+          "skippedEachSecond": 0,
+          "serverMb": 1790,
+          "serverGrowthMb": 1473,
+          "tcpBuffersMb": 828
+        },
+        "skip": {
+          "cores": {
+            "servers": 0.625,
+            "redis": 0.083,
+            "viewers": 0.59
+          },
+          "perViewerEachSecond": {
+            "frames": 2,
+            "kb": 174,
+            "lines": 1500
+          },
+          "lagMs": {
+            "p50": 280,
+            "p99": 536,
+            "longest": 572
+          },
+          "removals": {
+            "sent": 57,
+            "seenEach": 57
+          },
+          "closed": 0,
+          "serverClosed": 0,
+          "skippedEachSecond": 198,
+          "serverMb": 582,
+          "serverGrowthMb": 264,
+          "tcpBuffersMb": 839
+        },
+        "cut": {
+          "cores": {
+            "servers": 0.623,
+            "redis": 0.08,
+            "viewers": 0.598
+          },
+          "perViewerEachSecond": {
+            "frames": 2,
+            "kb": 174,
+            "lines": 1500
+          },
+          "lagMs": {
+            "p50": 280,
+            "p99": 536,
+            "longest": 572
+          },
+          "removals": {
+            "sent": 57,
+            "seenEach": 57
+          },
+          "closed": 0,
+          "serverClosed": 200,
+          "skippedEachSecond": 0,
+          "serverMb": 350,
+          "serverGrowthMb": 33,
+          "tcpBuffersMb": 843
+        }
+      }
+    }
+  ]
+}
