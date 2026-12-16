@@ -82,6 +82,8 @@ async function play(trip: number, link: Link): Promise<Seen> {
     const asked = Date.now();
     const response = await fetch(`http://127.0.0.1:${port}/piece/${names[rung]}/${String(n).padStart(4, "0")}.ts`, {
       headers: { "x-trip": String(trip), "x-start": String(start) },
+      // A trip's log can carry nothing for longer than Bun's 5 minute idle limit, as in a tunnel. The viewer waits and the wait counts as a stall.
+      timeout: false,
     });
     const bytes = (await response.bytes()).length;
     const arrived = Date.now();
