@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 236" font-family="system-ui, sans-serif" font-size="14" role="img" aria-labelledby="title desc">
+<title id="title">A copy that lags loses the orders still on the way</title>
+<desc id="desc">Virginia confirms an order before the copy has it. When Virginia goes, the orders still crossing to the copy go with it, and a farther copy has more of them on the way. A copy that Virginia waits for loses none.</desc>
+<rect width="720" height="236" rx="8" fill="#fff"/>
+<text x="16.0" y="30.0" fill="#1f2937" font-size="18" font-weight="600">A copy that lags loses the orders still on the way</text>
+<text x="16.0" y="52.0" fill="#6b7280" font-size="13">Confirmed orders the copy never got when Virginia went dark, at 1,000 orders a second</text>
+<text x="200.0" y="121.0" fill="#1f2937" text-anchor="end">Iowa</text>
+<rect x="210" y="104" width="80.0" height="24" fill="#2563eb"/>
+<text x="704.0" y="121.0" fill="#1f2937" font-weight="600" text-anchor="end">17</text>
+<text x="200.0" y="161.0" fill="#1f2937" text-anchor="end">Iowa, Virginia waits</text>
+<rect x="210" y="144" width="2.0" height="24" fill="#2563eb"/>
+<text x="704.0" y="161.0" fill="#1f2937" font-weight="600" text-anchor="end">0</text>
+<text x="200.0" y="201.0" fill="#1f2937" text-anchor="end">Tokyo</text>
+<rect x="210" y="184" width="400.0" height="24" fill="#2563eb"/>
+<text x="704.0" y="201.0" fill="#1f2937" font-weight="600" text-anchor="end">85</text>
+</svg>

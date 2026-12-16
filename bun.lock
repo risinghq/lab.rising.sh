@@ -75,6 +75,13 @@
         "@types/bun": "^1.4.5",
       },
     },
+    "experiments/multi-region": {
+      "name": "@lab/multi-region",
+      "devDependencies": {
+        "@lab/bench-kit": "workspace:*",
+        "@types/bun": "^1.4.5",
+      },
+    },
     "experiments/nearby-places": {
       "name": "@lab/nearby-places",
       "devDependencies": {
@@ -483,6 +490,8 @@
     "@lab/leaderboard": ["@lab/leaderboard@workspace:experiments/leaderboard"],
 
     "@lab/metrics": ["@lab/metrics@workspace:experiments/metrics"],
+
+    "@lab/multi-region": ["@lab/multi-region@workspace:experiments/multi-region"],
 
     "@lab/nearby-places": ["@lab/nearby-places@workspace:experiments/nearby-places"],
 

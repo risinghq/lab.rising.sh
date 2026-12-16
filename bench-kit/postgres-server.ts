@@ -16,8 +16,8 @@ export interface PostgresOptions {
   port?: number;
   cpus: number[];
   config?: Record<string, string | number>;
-  /** Starts as a streaming copy of this server instead of an empty one. */
-  copyOf?: PostgresServer;
+  /** Starts as a streaming copy of the server on this port instead of an empty one. */
+  copyOf?: { port: number };
 }
 
 /** A Postgres 18 server of the bench's own. */
@@ -55,6 +55,8 @@ export class PostgresServer {
             "-X",
             "stream",
             "-R",
+            // The default spread checkpoint can hold the copy back for minutes.
+            "--checkpoint=fast",
           ]
         : [`${BIN}/initdb`, "-D", directory, "-U", "postgres", "-A", "trust"]),
     ]);

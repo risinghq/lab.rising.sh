@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 276" font-family="system-ui, sans-serif" font-size="14" role="img" aria-labelledby="title desc">
+<title id="title">Each trip across the ocean costs the whole round trip</title>
+<desc id="desc">Six reads one after another pay the round trip six times, and a new connection pays it again for the handshake. One statement pays it once. A copy in the reader's own region pays none of it.</desc>
+<rect width="720" height="276" rx="8" fill="#fff"/>
+<text x="16.0" y="30.0" fill="#1f2937" font-size="18" font-weight="600">Each trip across the ocean costs the whole round trip</text>
+<text x="16.0" y="52.0" fill="#6b7280" font-size="13">Time to build one product page from Virginia's database, 162 ms away, median</text>
+<text x="200.0" y="121.0" fill="#1f2937" text-anchor="end">six reads, one after another, over open connections</text>
+<rect x="210" y="104" width="171.7" height="24" fill="#2563eb"/>
+<text x="704.0" y="121.0" fill="#1f2937" font-weight="600" text-anchor="end">983 ms</text>
+<text x="200.0" y="161.0" fill="#1f2937" text-anchor="end">six reads on a new connection for each page</text>
+<rect x="210" y="144" width="400.0" height="24" fill="#2563eb"/>
+<text x="704.0" y="161.0" fill="#1f2937" font-weight="600" text-anchor="end">2290 ms</text>
+<text x="200.0" y="201.0" fill="#1f2937" text-anchor="end">one statement for the whole page</text>
+<rect x="210" y="184" width="29.0" height="24" fill="#2563eb"/>
+<text x="704.0" y="201.0" fill="#1f2937" font-weight="600" text-anchor="end">166 ms</text>
+<text x="200.0" y="241.0" fill="#1f2937" text-anchor="end">six reads on the copy in Tokyo</text>
+<rect x="210" y="224" width="2.0" height="24" fill="#2563eb"/>
+<text x="704.0" y="241.0" fill="#1f2937" font-weight="600" text-anchor="end">1.3 ms</text>
+</svg>

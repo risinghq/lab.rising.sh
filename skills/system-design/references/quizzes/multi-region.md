@@ -1,9 +1,4 @@
 ---
-topic:
-  title: Several regions
-  summary: Serve Lima and Tokyo from nearby, survive the loss of a whole region, and say what may be lost.
-  group: scale
-  order: 3
 concepts: [replication, crdts, dependency-failure]
 questions:
   - id: distance
