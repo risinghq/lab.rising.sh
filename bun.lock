@@ -75,6 +75,13 @@
         "@types/bun": "^1.4.5",
       },
     },
+    "experiments/sharding": {
+      "name": "@lab/sharding",
+      "devDependencies": {
+        "@lab/bench-kit": "workspace:*",
+        "@types/bun": "^1.4.5",
+      },
+    },
     "experiments/social-feed": {
       "name": "@lab/social-feed",
       "devDependencies": {
@@ -420,6 +427,8 @@
     "@lab/rate-limiter": ["@lab/rate-limiter@workspace:experiments/rate-limiter"],
 
     "@lab/ride-matching": ["@lab/ride-matching@workspace:experiments/ride-matching"],
+
+    "@lab/sharding": ["@lab/sharding@workspace:experiments/sharding"],
 
     "@lab/site": ["@lab/site@workspace:site"],
 
