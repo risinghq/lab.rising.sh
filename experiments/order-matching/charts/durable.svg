@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 356" font-family="system-ui, sans-serif" font-size="14" role="img" aria-labelledby="title desc">
+<title id="title">A log that flushes orders together keeps 104 times as many as a database</title>
+<desc id="desc">Postgres committed at most 11K/s, with an order and its trades in one transaction. A log of its own, flushing every order that arrived during the last flush, kept 1.1M/s.</desc>
+<rect width="720" height="356" rx="8" fill="#fff"/>
+<text x="16.0" y="30.0" fill="#1f2937" font-size="18" font-weight="600">A log that flushes orders together keeps 104 times as many as a database</text>
+<text x="16.0" y="52.0" fill="#6b7280" font-size="13">Orders a second confirmed only once they are on disk</text>
+<text x="200.0" y="121.0" fill="#1f2937" text-anchor="end">Postgres, 1 connection</text>
+<rect x="210" y="104" width="2.0" height="24" fill="#2563eb"/>
+<text x="704.0" y="121.0" fill="#1f2937" font-weight="600" text-anchor="end">708/s</text>
+<text x="200.0" y="161.0" fill="#1f2937" text-anchor="end">Postgres, 8 connections</text>
+<rect x="210" y="144" width="2.0" height="24" fill="#2563eb"/>
+<text x="704.0" y="161.0" fill="#1f2937" font-weight="600" text-anchor="end">3.2K/s</text>
+<text x="200.0" y="201.0" fill="#1f2937" text-anchor="end">Postgres, 32 connections</text>
+<rect x="210" y="184" width="3.8" height="24" fill="#2563eb"/>
+<text x="704.0" y="201.0" fill="#1f2937" font-weight="600" text-anchor="end">11K/s</text>
+<text x="200.0" y="241.0" fill="#1f2937" text-anchor="end">Log, flush each</text>
+<rect x="210" y="224" width="2.0" height="24" fill="#2563eb"/>
+<text x="704.0" y="241.0" fill="#1f2937" font-weight="600" text-anchor="end">403/s</text>
+<text x="200.0" y="281.0" fill="#1f2937" text-anchor="end">Log, flush together</text>
+<rect x="210" y="264" width="400.0" height="24" fill="#2563eb"/>
+<text x="704.0" y="281.0" fill="#1f2937" font-weight="600" text-anchor="end">1.1M/s</text>
+<text x="200.0" y="321.0" fill="#1f2937" text-anchor="end">Log and a copy</text>
+<rect x="210" y="304" width="199.2" height="24" fill="#2563eb"/>
+<text x="704.0" y="321.0" fill="#1f2937" font-weight="600" text-anchor="end">568.7K/s</text>
+</svg>

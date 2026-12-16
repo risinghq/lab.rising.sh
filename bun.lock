@@ -89,6 +89,13 @@
         "@types/bun": "^1.4.5",
       },
     },
+    "experiments/order-matching": {
+      "name": "@lab/order-matching",
+      "devDependencies": {
+        "@lab/bench-kit": "workspace:*",
+        "@types/bun": "^1.4.5",
+      },
+    },
     "experiments/paste-service": {
       "name": "@lab/paste-service",
       "devDependencies": {
@@ -480,6 +487,8 @@
     "@lab/nearby-places": ["@lab/nearby-places@workspace:experiments/nearby-places"],
 
     "@lab/notifications": ["@lab/notifications@workspace:experiments/notifications"],
+
+    "@lab/order-matching": ["@lab/order-matching@workspace:experiments/order-matching"],
 
     "@lab/paste-service": ["@lab/paste-service@workspace:experiments/paste-service"],
 

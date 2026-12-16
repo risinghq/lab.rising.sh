@@ -1,9 +1,4 @@
 ---
-topic:
-  title: Stock exchange
-  summary: Match buyers and sellers in a strict order, 100,000 times a second, and come back after a crash without a lost trade.
-  group: money
-  order: 3
 concepts: [replication, hot-counters]
 questions:
   - id: who-first
@@ -31,7 +26,7 @@ questions:
           An order needs less than 10 microseconds if nothing waits. With one thread there is
           nothing to lock, and the order of events is clear.
       - text: A database transaction for each order.
-        why: Each commit waits for the disk and for the row of that price. It reaches a few thousand.
+        why: Each commit waits for the disk and for the row of that price. One connection reaches about 700 a second.
   - id: crash
     ask: The list lives only in memory. The computer loses power. How do you not lose a trade?
     options:

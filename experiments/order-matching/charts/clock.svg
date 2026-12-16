@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 316" font-family="system-ui, sans-serif" font-size="14" role="img" aria-labelledby="title desc">
+<title id="title">Only the time written on each order gives the same trades every run</title>
+<desc id="desc">Each run replays the same minute with expiring orders. Reading the time from the order gives the same trades each run. Reading the machine's clock moves an expiry before or after the order it should follow.</desc>
+<rect width="720" height="316" rx="8" fill="#fff"/>
+<text x="16.0" y="30.0" fill="#1f2937" font-size="18" font-weight="600">Only the time written on each order gives the same trades every run</text>
+<text x="16.0" y="52.0" fill="#6b7280" font-size="13">Orders, of 11,388 in one minute, that traded other shares than the first run</text>
+<text x="200.0" y="121.0" fill="#1f2937" text-anchor="end">order's own time, run 1</text>
+<rect x="210" y="104" width="2.0" height="24" fill="#2563eb"/>
+<text x="704.0" y="121.0" fill="#1f2937" font-weight="600" text-anchor="end">0</text>
+<text x="200.0" y="161.0" fill="#1f2937" text-anchor="end">order's own time, run 2</text>
+<rect x="210" y="144" width="2.0" height="24" fill="#2563eb"/>
+<text x="704.0" y="161.0" fill="#1f2937" font-weight="600" text-anchor="end">0</text>
+<text x="200.0" y="201.0" fill="#1f2937" text-anchor="end">clock, day's pace, run 1</text>
+<rect x="210" y="184" width="27.3" height="24" fill="#2563eb"/>
+<text x="704.0" y="201.0" fill="#1f2937" font-weight="600" text-anchor="end">111</text>
+<text x="200.0" y="241.0" fill="#1f2937" text-anchor="end">clock, day's pace, run 2</text>
+<rect x="210" y="224" width="12.1" height="24" fill="#2563eb"/>
+<text x="704.0" y="241.0" fill="#1f2937" font-weight="600" text-anchor="end">49</text>
+<text x="200.0" y="281.0" fill="#1f2937" text-anchor="end">clock, full speed, run 1</text>
+<rect x="210" y="264" width="400.0" height="24" fill="#2563eb"/>
+<text x="704.0" y="281.0" fill="#1f2937" font-weight="600" text-anchor="end">1,626</text>
+</svg>

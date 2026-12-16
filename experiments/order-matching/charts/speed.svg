@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 436" font-family="system-ui, sans-serif" font-size="14" role="img" aria-labelledby="title desc">
+<title id="title">One thread matches more than 16 million orders a second</title>
+<desc id="desc">Each stock's whole day of orders, matched in memory on one thread. The slowest stock went at 16.6M/s.</desc>
+<rect width="720" height="436" rx="8" fill="#fff"/>
+<text x="16.0" y="30.0" fill="#1f2937" font-size="18" font-weight="600">One thread matches more than 16 million orders a second</text>
+<text x="16.0" y="52.0" fill="#6b7280" font-size="13">Orders matched each second on one thread, from an empty book, the middle of three rounds</text>
+<text x="200.0" y="121.0" fill="#1f2937" text-anchor="end">SPY</text>
+<rect x="210" y="104" width="365.8" height="24" fill="#2563eb"/>
+<text x="704.0" y="121.0" fill="#1f2937" font-weight="600" text-anchor="end">18.1M/s</text>
+<text x="200.0" y="161.0" fill="#1f2937" text-anchor="end">QQQ</text>
+<rect x="210" y="144" width="365.2" height="24" fill="#2563eb"/>
+<text x="704.0" y="161.0" fill="#1f2937" font-weight="600" text-anchor="end">18.1M/s</text>
+<text x="200.0" y="201.0" fill="#1f2937" text-anchor="end">IWM</text>
+<rect x="210" y="184" width="399.3" height="24" fill="#2563eb"/>
+<text x="704.0" y="201.0" fill="#1f2937" font-weight="600" text-anchor="end">19.8M/s</text>
+<text x="200.0" y="241.0" fill="#1f2937" text-anchor="end">URTY</text>
+<rect x="210" y="224" width="344.5" height="24" fill="#2563eb"/>
+<text x="704.0" y="241.0" fill="#1f2937" font-weight="600" text-anchor="end">17.1M/s</text>
+<text x="200.0" y="281.0" fill="#1f2937" text-anchor="end">TQQQ</text>
+<rect x="210" y="264" width="385.7" height="24" fill="#2563eb"/>
+<text x="704.0" y="281.0" fill="#1f2937" font-weight="600" text-anchor="end">19.1M/s</text>
+<text x="200.0" y="321.0" fill="#1f2937" text-anchor="end">AAPL</text>
+<rect x="210" y="304" width="334.8" height="24" fill="#2563eb"/>
+<text x="704.0" y="321.0" fill="#1f2937" font-weight="600" text-anchor="end">16.6M/s</text>
+<text x="200.0" y="361.0" fill="#1f2937" text-anchor="end">MSFT</text>
+<rect x="210" y="344" width="376.8" height="24" fill="#2563eb"/>
+<text x="704.0" y="361.0" fill="#1f2937" font-weight="600" text-anchor="end">18.7M/s</text>
+<text x="200.0" y="401.0" fill="#1f2937" text-anchor="end">MU</text>
+<rect x="210" y="384" width="400.0" height="24" fill="#2563eb"/>
+<text x="704.0" y="401.0" fill="#1f2937" font-weight="600" text-anchor="end">19.8M/s</text>
+</svg>
