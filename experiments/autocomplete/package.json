@@ -1,0 +1,12 @@
+{
+  "name": "@lab/autocomplete",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "measure": "bun bench/measure.ts && bun bench/chart.ts"
+  },
+  "devDependencies": {
+    "@lab/bench-kit": "workspace:*",
+    "@types/bun": "^1.4.5"
+  }
+}
