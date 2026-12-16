@@ -29,7 +29,8 @@ export const pinned = (cpus: number[], command: string[]) => [
   ...command,
 ];
 
-function physicalCores(): number[][] {
+/** Each physical core, as the list of its CPUs. */
+export function physicalCores(): number[][] {
   const siblings = readdirSync(CPUS)
     .filter((name) => /^cpu\d+$/.test(name))
     .map((name) =>

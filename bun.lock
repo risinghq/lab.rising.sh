@@ -166,6 +166,13 @@
         "@types/bun": "^1.4.5",
       },
     },
+    "experiments/video-streaming": {
+      "name": "@lab/video-streaming",
+      "devDependencies": {
+        "@lab/bench-kit": "workspace:*",
+        "@types/bun": "^1.4.5",
+      },
+    },
     "experiments/web-crawler": {
       "name": "@lab/web-crawler",
       "devDependencies": {
@@ -525,6 +532,8 @@
     "@lab/ticket-booking": ["@lab/ticket-booking@workspace:experiments/ticket-booking"],
 
     "@lab/url-shortener": ["@lab/url-shortener@workspace:experiments/url-shortener"],
+
+    "@lab/video-streaming": ["@lab/video-streaming@workspace:experiments/video-streaming"],
 
     "@lab/web-crawler": ["@lab/web-crawler@workspace:experiments/web-crawler"],
 
