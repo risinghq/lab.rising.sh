@@ -1,0 +1,6 @@
+[extend]
+useDefault = true
+
+# Built pages copy the source, and dependencies are not ours.
+[[allowlists]]
+paths = ['''^site/dist/''', '''(^|/)node_modules/''', '''^site/\.astro/''']

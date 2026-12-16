@@ -12,5 +12,7 @@ experiment adds its own traffic, data and runs.
   test, each held to its own CPUs.
 - `histogram.ts`: waiting times, added up over several processes.
 - `bar-chart.ts` and `line-chart.ts`: the charts in an experiment's `charts/`.
-- `sittings.ts`: does every run twice and saves after each one.
+- `sittings.ts`: does every run twice and saves after each one. A run that
+  throws is saved with its error and the others go on. `RESUME=1` keeps what
+  the file holds and does only the runs it lacks or that failed.
 - `isolated.sh`: runs a command on a loopback that does not track connections.
