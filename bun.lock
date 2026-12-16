@@ -40,6 +40,13 @@
         "@types/bun": "^1.4.5",
       },
     },
+    "experiments/leaderboard": {
+      "name": "@lab/leaderboard",
+      "devDependencies": {
+        "@lab/bench-kit": "workspace:*",
+        "@types/bun": "^1.4.5",
+      },
+    },
     "experiments/nearby-places": {
       "name": "@lab/nearby-places",
       "devDependencies": {
@@ -417,6 +424,8 @@
     "@lab/front-page": ["@lab/front-page@workspace:experiments/front-page"],
 
     "@lab/job-scheduler": ["@lab/job-scheduler@workspace:experiments/job-scheduler"],
+
+    "@lab/leaderboard": ["@lab/leaderboard@workspace:experiments/leaderboard"],
 
     "@lab/nearby-places": ["@lab/nearby-places@workspace:experiments/nearby-places"],
 
