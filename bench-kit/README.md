@@ -12,6 +12,10 @@ experiment adds its own traffic, data and runs.
   test, each held to its own CPUs.
 - `histogram.ts`: waiting times, added up over several processes.
 - `bar-chart.ts` and `line-chart.ts`: the charts in an experiment's `charts/`.
+- `fill.ts`: puts the figures from an experiment's `bench/figures.ts` in
+  place of each `⟨key⟩` in its README and lesson. Run
+  `bun ../../bench-kit/fill.ts` in the experiment's folder. `fill.test.ts`
+  fails while a mark is left or a figure is quoted nowhere.
 - `sittings.ts`: does every run twice and saves after each one. A run that
   throws is saved with its error and the others go on. `RESUME=1` keeps what
   the file holds and does only the runs it lacks or that failed.
