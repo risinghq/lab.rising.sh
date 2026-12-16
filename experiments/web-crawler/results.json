@@ -1,0 +1,584 @@
+{
+  "machine": {
+    "cpu": "AMD EPYC 7B13",
+    "cpus": 24,
+    "memoryGb": 47
+  },
+  "crawls": [
+    "CC-MAIN-2026-39",
+    "CC-MAIN-2026-43",
+    "CC-MAIN-2026-47"
+  ],
+  "from": "com,kristenelizabethdesign)",
+  "to": "com,laliga)~",
+  "sittings": [
+    {
+      "sites": {
+        "records": 9019142,
+        "pages": 7397298,
+        "sites": 162320,
+        "meanRecordBytes": 39916,
+        "pagesPerSite": {
+          "median": 5,
+          "p90": 77,
+          "p99": 720,
+          "max": 20425
+        },
+        "sitesWithOnePage": 41858,
+        "topPercentShare": 0.362,
+        "biggest": [
+          {
+            "site": "www.ksl.com",
+            "pages": 20425
+          },
+          {
+            "site": "www.kshb.com",
+            "pages": 20235
+          },
+          {
+            "site": "www.ktvu.com",
+            "pages": 19399
+          },
+          {
+            "site": "www.kucoin.com",
+            "pages": 19334
+          },
+          {
+            "site": "laitman.com",
+            "pages": 19240
+          },
+          {
+            "site": "www.kwai.com",
+            "pages": 18080
+          },
+          {
+            "site": "www.kurly.com",
+            "pages": 17994
+          },
+          {
+            "site": "www.ktvq.com",
+            "pages": 17790
+          },
+          {
+            "site": "www.kurashiru.com",
+            "pages": 17639
+          },
+          {
+            "site": "www.kxxv.com",
+            "pages": 17379
+          }
+        ],
+        "gaps": {
+          "sites": 13082,
+          "medianSeconds": 29,
+          "p10Seconds": 27,
+          "p90Seconds": 37
+        },
+        "wholeCrawl": {
+          "indexLines": 2702010000,
+          "pages": 2216128005,
+          "days": 12.8,
+          "pagesPerSecond": 2003
+        }
+      },
+      "change": {
+        "pagesIn": [
+          7075461,
+          7182964,
+          7270649
+        ],
+        "all": {
+          "pagesInAllThree": 79367,
+          "changedFirst": 0.901,
+          "againIfChanged": 0.976,
+          "laterIfSame": 0.14
+        },
+        "home": {
+          "pagesInAllThree": 37569,
+          "changedFirst": 0.833,
+          "againIfChanged": 0.971,
+          "laterIfSame": 0.118
+        },
+        "other": {
+          "pagesInAllThree": 41798,
+          "changedFirst": 0.962,
+          "againIfChanged": 0.98,
+          "laterIfSame": 0.224
+        }
+      },
+      "seen": {
+        "real": {
+          "addresses": 7357038,
+          "meanLength": 72.1,
+          "setBytesPerAddress": 134,
+          "bloomBytesPerAddress": 1.25,
+          "bloomHashes": 7,
+          "absentAsked": 6975907,
+          "wronglySeen": 0.0082
+        },
+        "bloom": {
+          "keys": 1000000000,
+          "bytes": 1250000000,
+          "fillSeconds": 1,
+          "lookupNs": 590,
+          "wronglySeen": 0.0079,
+          "addNs": 1481
+        },
+        "fingerprints": {
+          "keys": 1000000000,
+          "bytes": 17179869184,
+          "fillSeconds": 181.8,
+          "fillNs": 182,
+          "addNs": 473,
+          "wronglySeen": 0
+        },
+        "postgres": {
+          "rows": 100000000,
+          "loadSeconds": 750,
+          "tableBytes": 3624779776,
+          "indexBytes": 2804662272,
+          "connections": 32,
+          "batch": 40,
+          "postgresCpus": 8,
+          "linksPerSecond": 94982,
+          "newShare": 1,
+          "postgresCores": 1.54
+        }
+      },
+      "pages": {
+        "file": "crawl-data/CC-MAIN-2026-47/segments/1793958864954.91/warc/CC-MAIN-20261118224453-20261119014453-00717.warc.gz",
+        "records": 65371,
+        "htmlPages": 21428,
+        "htmlBytes": {
+          "median": 101351,
+          "p90": 415227,
+          "mean": 185284
+        },
+        "links": {
+          "median": 43,
+          "p90": 155,
+          "mean": 88.4
+        },
+        "sameSiteShare": 0.867,
+        "findMs": {
+          "median": 0.298,
+          "p99": 4.18,
+          "mean": 0.515
+        },
+        "coresAtTarget": 0.2,
+        "repeatShares": [
+          {
+            "pages": 100,
+            "links": 5610,
+            "seenBefore": 0.003
+          },
+          {
+            "pages": 1000,
+            "links": 115047,
+            "seenBefore": 0.016
+          },
+          {
+            "pages": 10000,
+            "links": 846950,
+            "seenBefore": 0.062
+          },
+          {
+            "pages": 21428,
+            "links": 1893475,
+            "seenBefore": 0.066
+          }
+        ]
+      },
+      "crawl": [
+        {
+          "inFlight": 100,
+          "expectedPerSecond": 50,
+          "pagesPerSecond": 49.9,
+          "cpuMsPerPage": 0.41029333333333334,
+          "crawlerCpus": 8,
+          "pages": 1500,
+          "failed": 0,
+          "bytes": 31867688,
+          "linksFound": 59620,
+          "linksNew": 55253,
+          "seconds": 30.043572543999996,
+          "queued": 71672,
+          "sitesKnown": 7221,
+          "rejected": {
+            "deep": 0,
+            "full": 919
+          },
+          "server": {
+            "requests": 1500,
+            "impolite": 0,
+            "trapPages": 0,
+            "sites": 2000,
+            "cpuMs": 269.459
+          }
+        },
+        {
+          "inFlight": 400,
+          "expectedPerSecond": 200,
+          "pagesPerSecond": 199.2,
+          "cpuMsPerPage": 0.2635863333333333,
+          "crawlerCpus": 8,
+          "pages": 6000,
+          "failed": 0,
+          "bytes": 127467246,
+          "linksFound": 238307,
+          "linksNew": 208898,
+          "seconds": 30.11920257,
+          "queued": 260578,
+          "sitesKnown": 14297,
+          "rejected": {
+            "deep": 0,
+            "full": 4206
+          },
+          "server": {
+            "requests": 6000,
+            "impolite": 0,
+            "trapPages": 0,
+            "sites": 7700,
+            "cpuMs": 898.223
+          }
+        },
+        {
+          "inFlight": 1600,
+          "expectedPerSecond": 800,
+          "pagesPerSecond": 783.2,
+          "cpuMsPerPage": 0.27249429166666667,
+          "crawlerCpus": 8,
+          "pages": 24000,
+          "failed": 0,
+          "bytes": 509864396,
+          "linksFound": 952878,
+          "linksNew": 774241,
+          "seconds": 30.644929624999996,
+          "queued": 928865,
+          "sitesKnown": 19450,
+          "rejected": {
+            "deep": 0,
+            "full": 18023
+          },
+          "server": {
+            "requests": 24000,
+            "impolite": 0,
+            "trapPages": 1,
+            "sites": 19357,
+            "cpuMs": 3204.136
+          }
+        },
+        {
+          "inFlight": 6400,
+          "expectedPerSecond": 3200,
+          "pagesPerSecond": 3012.7,
+          "cpuMsPerPage": 0.26689417708333335,
+          "crawlerCpus": 8,
+          "pages": 96000,
+          "failed": 0,
+          "bytes": 2039541238,
+          "linksFound": 3811881,
+          "linksNew": 2714265,
+          "seconds": 31.864946659,
+          "queued": 3125763,
+          "sitesKnown": 20001,
+          "rejected": {
+            "deep": 0,
+            "full": 76505
+          },
+          "server": {
+            "requests": 96000,
+            "impolite": 0,
+            "trapPages": 5,
+            "sites": 20001,
+            "cpuMs": 11654.819
+          }
+        }
+      ]
+    },
+    {
+      "sites": {
+        "records": 9019142,
+        "pages": 7397298,
+        "sites": 162320,
+        "meanRecordBytes": 39916,
+        "pagesPerSite": {
+          "median": 5,
+          "p90": 77,
+          "p99": 720,
+          "max": 20425
+        },
+        "sitesWithOnePage": 41858,
+        "topPercentShare": 0.362,
+        "biggest": [
+          {
+            "site": "www.ksl.com",
+            "pages": 20425
+          },
+          {
+            "site": "www.kshb.com",
+            "pages": 20235
+          },
+          {
+            "site": "www.ktvu.com",
+            "pages": 19399
+          },
+          {
+            "site": "www.kucoin.com",
+            "pages": 19334
+          },
+          {
+            "site": "laitman.com",
+            "pages": 19240
+          },
+          {
+            "site": "www.kwai.com",
+            "pages": 18080
+          },
+          {
+            "site": "www.kurly.com",
+            "pages": 17994
+          },
+          {
+            "site": "www.ktvq.com",
+            "pages": 17790
+          },
+          {
+            "site": "www.kurashiru.com",
+            "pages": 17639
+          },
+          {
+            "site": "www.kxxv.com",
+            "pages": 17379
+          }
+        ],
+        "gaps": {
+          "sites": 13082,
+          "medianSeconds": 29,
+          "p10Seconds": 27,
+          "p90Seconds": 37
+        },
+        "wholeCrawl": {
+          "indexLines": 2702010000,
+          "pages": 2216128005,
+          "days": 12.8,
+          "pagesPerSecond": 2003
+        }
+      },
+      "change": {
+        "pagesIn": [
+          7075461,
+          7182964,
+          7270649
+        ],
+        "all": {
+          "pagesInAllThree": 79367,
+          "changedFirst": 0.901,
+          "againIfChanged": 0.976,
+          "laterIfSame": 0.14
+        },
+        "home": {
+          "pagesInAllThree": 37569,
+          "changedFirst": 0.833,
+          "againIfChanged": 0.971,
+          "laterIfSame": 0.118
+        },
+        "other": {
+          "pagesInAllThree": 41798,
+          "changedFirst": 0.962,
+          "againIfChanged": 0.98,
+          "laterIfSame": 0.224
+        }
+      },
+      "seen": {
+        "real": {
+          "addresses": 7357038,
+          "meanLength": 72.1,
+          "setBytesPerAddress": 134,
+          "bloomBytesPerAddress": 1.25,
+          "bloomHashes": 7,
+          "absentAsked": 6975907,
+          "wronglySeen": 0.0082
+        },
+        "bloom": {
+          "keys": 1000000000,
+          "bytes": 1250000000,
+          "fillSeconds": 1,
+          "lookupNs": 573,
+          "wronglySeen": 0.0079,
+          "addNs": 1440
+        },
+        "fingerprints": {
+          "keys": 1000000000,
+          "bytes": 17179869184,
+          "fillSeconds": 160.3,
+          "fillNs": 160,
+          "addNs": 410,
+          "wronglySeen": 0
+        },
+        "postgres": {
+          "rows": 99999999,
+          "loadSeconds": 1332.1,
+          "tableBytes": 3624779776,
+          "indexBytes": 2801172480,
+          "connections": 32,
+          "batch": 40,
+          "postgresCpus": 8,
+          "linksPerSecond": 3272,
+          "newShare": 1,
+          "postgresCores": 0.1
+        }
+      },
+      "pages": {
+        "file": "crawl-data/CC-MAIN-2026-47/segments/1793958864954.91/warc/CC-MAIN-20261118224453-20261119014453-00717.warc.gz",
+        "records": 65371,
+        "htmlPages": 21428,
+        "htmlBytes": {
+          "median": 101351,
+          "p90": 415227,
+          "mean": 185284
+        },
+        "links": {
+          "median": 43,
+          "p90": 155,
+          "mean": 88.4
+        },
+        "sameSiteShare": 0.867,
+        "findMs": {
+          "median": 0.327,
+          "p99": 3.47,
+          "mean": 0.528
+        },
+        "coresAtTarget": 0.2,
+        "repeatShares": [
+          {
+            "pages": 100,
+            "links": 5610,
+            "seenBefore": 0.003
+          },
+          {
+            "pages": 1000,
+            "links": 115047,
+            "seenBefore": 0.016
+          },
+          {
+            "pages": 10000,
+            "links": 846950,
+            "seenBefore": 0.062
+          },
+          {
+            "pages": 21428,
+            "links": 1893475,
+            "seenBefore": 0.066
+          }
+        ]
+      },
+      "crawl": [
+        {
+          "inFlight": 100,
+          "expectedPerSecond": 50,
+          "pagesPerSecond": 49.9,
+          "cpuMsPerPage": 0.413634,
+          "crawlerCpus": 8,
+          "pages": 1500,
+          "failed": 0,
+          "bytes": 31867688,
+          "linksFound": 59620,
+          "linksNew": 55253,
+          "seconds": 30.046894924,
+          "queued": 71672,
+          "sitesKnown": 7221,
+          "rejected": {
+            "deep": 0,
+            "full": 919
+          },
+          "server": {
+            "requests": 1500,
+            "impolite": 0,
+            "trapPages": 0,
+            "sites": 2000,
+            "cpuMs": 250.085
+          }
+        },
+        {
+          "inFlight": 400,
+          "expectedPerSecond": 200,
+          "pagesPerSecond": 199.1,
+          "cpuMsPerPage": 0.2762233333333333,
+          "crawlerCpus": 8,
+          "pages": 6000,
+          "failed": 0,
+          "bytes": 127467246,
+          "linksFound": 238307,
+          "linksNew": 208898,
+          "seconds": 30.133714043,
+          "queued": 260578,
+          "sitesKnown": 14297,
+          "rejected": {
+            "deep": 0,
+            "full": 4206
+          },
+          "server": {
+            "requests": 6000,
+            "impolite": 0,
+            "trapPages": 0,
+            "sites": 7700,
+            "cpuMs": 932.21
+          }
+        },
+        {
+          "inFlight": 1600,
+          "expectedPerSecond": 800,
+          "pagesPerSecond": 785.2,
+          "cpuMsPerPage": 0.2662221666666667,
+          "crawlerCpus": 8,
+          "pages": 24000,
+          "failed": 0,
+          "bytes": 509863805,
+          "linksFound": 952828,
+          "linksNew": 774367,
+          "seconds": 30.565563728999997,
+          "queued": 928956,
+          "sitesKnown": 19454,
+          "rejected": {
+            "deep": 0,
+            "full": 18069
+          },
+          "server": {
+            "requests": 24000,
+            "impolite": 0,
+            "trapPages": 1,
+            "sites": 19343,
+            "cpuMs": 3271.314
+          }
+        },
+        {
+          "inFlight": 6400,
+          "expectedPerSecond": 3200,
+          "pagesPerSecond": 3001.9,
+          "cpuMsPerPage": 0.2887568333333333,
+          "crawlerCpus": 8,
+          "pages": 96000,
+          "failed": 0,
+          "bytes": 2039539779,
+          "linksFound": 3811861,
+          "linksNew": 2714278,
+          "seconds": 31.979565582,
+          "queued": 3125812,
+          "sitesKnown": 20001,
+          "rejected": {
+            "deep": 0,
+            "full": 76479
+          },
+          "server": {
+            "requests": 96000,
+            "impolite": 0,
+            "trapPages": 5,
+            "sites": 20001,
+            "cpuMs": 12387.255
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 276" font-family="system-ui, sans-serif" font-size="14" role="img" aria-labelledby="title desc">
+<title id="title">A Bloom filter holds a billion addresses in 1.25 GB</title>
+<desc id="desc">A set of the addresses themselves needs a large machine. A table of 64-bit fingerprints is exact up to a hash and needs an eighth of that. A Bloom filter needs a fourteenth of the table, and wrongly says seen for about one new address in a hundred.</desc>
+<rect width="720" height="276" rx="8" fill="#fff"/>
+<text x="16.0" y="30.0" fill="#1f2937" font-size="18" font-weight="600">A Bloom filter holds a billion addresses in 1.25 GB</text>
+<text x="16.0" y="52.0" fill="#6b7280" font-size="13">Bytes to remember a billion addresses, four ways</text>
+<text x="200.0" y="121.0" fill="#1f2937" text-anchor="end">set of the addresses</text>
+<rect x="210" y="104" width="400.0" height="24" fill="#2563eb"/>
+<text x="704.0" y="121.0" fill="#1f2937" font-weight="600" text-anchor="end">134 GB</text>
+<text x="200.0" y="161.0" fill="#1f2937" text-anchor="end">Postgres, one row each</text>
+<rect x="210" y="144" width="191.9" height="24" fill="#2563eb"/>
+<text x="704.0" y="161.0" fill="#1f2937" font-weight="600" text-anchor="end">64 GB</text>
+<text x="200.0" y="201.0" fill="#1f2937" text-anchor="end">table of fingerprints</text>
+<rect x="210" y="184" width="51.3" height="24" fill="#2563eb"/>
+<text x="704.0" y="201.0" fill="#1f2937" font-weight="600" text-anchor="end">17 GB</text>
+<text x="200.0" y="241.0" fill="#1f2937" text-anchor="end">Bloom filter</text>
+<rect x="210" y="224" width="3.7" height="24" fill="#2563eb"/>
+<text x="704.0" y="241.0" fill="#1f2937" font-weight="600" text-anchor="end">1.25 GB</text>
+</svg>

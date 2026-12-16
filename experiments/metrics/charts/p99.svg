@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 236" font-family="system-ui, sans-serif" font-size="14" role="img" aria-labelledby="title desc">
+<title id="title">Only bucket counts give the right p99 across pods</title>
+<desc id="desc">Each pod reports its own p99. The mean of those numbers and the highest of them both miss the p99 of all calls. Adding every pod's bucket counts and reading the p99 from the sum lands close for every service.</desc>
+<rect width="720" height="236" rx="8" fill="#fff"/>
+<text x="16.0" y="30.0" fill="#1f2937" font-size="18" font-weight="600">Only bucket counts give the right p99 across pods</text>
+<text x="16.0" y="52.0" fill="#6b7280" font-size="13">Share of 857 services whose answer lands within 10% of the true p99</text>
+<text x="200.0" y="121.0" fill="#1f2937" text-anchor="end">mean of pod p99s</text>
+<rect x="210" y="104" width="82.8" height="24" fill="#2563eb"/>
+<text x="704.0" y="121.0" fill="#1f2937" font-weight="600" text-anchor="end">21%</text>
+<text x="200.0" y="161.0" fill="#1f2937" text-anchor="end">highest pod p99</text>
+<rect x="210" y="144" width="12.6" height="24" fill="#2563eb"/>
+<text x="704.0" y="161.0" fill="#1f2937" font-weight="600" text-anchor="end">3%</text>
+<text x="200.0" y="201.0" fill="#1f2937" text-anchor="end">added bucket counts</text>
+<rect x="210" y="184" width="400.0" height="24" fill="#2563eb"/>
+<text x="704.0" y="201.0" fill="#1f2937" font-weight="600" text-anchor="end">100%</text>
+</svg>

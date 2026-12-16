@@ -1,0 +1,440 @@
+{
+  "machine": {
+    "cpu": "Intel(R) Core(TM) i5-6500 CPU @ 3.20GHz",
+    "cpus": 4,
+    "memoryGb": 15
+  },
+  "releases": [
+    "3.12.0",
+    "3.12.1",
+    "3.12.2",
+    "3.12.3",
+    "3.12.4",
+    "3.12.5",
+    "3.12.6",
+    "3.12.7",
+    "3.12.8"
+  ],
+  "sittings": [
+    {
+      "shift": {
+        "bytes": 99965048,
+        "edits": {
+          "added at the start": {
+            "whole file": 99965053,
+            "fixed 4 MB": 99965053,
+            "fixed 64 KB": 99965053,
+            "content 4 MB": 5149545,
+            "content 64 KB": 19263
+          },
+          "added in the middle": {
+            "whole file": 99965053,
+            "fixed 4 MB": 53827709,
+            "fixed 64 KB": 50026621,
+            "content 4 MB": 2606687,
+            "content 64 KB": 36290
+          },
+          "changed in the middle": {
+            "whole file": 99965048,
+            "fixed 4 MB": 4194304,
+            "fixed 64 KB": 65536,
+            "content 4 MB": 2606682,
+            "content 64 KB": 36285
+          },
+          "added at the end": {
+            "whole file": 99965053,
+            "fixed 4 MB": 3496061,
+            "fixed 64 KB": 22653,
+            "content 4 MB": 10611852,
+            "content 64 KB": 21523
+          }
+        }
+      },
+      "releases": {
+        "pairs": [
+          {
+            "from": "3.12.0",
+            "to": "3.12.1",
+            "bytes": 100413396,
+            "files": 4478,
+            "changedFiles": 694,
+            "changedFileBytes": 33799875,
+            "sent": {
+              "whole file": 33630680,
+              "fixed 4 MB": 33630680,
+              "fixed 64 KB": 31399293,
+              "content 4 MB": 33630680,
+              "content 64 KB": 27320993
+            }
+          },
+          {
+            "from": "3.12.1",
+            "to": "3.12.2",
+            "bytes": 100704118,
+            "files": 4481,
+            "changedFiles": 451,
+            "changedFileBytes": 29450234,
+            "sent": {
+              "whole file": 28260562,
+              "fixed 4 MB": 28260562,
+              "fixed 64 KB": 24852690,
+              "content 4 MB": 28260562,
+              "content 64 KB": 22947227
+            }
+          },
+          {
+            "from": "3.12.2",
+            "to": "3.12.3",
+            "bytes": 100943465,
+            "files": 4490,
+            "changedFiles": 432,
+            "changedFileBytes": 28915606,
+            "sent": {
+              "whole file": 28914474,
+              "fixed 4 MB": 28914474,
+              "fixed 64 KB": 26161962,
+              "content 4 MB": 28914474,
+              "content 64 KB": 20742563
+            }
+          },
+          {
+            "from": "3.12.3",
+            "to": "3.12.4",
+            "bytes": 101151992,
+            "files": 4498,
+            "changedFiles": 512,
+            "changedFileBytes": 29630211,
+            "sent": {
+              "whole file": 29630211,
+              "fixed 4 MB": 29630211,
+              "fixed 64 KB": 27460738,
+              "content 4 MB": 29630211,
+              "content 64 KB": 23773033
+            }
+          },
+          {
+            "from": "3.12.4",
+            "to": "3.12.5",
+            "bytes": 101038748,
+            "files": 4517,
+            "changedFiles": 376,
+            "changedFileBytes": 26223841,
+            "sent": {
+              "whole file": 26223841,
+              "fixed 4 MB": 26223841,
+              "fixed 64 KB": 22918937,
+              "content 4 MB": 26223841,
+              "content 64 KB": 19654831
+            }
+          },
+          {
+            "from": "3.12.5",
+            "to": "3.12.6",
+            "bytes": 101159191,
+            "files": 4519,
+            "changedFiles": 191,
+            "changedFileBytes": 14693143,
+            "sent": {
+              "whole file": 14693143,
+              "fixed 4 MB": 14693143,
+              "fixed 64 KB": 13375638,
+              "content 4 MB": 14693143,
+              "content 64 KB": 9445198
+            }
+          },
+          {
+            "from": "3.12.6",
+            "to": "3.12.7",
+            "bytes": 101179239,
+            "files": 4521,
+            "changedFiles": 234,
+            "changedFileBytes": 19366704,
+            "sent": {
+              "whole file": 19366704,
+              "fixed 4 MB": 19366704,
+              "fixed 64 KB": 17295869,
+              "content 4 MB": 19366704,
+              "content 64 KB": 13892582
+            }
+          },
+          {
+            "from": "3.12.7",
+            "to": "3.12.8",
+            "bytes": 101415108,
+            "files": 4545,
+            "changedFiles": 328,
+            "changedFileBytes": 25221603,
+            "sent": {
+              "whole file": 25221603,
+              "fixed 4 MB": 25221603,
+              "fixed 64 KB": 22731235,
+              "content 4 MB": 25221603,
+              "content 64 KB": 18051125
+            }
+          }
+        ]
+      },
+      "size": {
+        "updates": 8,
+        "sizes": [
+          {
+            "average": 16384,
+            "sent": 98134789,
+            "partsPerRelease": 9243.111111111111,
+            "listBytes": 369724.44444444444
+          },
+          {
+            "average": 65536,
+            "sent": 155827552,
+            "partsPerRelease": 5347.333333333333,
+            "listBytes": 213893.3333333333
+          },
+          {
+            "average": 262144,
+            "sent": 189912942,
+            "partsPerRelease": 4585.222222222223,
+            "listBytes": 183408.8888888889
+          },
+          {
+            "average": 1048576,
+            "sent": 203497760,
+            "partsPerRelease": 4474.111111111111,
+            "listBytes": 178964.44444444444
+          },
+          {
+            "average": 4194304,
+            "sent": 205941218,
+            "partsPerRelease": 4463.888888888889,
+            "listBytes": 178555.55555555556
+          }
+        ]
+      },
+      "history": {
+        "releases": 9,
+        "fullCopies": 907970305,
+        "stored": {
+          "whole file": 305361641,
+          "fixed 4 MB": 305361641,
+          "fixed 64 KB": 285496092,
+          "content 4 MB": 305361641,
+          "content 64 KB": 255108654
+        }
+      },
+      "speed": {
+        "bytes": 101415108,
+        "cutMBps": 154.7109058753309,
+        "hashMBps": 375.44211432598786
+      }
+    },
+    {
+      "shift": {
+        "bytes": 99965048,
+        "edits": {
+          "added at the start": {
+            "whole file": 99965053,
+            "fixed 4 MB": 99965053,
+            "fixed 64 KB": 99965053,
+            "content 4 MB": 5149545,
+            "content 64 KB": 19263
+          },
+          "added in the middle": {
+            "whole file": 99965053,
+            "fixed 4 MB": 53827709,
+            "fixed 64 KB": 50026621,
+            "content 4 MB": 2606687,
+            "content 64 KB": 36290
+          },
+          "changed in the middle": {
+            "whole file": 99965048,
+            "fixed 4 MB": 4194304,
+            "fixed 64 KB": 65536,
+            "content 4 MB": 2606682,
+            "content 64 KB": 36285
+          },
+          "added at the end": {
+            "whole file": 99965053,
+            "fixed 4 MB": 3496061,
+            "fixed 64 KB": 22653,
+            "content 4 MB": 10611852,
+            "content 64 KB": 21523
+          }
+        }
+      },
+      "releases": {
+        "pairs": [
+          {
+            "from": "3.12.0",
+            "to": "3.12.1",
+            "bytes": 100413396,
+            "files": 4478,
+            "changedFiles": 694,
+            "changedFileBytes": 33799875,
+            "sent": {
+              "whole file": 33630680,
+              "fixed 4 MB": 33630680,
+              "fixed 64 KB": 31399293,
+              "content 4 MB": 33630680,
+              "content 64 KB": 27320993
+            }
+          },
+          {
+            "from": "3.12.1",
+            "to": "3.12.2",
+            "bytes": 100704118,
+            "files": 4481,
+            "changedFiles": 451,
+            "changedFileBytes": 29450234,
+            "sent": {
+              "whole file": 28260562,
+              "fixed 4 MB": 28260562,
+              "fixed 64 KB": 24852690,
+              "content 4 MB": 28260562,
+              "content 64 KB": 22947227
+            }
+          },
+          {
+            "from": "3.12.2",
+            "to": "3.12.3",
+            "bytes": 100943465,
+            "files": 4490,
+            "changedFiles": 432,
+            "changedFileBytes": 28915606,
+            "sent": {
+              "whole file": 28914474,
+              "fixed 4 MB": 28914474,
+              "fixed 64 KB": 26161962,
+              "content 4 MB": 28914474,
+              "content 64 KB": 20742563
+            }
+          },
+          {
+            "from": "3.12.3",
+            "to": "3.12.4",
+            "bytes": 101151992,
+            "files": 4498,
+            "changedFiles": 512,
+            "changedFileBytes": 29630211,
+            "sent": {
+              "whole file": 29630211,
+              "fixed 4 MB": 29630211,
+              "fixed 64 KB": 27460738,
+              "content 4 MB": 29630211,
+              "content 64 KB": 23773033
+            }
+          },
+          {
+            "from": "3.12.4",
+            "to": "3.12.5",
+            "bytes": 101038748,
+            "files": 4517,
+            "changedFiles": 376,
+            "changedFileBytes": 26223841,
+            "sent": {
+              "whole file": 26223841,
+              "fixed 4 MB": 26223841,
+              "fixed 64 KB": 22918937,
+              "content 4 MB": 26223841,
+              "content 64 KB": 19654831
+            }
+          },
+          {
+            "from": "3.12.5",
+            "to": "3.12.6",
+            "bytes": 101159191,
+            "files": 4519,
+            "changedFiles": 191,
+            "changedFileBytes": 14693143,
+            "sent": {
+              "whole file": 14693143,
+              "fixed 4 MB": 14693143,
+              "fixed 64 KB": 13375638,
+              "content 4 MB": 14693143,
+              "content 64 KB": 9445198
+            }
+          },
+          {
+            "from": "3.12.6",
+            "to": "3.12.7",
+            "bytes": 101179239,
+            "files": 4521,
+            "changedFiles": 234,
+            "changedFileBytes": 19366704,
+            "sent": {
+              "whole file": 19366704,
+              "fixed 4 MB": 19366704,
+              "fixed 64 KB": 17295869,
+              "content 4 MB": 19366704,
+              "content 64 KB": 13892582
+            }
+          },
+          {
+            "from": "3.12.7",
+            "to": "3.12.8",
+            "bytes": 101415108,
+            "files": 4545,
+            "changedFiles": 328,
+            "changedFileBytes": 25221603,
+            "sent": {
+              "whole file": 25221603,
+              "fixed 4 MB": 25221603,
+              "fixed 64 KB": 22731235,
+              "content 4 MB": 25221603,
+              "content 64 KB": 18051125
+            }
+          }
+        ]
+      },
+      "size": {
+        "updates": 8,
+        "sizes": [
+          {
+            "average": 16384,
+            "sent": 98134789,
+            "partsPerRelease": 9243.111111111111,
+            "listBytes": 369724.44444444444
+          },
+          {
+            "average": 65536,
+            "sent": 155827552,
+            "partsPerRelease": 5347.333333333333,
+            "listBytes": 213893.3333333333
+          },
+          {
+            "average": 262144,
+            "sent": 189912942,
+            "partsPerRelease": 4585.222222222223,
+            "listBytes": 183408.8888888889
+          },
+          {
+            "average": 1048576,
+            "sent": 203497760,
+            "partsPerRelease": 4474.111111111111,
+            "listBytes": 178964.44444444444
+          },
+          {
+            "average": 4194304,
+            "sent": 205941218,
+            "partsPerRelease": 4463.888888888889,
+            "listBytes": 178555.55555555556
+          }
+        ]
+      },
+      "history": {
+        "releases": 9,
+        "fullCopies": 907970305,
+        "stored": {
+          "whole file": 305361641,
+          "fixed 4 MB": 305361641,
+          "fixed 64 KB": 285496092,
+          "content 4 MB": 305361641,
+          "content 64 KB": 255108654
+        }
+      },
+      "speed": {
+        "bytes": 101415108,
+        "cutMBps": 138.41611824212285,
+        "hashMBps": 368.53134275886606
+      }
+    }
+  ]
+}

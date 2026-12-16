@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 276" font-family="system-ui, sans-serif" font-size="14" role="img" aria-labelledby="title desc">
+<title id="title">A page that changed once is likely to change again</title>
+<desc id="desc">Among pages whose content was the same in the first two crawls, few changed by the third. Among pages that had changed, nearly all changed again.</desc>
+<rect width="720" height="276" rx="8" fill="#fff"/>
+<text x="16.0" y="30.0" fill="#1f2937" font-size="18" font-weight="600">A page that changed once is likely to change again</text>
+<text x="16.0" y="52.0" fill="#6b7280" font-size="13">Pages that changed by the third crawl, of 79,367 pages in three crawls of Common Crawl</text>
+<text x="200.0" y="121.0" fill="#1f2937" text-anchor="end">home pages, changed before</text>
+<rect x="210" y="104" width="396.3" height="24" fill="#2563eb"/>
+<text x="704.0" y="121.0" fill="#1f2937" font-weight="600" text-anchor="end">97%</text>
+<text x="200.0" y="161.0" fill="#1f2937" text-anchor="end">home pages, same before</text>
+<rect x="210" y="144" width="48.2" height="24" fill="#2563eb"/>
+<text x="704.0" y="161.0" fill="#1f2937" font-weight="600" text-anchor="end">12%</text>
+<text x="200.0" y="201.0" fill="#1f2937" text-anchor="end">other pages, changed before</text>
+<rect x="210" y="184" width="400.0" height="24" fill="#2563eb"/>
+<text x="704.0" y="201.0" fill="#1f2937" font-weight="600" text-anchor="end">98%</text>
+<text x="200.0" y="241.0" fill="#1f2937" text-anchor="end">other pages, same before</text>
+<rect x="210" y="224" width="91.4" height="24" fill="#2563eb"/>
+<text x="704.0" y="241.0" fill="#1f2937" font-weight="600" text-anchor="end">22%</text>
+</svg>
