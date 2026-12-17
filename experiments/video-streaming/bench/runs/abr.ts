@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { Link } from "../../src/trace";
 import type { Rule } from "../../src/player";
 import { round, type Lab } from "../lab";
-import { BUFFER_SECONDS, FILM_SECONDS, RTT_MS, SEGMENT_SECONDS } from "../settings";
+import { BUFFER_SECONDS, FILM_SECONDS, LEAVE_SECONDS, RTT_MS, SEGMENT_SECONDS } from "../settings";
 
 const RULES: Rule[] = ["top", "lowest", "throughput", "buffer"];
 const PORT = 18_090;
@@ -28,6 +28,7 @@ export async function abr(lab: Lab) {
           kbps: rungs.map(({ kbps }) => kbps),
           names: rungs.map(({ name }) => name),
           filmSeconds: FILM_SECONDS,
+          leaveSeconds: LEAVE_SECONDS,
           pieceSeconds: SEGMENT_SECONDS,
           bufferSeconds: BUFFER_SECONDS,
           rttMs: RTT_MS,
@@ -55,7 +56,16 @@ export async function abr(lab: Lab) {
   }
 }
 
-type Seen = { stallSeconds: number; stalls: number; startupSeconds: number; meanKbps: number; switches: number; pacing: number };
+type Seen = {
+  stallSeconds: number;
+  stalls: number;
+  startupSeconds: number;
+  meanKbps: number;
+  switches: number;
+  watchedSeconds: number;
+  left: boolean;
+  pacing: number;
+};
 
 async function play(lab: Lab, settings: object): Promise<Seen[]> {
   const child = Bun.spawn(pinned(lab.cpus.load, [process.execPath, PLAYER]), {
@@ -74,6 +84,8 @@ function summary(seen: Seen[]) {
   return {
     trips: seen.length,
     tripsWithStalls: seen.filter(({ stalls }) => stalls > 0).length,
+    tripsLeft: seen.filter(({ left }) => left).length,
+    meanWatchedSeconds: mean(({ watchedSeconds }) => watchedSeconds),
     meanStallSeconds: mean(({ stallSeconds }) => stallSeconds),
     worstStallSeconds: Math.max(...seen.map(({ stallSeconds }) => stallSeconds)),
     medianStartupSeconds: sorted(({ startupSeconds }) => startupSeconds)[Math.floor(seen.length / 2)]!,

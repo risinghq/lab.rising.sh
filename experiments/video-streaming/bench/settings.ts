@@ -22,9 +22,11 @@ export const LADDER = [
 ];
 /** The player stops asking for pieces when this much is waiting to play. */
 export const BUFFER_SECONDS = 30;
+/** A viewer leaves this long after pressing play, finished or not. */
+export const LEAVE_SECONDS = 2 * FILM_SECONDS;
 /** A phone network's round trip. The traces hold throughput only. */
 export const RTT_MS = Number(Bun.env.RTT_MS ?? 100);
-/** How many of the 3G logs to play. All of them when 0. */
+/** How many of the 3G logs to play, those with the longest dead stretch first. All of them when 0. */
 export const TRACES = Number(Bun.env.TRACES ?? 0);
 
 /** The upload link. */

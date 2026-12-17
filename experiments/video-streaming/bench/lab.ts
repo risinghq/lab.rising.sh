@@ -2,6 +2,7 @@ import { physicalCores, pinned, shares, type Shares } from "@lab/bench-kit/machi
 import { PostgresServer } from "@lab/bench-kit/postgres-server";
 import { Servers } from "@lab/bench-kit/servers";
 import { existsSync, mkdirSync, readdirSync, rmSync, statSync } from "node:fs";
+import { Link } from "../src/trace";
 import { FFMPEG, FILM_SECONDS, LADDER, RTT_MS, SEGMENT_SECONDS, TRACES } from "./settings";
 
 const FILM = "https://download.blender.org/demo/movies/ToS/tears_of_steel_1080p.mov.zip";
@@ -59,7 +60,7 @@ export class Lab {
     // This process plays the players and the uploader.
     const cpus = shares();
     Bun.spawnSync(["taskset", "-acp", cpus.load.join(","), String(process.pid)]);
-    return new Lab(directory, cpus, physicalCores(), film, TRACES ? traces.slice(0, TRACES) : traces);
+    return new Lab(directory, cpus, physicalCores(), film, TRACES ? hardest(traces, TRACES) : traces);
   }
 
   get allCpus(): number[] {
@@ -167,6 +168,30 @@ async function fetchTraces(folder: string): Promise<Trace[]> {
     }
   }
   return traces;
+}
+
+/**
+ * The count trips a full pass finds hardest: in turn, the one with the longest
+ * stretch that carried nothing and the slowest one, so a short pass meets both.
+ */
+function hardest(traces: Trace[], count: number): Trace[] {
+  const dead = ({ steps }: Trace) => {
+    let longest = 0;
+    let stretch = 0;
+    for (const { ms, bytes } of steps) {
+      stretch = bytes ? 0 : stretch + ms;
+      longest = Math.max(longest, stretch);
+    }
+    return longest;
+  };
+  const longestDead = traces.toSorted((a, b) => dead(b) - dead(a));
+  const slowest = traces.toSorted((a, b) => new Link(a.steps).meanKbps - new Link(b.steps).meanKbps);
+  const picked = new Set<Trace>();
+  for (let i = 0; picked.size < Math.min(count, traces.length); i++) {
+    picked.add(longestDead[i]!);
+    if (picked.size < count) picked.add(slowest[i]!);
+  }
+  return [...picked];
 }
 
 /** Each line: unix time, milliseconds, latitude, longitude, bytes since the last line, ms since the last line. */

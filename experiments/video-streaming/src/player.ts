@@ -13,6 +13,8 @@ interface Settings {
   kbps: number[];
   names: string[];
   filmSeconds: number;
+  /** The viewer leaves this long after pressing play, finished or not. */
+  leaveSeconds: number;
   pieceSeconds: number;
   bufferSeconds: number;
   rttMs: number;
@@ -20,7 +22,7 @@ interface Settings {
 }
 
 const settings: Settings = JSON.parse(Bun.env.SETTINGS!);
-const { port, rule, kbps, names, filmSeconds, pieceSeconds, bufferSeconds, rttMs } = settings;
+const { port, rule, kbps, names, filmSeconds, leaveSeconds, pieceSeconds, bufferSeconds, rttMs } = settings;
 const trips = (await Bun.file(settings.trips).json()) as Step[][];
 const pieces = Math.ceil(filmSeconds / pieceSeconds);
 
@@ -32,8 +34,12 @@ interface Seen {
   stallSeconds: number;
   stalls: number;
   startupSeconds: number;
+  /** Mean kilobits a second of the pieces that arrived. */
   meanKbps: number;
   switches: number;
+  /** Seconds of the film that arrived before the viewer left. */
+  watchedSeconds: number;
+  left: boolean;
   /** Bytes the server sent, against what the trip's network could carry while it sent. */
   pacing: number;
 }
@@ -44,6 +50,7 @@ process.exit(0);
 
 async function play(trip: number, link: Link): Promise<Seen> {
   const start = Date.now();
+  const leave = start + leaveSeconds * 1000;
   const recent: number[] = [];
   let buffer = 0;
   let last = start;
@@ -56,6 +63,8 @@ async function play(trip: number, link: Link): Promise<Seen> {
   let rung = -1;
   let received = 0;
   let carried = 0;
+  let watchedSeconds = 0;
+  let left = false;
 
   /** Plays what the buffer holds until now, and counts the time the picture froze. */
   const drain = (now: number) => {
@@ -80,16 +89,27 @@ async function play(trip: number, link: Link): Promise<Seen> {
     if (rung >= 0 && next !== rung) switches++;
     rung = next;
     const asked = Date.now();
-    const response = await fetch(`http://127.0.0.1:${port}/piece/${names[rung]}/${String(n).padStart(4, "0")}.ts`, {
-      headers: { "x-trip": String(trip), "x-start": String(start) },
-      // A trip's log can carry nothing for longer than Bun's 5 minute idle limit, as in a tunnel. The viewer waits and the wait counts as a stall.
-      timeout: false,
-    });
-    const bytes = (await response.bytes()).length;
+    let bytes: number;
+    try {
+      // A dead stretch can outlast Bun's 5 minute idle limit, so the only limit is the viewer leaving.
+      const response = await fetch(`http://127.0.0.1:${port}/piece/${names[rung]}/${String(n).padStart(4, "0")}.ts`, {
+        headers: { "x-trip": String(trip), "x-start": String(start) },
+        signal: AbortSignal.timeout(Math.max(0, leave - asked)),
+        timeout: false,
+      });
+      bytes = (await response.bytes()).length;
+    } catch (error) {
+      if (Date.now() < leave) throw error;
+      drain(leave);
+      if (!playing) startupSeconds = leaveSeconds;
+      left = true;
+      break;
+    }
     const arrived = Date.now();
     drain(arrived);
     const seconds = Math.min(pieceSeconds, filmSeconds - n * pieceSeconds);
     buffer += seconds;
+    watchedSeconds += seconds;
     bits += bytes * 8;
     received += bytes;
     carried += link.bytesBy(arrived - start) - link.bytesBy(asked + rttMs - start);
@@ -103,9 +123,11 @@ async function play(trip: number, link: Link): Promise<Seen> {
     stallSeconds: round(stallSeconds),
     stalls,
     startupSeconds: round(startupSeconds),
-    meanKbps: Math.round(bits / filmSeconds / 1000),
+    meanKbps: watchedSeconds ? Math.round(bits / watchedSeconds / 1000) : 0,
     switches,
-    pacing: round(received / carried, 3),
+    watchedSeconds,
+    left,
+    pacing: carried ? round(received / carried, 3) : 0,
   };
 }
 

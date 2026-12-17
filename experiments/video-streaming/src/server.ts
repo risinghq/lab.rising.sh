@@ -46,6 +46,7 @@ async function piece(request: Request, path: string): Promise<Response> {
   await Bun.sleep(settings.rttMs);
   const from = link.bytesBy(Date.now() - start);
   let sent = 0;
+  let gone = false;
   return new Response(
     new ReadableStream<Uint8Array>({
       async pull(controller) {
@@ -53,11 +54,15 @@ async function piece(request: Request, path: string): Promise<Response> {
         let allowed = Math.floor(link.bytesBy(Date.now() - start) - from) - sent;
         while (allowed <= 0) {
           await Bun.sleep(TICK_MS);
+          if (gone) return;
           allowed = Math.floor(link.bytesBy(Date.now() - start) - from) - sent;
         }
         const end = Math.min(body.length, sent + Math.min(allowed, CHUNK));
         controller.enqueue(body.subarray(sent, end));
         sent = end;
+      },
+      cancel() {
+        gone = true;
       },
     }),
     { headers: { "content-length": String(body.length) } },
