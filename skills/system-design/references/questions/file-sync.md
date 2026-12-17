@@ -1,7 +1,6 @@
 ---
 title: File sync
 level: intermediate
-order: 19
 summary: Keep one folder the same on a laptop, a phone and a colleague's computer, send only what changed, and never lose a file to a conflict or a delete.
 brief: >-
   Design a service like Dropbox. A person keeps a folder on several devices,

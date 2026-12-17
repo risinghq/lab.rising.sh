@@ -1,7 +1,6 @@
 ---
 title: Hotel booking
 level: advanced
-order: 21
 summary: Sell each kind of room once for each night, while a hundred people search for every one who books.
 brief: >-
   A travel site sells rooms in hotels all over the world. A guest searches a

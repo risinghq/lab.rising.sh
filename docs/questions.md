@@ -16,7 +16,7 @@ field at build time.
 ---
 title: URL shortener
 level: foundation
-order: 1
+lesson: url-shortener
 summary: Turn long links into short codes and redirect a billion of them fast.
 brief: >-
   Design a service that turns a long URL into a short one ...
@@ -52,14 +52,13 @@ steps:
 | --- | --- |
 | `title` | The question's name. |
 | `level` | `foundation`, `intermediate` or `advanced`. The question list groups by it. |
-| `order` | Position within the level. |
+| `lesson` | Id of the worked lesson that runs this question end to end. |
 | `summary` | One line for the question list. |
 | `brief` | The problem as an interviewer states it. |
 | `scale` | Headline figures, each a `figure` and a `label`. |
 | `functional`, `nonFunctional` | The requirements, listed on the question page. |
 | `outOfScope` | What the design leaves out, listed below them. |
 | `concepts` | Concept ids from [`references/concepts/`](../skills/system-design/references/concepts). The build fails on an unknown id. |
-| `lesson` | Optional id of a worked lesson that runs this question end to end. |
 | `steps` | The run, in order. |
 
 ## Steps

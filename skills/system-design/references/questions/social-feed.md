@@ -1,7 +1,6 @@
 ---
 title: Social news feed
 level: intermediate
-order: 7
 summary: Show each person the newest posts of the accounts they follow, when some accounts have millions of followers.
 brief: >-
   An app shows its members what the people they follow have written. A member

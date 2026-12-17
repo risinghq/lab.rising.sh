@@ -6,6 +6,7 @@ import Row from "../../components/ui/Row.astro";
 import RowList from "../../components/ui/RowList.astro";
 import { sortedDrills } from "../../drills/catalog.ts";
 import Article from "../../layouts/Article.astro";
+import { learningPath } from "../../path.ts";
 import { sortedQuestions } from "../../questions.ts";
 
 export async function getStaticPaths() {
@@ -15,6 +16,9 @@ export async function getStaticPaths() {
 
 const { entry } = Astro.props;
 const { Content } = await render(entry);
+const firstTaught = (await learningPath()).find((stop) =>
+  stop.introduces.some((c) => c.id === entry.id),
+)?.lesson;
 const questions = (await sortedQuestions()).filter((q) => q.data.concepts.includes(entry.id));
 const drills = (await sortedDrills()).filter((d) => d.concepts.some((c) => c.id === entry.id));
 ---
@@ -29,6 +33,18 @@ const drills = (await sortedDrills()).filter((d) => d.concepts.some((c) => c.id 
     {entry.id === "crdts" && (
       <Group title="Try it">
         <MergeDemo />
+      </Group>
+    )}
+    {firstTaught && (
+      <Group title="First used in a lesson">
+        <RowList>
+          <Row
+            href={`/learn/${firstTaught.id}/`}
+            title={firstTaught.data.title}
+            summary={firstTaught.data.summary}
+            compact
+          />
+        </RowList>
       </Group>
     )}
     {questions.length > 0 && (

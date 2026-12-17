@@ -1,7 +1,6 @@
 ---
 title: Chat
 level: intermediate
-order: 8
 summary: Carry a message to every phone in a conversation at once, and to the phones that were off when they come back.
 brief: >-
   People write to each other, alone or in groups of up to 500. A message should

@@ -9,7 +9,8 @@ import RowList from "../../components/ui/RowList.astro";
 import Stack from "../../components/ui/Stack.astro";
 import Base from "../../layouts/Base.astro";
 import { totalMinutes } from "../../../shared/steps.ts";
-import { LEVELS, sortedQuestions } from "../../questions.ts";
+import { LEVELS } from "../../path.ts";
+import { sortedQuestions } from "../../questions.ts";
 
 const questions = await sortedQuestions();
 const levels = LEVELS.map((level) => ({

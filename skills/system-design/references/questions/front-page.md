@@ -1,7 +1,6 @@
 ---
 title: Front page
 level: intermediate
-order: 6
 summary: Serve a front page with live like counts to a million people at once, with as few servers as you can.
 brief: >-
   Design a news site whose front page lists the 20 newest posts with their like

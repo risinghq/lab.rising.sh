@@ -1,7 +1,6 @@
 ---
 title: Collaborative editor
 level: advanced
-order: 5
 summary: Let a whole newsroom write one article, some of them on a train, and end with the same text on every screen.
 brief: >-
   A newspaper wants its reporters to write together. Two of them can be in one

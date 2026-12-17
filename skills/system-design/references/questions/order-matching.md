@@ -1,7 +1,6 @@
 ---
 title: Order matching
 level: advanced
-order: 24
 summary: Match buyers and sellers of a stock in a strict order, confirm each order in milliseconds, and lose none when the computer dies.
 brief: >-
   A stock exchange takes orders to buy and sell shares at a price, and matches

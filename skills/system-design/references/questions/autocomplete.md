@@ -1,7 +1,6 @@
 ---
 title: Search suggestions
 level: intermediate
-order: 15
 summary: Show five searches after every letter before the next key lands, and put this hour's news in them.
 brief: >-
   A search box shows five suggestions under what a person has typed, and

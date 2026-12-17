@@ -14,33 +14,70 @@ something checkable: a number, a named component, a request path, or a failure
 and its fix. Work the sections in order; a later section may only use what an
 earlier one established.
 
-Twelve worked examples run every section on one problem, with notes on what the
-first draft got right and wrong. Read the one closest to your problem:
+The worked examples run every section on one problem, and each was built and
+measured. Read them in this order. Each one builds on what the ones before it
+taught, and adds a few ideas of its own.
 
-- [Rate limiter](references/lessons/rate-limiter.md): one shared counter, checked
-  on every request. Built and measured.
-- [Ticket booking](references/lessons/ticket-booking.md): scarce seats, outside
-  payments and a crowd. Built and measured.
+### Foundation: one service and one store
+
 - [URL shortener](references/lessons/url-shortener.md): unique short codes and
-  far more reads than writes. Built and measured.
-- [Nearby places](references/lessons/nearby-places.md): a search by location that
-  stays within its latency budget. Built and measured.
-- [Collaborative editor](references/lessons/collaborative-editor.md): many
-  writers in one document, some of them offline. Built and measured.
-- [Front page](references/lessons/front-page.md): a million people online on one
-  server, and one post that everybody likes. Built and measured.
+  far more reads than writes.
+- [Paste service](references/lessons/paste-service.md): small rows, texts in
+  object storage, and links nobody can guess.
+- [Rate limiter](references/lessons/rate-limiter.md): one shared counter,
+  checked on every request.
+
+### Intermediate: an index, a cache or a queue decides the design
+
+- [Front page](references/lessons/front-page.md): a million people online on
+  one server, and one post that everybody likes.
+- [Search suggestions](references/lessons/autocomplete.md): five searches after
+  every letter, from lists stored before anyone types.
+- [Game leaderboard](references/lessons/leaderboard.md): a player's place a
+  second after each match, among 25 million.
+- [Nearby places](references/lessons/nearby-places.md): a search by location
+  that stays within its latency budget.
 - [Social feed](references/lessons/social-feed.md): far more reads than writes,
-  and one author with 20 million followers. Built and measured.
-- [Ride matching](references/lessons/ride-matching.md): a driver for each rider in
-  seconds, and no driver promised twice. Built and measured.
-- [Notifications](references/lessons/notifications.md): messages that leave through
-  companies that are slow, limited and sometimes away. Built and measured.
-- [Chat](references/lessons/chat.md): a message on every phone in half a second,
-  and none lost when a connection breaks. Built and measured.
-- [Job scheduler](references/lessons/job-scheduler.md): millions of planned jobs
-  that start on time, and finish when a machine dies. Built and measured.
-- [Payments](references/lessons/payments.md): one charge for each order, through a
-  card company that sometimes does not answer. Built and measured.
+  and one author with 20 million followers.
+- [Notifications](references/lessons/notifications.md): messages that leave
+  through companies that are slow, limited and sometimes away.
+- [Job scheduler](references/lessons/job-scheduler.md): millions of planned
+  jobs that start on time, and finish when a machine dies.
+- [Parcel tracking](references/lessons/parcel-tracking.md): scans that arrive
+  late and twice, and messages that survive an outage.
+- [Web crawler](references/lessons/web-crawler.md): a billion pages a month,
+  one request at a time for each site.
+- [Chat](references/lessons/chat.md): a message on every phone in half a
+  second, and none lost when a connection breaks.
+- [Live stream chat](references/lessons/live-chat.md): one stream's chat on
+  200,000 screens, and one slow phone that must not grow the server.
+- [File sync](references/lessons/file-sync.md): one folder the same on every
+  device, sending only the parts an edit changed.
+
+### Advanced: scarce resources, outside systems and many writers
+
+- [Split a database](references/lessons/split-database.md): rows over several
+  databases, and a new database added while people write.
+- [Payments](references/lessons/payments.md): one charge for each order,
+  through a card company that sometimes does not answer.
+- [Ticket booking](references/lessons/ticket-booking.md): scarce seats, outside
+  payments and a crowd.
+- [Hotel booking](references/lessons/hotel-booking.md): a room for every night
+  of a stay or none, and searches kept off the database that sells.
+- [Ride matching](references/lessons/ride-matching.md): a driver for each rider
+  in seconds, and no driver promised twice.
+- [Order matching](references/lessons/order-matching.md): one thread for each
+  stock's book, and a copy that makes the same trades.
+- [Metrics and alarms](references/lessons/metrics.md): numbers from 10,000
+  servers, a year of one drawn in a second, and one alarm per fault.
+- [Video](references/lessons/video.md): uploads in parts, conversion on many
+  machines, and a player that picks each next piece.
+- [Collaborative editor](references/lessons/collaborative-editor.md): many
+  writers in one document, some of them offline.
+- [Several regions](references/lessons/multi-region.md): a shop that loses a
+  whole region, and two regions that must not sell the same last unit.
+
+### Concepts
 
 The concepts behind the deep dives, each with diagrams and worked numbers:
 
@@ -91,6 +128,8 @@ The concepts behind the deep dives, each with diagrams and worked numbers:
 - [Safe rollouts](references/concepts/safe-rollouts.md): how a change reaches a
   few machines first, and five outages that show why.
 
+### Interviews, drills and reviews
+
 To interview a person, take a question from
 [references/questions/](references/questions) and follow the
 [rules for the interviewer](references/interview/rules.md). Show them only the
@@ -99,8 +138,8 @@ answers away: the requirements, each step's points and the example design.
 
 To drill the decisions of one design in ten minutes, take a file from
 [references/quizzes/](references/quizzes). There is one for each lesson, and
-more for designs without a lesson, such as a web crawler or video streaming. Ask one
-question at a time and show only its options. After a wrong choice, give that
+more for designs without a lesson. Ask one question at a time and show only its
+options. After a wrong choice, give that
 option's `why` and let the person choose again. A question counts when the first
 choice is right.
 

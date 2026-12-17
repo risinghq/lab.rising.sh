@@ -1,7 +1,6 @@
 ---
 title: Payments
 level: advanced
-order: 10
 summary: Take money once for each order, through a card company that sometimes does not answer.
 brief: >-
   A shop takes payments by card. The card itself is handled by an outside

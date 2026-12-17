@@ -10,10 +10,17 @@ import Row from "../../components/ui/Row.astro";
 import RowList from "../../components/ui/RowList.astro";
 import TextLink from "../../components/ui/TextLink.astro";
 import WithAside from "../../components/ui/WithAside.astro";
+import Meta from "../../components/ui/Meta.astro";
+import Stack from "../../components/ui/Stack.astro";
 import Base from "../../layouts/Base.astro";
+import { LEVELS, learningPath } from "../../path.ts";
 
 const concepts = await getCollection("concepts");
-const lessons = await getCollection("lessons");
+const path = await learningPath();
+const levels = LEVELS.map((level) => ({
+  ...level,
+  stops: path.filter((stop) => stop.level.id === level.id),
+}));
 
 const FAMILIES: Record<CollectionEntry<"concepts">["data"]["family"], string> = {
   reads: "Reads and caching",
@@ -36,29 +43,39 @@ const families = Object.entries(FAMILIES).map(([id, name]) => ({
 >
   <WithAside>
     <IndexHeader slot="header" title="Learn">
-      The method first, then a whole design worked end to end. Each concept fixes one thing that
-      breaks in real systems.
+      Read the method first, then the lessons in order. Each lesson works one design end to end and
+      uses what the lessons before it taught. Each concept fixes one thing that breaks in real
+      systems.
     </IndexHeader>
 
-    <Group title="The method" note="7 sections">
+    <Group title="The method">
       <MethodList />
       <TextLink href="/learn/method/">Read the full method</TextLink>
     </Group>
 
-    <Group title="Worked lessons" note={`${lessons.length} designs`}>
-      <RowList>
-        {lessons.map((lesson) => (
-          <Row
-            href={`/learn/${lesson.id}/`}
-            title={lesson.data.title}
-            summary={lesson.data.summary}
-          />
-        ))}
-      </RowList>
-    </Group>
+    {levels.map((level) => (
+      <Group title={`${level.label} lessons`}>
+        <Stack>
+          <Note>{level.blurb}</Note>
+          <RowList>
+            {level.stops.map((stop) => (
+              <Row
+                href={`/learn/${stop.lesson.id}/`}
+                title={stop.lesson.data.title}
+                summary={stop.lesson.data.summary}
+              >
+                {stop.introduces.length > 0 && (
+                  <Meta>New here: {stop.introduces.map((c) => c.data.title).join(", ")}</Meta>
+                )}
+              </Row>
+            ))}
+          </RowList>
+        </Stack>
+      </Group>
+    ))}
 
     {families.map((family) => (
-      <Group title={family.name}>
+      <Group title={family.name} note="Concepts">
         <RowList>
           {family.concepts.map((entry) => (
             <Row

@@ -1,7 +1,6 @@
 ---
 title: Ride matching
 level: advanced
-order: 12
 summary: Find a driver near a rider within seconds, while 300,000 drivers move, and never promise one driver to two people.
 brief: >-
   A rider stands on the street and asks for a car. The app finds a free driver

@@ -1,7 +1,6 @@
 ---
 title: Live stream chat
 level: intermediate
-order: 23
 summary: Carry the chat of one stream to 200,000 viewers at 1,500 messages a second, so that every screen keeps up and a removed message disappears everywhere.
 brief: >-
   Design the chat beside a live video stream. 200,000 people watch one

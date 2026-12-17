@@ -1,7 +1,6 @@
 ---
 title: Split a database
 level: advanced
-order: 13
 summary: One database no longer holds the tasks of 10,000 companies. Split it, find every row again, and keep the largest customer from filling a shard.
 brief: >-
   A tool where companies keep their tasks has grown out of its one database.

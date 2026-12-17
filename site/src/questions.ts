@@ -2,27 +2,11 @@ import { getCollection, type CollectionEntry } from "astro:content";
 import interviewer from "../../skills/system-design/references/interview/rules.md?raw";
 import type { PracticeQuestion } from "../shared/question.ts";
 import { totalMinutes } from "../shared/steps.ts";
+import { learningPath } from "./path.ts";
 
-export const LEVELS = [
-  {
-    id: "foundation",
-    label: "Foundation",
-    blurb: "One service and one store. Learn the shape of an answer.",
-  },
-  {
-    id: "intermediate",
-    label: "Intermediate",
-    blurb: "An index, a cache or a queue decides the design.",
-  },
-  {
-    id: "advanced",
-    label: "Advanced",
-    blurb: "Scarce resources, outside systems and many writers at once.",
-  },
-] as const;
-
+/** The questions in the order of the lessons they practise. */
 export async function sortedQuestions(): Promise<CollectionEntry<"questions">[]> {
-  return (await getCollection("questions")).sort((a, b) => a.data.order - b.data.order);
+  return (await learningPath()).map((stop) => stop.question);
 }
 
 /**

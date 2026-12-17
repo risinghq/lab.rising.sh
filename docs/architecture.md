@@ -44,6 +44,13 @@ and concepts share one address space, so an id that both use fails the build. A
 quiz takes its title from the lesson with its id. A quiz without a lesson has a
 `topic` block with its own title and group.
 
+The lesson list in [`SKILL.md`](../skills/system-design/SKILL.md) is the
+learning path. [`path.ts`](../site/src/path.ts) reads its order, takes each
+lesson's level from its question, and marks a concept as new in the first
+lesson whose question names it. The build fails when the list misses or repeats
+a lesson, names one that does not exist, or puts a lesson after a harder one.
+Lessons, questions and drills all follow that order.
+
 The drills are TypeScript, in [`src/drills/`](../site/src/drills), one file for
 each system. `sims.test.ts` tries every setup of every system: the first one
 must fail, one must pass, and each check must decide something.

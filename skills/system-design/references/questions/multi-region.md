@@ -1,7 +1,6 @@
 ---
 title: A shop in several regions
 level: advanced
-order: 20
 summary: A shop runs in Virginia and its shoppers are worldwide. Serve them from nearby, lose a whole region, and say what is lost and what sells twice.
 brief: >-
   An online shop runs from one region, Virginia. A third of its shoppers are in

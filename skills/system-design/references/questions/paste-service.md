@@ -1,7 +1,6 @@
 ---
 title: Paste service
 level: foundation
-order: 16
 summary: Keep millions of pasted texts, hand out links nobody can guess, and make an expired or deleted paste go away at once.
 brief: >-
   People paste a text, choose how long it lives, and get a link to share.

@@ -1,7 +1,6 @@
 ---
 title: Job scheduler
 level: intermediate
-order: 11
 summary: Run millions of jobs at the time they were planned for, although the machines that run them may stop at any moment.
 brief: >-
   Other teams hand you work for later. Send this reminder on Friday at 9. Make

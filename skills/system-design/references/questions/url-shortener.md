@@ -1,7 +1,6 @@
 ---
 title: URL shortener
 level: foundation
-order: 1
 summary: Give a long address a code of seven characters, and keep the link working when a whole country opens it.
 brief: >-
   A city prints posters for its events. The addresses are too long to type, so

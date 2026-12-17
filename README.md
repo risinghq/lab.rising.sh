@@ -22,7 +22,7 @@ The site has these sections:
 - **Practise.** Interview questions worked step by step against the clock, with
   a live diagram, an interviewer's questions on each answer, a checklist and an
   example design. Past attempts stay in the history.
-- **Drills.** Five questions on each of 27 designs. Some also have a small system
+- **Drills.** Five questions on each design. Some also have a small system
   to size, break and repair in the browser.
 - **Experiments.** Design problems built and measured.
 - **Account.** Optional. A passkey keeps the attempts and drills on every device.

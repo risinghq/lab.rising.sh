@@ -1,7 +1,6 @@
 ---
 title: Ticket booking
 level: advanced
-order: 4
 summary: Sell the seats of a sold-out concert when forty people want each one, and a bank can take minutes to answer.
 brief: >-
   A concert hall sells numbered seats. A buyer picks places on a map, keeps

@@ -1,7 +1,6 @@
 ---
 title: Nearby places
 level: intermediate
-order: 3
 summary: Find the pharmacies around a traveller, out of 200 million places, without reading the whole map.
 brief: >-
   A travel app answers one question many times a day: what is around me? A

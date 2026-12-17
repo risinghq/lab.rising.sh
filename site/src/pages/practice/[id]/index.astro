@@ -16,7 +16,8 @@ import Row from "../../../components/ui/Row.astro";
 import RowList from "../../../components/ui/RowList.astro";
 import WithAside from "../../../components/ui/WithAside.astro";
 import Base from "../../../layouts/Base.astro";
-import { LEVELS, conceptLookup, sortedQuestions } from "../../../questions.ts";
+import { LEVELS } from "../../../path.ts";
+import { conceptLookup, sortedQuestions } from "../../../questions.ts";
 
 export async function getStaticPaths() {
   const questions = await sortedQuestions();

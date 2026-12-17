@@ -1,7 +1,6 @@
 ---
 title: API rate limiter
 level: foundation
-order: 2
 summary: Stop one customer's runaway script from using the whole API, with 30 servers that must agree on the count.
 brief: >-
   A company sells weather data through an API. Each customer has a key, and each

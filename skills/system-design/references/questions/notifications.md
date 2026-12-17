@@ -1,7 +1,6 @@
 ---
 title: Notifications
 level: intermediate
-order: 9
 summary: Send mails, texts and pushes for a whole company through providers that are slow, limited and sometimes down.
 brief: >-
   A shop has many teams, and each of them wants to tell customers something. An

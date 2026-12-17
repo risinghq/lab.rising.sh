@@ -1,7 +1,6 @@
 ---
 title: Game leaderboard
 level: intermediate
-order: 14
 summary: Show 25 million players their place a second after each match, keep ties in a fixed order, and get the board back when its server loses it.
 brief: >-
   An online game ranks every player of a season. After each match, the ten

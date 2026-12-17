@@ -89,7 +89,6 @@ const questions = defineCollection({
   schema: z.object({
     title: z.string(),
     level: z.enum(["foundation", "intermediate", "advanced"]),
-    order: z.number(),
     summary: z.string(),
     brief: z.string(),
     scale: z.array(z.object({ figure: z.string(), label: z.string() })),
@@ -97,7 +96,8 @@ const questions = defineCollection({
     nonFunctional: z.array(z.string()),
     outOfScope: z.array(z.string()),
     concepts: z.array(z.string()),
-    lesson: z.string().optional(),
+    // The lesson it practises. SKILL.md's lesson list orders both.
+    lesson: z.string(),
     steps: z.array(step),
   }),
 });

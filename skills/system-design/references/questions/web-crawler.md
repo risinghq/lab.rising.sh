@@ -1,7 +1,6 @@
 ---
 title: Web crawler
 level: intermediate
-order: 17
 summary: Fetch a billion pages a month for a search engine, without harming a single small website and without fetching a page twice for nothing.
 brief: >-
   Design the crawler of a search engine. It starts from a list of known

@@ -1,7 +1,6 @@
 ---
 title: Video streaming
 level: advanced
-order: 25
 summary: Take an upload of any size over a weak link, and play it without a pause on a fast TV and on a slow phone.
 brief: >-
   People upload videos from their phones and computers. Each video should be

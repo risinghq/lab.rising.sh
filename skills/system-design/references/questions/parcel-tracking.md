@@ -1,7 +1,6 @@
 ---
 title: Parcel tracking
 level: intermediate
-order: 22
 summary: Couriers scan each parcel about a dozen times. The scans arrive late, twice and out of order, and the customer must still see one true story.
 brief: >-
   A delivery company moves parcels from the sender to the customer's door.
