@@ -1,7 +1,8 @@
 /**
- * Uploads the source film over a link that drops at random, once as one
- * request that starts again from zero, and once in parts of each size where
- * only the part in flight is sent again.
+ * Uploads the source film over a link that drops at random, as one request
+ * that starts again from zero and in parts of each size where only the part in
+ * flight is sent again. Each way runs once for every seed of the drops: one
+ * draw decides whether a drop lands early or late in a long request.
  */
 import { seeded } from "@lab/bench-kit/random";
 import { statSync } from "node:fs";
@@ -10,7 +11,7 @@ import { DROP_SECONDS, LINK_MBIT, PART_MB, RTT_MS, UPLOAD_BYTES, UPLOAD_LIMIT_SE
 
 const PORT = 18_091;
 const CHUNK = 64 * 1024;
-const SEED = 7;
+const SEEDS = [1, 2, 3, 4, 5];
 
 export async function upload(lab: Lab) {
   const bytes = UPLOAD_BYTES || statSync(lab.film).size;
@@ -18,9 +19,14 @@ export async function upload(lab: Lab) {
   const expected = new Bun.CryptoHasher("sha256").update(await file.bytes()).digest("hex");
   const server = await lab.server(PORT);
   try {
-    const ways: Record<string, object> = {};
-    ways.whole = await send(file, bytes, "whole", expected);
-    for (const mb of PART_MB) ways[`${mb}MB`] = await send(file, mb * 2 ** 20, `parts${mb}`, expected);
+    const sizes: Record<string, number> = { whole: bytes };
+    for (const mb of PART_MB) sizes[`${mb}MB`] = mb * 2 ** 20;
+    const ways: Record<string, object[]> = {};
+    for (const [way, partBytes] of Object.entries(sizes)) {
+      const runs: object[] = [];
+      for (const seed of SEEDS) runs.push({ seed, ...(await send(file, partBytes, `${way}_${seed}`, expected, seed)) });
+      ways[way] = runs;
+    }
     return { bytes, linkMbit: LINK_MBIT, dropSeconds: DROP_SECONDS, rttMs: RTT_MS, ways };
   } finally {
     await server.stop();
@@ -28,8 +34,8 @@ export async function upload(lab: Lab) {
 }
 
 /** Sends the file in parts of `partBytes`, and each part again until it arrives whole. */
-async function send(file: Blob, partBytes: number, name: string, expected: string) {
-  const drops = new Drops(seeded(SEED));
+async function send(file: Blob, partBytes: number, name: string, expected: string, seed: number) {
+  const drops = new Drops(seeded(seed));
   const upload = `${name}_${Date.now()}`;
   const count = Math.ceil(file.size / partBytes);
   const started = performance.now();
