@@ -25,9 +25,6 @@ Four questions change the design. Ask them, then state the answer you assume:
 - **What happens after expiry?** The link stops at its time, and its code is not
   used again.
 
-In the steps below, **Met** marks what our first answer got right, and
-**Missed** marks what it left out.
-
 ## Functional requirements
 
 - A creator turns a long URL into a short one.
@@ -47,10 +44,8 @@ Arithmetic: 100 million opens over 86,400 seconds is about 1,160 a second on
 average. One create per 100 opens is 12 creates a second. At 500 bytes a link,
 1 billion links is 500 GB before indexes and replicas. The averages are small.
 The hard number is the 50,000 opens a second on one code, which is our own
-assumption for a viral link.
-
-> **Met:** every quality has a number, including the viral link and what a
-> creator can rely on after the 201.
+assumption for a viral link, and it shapes more of the design than the averages
+do.
 
 ## Core entities
 
@@ -72,10 +67,8 @@ erDiagram
 - **Id block:** a range of numbers that one server may turn into codes.
 
 An alias is a code the creator chose. It sits in the same column as generated
-codes, so one unique constraint covers both.
-
-> **Met:** one table decides who owns a code, with no separate list of aliases
-> to keep in step.
+codes, so one unique constraint covers both. A separate table of aliases would
+need its own check against the generated codes, and two checks can disagree.
 
 ## API
 
@@ -89,9 +82,6 @@ codes, so one unique constraint covers both.
 Two checks belong at creation. Accept only `http` and `https` URLs, so nobody
 shortens a `javascript:` link. Refuse aliases that match the site's own paths,
 such as `urls` or `login`.
-
-> **Met:** identity from the session, and a status code for each way a request
-> can fail.
 
 ## Design: make codes from leased numbers
 
@@ -113,8 +103,8 @@ flowchart LR
 Seven base62 characters give 62^7, about 3.5 trillion codes. That is 3,500
 times the links we store. See [unique ids at scale](../concepts/unique-ids.md).
 
-> **Missed:** the first diagram had two sources of ids, a database sequence and
-> an allocator. A reader could not tell which one made the code. Keep one.
+The allocator is the only source of numbers. A second one, such as a database
+sequence next to it, could hand out a number the first already gave.
 
 ## Design: ask Redis first, then Postgres
 
@@ -132,10 +122,11 @@ in Redis with a time to live of one day. See
 [read-through caching](../concepts/read-through-caching.md).
 
 Expect about 75% of opens to find their link in Redis, which leaves 290 reads a
-second for Postgres. Our first draft guessed 95%. Opens spread over many links
-that few people share, and a link opened once a week has left a one-day cache
-before its next open. A 30-day entry reaches 90% and needs about twelve times the memory.
-These rates come from a model in which the link at rank *n* gets 1/*n* of the
+second for Postgres. It is not higher because opens spread over many links that
+few people share, and a link opened once a week has left a one-day cache before
+its next open. A 30-day entry reaches 90% and needs about twelve times the
+memory.
+These rates come from a model in which the link at rank _n_ gets 1/_n_ of the
 opens of the first. A small load test agreed with the model.
 
 The answer is a `302`. Browsers may store a `301` without being told to,
@@ -169,10 +160,8 @@ reads Postgres to learn that the link is over. In our test, 2,000 opens a second
 on expired links sent 1,340 reads a second to Postgres. With the entry kept for
 its normal day, Redis answered them and Postgres saw none.
 
-> **Met:** expiry is checked on cache hits too.
-
-> **Missed:** the diagram drew the expiry check twice, once per path. Draw one
-> decision that every lookup passes through.
+The diagram has one expiry check, and both paths pass through it. Two checks,
+one on each path, are two places where a later change can forget the rule.
 
 ## Deep dive: no two links share a code
 
@@ -203,9 +192,6 @@ A Postgres sequence can be the allocator. Its values are distinct but
 [not gapless](https://www.postgresql.org/docs/current/sql-createsequence.html),
 which is all we need.
 
-> **Met:** blocks that cannot overlap, and a retry when the constraint refuses
-> a code.
-
 ## Deep dive: keep a viral link in each server
 
 A celebrity posts a link. It gets 50,000 opens a second for an hour.
@@ -234,9 +220,6 @@ At 50,000 opens a second, each server handles 2,500. One server of ours did that
 over HTTP with a p99 of 3 ms. Redis saw the 4 reads a second this design
 predicts.
 
-> **Met:** a cache in the process, replicas behind it, and a single fetch per
-> miss.
-
 ## Deep dive: cap the reads when Redis is gone
 
 Redis restarts empty during a busy hour, with 20,000 opens a second across many
@@ -250,15 +233,18 @@ codes.
 - **Cost:** some visitors see an error while the cache fills.
 
 Count the cap across all servers. Postgres accepts 100 connections by default.
-Twenty servers with 4 reads each use 80 of them. Our first draft said 10 each,
-which is 200, and Postgres refused the extra ones.
+Twenty servers with 4 reads each use 80 of them.
+
+> **Common mistake:** choosing a cap for one server and forgetting to multiply.
+> Ten reads on each of twenty servers is 200 connections, and Postgres refuses
+> the extra ones.
 
 The cap decides who pays. We emptied Redis under 20,000 opens a second:
 
-| Postgres | With the cap | Without it |
-| --- | --- | --- |
-| Healthy | about 1% refused, p99 of 30 ms | none refused, p99 of 60 ms |
-| Slow | 21% refused, p99 of 90 ms | none refused, p99 of 24 seconds or more |
+| Postgres | With the cap                   | Without it                              |
+| -------- | ------------------------------ | --------------------------------------- |
+| Healthy  | about 1% refused, p99 of 30 ms | none refused, p99 of 60 ms              |
+| Slow     | 21% refused, p99 of 90 ms      | none refused, p99 of 24 seconds or more |
 
 The figures are from runs where the test machine was quiet. A healthy Postgres
 hardly needs the cap. A slow one does, because few visitors wait 24 seconds for
@@ -309,8 +295,6 @@ for those codes twice, so a cached answer is never used. In our test, 20,000
 opens of one unknown code cost 23 Postgres reads, and 20,000 different codes
 cost 20,000. Limit how many opens one client may make, as in the
 [rate limiter](rate-limiter.md). The cap on Postgres reads bounds the rest.
-
-> **Met:** repeated misses are absorbed without a trip to the database.
 
 ## Deep dive: split the links by code
 
@@ -452,9 +436,8 @@ each server's memory, so 50,000 opens a second become a few Redis reads. If
 Redis is lost, I cap the reads that reach Postgres and refuse the rest, because
 with a slow database everyone would wait."
 
-## How this lesson was made
+## Built and measured
 
-Grind, by Lycana, marked our first answer, and the **Met** and **Missed** notes
-come from there. Then we built the design and measured it.
-The numbers changed several parts of the lesson. The code and the results are in
-the [URL shortener experiment](../../../../experiments/url-shortener/).
+We built this design and measured it. The code, the results and the guesses the
+numbers proved wrong are in the
+[URL shortener experiment](../../../../experiments/url-shortener/).

@@ -27,9 +27,6 @@ Four questions change the design. Ask them, then state the answer you assume:
 - **What does a refusal look like?** A 429 at once, with the time to retry. We
   do not queue the request.
 
-In the steps below, **Met** marks what our first answer got right, and
-**Missed** marks what it left out.
-
 ## Functional requirements
 
 - A customer's requests are checked against their key's limit before the API
@@ -38,9 +35,6 @@ In the steps below, **Met** marks what our first answer got right, and
 - Every response tells the customer what the limit is and how much is left.
 - The plan a customer pays for sets the limit of their keys.
 - Support can change the limit of one key, and it applies a few seconds later.
-
-> **Met:** each requirement names its user and action, and the problem states
-> what is out of scope.
 
 ## Non-functional requirements
 
@@ -55,9 +49,6 @@ million keys were active at once, that is 116 MB. One Redis process runs 50,000
 scripts a second at 81% of its core. Two or three shards leave room for a busy
 day.
 
-> **Met:** each quality has a number, and the memory figure comes from the
-> scale.
-
 ## Core entities
 
 ```mermaid
@@ -69,12 +60,9 @@ erDiagram
   LIMIT_OVERRIDE ||--o{ AUDIT_RECORD : "changes are logged in"
 ```
 
-API key, customer, plan, limit override, audit record, bucket, and the
-rate-limit decision each check returns.
-
-> **Missed:** customer, plan and override. Two requirements need them: the plan
-> sets the limit, and support can change it for one key. List the entities that
-> hold settings too, and not only the ones each request touches.
+A request touches only its key and its bucket. The other entities hold
+settings, and two requirements need them: the plan sets the limit, and support
+can change it for one key with an override. Each change leaves an audit record.
 
 ## API
 
@@ -88,7 +76,8 @@ sequenceDiagram
   S-->>C: 429, Retry-After: 1
 ```
 
-- Identity: the key comes from `Authorization: Bearer <key>`.
+- Identity: the key comes from `Authorization: Bearer <key>`. Every check
+  depends on it, so name where it is read before anything else.
 - Middleware: `check(key) -> {allowed, limit, remaining, retryAfter}`.
 - Every response: `RateLimit-Policy: "key";q=100;w=60` gives the quota and its
   window in seconds. `RateLimit: "key";a=37;w=22` gives the requests available
@@ -100,12 +89,6 @@ sequenceDiagram
 - Admin: `PUT /admin/keys/{key}/limit` with `{capacity, rate}` returns 200
   and the new limit. `DELETE` removes the override and returns 204. `GET`
   returns the effective limit and its source, plan or override.
-
-> **Met:** rate-limit headers on every response, a 429 with a retry time, and admin
-> paths that name the resource.
-
-> **Missed:** where the key is read from. Every check depends on it, so say it
-> here.
 
 ## Design: take a token before the handler
 
@@ -131,9 +114,10 @@ per request, so the runaway key costs the most. The bucket stores two numbers
 and gives the retry time directly: `(1 - tokens) / rate`. See
 [token bucket and window counters](../concepts/token-bucket.md).
 
-> **Missed:** cleanup. Each bucket now expires once it would be full again,
-> because a full bucket and a missing one give the same answer. Only keys
-> active within one refill period hold memory.
+A million buckets left forever would fill Redis with keys nobody uses. The
+script sets each bucket to expire once it would be full again, because a full
+bucket and a missing one give the same answer. Only keys active within one
+refill period hold memory.
 
 ## Design: remember a refusal in memory
 
@@ -150,12 +134,13 @@ flowchart LR
   class RC new
 ```
 
+The bucket stops the runaway key at the handler, but each of its requests still
+runs a script on Redis. At 5,000 requests a second, one broken script costs as
+much Redis time as thousands of good customers.
+
 On a refusal the middleware answers 429 with `Retry-After` and remembers
 "refused until t" in memory. The runaway key's next requests are refused on
 that server with no Redis call.
-
-> **Met:** the runaway client no longer reaches the handler or loads Redis
-> with every request.
 
 ## Design: cache each key's limit for a minute
 
@@ -202,9 +187,6 @@ drops its whole limit cache each time its connection to the channel comes back.
 In our build that repaired a lost message after 56 ms. The 60 s TTL is for a
 failure that nobody notices.
 
-> **Met:** the push applies a change within a second, and the 60 s TTL bounds
-> the damage of a lost message.
-
 ## Deep dive: check and take in one script
 
 A key has one request left in this minute. Two of its requests reach two servers
@@ -229,8 +211,6 @@ sequenceDiagram
 - **Cost:** every check is a network round trip to one shard.
 
 See [atomic check-and-set](../concepts/atomic-check-and-set.md).
-
-> **Met:** the mechanism, the fix and its cost.
 
 ## Deep dive: limit locally when Redis is gone
 
@@ -257,10 +237,10 @@ stateDiagram-v2
 
 The local bucket needs a size, and the right one depends on the load balancer:
 
-| Load balancer hands out | Local bucket | What goes wrong |
-| --- | --- | --- |
-| Each request | limit / 30 | Little. 1% of the requests of good customers were refused |
-| Each connection | the full limit | A key on all 30 servers can use 30 times its limit until Redis is back |
+| Load balancer hands out | Local bucket   | What goes wrong                                                        |
+| ----------------------- | -------------- | ---------------------------------------------------------------------- |
+| Each request            | limit / 30     | Little. 1% of the requests of good customers were refused              |
+| Each connection         | the full limit | A key on all 30 servers can use 30 times its limit until Redis is back |
 
 We ran limit / 30 in both cases. A customer whose requests all arrived at one
 server sent half of their limit, and 88% of it was refused. That is the outage
@@ -273,44 +253,44 @@ requests allowed by the local fallback.
 
 See [when a dependency fails](../concepts/dependency-failure.md).
 
-> **Met:** fail fast, then fail open with a stated risk.
+The breaker makes the outage cheap. A Redis replica that takes over makes it
+short. A complete answer has all three: fail fast, choose to fail open or
+closed, and keep a replica ready.
 
-> **Missed:** making the outage rarer. A replica that takes over makes the
-> outage shorter. A complete answer has all three: fail fast, fail open or
-> closed, and redundancy.
-
-## Claims and measurement
+## What we measured
 
 We ran 30 gateways and one real Redis with 1 million keys on one 24-core
 server:
 
-| Claim | Measured |
-| --- | --- |
-| Two calls let the last token be spent 30 times | 30 of 30 requests passed. With the script, 1 |
-| The check adds less than 5 ms for 99 of 100 requests | 3.6 ms at 50,000 a second, and 15 ms at 75,000 |
-| A changed limit reaches every server within a second | 1 ms for 99 of 100 changes |
-| The share of 1/30 is a safe fallback | **Only when each request is balanced.** 12% of a pinned key's requests passed |
+| Question                                               | Measured                                                                      |
+| ------------------------------------------------------ | ----------------------------------------------------------------------------- |
+| Without the script, how often is the last token spent? | 30 of 30 requests passed. With the script, 1                                  |
+| How long does the check take for 99 of 100 requests?   | 3.6 ms at 50,000 a second, and 15 ms at 75,000                                |
+| How fast does a changed limit reach every server?      | 1 ms for 99 of 100 changes                                                    |
+| Is a share of 1/30 a safe fallback?                    | **Only when each request is balanced.** 12% of a pinned key's requests passed |
 
 The servers shared one machine, so add your network's round trip to each check.
 
 The refusal cache we measured in a simulation with a fake clock. One key sent
 5,000 requests a second, and 50 keys sent 1 a second:
 
-| Claim | Measured |
-| --- | --- |
-| Other keys unaffected | 100% of their requests allowed |
-| Runaway key held within 1% | 199 allowed against a budget of 200 |
-| Runaway costs about one store call per retry period | **51 a second**, against 5,000 without the cache |
+| Question                                        | Measured                                     |
+| ----------------------------------------------- | -------------------------------------------- |
+| Are other keys affected?                        | No. 100% of their requests were allowed      |
+| How close is the runaway key held to its limit? | 199 allowed against a budget of 200          |
+| How many store calls does the runaway key cost? | 51 a second, against 5,000 without the cache |
 
-> **Missed:** the last claim. The refusal cache lives on each of the 30
-> servers, so each one checks Redis once per retry period: 30 times the claim.
-> It still cuts the runaway key's store load by 99%. Multiply every per-node
-> mechanism by the node count before you claim its effect.
+The refusal cache lives on each of the 30 servers, so each one asks Redis once
+per retry period. That still cuts the runaway key's load on Redis by 99%.
+
+> **Common mistake:** describing a per-server mechanism as if there were one
+> server. "One store call per retry period" is one per server, 30 in all.
+> Multiply every per-node cache, pool or counter by the node count before you
+> state its effect.
 
 ## A simpler answer
 
-Grind, the site this question comes from, has an example design. It is simpler
-than this one:
+A simpler design also meets the requirements:
 
 - A fixed one-minute counter per key, with a two-minute expiry.
 - Limits refreshed from Postgres every minute, with no push.
@@ -348,10 +328,8 @@ breaker opens and each server limits alone. Our load balancer spreads every
 request, so each server applies 1/30 of the limit. The API stays up, and we
 accept a less exact limit until Redis returns."
 
-## How this lesson was made
+## Built and measured
 
-Grind, by Lycana, marked our first answer, and most of the **Missed** notes come
-from there. Then we built the design and measured our own claims. Two were
-wrong: the cost of a runaway key, and the safe share of 1/30. The code and all
-the numbers are in the
+We built this design and measured it. The code, the results and the guesses the
+numbers proved wrong are in the
 [rate limiter experiment](../../../../experiments/rate-limiter/).

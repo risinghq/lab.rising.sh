@@ -22,10 +22,6 @@ Four questions change the design. Ask them, then state the answer you assume:
 - **Where are the copies?** In backups, replicas and a CDN. A delete must reach
   all of them that serve readers.
 
-In the steps below, **Met** marks what our first answer got right, and
-**Missed** marks what we had to change after we built the design and measured
-it.
-
 To measure it, we filled Postgres with 2 million pastes, a day at this scale.
 The texts were real code and its documentation, cut to sizes that average
 10 KB.
@@ -43,10 +39,8 @@ The texts were real code and its documentation, cut to sizes that average
 - The service keeps years of pastes, and can be restored from a backup.
 
 Arithmetic: 2 million pastes of 10 KB are 20 GB a day. A year is 365 days, so
-7.3 TB before copies.
-
-> **Met:** we had said 7 TB a year. That is what people send. Text compresses,
-> and Postgres stored our 20.5 GB in 7.5 GB.
+7.3 TB before copies. That is what people send. Text compresses, and Postgres
+stored our 20.5 GB in 7.5 GB, but plan for the number you can defend.
 
 ## Core entities
 
@@ -89,33 +83,30 @@ flowchart LR
 Each paste is one row, and the text is a column next to the dates. It is the
 simplest thing that works, and it works for a long time.
 
+Will the big texts slow down the queries on the dates and the owner? No.
 Postgres does not keep a long text in the row itself. It moves it into a table
 of its own, so a query that does not ask for the text never reads it. Measured
 with 2 million pastes:
 
-| Query | Text in the row | Row only |
-| --- | --- | --- |
-| A paste's details, median | 0.055 ms | 0.055 ms |
-| An owner's last 20, median | 0.071 ms | 0.076 ms |
-| Count the last hour's pastes | 62 ms | 55 ms |
+| Query                        | Text in the row | Row only |
+| ---------------------------- | --------------- | -------- |
+| A paste's details, median    | 0.055 ms        | 0.055 ms |
+| An owner's last 20, median   | 0.071 ms        | 0.076 ms |
+| Count the last hour's pastes | 62 ms           | 55 ms    |
 
-> **Missed:** we had said the text makes the rows slow to query. The queries
-> that skip the text were as fast either way.
+So speed is not the reason to move the text. What grows is everything that
+copies the database:
 
-What grows is everything that copies the database:
+|                            | Text in the row | Row only    |
+| -------------------------- | --------------- | ----------- |
+| Database size              | 8.7 GB          | 371 MB      |
+| Writing the 2 million rows | 227 s           | 11 s        |
+| Dump                       | 609 s, 5.5 GB   | 12 s, 77 MB |
+| Restore                    | 451 s           | 9 s         |
 
-| | Text in the row | Row only |
-| --- | --- | --- |
-| Database size | 8.7 GB | 371 MB |
-| Writing the 2 million rows | 227 s | 11 s |
-| Dump | 609 s, 5.5 GB | 12 s, 77 MB |
-| Restore | 451 s | 9 s |
-
-That was one day of pastes. A year is 365 of them, in every replica and every
-backup, and no query searches them.
-
-> **Met:** we had said the database, its backups and its replicas grow by the
-> text. A day's text made the dump 50 times slower.
+That was one day of pastes, and the dump was 50 times slower. A year is 365 of
+them, in every replica and every backup, and no query searches them. That is
+the reason to move the text out.
 
 ## Design: the text in object storage
 
@@ -141,16 +132,13 @@ A CDN keeps a copy of each paste near its readers, so a paste that everybody
 opens is served once from your servers. We put 20 pastes behind Cloudflare's
 CDN and read them from one city:
 
-| Read | Median |
-| --- | --- |
+| Read                     | Median |
+| ------------------------ | ------ |
 | First read, from storage | 513 ms |
-| Next read, from the CDN | 307 ms |
+| Next read, from the CDN  | 307 ms |
 
-The CDN did not keep the texts at first. Object storage behind a domain is not
-cached until a cache rule says so.
-
-> **Met:** we had said a CDN keeps popular pastes near the readers. It needed a
-> rule to do it.
+A CDN in front of object storage keeps nothing on its own. Cloudflare cached
+none of the texts until a cache rule named them.
 
 ## Deep dive: links that count up
 
@@ -165,16 +153,14 @@ A first version numbered pastes 1, 2, 3.
 
 We ran a bot on eight cores against our server:
 
-| Bot | Requests | What it found |
-| --- | --- | --- |
-| Counting | 2,426 pastes a second | A day of pastes in 741 s |
-| Guessing random links | 4,225 guesses | Nothing: every one 404 |
+| Bot                   | Requests              | What it found            |
+| --------------------- | --------------------- | ------------------------ |
+| Counting              | 2,426 pastes a second | A day of pastes in 741 s |
+| Guessing random links | 4,225 guesses         | Nothing: every one 404   |
 
 With 2 million pastes among 2^131 links, one guess hits with a chance of about
-1 in 10^33.
-
-> **Met:** we had said anybody can count through the links. One machine read a
-> day of pastes in about 12 minutes.
+1 in 10^33. One machine that counts reads a day of pastes in about 12 minutes,
+so random links are the lock.
 
 ## Deep dive: pastes that end
 
@@ -188,14 +174,16 @@ Half of our pastes end: after an hour, a day, a week, a month or a year.
 - **Cost:** a row stays on disk after its paste has ended, until the job
   reaches it.
 
-> **Met:** we had said the read must check the date. Before any job ran, 1,000
-> of 1,000 ended pastes answered 410.
->
-> **Missed:** we had said a job every second searches all pastes all day. With
-> the index, a pass that found nothing took 0.06 to 0.2 ms. Deleting 193,000
-> ended pastes took 3.4 s with the text in object storage, and 24 to 50 s with
-> the text in the row. The database stayed the same size: Postgres keeps the
-> freed pages for new rows.
+Before any job ran, 1,000 of 1,000 ended pastes answered 410. The read alone
+keeps the promise.
+
+Does a job that runs every second scan all pastes all day? Not with the index.
+Without it, finding the ended pastes read the whole table in 344 ms. With it, a
+pass that found nothing took 0.06 to 0.2 ms. Deleting 193,000 ended pastes took
+3.4 s with the text in object storage, and 24 to 50 s with the text in the row.
+
+The database stayed the same size after the delete. Postgres keeps the freed
+pages for new rows and gives nothing back to the disk.
 
 ## Deep dive: a password in a deleted paste
 
@@ -210,9 +198,6 @@ An owner pasted a password by mistake and deletes the paste.
 We deleted our 20 pastes from storage and read them again. All 20 were still
 served by the CDN. After a purge by link, each was gone after a median of
 942 ms, and the slowest after 1.18 s.
-
-> **Met:** we had said a purge removes the copy within seconds. It took about
-> one.
 
 ## Other designs that work
 
@@ -236,9 +221,8 @@ purges the link, which took about a second."
 
 Now say it yourself in [the practice question](https://lab.rising.sh/practice/paste-service/).
 
-## How this lesson was made
+## Built and measured
 
-We wrote the drill first. Then we built the paste service on Postgres with 2
-million pastes, measured each claim twice, and corrected the ones that were
-wrong. The code and the results are in the
+We built this design and measured it. The code, the results and the guesses the
+numbers proved wrong are in the
 [paste service experiment](../../../../experiments/paste-service/).

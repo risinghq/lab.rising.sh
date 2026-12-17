@@ -52,8 +52,9 @@ questions:
       - text: Give up after a few milliseconds and use a rough limit of its own.
         right: true
         why: >-
-          Each of 30 servers allows a thirtieth of the limit. It is not exact, and it
-          keeps the API up with every key still limited.
+          It is not exact, and it keeps the API up with every key still limited. Size the
+          local limit for how the load balancer spreads requests: a thirtieth when it
+          spreads each request, the full limit when it pins a connection to one server.
   - id: remember-refusal
     ask: >-
       One key sends 20,000 requests a second and nearly all are refused. Each refusal still

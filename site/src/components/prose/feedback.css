@@ -1,4 +1,4 @@
-/* A grader's note in a worked lesson: src/markdown/steps.ts sets the classes. */
+/* A note card in a worked lesson: src/markdown/steps.ts sets the classes. */
 @layer prose {
   .prose blockquote.feedback {
     --tone: var(--green-ink);
@@ -12,7 +12,8 @@
     line-height: 1.6;
   }
 
-  .prose blockquote.missed {
+  .prose blockquote.missed,
+  .prose blockquote.mistake {
     --tone: var(--terracotta-ink);
   }
 

@@ -38,8 +38,8 @@ questions:
       - text: "4"
         right: true
         why: >-
-          Twenty servers with 4 each is 80. That leaves some for creating links. Our first
-          draft forgot to multiply, and Postgres refused the extra ones.
+          Twenty servers with 4 each is 80. That leaves some for creating links. The cap
+          is set per server, so always multiply it by the number of servers.
       - text: "10"
         why: Twenty servers with 10 each is 200. Postgres refuses half of them.
       - text: "100"
