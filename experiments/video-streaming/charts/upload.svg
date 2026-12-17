@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 276" font-family="system-ui, sans-serif" font-size="14" role="img" aria-labelledby="title desc">
+<title id="title">Parts keep an upload steady on a link that drops</title>
+<desc id="desc">A whole-file upload starts again from the first byte after each drop. In parts, only the part that was cut is sent again, but each part waits a round trip for its answer.</desc>
+<rect width="720" height="276" rx="8" fill="#fff"/>
+<text x="16.0" y="30.0" fill="#1f2937" font-size="18" font-weight="600">Parts keep an upload steady on a link that drops</text>
+<text x="16.0" y="52.0" fill="#6b7280" font-size="13">Median seconds of 5 uploads of a 557 MB film over 100 Mbit/s that drops about every 30 s</text>
+<text x="200.0" y="121.0" fill="#1f2937" text-anchor="end">the whole file</text>
+<rect x="210" y="104" width="400.0" height="24" fill="#2563eb"/>
+<text x="704.0" y="121.0" fill="#1f2937" font-weight="600" text-anchor="end">132.38 s, slowest 295.16 s</text>
+<text x="200.0" y="161.0" fill="#1f2937" text-anchor="end">parts of 1 MB</text>
+<rect x="210" y="144" width="316.2" height="24" fill="#2563eb"/>
+<text x="704.0" y="161.0" fill="#1f2937" font-weight="600" text-anchor="end">104.64 s, slowest 104.74 s</text>
+<text x="200.0" y="201.0" fill="#1f2937" text-anchor="end">parts of 8 MB</text>
+<rect x="210" y="184" width="166.6" height="24" fill="#2563eb"/>
+<text x="704.0" y="201.0" fill="#1f2937" font-weight="600" text-anchor="end">55.13 s, slowest 55.73 s</text>
+<text x="200.0" y="241.0" fill="#1f2937" text-anchor="end">parts of 64 MB</text>
+<rect x="210" y="224" width="153.4" height="24" fill="#2563eb"/>
+<text x="704.0" y="241.0" fill="#1f2937" font-weight="600" text-anchor="end">50.76 s, slowest 55.06 s</text>
+</svg>

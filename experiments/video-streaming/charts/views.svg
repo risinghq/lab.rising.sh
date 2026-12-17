@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 236" font-family="system-ui, sans-serif" font-size="14" role="img" aria-labelledby="title desc">
+<title id="title">A popular video's count needs more than one row</title>
+<desc id="desc">Every view of one video locks the same row, so they wait in line. Spread over many rows, or written to a log, they do not.</desc>
+<rect width="720" height="236" rx="8" fill="#fff"/>
+<text x="16.0" y="30.0" fill="#1f2937" font-size="18" font-weight="600">A popular video's count needs more than one row</text>
+<text x="16.0" y="52.0" fill="#6b7280" font-size="13">Views counted a second by 64 clients for 30 s</text>
+<text x="200.0" y="121.0" fill="#1f2937" text-anchor="end">one row for the video</text>
+<rect x="210" y="104" width="11.5" height="24" fill="#2563eb"/>
+<text x="704.0" y="121.0" fill="#1f2937" font-weight="600" text-anchor="end">729 a second</text>
+<text x="200.0" y="161.0" fill="#1f2937" text-anchor="end">16 rows, one picked at random</text>
+<rect x="210" y="144" width="91.7" height="24" fill="#2563eb"/>
+<text x="704.0" y="161.0" fill="#1f2937" font-weight="600" text-anchor="end">5,798 a second</text>
+<text x="200.0" y="201.0" fill="#1f2937" text-anchor="end">a log added up every few seconds</text>
+<rect x="210" y="184" width="400.0" height="24" fill="#2563eb"/>
+<text x="704.0" y="201.0" fill="#1f2937" font-weight="600" text-anchor="end">25,294 a second</text>
+</svg>

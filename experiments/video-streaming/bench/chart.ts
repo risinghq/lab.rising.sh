@@ -7,16 +7,17 @@ const { convert, abr, upload, views } = results.sittings[0]!;
 const count = (value: number) => value.toLocaleString("en");
 const mb = (bytes: number) => Math.round(bytes / 2 ** 20);
 
-const ways = Object.entries(upload.ways) as [string, { finished: boolean; seconds: number }][];
+const ways = Object.entries(upload.ways) as [string, { finished: boolean; seconds: number }[]][];
+const median = (runs: { seconds: number }[]) => runs.map((run) => run.seconds).toSorted((a, b) => a - b)[Math.floor(runs.length / 2)]!;
 const uploaded = barChart({
-  title: "Parts let an upload survive a dropped link",
-  subtitle: `Seconds to upload a ${count(mb(upload.bytes))} MB film over ${upload.linkMbit} Mbit/s that drops about every ${upload.dropSeconds} s`,
+  title: "Parts keep an upload steady on a link that drops",
+  subtitle: `Median seconds of ${upload.ways.whole.length} uploads of a ${count(mb(upload.bytes))} MB film over ${upload.linkMbit} Mbit/s that drops about every ${upload.dropSeconds} s`,
   description:
-    "A whole-file upload starts again from the first byte after each drop. In parts, only the part that was cut is sent again.",
-  bars: ways.map(([way, run]) => ({
+    "A whole-file upload starts again from the first byte after each drop. In parts, only the part that was cut is sent again, but each part waits a round trip for its answer.",
+  bars: ways.map(([way, runs]) => ({
     label: way === "whole" ? "the whole file" : `parts of ${way.replace("MB", " MB")}`,
-    value: run.seconds,
-    said: run.finished ? `${count(run.seconds)} s` : `not done in ${count(run.seconds)} s`,
+    value: median(runs),
+    said: `${count(median(runs))} s, slowest ${count(Math.max(...runs.map((run) => run.seconds)))} s`,
   })),
 });
 
@@ -25,7 +26,7 @@ const converted = barChart({
   title: "Pieces convert in parallel",
   subtitle: `Seconds to convert ${count(convert.filmSeconds)} s of film, as one file or in pieces on ${convert.cores} cores`,
   description:
-    "One encode of the whole film uses the cores it can. Cut into pieces, every core takes the next piece, and the film is done when the last piece is.",
+    "One encode of the whole film keeps about half the processors busy. Cut into pieces, every core takes the next piece, and the film is done when the last piece is.",
   bars: [
     { label: "the whole film", value: convert.whole.seconds, said: `${convert.whole.seconds} s` },
     ...pieces.map(([length, run]) => ({
@@ -43,10 +44,10 @@ const RULES = {
   buffer: "by the seconds waiting to play",
 } as const;
 const played = barChart({
-  title: "The player that picks each piece rarely pauses",
+  title: "Asking for the best picture every time stalls the film",
   subtitle: `Mean seconds of pause per trip, over ${results.trips} real 3G trips`,
   description:
-    "A player that always asks for the best picture pauses whenever the network slows. One that looks at the speed or at what it has waiting picks a smaller piece in time.",
+    "Always the best picture pauses for most of each trip. Picking by the speed of the last pieces pauses about as long as always the smallest. Picking by the buffer pauses longer, because it asks for the best size once 25 seconds wait to play.",
   bars: Object.entries(RULES).map(([rule, label]) => {
     const run = abr.rules[rule as keyof typeof RULES];
     return { label, value: run.meanStallSeconds, said: `${run.meanStallSeconds} s` };
