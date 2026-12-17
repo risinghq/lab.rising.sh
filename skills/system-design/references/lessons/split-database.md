@@ -27,10 +27,6 @@ Four questions change the design. Ask them, then state the answer you assume:
 - **May writes stop while data moves?** For one company, for a moment. Not for
   everyone, and not for minutes.
 
-In the steps below, **Met** marks what our first answer got right, and
-**Missed** marks what we had to change after we built the design and measured
-it.
-
 ## Functional requirements
 
 - Create, change and close a task.
@@ -107,12 +103,12 @@ We wrote new tasks as fast as the shards took them. Each shard was one Postgres
 on one core:
 
 | Shards | Writes a second |
-| --- | --- |
-| 1 | 26,706 |
-| 2 | 50,006 |
-| 4 | 87,371 |
+| ------ | --------------- |
+| 1      | 26,706          |
+| 2      | 50,006          |
+| 4      | 87,371          |
 
-> **Met:** the writes divide. Four shards took 3.3 times as many as one.
+The writes divide. Four shards took 3.3 times as many as one.
 
 ## Design: an id that finds its shard
 
@@ -120,18 +116,16 @@ A link holds only the task's id. If the id says nothing about where the task
 lives, the server asks every shard and keeps the one that answers.
 
 | Shards | Id names the part, a second | Id names nothing, a second |
-| --- | --- | --- |
-| 1 | 41,980 | 42,102 |
-| 2 | 81,670 | 42,450 |
-| 4 | 150,780 | 38,003 |
+| ------ | --------------------------- | -------------------------- |
+| 1      | 41,980                      | 42,102                     |
+| 2      | 81,670                      | 42,450                     |
+| 4      | 150,780                     | 38,003                     |
 
 A request that asks every shard does its work once on each. More shards add
-nothing to it, and the extra round trips cost a tenth. Put the part in the id,
-such as in its first bits, and a link asks one shard. See
-[sharding](../concepts/sharding.md).
-
-> **Met:** we had said it gets worse as shards are added. It stopped growing at
-> one shard's worth.
+nothing to it, and the extra round trips cost a tenth. Lookups by an id that
+names nothing stop growing at one shard's worth, however many shards you add.
+Put the part in the id, such as in its first bits, and a link asks one shard.
+See [sharding](../concepts/sharding.md).
 
 ## Design: a ninth shard moves a ninth
 
@@ -151,15 +145,13 @@ flowchart LR
 
 We placed 10,000 companies both ways and added a ninth shard:
 
-| Placing | Companies moved | Tasks moved |
-| --- | --- | --- |
-| `hash % 8`, then `% 9` | 88.5% | 87.5% |
-| A table of 1,024 parts | 11.7% | 11.4% |
+| Placing                | Companies moved | Tasks moved |
+| ---------------------- | --------------- | ----------- |
+| `hash % 8`, then `% 9` | 88.5%           | 87.5%       |
+| A table of 1,024 parts | 11.7%           | 11.4%       |
 
-The table moved 113 parts, and the shards stayed as even as with the modulo.
-
-> **Met:** about 8 of every 9 moved with the modulo, and 113 parts with the
-> table.
+The modulo moved about 8 of every 9 companies. The table moved 113 parts, a
+ninth, and the shards stayed as even as with the modulo.
 
 ## Deep dive: move a part while people write
 
@@ -190,20 +182,23 @@ sequenceDiagram
 We moved a part of 401,034 rows while its companies wrote 1,000 tasks and read
 500 lists a second:
 
-| Order | Writes lost | Short lists | Pause |
-| --- | --- | --- | --- |
-| Switch, then copy | 0 | 2,128 of 4,645 | none |
-| Copy, then switch | 3,893 of 8,950 | 0 | none |
-| Replicate, pause, marker, switch | 0 | 0 | 3 to 6 ms |
+| Order                            | Writes lost    | Short lists    | Pause     |
+| -------------------------------- | -------------- | -------------- | --------- |
+| Switch, then copy                | 0              | 2,128 of 4,645 | none      |
+| Copy, then switch                | 3,893 of 8,950 | 0              | none      |
+| Replicate, pause, marker, switch | 0              | 0              | 3 to 6 ms |
 
 Copying first lost every write of the copy's 3.9 seconds. With real data the
 copy takes hours, and so does the loss.
 
-> **Missed:** we had said the pause lasts about a second and that the two copies
-> are compared before it. It took 3 to 6 ms, and the marker made the compare
-> unnecessary. One detail kept it that short: the marker's commit must wait for
-> the disk, because Postgres sends only changes that are on the disk. Without
-> that, the pause took 230 to 313 ms.
+The marker also makes a compare of the two copies unnecessary: when it arrives,
+every change before it has arrived too. One detail keeps the pause short. The
+marker's commit must wait for the disk, because Postgres sends only changes
+that are on the disk. Without that, the pause took 230 to 313 ms.
+
+> **Common mistake:** promising a pause of about a second and a compare of the
+> two copies before the switch. The marker removes the compare, and the pause
+> is milliseconds.
 
 ## Deep dive: one company with a third of everything
 
@@ -220,19 +215,19 @@ and every small company on shard 3 is slow too.
 We sent the same requests to three layouts: 80% lists of a company's newest
 tasks and 20% writes. The slowest 1% of each group:
 
-| Layout | Large company | Small companies on its shard | Everyone else |
-| --- | --- | --- | --- |
-| Even, by company | 23 to 34 ms | 25 to 39 ms | 3 ms |
-| A shard of its own | 4 to 7 ms | too few left to measure | 3 to 4 ms |
-| Large company split by project | 35 to 41 ms | 26 to 39 ms | 27 to 34 ms |
+| Layout                         | Large company | Small companies on its shard | Everyone else |
+| ------------------------------ | ------------- | ---------------------------- | ------------- |
+| Even, by company               | 23 to 34 ms   | 25 to 39 ms                  | 3 ms          |
+| A shard of its own             | 4 to 7 ms     | too few left to measure      | 3 to 4 ms     |
+| Large company split by project | 35 to 41 ms   | 26 to 39 ms                  | 27 to 34 ms   |
 
 A shard of its own fixed it. Splitting by project made everyone slow, because
 each list of the large company's newest tasks asked all four shards, and every
-shard did that work.
+shard did that work. Split it only when one shard is too small for it, and send
+its requests by project.
 
-> **Missed:** we had said that splitting the large company costs it and nobody
-> else. It costs every shard, unless its lists name a project. Split it only
-> when one shard is too small for it, and send its requests by project.
+> **Common mistake:** saying that splitting the large company costs it and
+> nobody else. Its company-wide lists then ask every shard, so everyone pays.
 
 ## Other designs that work
 
@@ -259,9 +254,8 @@ lists would then ask every shard."
 
 Now say it yourself in [the practice question](https://lab.rising.sh/practice/split-database/).
 
-## How this lesson was made
+## Built and measured
 
-We wrote the interview question first. Then we built the split on real
-Postgres shards, moved parts while clients wrote to them, and corrected both.
-The code and the results are in the
-[sharding experiment](../../../../experiments/sharding/).
+We built the split on real Postgres shards and moved parts while clients wrote
+to them. The code, the results and the guesses the numbers proved wrong are in
+the [sharding experiment](../../../../experiments/sharding/).

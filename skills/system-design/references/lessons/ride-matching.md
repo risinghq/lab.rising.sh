@@ -24,9 +24,6 @@ Four questions change the design. Ask them, then state the answer you assume:
 - **May a driver hold two offers?** No. A driver has one offer or one ride.
 - **What if a position is lost?** Nothing. The next one comes four seconds later.
 
-In the steps below, **Met** marks what our first answer got right, and
-**Missed** marks what we had to change after we built the design and measured it.
-
 ## Functional requirements
 
 - A rider asks for a car with a start and a destination.
@@ -80,7 +77,7 @@ erDiagram
 ## API
 
 - `POST /rides` with `{key, start, destination}` returns `202 {id, state:
-  "searching"}`. The same key returns the same ride.
+"searching"}`. The same key returns the same ride.
 - `POST /offers/{id}/accept` returns 200 with the ride, or 409 when the offer is over.
 - `POST /offers/{id}/decline` returns 204.
 - `DELETE /rides/{id}` cancels, and returns 409 when the ride has begun.
@@ -104,17 +101,15 @@ flowchart LR
 
 We put the same positions into three stores:
 
-| Store | Positions a second | One search for 20 drivers |
-| --- | --- | --- |
-| Memory of the server | 53 million | 14 µs |
-| Redis, with its commands for places | 1.2 million | 99 µs |
-| Postgres | 332,000 | not measured |
+| Store                               | Positions a second | One search for 20 drivers |
+| ----------------------------------- | ------------------ | ------------------------- |
+| Memory of the server                | 53 million         | 14 µs                     |
+| Redis, with its commands for places | 1.2 million        | 99 µs                     |
+| Postgres                            | 332,000            | not measured              |
 
 Any of them takes 75,000 a second. Postgres also writes 158 bytes of log for each
-position, which is 12 MB a second for data that nobody reads again.
-
-> **Met:** positions belong in memory. After a restart, every driver has sent a new
-> one within four seconds.
+position, which is 12 MB a second for data that nobody reads again. Memory is enough,
+because after a restart every driver has sent a new position within four seconds.
 
 ## Design: read rings of cells until there are enough
 
@@ -142,15 +137,15 @@ minutes by bridge. So take the nearest few by straight line, and ask the road ma
 the minutes of each:
 
 | Drivers asked for their minutes by road | The best driver is among them |
-| --- | --- |
-| 1 | 72 to 79% |
-| 5 | 99% |
-| 10 | 99.7% or more |
-| 20 | no better than 10 |
+| --------------------------------------- | ----------------------------- |
+| 1                                       | 72 to 79%                     |
+| 5                                       | 99%                           |
+| 10                                      | 99.7% or more                 |
+| 20                                      | no better than 10             |
 
-> **Missed:** the map has to know who is free. When 95% of the drivers had a
-> passenger, 37% of the searches for the nearest 20 found nobody free. Each
-> position carries the word "free" or "busy", and busy drivers are left out.
+The map also has to know who is free. When 95% of the drivers had a passenger, 37% of
+the searches for the nearest 20 found nobody free. So each position carries the word
+"free" or "busy", and the rings skip busy drivers.
 
 ## Design: offer the ride with one change
 
@@ -175,10 +170,8 @@ See [atomic check and set](../concepts/atomic-check-and-set.md).
 
 The yes is one transaction. The ride becomes accepted and the driver busy, only if
 this offer is still open. A late yes gets 409, and the app tells the driver that the
-ride is gone.
-
-> **Met:** no driver ever had two rides, and no ride had two drivers, also while we
-> killed the servers.
+ride is gone. No driver ever had two rides, and no ride had two drivers, also while we
+killed the servers.
 
 ## Deep dive: the server dies between two drivers
 
@@ -208,8 +201,8 @@ sequenceDiagram
 A server that takes a ride gets a turn number. If it freezes and comes back, its old
 number no longer works.
 
-> **Missed:** we had stored the end of the offer with the driver only. The driver was
-> free again, and the rider waited forever.
+> **Common mistake:** storing the end of the offer with the driver only. The driver is
+> free again, and the rider waits forever.
 
 ## Deep dive: after the concert
 
@@ -225,11 +218,11 @@ nearest driver at once, and the next rider finds that driver gone.
 
 We simulated an hour with about as many drivers as riders:
 
-| How drivers are given out | Mean wait |
-| --- | --- |
-| Each rider takes the nearest at once | 630 s |
-| Every 2 s, least waiting in total | 329 s |
-| Every 2 s, the longest waiting first | 609 s |
+| How drivers are given out            | Mean wait |
+| ------------------------------------ | --------- |
+| Each rider takes the nearest at once | 630 s     |
+| Every 2 s, least waiting in total    | 329 s     |
+| Every 2 s, the longest waiting first | 609 s     |
 
 The shortest wait in total has a loser. A rider at the edge is passed over again and
 again. To serve the longest wait first is fair, and then nearly all of the gain is
@@ -275,10 +268,9 @@ of requests and plan them together, which helps as long as there are enough cars
 
 Now say it yourself in [the practice question](https://lab.rising.sh/practice/ride-matching/).
 
-## How this lesson was made
+## Built and measured
 
-We wrote the interview question first, with estimates. Then we built the design,
-measured it on one server with 24 cores, and corrected both. The city, its roads and
-its drivers are simulated, so the waiting times compare the methods and predict no
-real city. The code and the results are in the
+We built the design and measured it on one server with 24 cores. The city, its roads
+and its drivers are simulated, so the waiting times compare the methods and predict no
+real city. The code, the results and the guesses the numbers proved wrong are in the
 [ride matching experiment](../../../../experiments/ride-matching/).

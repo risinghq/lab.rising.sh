@@ -28,10 +28,6 @@ Four questions change the design. Ask them, then state the answer you assume:
 - **Does the hotel sell more rooms than it has?** It may. The hotel sets the
   number for each night.
 
-In the steps below, **Met** marks what our first answer, the
-[hotel booking drill](https://lab.rising.sh/drills/hotel-booking/), got right,
-and **Missed** marks what it got wrong.
-
 ## Functional requirements
 
 - A guest searches a city for a range of nights and sees each kind of room
@@ -73,7 +69,8 @@ erDiagram
 - **Booking:** guest, kind, first night, number of nights, and booked or
   canceled.
 
-> **Met:** the drill counts each night of each kind, and not room numbers.
+A guest books a kind of room, not a room number, so count each night of each
+kind.
 
 ## API
 
@@ -152,9 +149,6 @@ guests got an error. The one statement oversold nothing and refused nothing.
 
 ![Only a guard in the database stops the double sale](../../../../experiments/hotel-booking/charts/oversold.svg)
 
-> **Met:** the drill puts the check and the change in one step for each
-> night, and undoes the stay when one night fails.
-
 ## Design: searches on a copy
 
 ```mermaid
@@ -184,10 +178,10 @@ connections of searches, first on the primary and then on the copy. One search
 in ten booked its first result.
 
 | Searches go to | Primary cores | Booking, 99 of 100 under | Copy behind, half / 99 of 100 |
-| --- | --- | --- | --- |
-| nowhere | 0.14 | 13 ms | 16 ms / 207 ms |
-| the primary | 6.03 | 17 ms | 9 ms / 211 ms |
-| the copy | 0.35 | 16 ms | 8 ms / 225 ms |
+| -------------- | ------------- | ------------------------ | ----------------------------- |
+| nowhere        | 0.14          | 13 ms                    | 16 ms / 207 ms                |
+| the primary    | 6.03          | 17 ms                    | 9 ms / 211 ms                 |
+| the copy       | 0.35          | 16 ms                    | 8 ms / 225 ms                 |
 
 ![Searches on a copy leave the primary to bookings](../../../../experiments/hotel-booking/charts/search.svg)
 
@@ -198,10 +192,9 @@ copy, the primary went back to a third of a core in both. The copy was never a
 third of a second behind. Of 6,741 bookings made from a search on the copy, none found its room
 gone.
 
-> **Missed:** the age of the copy. The drill first said a copy "a few seconds
-> old". Ours was usually under 20 ms behind and never a third of a second. A
-> copy falls seconds behind only when it cannot keep up, and that is worth an
-> alarm.
+> **Common mistake:** calling the copy "a few seconds old". A healthy copy is
+> milliseconds behind. It falls seconds behind only when it cannot keep up, and
+> that is worth an alarm.
 
 A cache of a few seconds in front of the copies can answer the popular
 searches, such as one city for next weekend, without a query. See
@@ -225,11 +218,11 @@ for each night.
 We ran the race above with one update for each night, in a shuffled order and
 in date order. Each guest retried a deadlock three times.
 
-| Nights taken | Booked | Deadlocks | Gave up | Booking, 99 of 100 under | Time for 20 rounds |
-| --- | --- | --- | --- | --- | --- |
-| in any order | 899 | 7,746 | 1,698 | 134 s | 3,824 s |
-| in date order | 2,287 | 0 | 0 | 251 ms | 6.3 s |
-| in one statement | 2,280 | 0 | 0 | 194 ms | 5.2 s |
+| Nights taken     | Booked | Deadlocks | Gave up | Booking, 99 of 100 under | Time for 20 rounds |
+| ---------------- | ------ | --------- | ------- | ------------------------ | ------------------ |
+| in any order     | 899    | 7,746     | 1,698   | 134 s                    | 3,824 s            |
+| in date order    | 2,287  | 0         | 0       | 251 ms                   | 6.3 s              |
+| in one statement | 2,280  | 0         | 0       | 194 ms                   | 5.2 s              |
 
 ![Taking the nights in date order ends the deadlocks](../../../../experiments/hotel-booking/charts/deadlocks.svg)
 
@@ -237,8 +230,6 @@ Twenty rounds took an hour instead of six seconds. Each deadlock waited for
 Postgres to notice it, and every guest behind the cancelled one waited too. No
 guest ever heard "full": every round ran to our two-minute limit, and the 20
 rounds sold 1,903 of their 5,600 room-nights.
-
-> **Met:** the drill locks the nights in the order of their dates.
 
 ## Deep dive: selling more rooms than there are
 
@@ -259,22 +250,21 @@ or less. We let the hotel have 200 rooms and took each booking only while
 every night of it held fewer than the limit.
 
 | Sold past the rooms | Room-nights slept | More than at 0 | Room-nights sent away |
-| --- | --- | --- | --- |
-| 0 | 124,756 | 0 | 0 |
-| 1% | 125,616 | 860 | 47 |
-| 2% | 126,297 | 1,541 | 232 |
-| 5% | 127,593 | 2,837 | 1,497 |
-| 10% | 128,564 | 3,808 | 4,141 |
-| 20% | 129,052 | 4,296 | 5,954 |
+| ------------------- | ----------------- | -------------- | --------------------- |
+| 0                   | 124,756           | 0              | 0                     |
+| 1%                  | 125,616           | 860            | 47                    |
+| 2%                  | 126,297           | 1,541          | 232                   |
+| 5%                  | 127,593           | 2,837          | 1,497                 |
+| 10%                 | 128,564           | 3,808          | 4,141                 |
+| 20%                 | 129,052           | 4,296          | 5,954                 |
 
 ![A little overbooking sells empty rooms; more sends guests away](../../../../experiments/hotel-booking/charts/overbooking.svg)
 
 At 1%, the hotel filled 860 more room-nights and sent guests away for 47. At
 10% it sent away more than it gained. With 180 rooms the shape is the same.
 The right share depends on the night: a fair week has fewer cancellations, and
-the hotel sets a lower limit for it.
-
-> **Met:** the drill keeps the check and lets the hotel set the limit.
+the hotel sets a lower limit for it. The code keeps the check, and the hotel
+owns the number.
 
 ## Other designs that work
 
@@ -302,9 +292,9 @@ at ten percent it sends away more guests than it gains."
 
 Now say it yourself in [the practice question](https://lab.rising.sh/practice/hotel-booking/).
 
-## How this lesson was made
+## Built and measured
 
-We built the store and ran every claim above on Postgres 18, with a primary and
-a streaming copy, and replayed a real hotel's bookings. The code, the data and
-every figure are in the
-[experiment](../../../../experiments/hotel-booking/).
+We built the store on Postgres 18, with a primary and a streaming copy, and
+replayed a real hotel's bookings. The code, the results and the guesses the
+numbers proved wrong are in the
+[hotel booking experiment](../../../../experiments/hotel-booking/).

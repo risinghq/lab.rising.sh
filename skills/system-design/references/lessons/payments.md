@@ -24,9 +24,6 @@ Four questions change the design. Ask them, then state the answer you assume:
   that the company sends to us. Either can be late, missing or repeated.
 - **Can money go back?** Yes, in parts, and never more than was paid.
 
-In the steps below, **Met** marks what our first answer got right, and
-**Missed** marks what we had to change after we built the design and measured it.
-
 ## Functional requirements
 
 - A customer pays for an order, once.
@@ -109,12 +106,12 @@ orders twice. With a unique index, none. See
 waits. Here the card company takes a second to answer:
 
 | The call to the card company | Paid, of 7,504 | Middle wait, besides that second |
-| --- | --- | --- |
-| Between two transactions | 7,504 | 7 ms |
-| Inside one transaction | 2,400 | 9.8 s |
+| ---------------------------- | -------------- | -------------------------------- |
+| Between two transactions     | 7,504          | 7 ms                             |
+| Inside one transaction       | 2,400          | 9.8 s                            |
 
-> **Met:** "started" before the call. Whatever dies afterwards, the row says that there
-> is something to find out.
+The "started" row comes before the call for one more reason. Whatever dies afterwards,
+the row says that there is something to find out.
 
 ## Design: one step moves the state and books the money
 
@@ -137,14 +134,14 @@ row and books nothing.
 
 We sent the same news twice at the same moment for 1,000 payments:
 
-| What protects the books | Booked twice |
-| --- | --- |
-| Each event id is stored once | 1,000 |
-| Read the state, then write | 1,000 |
-| Move the state and book in one step | 0 |
+| What protects the books             | Booked twice |
+| ----------------------------------- | ------------ |
+| Each event id is stored once        | 1,000        |
+| Read the state, then write          | 1,000        |
+| Move the state and book in one step | 0            |
 
-> **Missed:** we had said that a unique event id is enough. It is not. The company may say
-> the same thing in two events, and our own call says it as well.
+> **Common mistake:** stopping at a unique event id. The company may say the same thing in
+> two events, and our own call says it as well, so the guard has to sit on the state.
 
 ## Design: the books only grow
 
@@ -186,9 +183,9 @@ those seconds. About 4,500 payments were open at the worst moment, and 570 of 11
 customers stopped. 19 seconds later each one had its true result. No order was charged twice, and the books agreed with the
 card company to the cent.
 
-> **Missed:** we had not asked how fast the open payments go away. Each order that arrives
-> during the outage adds one, and the worker can only make so many calls at once. Give it
-> enough calls, and stop taking orders when the list is too long.
+How fast the open payments go away matters as much as their safety. Each order that
+arrives during the outage adds one, and the worker can only make so many calls at once.
+Give it enough calls, and stop taking orders when the list is too long.
 
 ## Deep dive: the key is a day old
 
@@ -201,7 +198,7 @@ A payment has been "unknown" since yesterday. The worker calls again with the sa
 - **Cost:** a second way to ask. Its answer can be a minute behind, so it is no use right
   after the call.
 
-> **Missed:** we wanted to look the charge up by the company's id. We do not have that id.
+> **Common mistake:** looking the charge up by the company's id. We do not have that id.
 > It was in the answer that never came.
 
 ## Deep dive: the report does not match
@@ -241,8 +238,8 @@ company."
 
 Now say it yourself in [the practice question](https://lab.rising.sh/practice/payments/).
 
-## How this lesson was made
+## Built and measured
 
-We wrote the interview question first. Then we built the design with a card company of our
-own that stays silent, repeats itself and disappears, and corrected both. The code and the
-results are in the [payments experiment](../../../../experiments/payments/).
+We built the design with a card company of our own that stays silent, repeats itself and
+disappears. The code, the results and the guesses the numbers proved wrong are in the
+[payments experiment](../../../../experiments/payments/).
