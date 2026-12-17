@@ -24,9 +24,6 @@ Four questions change the design. Ask them, then state the answer you assume:
 - **Do people like old posts or new ones?** New ones. The top post gets more
   than a quarter of all likes.
 
-In the steps below, **Met** marks what our first draft got right, and **Missed**
-marks what it left out or the measurements disproved.
-
 ## Functional requirements
 
 - A reader opens the front page and sees the 20 newest posts with their likes.
@@ -48,14 +45,12 @@ about 42,700 requests a second.
 
 Now divide the CPU by it. With 8 cores for the server, each request may use
 187 µs. With 8 more for Postgres, each request may use another 187 µs there.
-Every decision below is checked against those two budgets. See
-[capacity arithmetic](../concepts/capacity-arithmetic.md).
+Every decision below is checked against those two budgets. The budget names the
+problem before any design does: no page that counts 50,000 likes fits in
+187 µs. See [capacity arithmetic](../concepts/capacity-arithmetic.md).
 
 Likes also pile up. A full day at this rate adds 230 million rows, about 14 GB
 with their index. Plan to move old ones out of the main table.
-
-> **Met:** the budget came first, and it named the problem. No page that counts
-> 50,000 likes fits in 187 µs.
 
 ## Core entities
 
@@ -142,8 +137,8 @@ is first the next time the page is read. Nothing else has to change.
 
 ## Deep dive: store the total, do not count
 
-The first draft stored only the likes, and counted them for every page. It is
-the simplest design and it is always exact.
+The simplest design stores only the likes and counts them for every page. It is
+always exact.
 
 - **What breaks:** a popular post has 50,000 likes, and the front page shows 20
   of them. One front page makes Postgres walk a million index entries. We
@@ -153,15 +148,12 @@ the simplest design and it is always exact.
 - **Cost:** the total is a second copy of a fact. Only the transaction that
   stores the like may change it.
 
+With the total on the post, the same server carried about 440,000 people
+instead of 3,000.
+
 A test with new, empty posts hides this. With 4 likes on each post, the same
 code carried 50 times more people. Test with the data you will have after a good
 week.
-
-> **Met:** we expected 6,000 people from this version, and it carried 3,000. With
-> the total on the post, the same server carried about 440,000.
->
-> **Missed:** we expected 30,000 requests a second on new posts, and measured
-> 6,400. Counting is not free even when there is little to count.
 
 ## Deep dive: write likes in groups
 
@@ -193,9 +185,11 @@ sequenceDiagram
 One post then took 70,000 likes a second, and the server carried about 770,000
 people instead of 440,000.
 
-> **Missed:** we expected the server's CPU to be the next limit, and planned a
-> faster gzip for it. The limit was the CPU of Postgres. Faster gzip saved a fifth
-> of the server's CPU and carried almost nobody extra.
+The next limit is the CPU of Postgres, not the server's. A faster gzip saves a
+fifth of the server's CPU and carries almost nobody extra.
+
+> **Common mistake:** speeding up the part you expect to be slow. Find which
+> machine runs out first, here the database, and spend the effort there.
 
 See [hot counters](../concepts/hot-counters.md) for the details that make a batch
 safe.
@@ -225,8 +219,6 @@ flowchart LR
 Postgres went from about 200 µs a request to 5, and the server from about 190 to 24.
 The same machine passed 245,000 requests a second, almost six times what a
 million people send.
-
-> **Met:** we expected 200,000 requests a second.
 
 Do not skip the earlier steps because this one is so large. The cache hides the
 cost of a page, and it does nothing for likes. A million people still send the
@@ -291,10 +283,10 @@ transaction, so a confirmed like is always on disk. One server carries this, and
 I run two so one can fail. Then I check the limits that are not CPU: open files,
 the firewall's table and 4 KB of memory for each connection."
 
-## How this lesson was made
+## Built and measured
 
-We wrote a first draft with predictions, then built each version and measured
-it. The **Met** and **Missed** notes compare the two. The code and the results are in the
+We built each version of this design and measured it. The code, the results and
+the guesses the numbers proved wrong are in the
 [front page experiment](../../../../experiments/front-page/).
 
 The idea comes from two open challenges by arjaythedev, the

@@ -28,10 +28,6 @@ Four questions change the design. Ask them, then state the answer you assume:
 - **Who can push a suggestion?** Anyone who searches. A program that searches
   100,000 times must not count as 100,000 people.
 
-In the steps below, **Met** marks what our first answer got right, and
-**Missed** marks what we had to change after we built the design and measured
-it.
-
 To measure it, we needed a real day of searches. Nobody publishes one, so we
 used a day of English Wikipedia page views and treated each view of an article
 as a search for its title. That gave 1.5 million searches seen at least 10
@@ -54,8 +50,9 @@ search showed after 7.3 letters on average. 30 million searches times 7.3 are
 219 million requests a day, about 2,500 a second. At a busiest hour three times
 the mean, that is about 7,600 a second.
 
-> **Missed:** we had said people type 10 letters for each search. Searches
-> were 18.2 letters long, and a search showed in the list after 7.3.
+> **Common mistake:** multiplying by the length of a search. Searches were 18.2
+> letters long, but the box stops asking once the search shows in the list.
+> Count the letters typed until then.
 
 ## Core entities
 
@@ -101,18 +98,15 @@ range, sorts it by count and returns five.
 
 A short beginning matches many searches:
 
-| Beginning | Searches under it | Sorted live |
-| --- | --- | --- |
-| "s", the busiest letter | 128,747 | 31 ms |
-| "li", the busiest two | 57,530 | 16 ms |
-| "the", the busiest three | 47,010 | 13 ms |
-| "ca" | 22,539 | 8 ms |
+| Beginning                | Searches under it | Sorted live |
+| ------------------------ | ----------------- | ----------- |
+| "s", the busiest letter  | 128,747           | 31 ms       |
+| "li", the busiest two    | 57,530            | 16 ms       |
+| "the", the busiest three | 47,010            | 13 ms       |
+| "ca"                     | 22,539            | 8 ms        |
 
 On eight cores, sorting live answered 993 requests a second with all eight
 busy. The busiest hour needs about 7,600.
-
-> **Missed:** we had said two million searches begin with "ca". On our day,
-> 22,539 did. Sorting them still took 8 ms, and the busiest letter took 31.
 
 ## Design: lists made before anyone types
 
@@ -132,10 +126,10 @@ The build does not sort every range again. The five best under "ca" are among
 the five best under each "ca?" one letter longer. So it builds the 20-letter
 lists first, then each shorter level from the one below it.
 
-| | Sorted live | Stored list |
-| --- | --- | --- |
-| "s" | 31 ms | 0.16 ms |
-| "ca" | 8 ms | 0.12 ms |
+|                                  | Sorted live    | Stored list         |
+| -------------------------------- | -------------- | ------------------- |
+| "s"                              | 31 ms          | 0.16 ms             |
+| "ca"                             | 8 ms           | 0.12 ms             |
 | Answers a second, 32 connections | 993 on 8 cores | 48,938 on 2.9 cores |
 
 Both ways gave the same five every time. Stored lists answered more than six
@@ -144,12 +138,7 @@ times the busiest hour, on three cores.
 The build made 10.4 million lists in 98 s. They take 1.8 GB in Postgres, and
 3.2 GB when one server loads them all into memory. Past 20 letters there is no
 row, and the few searches left are sorted live in under a millisecond.
-
-> **Met:** we had said a stored list answers in well under a millisecond.
-> It took 0.12 to 0.17 ms.
-
-> **Missed:** we had said all the lists would be hundreds of megabytes, small
-> enough to send to the browser. They took 1.8 GB.
+1.8 GB is far too much to send to a browser, so the lists stay on the server.
 
 Short beginnings are asked most, so a cache in each server helps. Of the
 beginnings a sample of searches asked, keeping the busiest 10,000 answered 68%,
@@ -171,21 +160,16 @@ We drew 200,000 searches from the day, as often as people made them, and typed
 each one with pauses spread around a mean:
 
 | Typist, mean pause | No wait | 100 ms | 200 ms | 300 ms |
-| --- | --- | --- | --- | --- |
-| Quick, 120 ms | 7.3 | 4.4 | 1.6 | 1.1 |
-| Usual, 240 ms | 7.3 | 6.9 | 4.4 | 2.5 |
-| Slow, 360 ms | 7.3 | 7.2 | 6.2 | 4.4 |
+| ------------------ | ------- | ------ | ------ | ------ |
+| Quick, 120 ms      | 7.3     | 4.4    | 1.6    | 1.1    |
+| Usual, 240 ms      | 7.3     | 6.9    | 4.4    | 2.5    |
+| Slow, 360 ms       | 7.3     | 7.2    | 6.2    | 4.4    |
 
-A wait shorter than the person's own pause saves little.
-
-> **Missed:** we had said a wait of 100 ms cuts a quick typist to two or three
-> requests. It cut them to 4.4. It took 200 ms to reach 1.6.
+A wait shorter than the person's own pause saves little. A quick typist needed a
+wait of 200 ms to drop from 7.3 requests to 1.6.
 
 The first letters help least. Only 1.9% of searches showed by the second
 letter, and 9.5% by the third. 40% showed by the fifth, and half by the sixth.
-
-> **Missed:** we had said suggestions are worth most at the second and third
-> letter. Few searches show that early.
 
 ## Deep dive: the news at 14:00
 
@@ -203,15 +187,12 @@ typing it.
 At 14:00 of the next day, the hour held 1.6 million searches. Counting the
 risers took 1.4 s, and 613 rose:
 
-| Search | Last hour | The day before | Shown after, nightly | Shown after, mixed |
-| --- | --- | --- | --- | --- |
-| warren buffett | 74,474 | 4,701 | 3 letters | 1 letter |
-| susan buffett | 10,282 | 556 | 7 letters | 1 letter |
-| berkshire hathaway | 7,485 | 2,109 | 4 letters | 1 letter |
-| charlie munger | 4,227 | 1,485 | 9 letters | 1 letter |
-
-> **Met:** we had said the last hour is small enough to count every minute. It
-> took 1.4 s, and the top risers showed after the first letter.
+| Search             | Last hour | The day before | Shown after, nightly | Shown after, mixed |
+| ------------------ | --------- | -------------- | -------------------- | ------------------ |
+| warren buffett     | 74,474    | 4,701          | 3 letters            | 1 letter           |
+| susan buffett      | 10,282    | 556            | 7 letters            | 1 letter           |
+| berkshire hathaway | 7,485     | 2,109          | 4 letters            | 1 letter           |
+| charlie munger     | 4,227     | 1,485          | 9 letters            | 1 letter           |
 
 ## Deep dive: a program pushes an insult
 
@@ -254,9 +235,9 @@ list checked on every answer takes down what should not show."
 
 Now say it yourself in [the practice question](https://lab.rising.sh/practice/autocomplete/).
 
-## How this lesson was made
+## Built and measured
 
-We wrote the interview question first. Then we built the suggestions on
-Postgres with a day of Wikipedia page views, measured each claim twice, and
-corrected the ones that were wrong. The code and the results are in the
+We built the suggestions on Postgres with a day of Wikipedia page views and
+measured each step twice. The code, the results and the guesses the numbers
+proved wrong are in the
 [autocomplete experiment](../../../../experiments/autocomplete/).

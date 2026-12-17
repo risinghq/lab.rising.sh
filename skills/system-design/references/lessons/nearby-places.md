@@ -25,17 +25,12 @@ Four questions change the design. Ask them, then state the answer you assume:
 - **Must the radius be exact?** Yes. A pharmacy at 1,010 m is not within 1 km.
 - **How soon must an edit show?** Within a few minutes. We aim for seconds.
 
-In the steps below, **Met** marks what our first answer got right, and
-**Missed** marks what it left out.
-
 ## Functional requirements
 
 - A person searches for places within a radius of a point, with an optional
   category.
 - A person opens a place and sees its details.
 - A business owner adds a place and changes it.
-
-> **Met:** a short scope, and each line names who does it.
 
 ## Non-functional requirements
 
@@ -49,9 +44,8 @@ Arithmetic: 500 million searches a day is 5,800 a second on average, so the
 peak is about 3.5 times that. Edits average 1.2 a second, or one for every
 5,000 searches. An index entry holds an id, two coordinates, a category and the
 name. That is 42 bytes in our build, so 200 million entries take 8.4 GB. One
-machine can hold the whole world in memory.
-
-> **Met:** the numbers show that reads and writes must scale apart.
+machine can hold the whole world in memory. With so few edits, searches and
+edits can scale apart.
 
 ## Core entities
 
@@ -84,9 +78,6 @@ The search refuses a radius over 5 km and coordinates off the map with `400`.
 The cursor says where the last page stopped, as a distance and an id, and which
 query it belongs to. A cursor sent with a different centre or category gets `400`.
 
-> **Met:** inputs, outputs and status codes for each endpoint, with the owner
-> taken from the session.
-
 ## Design: search the cells around a point
 
 ```mermaid
@@ -113,8 +104,6 @@ peak would ask another store for 400,000 names a second.
 Step 4 is what makes the radius exact. Cells only narrow the candidates. See
 [geospatial indexes](../concepts/geospatial-indexes.md).
 
-> **Met:** the search covers the whole circle and orders by exact distance.
-
 ## Design: read a place by its id
 
 ```mermaid
@@ -128,10 +117,8 @@ flowchart LR
 ```
 
 Details come from Redis by id. A place that is not there comes from Postgres, and
-the service keeps it in Redis for 5 minutes, together with its version.
-
-> **Missed:** the first diagram drew this path twice, once for search and once
-> for details. One component with two callers is easier to check.
+the service keeps it in Redis for 5 minutes, together with its version. Search
+and details share one place service, so the diagram draws it once.
 
 ## Design: the index follows the database
 
@@ -256,9 +243,8 @@ Ship this first. If rare categories are too slow, key the index by cell and
 category, so a pharmacy search never reads a hotel. That makes more and smaller
 lists to maintain.
 
-> **Missed:** our first answer listed four fixes that overlapped. It did not say
-> which one ships first or what each one saves. Pick one, give its effect, then
-> name the next.
+> **Common mistake:** listing several fixes for a crowded area at once. Pick the
+> one that ships first, say what it saves, then name the next.
 
 ## Deep dive: run three machines where one is enough
 
@@ -274,13 +260,13 @@ Searches reach 20,000 a second. Then one index machine dies.
   8.4 GB. Our load came from the same machine, with no real network and no TLS,
   so test again on your own servers before you trust one to carry it all.
 
-We had guessed 2,000 searches a second, which made the fleet 15 machines. A
-guess that is wrong by 18 times is why the test comes first. The order of the
-work counts as well: the same index answered about 8,400 a second when it read
-every cell, and 36,400 when it read the nearest first.
+A guess of 2,000 searches a second would have made the fleet 15 machines. A
+guess can be wrong by 18 times, which is why the test comes first. The order of
+the work counts as well: the same index answered about 8,400 a second when it
+read every cell, and 36,400 when it read the nearest first.
 
-> **Missed:** capacity arithmetic. "Add replicas" is not an answer until it says
-> how many, and what one of them can do.
+> **Common mistake:** "add replicas" with no number. Say what one machine can
+> do, then how many the peak needs with some of them lost.
 
 ## Deep dive: fill the index before it answers
 
@@ -432,13 +418,10 @@ can be nearer. Edits go to Postgres. A worker follows the change stream, reads
 each changed place again and replaces it in the index, so a repeat does no harm.
 Search stays up when Postgres is down, and it may be a few seconds old."
 
-## How this lesson was made
+## Built and measured
 
-Grind, by Lycana, marked our first answer, which searched in
-PostGIS. This lesson searches in memory, so it keeps only the **Met** and
-**Missed** notes that apply to both. Then we built the search and measured it
-with 90 million real places, and with copies of them up to 200 million. We did
-not build the details page, the endpoints for owners, Redis, or the split into
-shards. The code and the
-results are in the
+We built the search in memory and in PostGIS, and measured it with 90 million
+real places and with copies of them up to 200 million. We did not build the
+details page, the endpoints for owners, Redis, or the split into shards. The
+code, the results and the guesses the numbers proved wrong are in the
 [nearby places experiment](../../../../experiments/nearby-places/).

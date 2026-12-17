@@ -26,10 +26,6 @@ Four questions change the design. Ask them, then state the answer you assume:
   two players never swap.
 - **What may a crash lose?** No points. The order can be made again from them.
 
-In the steps below, **Met** marks what our first answer got right, and
-**Missed** marks what we had to change after we built the design and measured
-it.
-
 ## Functional requirements
 
 - Record the new points of each player after a match.
@@ -94,24 +90,22 @@ many lie above it. Postgres reads them one by one.
 We filled Postgres 18 with 25 million players and counted the players above
 five of them:
 
-| Place | Time | Entries read |
-| --- | --- | --- |
-| 10th | 0.13 ms | 9 |
-| 1,000th | 0.30 ms | 999 |
-| Top 1% | 33 ms | 249,999 |
-| Middle | 1,580 ms | 12,499,999 |
-| Last | 948 ms | 24,999,999 |
+| Place   | Time     | Entries read |
+| ------- | -------- | ------------ |
+| 10th    | 0.13 ms  | 9            |
+| 1,000th | 0.30 ms  | 999          |
+| Top 1%  | 33 ms    | 249,999      |
+| Middle  | 1,580 ms | 12,499,999   |
+| Last    | 948 ms   | 24,999,999   |
 
 For the last player, Postgres read the table from end to end instead of the
 index, which was faster than the middle. Eight connections asking for the
 middle player at once got 2.2 answers a second. The question needs 20,000.
 
 Another way is to rank everyone now and then and store the places. Postgres
-took 43 to 49 s to rank 25 million rows. A place is then a minute old, which
-the first requirement rules out.
-
-> **Missed:** we had said that ranking everyone takes seconds. In memory it took
-> 0.72 s. In Postgres it took 43 to 49 s.
+took 43 to 49 s to rank 25 million rows, and the same sort in memory took
+0.72 s. A place from Postgres is then a minute old, which the first requirement
+rules out.
 
 ## Design: a sorted set
 
@@ -130,11 +124,11 @@ list records how many members it skips, so a place is the sum of the skips on
 the way down, not a walk over every member. `ZADD` records a score,
 `ZREVRANK` returns a place, and `ZREVRANGE 0 9` returns the top ten.
 
-| Place | Postgres | Redis |
-| --- | --- | --- |
-| 10th | 0.13 ms | 0.030 ms |
+| Place  | Postgres | Redis    |
+| ------ | -------- | -------- |
+| 10th   | 0.13 ms  | 0.030 ms |
 | Middle | 1,580 ms | 0.030 ms |
-| Last | 948 ms | 0.029 ms |
+| Last   | 948 ms   | 0.029 ms |
 
 The time is the same at every place, and most of it is the round trip from the
 client.
@@ -142,18 +136,18 @@ client.
 Redis runs commands on one core. We sent it the traffic of a busy evening, ten
 new scores and ten places for each top ten:
 
-| Load | Requests a second | Middle | Slowest 1% | Redis core used |
-| --- | --- | --- | --- | --- |
-| 2,000 matches a second | 42,000 | 0.15 ms | 0.34 ms | 0.38 |
-| As fast as it comes | 361,000 to 369,000 | 3.2 ms | 4.8 ms | 1 |
-| 20,000 matches a second | 420,000 | 0.41 to 0.76 s | 1.25 s | 1 |
+| Load                    | Requests a second  | Middle         | Slowest 1% | Redis core used |
+| ----------------------- | ------------------ | -------------- | ---------- | --------------- |
+| 2,000 matches a second  | 42,000             | 0.15 ms        | 0.34 ms    | 0.38            |
+| As fast as it comes     | 361,000 to 369,000 | 3.2 ms         | 4.8 ms     | 1               |
+| 20,000 matches a second | 420,000            | 0.41 to 0.76 s | 1.25 s     | 1               |
 
 One core serves about 8.6 times the question's traffic. Past that, every request
 is still answered, but each waits in line behind the others.
 
-> **Missed:** we had said a place takes about 25 steps. Steps are the wrong
-> unit. Measured, it took 0.03 ms at every place, and one core took 360,000
-> requests a second.
+> **Common mistake:** sizing a sorted set by the steps of its skip list, about
+> 25 for 25 million members. Those steps are in memory and cost almost nothing.
+> The round trip and the single core set the limit, so state requests a second.
 
 ## Deep dive: Redis loses the set
 
@@ -170,16 +164,13 @@ Redis restarts and its set is empty. Players are playing.
 We stopped Redis with its data gone, started it empty and rebuilt the set from
 the table:
 
-| Players | Time | Memory | Per player |
-| --- | --- | --- | --- |
-| 25,000,000 | 39 to 42 s | 649 MB | 26 bytes |
+| Players    | Time       | Memory | Per player |
+| ---------- | ---------- | ------ | ---------- |
+| 25,000,000 | 39 to 42 s | 649 MB | 26 bytes   |
 
 A replica of Redis that takes over at once makes the gap shorter. It also
 copies a mistaken delete at once, so the rebuild from the table is still the
 plan. See [replication](../concepts/replication.md).
-
-> **Missed:** we had said the rebuild takes a minute or two. It took under a
-> minute.
 
 ## Deep dive: equal points
 
@@ -199,8 +190,6 @@ the two must never swap.
 We put 100,000 players with only 100 point values into a set. All 100,000 came
 back in order, and the largest score, 2^53 − 1, was exact. A points field of 31
 bits would pass 2^53, and two scores one apart would become the same number.
-
-> **Met:** the packed score kept every tie in order.
 
 ## Other designs that work
 
@@ -227,9 +216,8 @@ equal points keep the earlier player above."
 
 Now say it yourself in [the practice question](https://lab.rising.sh/practice/leaderboard/).
 
-## How this lesson was made
+## Built and measured
 
-We wrote the interview question first. Then we built the board on Postgres and
-Redis with 25 million players, measured each claim twice, and corrected both.
-The code and the results are in the
-[leaderboard experiment](../../../../experiments/leaderboard/).
+We built the board on Postgres and Redis with 25 million players and measured
+each step twice. The code, the results and the guesses the numbers proved wrong
+are in the [leaderboard experiment](../../../../experiments/leaderboard/).
