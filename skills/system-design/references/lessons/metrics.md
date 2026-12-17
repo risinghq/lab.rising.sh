@@ -27,10 +27,6 @@ Four questions change the design. Ask them, then state the answer you assume:
 - **What wakes someone?** What users feel: failed orders, slow pages. Not a
   busy processor on its own.
 
-In the steps below, **Met** marks what our first answer got right, and
-**Missed** marks what we had to change after we built the design and measured
-it.
-
 ## Functional requirements
 
 - Take in every reading from every server.
@@ -114,20 +110,22 @@ Each block keeps the first time and value in full. After that it writes:
 This is the scheme of Facebook's Gorilla paper, which Prometheus also uses. We
 packed real readings from 1,028 of Alibaba's machines, 37.9 million points:
 
-| Way | Bytes a point |
-| --- | --- |
-| Plain time and value | 16 |
-| gzip of the plain bytes | 3.43 |
-| Gap and bit changes | 2.57 |
+| Way                     | Bytes a point |
+| ----------------------- | ------------- |
+| Plain time and value    | 16            |
+| gzip of the plain bytes | 3.43          |
+| Gap and bit changes     | 2.57          |
 
 Packing took 211 ns a point and unpacking 92 ns, on one core. The memory
 readings took 2 bytes, because they change slowly. A noisy value, the memory
 bandwidth, took 9.
 
-> **Missed:** we had expected about a tenth of 16 bytes. Real readings took
-> 2.6 bytes, about a sixth. The readings came at uneven gaps, from 10 s to
-> several minutes, so the time alone cost more than the one bit a steady pace
-> costs. 700 GB a day becomes about 110 GB.
+Real readings took 2.6 bytes, about a sixth of 16, so 700 GB a day becomes
+about 110 GB.
+
+> **Common mistake:** promising a tenth of 16 bytes because readings come at a
+> steady pace. Real readings came at uneven gaps, from 10 s to several minutes,
+> so the time alone cost more than the one bit a steady pace costs.
 
 ### Labels with many values
 
@@ -138,26 +136,24 @@ customers there are 10 billion possible series.
 We filled a store with a million series of real readings, each with an open
 block of 120 points, and measured its memory:
 
-| Series | Memory a series | Of it, packed points |
-| --- | --- | --- |
-| 100,000 | 651 bytes | 169 bytes |
-| 1,000,000 | 633 bytes | 169 bytes |
+| Series    | Memory a series | Of it, packed points |
+| --------- | --------------- | -------------------- |
+| 100,000   | 651 bytes       | 169 bytes            |
+| 1,000,000 | 633 bytes       | 169 bytes            |
 
 Most of the memory is the name, the labels and the map that finds them, not
 the points. A million customers active in a day are a million series, about
 630 MB, before a single other label. Keep ids in logs, and only labels with few
-values in metrics.
-
-> **Met:** the store fills with series, not with values.
+values in metrics. The store fills up with series, not with values.
 
 ## Design: a chart of a year
 
 A year of readings every 10 seconds is 3.15 million points for one series.
 
-| Read | Bytes | Time to draw |
-| --- | --- | --- |
-| Every point, packed | 4.1 MB | 256 ms |
-| Hourly values | 280 kB | 0.23 ms |
+| Read                | Bytes  | Time to draw |
+| ------------------- | ------ | ------------ |
+| Every point, packed | 4.1 MB | 256 ms       |
+| Hourly values       | 280 kB | 0.23 ms      |
 
 The hourly values are 8,760 rows of four numbers. They are 1,000 times faster
 to draw. A chart of 500 hosts reads 500 series, so the raw points would take
@@ -167,10 +163,8 @@ two minutes, and the hours a tenth of a second.
 
 An hourly average hides a short peak. We counted the hours of real processor
 readings that touched 90% or more: 1,994 of 182,489. In 875 of those, almost
-half, the average stayed under 50%.
-
-> **Met:** we had said the highest keeps a short peak visible. Almost half of
-> the peaks are gone without it.
+half, the average stayed under 50%. Without the highest, almost half of the
+peaks are gone from the chart.
 
 Keep raw blocks for two weeks and hours for a year. The hours of a year are
 280 kB a series, so 5 million series take 1.4 TB.
@@ -185,36 +179,33 @@ services, each with its time, to 857 services with ten pods or more. For each
 service we computed the true p99 of all its calls, then three guesses from the
 pods:
 
-| Guess | Within 10% of the truth | Too low | Too high | Middle ratio |
-| --- | --- | --- | --- | --- |
-| Average of the pods' p99 | 21% of services | 54% | 25% | 0.86 |
-| Highest pod's p99 | 3% | 0% | 97% | 3.5 |
-| Merged counts by time range | 100% | 0% | 0% | 1.01 |
+| Guess                       | Within 10% of the truth | Too low | Too high | Middle ratio |
+| --------------------------- | ----------------------- | ------- | -------- | ------------ |
+| Average of the pods' p99    | 21% of services         | 54%     | 25%      | 0.86         |
+| Highest pod's p99           | 3%                      | 0%      | 97%      | 3.5          |
+| Merged counts by time range | 100%                    | 0%      | 0%       | 1.01         |
 
 A percentile depends on every request, not on the summaries. The average was
 off for four services in five: too low for half and too high for a quarter.
 An average of p99s weighs a pod with ten calls the same as a pod with ten
-thousand. The highest was never too low, as we said, but it was three
+thousand. The highest was never too low, but it was three
 and a half times the truth in the middle case, which is no use for an alarm.
 
 The fix is a histogram. Each pod counts its requests in time ranges that grow
 by a fixed ratio. Counts add up across pods. The p99 lies in the range where
 the running sum passes 99% of the total. Every service came within 2% of the
-truth.
-
-> **Met:** the merged counts were right for every service. The average and the
-> highest were wrong for almost all of them.
+truth, where the average and the highest were wrong for almost all of them.
 
 ## Deep dive: the database goes down at 3 in the morning
 
 The busiest database in that file of calls served 363,635 calls in three
 minutes. We walked the call graph backwards from it:
 
-| Services | Count |
-| --- | --- |
-| Call it directly | 2,972 |
+| Services                             | Count |
+| ------------------------------------ | ----- |
+| Call it directly                     | 2,972 |
 | Call it, or call a service that does | 6,934 |
-| Share of all 17,142 services | 40% |
+| Share of all 17,142 services         | 40%   |
 
 When it stops, 6,934 services can fail, and each has its own alarm. One page
 for each wakes the person on duty 6,934 times.
@@ -226,8 +217,9 @@ for each wakes the person on duty 6,934 times.
 - **Name the cause.** The database is the one they share, and it goes at the
   top.
 
-> **Missed:** we had pictured 200 services. A real graph had 6,934 above one
-> database, two services in five. Grouping is not a nicety at that size.
+> **Common mistake:** picturing a few hundred services above one database. A
+> real graph had 6,934, two services in five. Grouping is not a nicety at that
+> size.
 
 ## Other designs that work
 
@@ -255,10 +247,9 @@ on what users feel and group the rest into one message."
 
 Now say it yourself in [the practice question](https://lab.rising.sh/practice/metrics/).
 
-## How this lesson was made
+## Built and measured
 
-We wrote the interview question first. Then we packed Alibaba's public machine
-readings, filled a store with series, drew a year both ways, and merged p99s
-over Alibaba's public call graph. We measured each claim twice and corrected
-the ones that were wrong. The code and the results are in the
-[metrics experiment](../../../../experiments/metrics/).
+We packed Alibaba's public machine readings, filled a store with series, drew a
+year both ways, and merged p99s over Alibaba's public call graph. We measured
+each claim twice. The code, the results and the guesses the numbers proved wrong
+are in the [metrics experiment](../../../../experiments/metrics/).

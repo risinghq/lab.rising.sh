@@ -28,10 +28,6 @@ Four questions change the design. Ask them, then state the answer you assume:
 - **Who reads the prices?** Screens for people, and firms that trade on every
   change. They want different things.
 
-In the steps below, **Met** marks what our first answer, the
-[order matching drill](https://lab.rising.sh/drills/order-matching/), got
-right, and **Missed** marks what it got wrong.
-
 ## Functional requirements
 
 - A trader places an order to buy or sell a number of shares of one stock at a
@@ -72,9 +68,6 @@ erDiagram
   sell orders from the lowest up. At each price the orders wait in a line,
   oldest first.
 - **Trade:** stock, the two orders, shares, price and sequence number.
-
-> **Met:** the drill puts the best price first and, among equals, the first
-> order.
 
 ## API
 
@@ -129,21 +122,19 @@ moved them, so we cannot tell you.
 
 Then the speed. Each stock's day ran three times on one thread.
 
-| Stock | Events | Book | Million events a second | 999 of 1,000 under |
-| --- | --- | --- | --- | --- |
-| SPY | 2,201,056 | 53 MB | 18.67 / 17.89 / 18.14 | 930 ns |
-| QQQ | 1,905,837 | 47 MB | 18.11 / 18.13 / 18.07 | 990 ns |
-| AAPL | 1,333,808 | 33 MB | 16.72 / 16.60 / 16.55 | 970 ns |
-| MU | 1,204,255 | 30 MB | 19.83 / 19.49 / 20.12 | 1,050 ns |
+| Stock | Events    | Book  | Million events a second | 999 of 1,000 under |
+| ----- | --------- | ----- | ----------------------- | ------------------ |
+| SPY   | 2,201,056 | 53 MB | 18.67 / 17.89 / 18.14   | 930 ns             |
+| QQQ   | 1,905,837 | 47 MB | 18.11 / 18.13 / 18.07   | 990 ns             |
+| AAPL  | 1,333,808 | 33 MB | 16.72 / 16.60 / 16.55   | 970 ns             |
+| MU    | 1,204,255 | 30 MB | 19.83 / 19.49 / 20.12   | 1,050 ns           |
 
 ![One thread matches more than 16 million orders a second](../../../../experiments/order-matching/charts/speed.svg)
 
 All eight stocks ran between 16 and 20 million events a second. For SPY, half
 the events took under 80 ns. Every round of a stock made the same trades in
-the same order. The budget was 10 µs; one thread used about a tenth of it.
-
-> **Met:** the drill gives each book one thread and says an order needs less
-> than 10 µs. It needed about 1 µs.
+the same order. The budget was 10 µs. 999 of 1,000 events took about 1 µs or
+less, a tenth of it.
 
 ## Design: more threads on one book
 
@@ -153,11 +144,11 @@ event and matched it at once. Queued threads took turns with a lock. Against
 both, each thread got whole stocks of its own, the eight stocks shared out.
 
 | Threads | Racing, million a second | Racing, wrong events | Taking turns, million a second | Own stocks, million a second |
-| --- | --- | --- | --- | --- |
-| 1 | 15.94 | 0 | 16.72 | 17.78 |
-| 2 | 4.42 | 35,065 | 5.35 | 36.15 |
-| 4 | 2.57 | 76,655 | 2.95 | 61.02 |
-| 8 | 1.75 | 122,184 | 1.88 | 79.32 |
+| ------- | ------------------------ | -------------------- | ------------------------------ | ---------------------------- |
+| 1       | 15.94                    | 0                    | 16.72                          | 17.78                        |
+| 2       | 4.42                     | 35,065               | 5.35                           | 36.15                        |
+| 4       | 2.57                     | 76,655               | 2.95                           | 61.02                        |
+| 8       | 1.75                     | 122,184              | 1.88                           | 79.32                        |
 
 ![More threads on one book give wrong trades or no speed](../../../../experiments/order-matching/charts/threads.svg)
 
@@ -170,8 +161,9 @@ Stocks with their own threads added speed. Eight threads matched 79 million
 events a second in one sitting and 72 million in the other. The way to use
 more cores is more stocks per machine, never more threads per stock.
 
-> **Met:** the drill says the threads wait for the lock one after the other.
-> They also lose time in passing it, and that cost grows with each thread.
+> **Common mistake:** saying that threads on one book only wait for the lock
+> one after the other, so they cost nothing. They also lose time passing it,
+> and that cost grows with each thread.
 
 See [hot counters](../concepts/hot-counters.md) for the same choice on a
 single counter.
@@ -183,17 +175,17 @@ reach for. We sent each of SPY's first 100,000 events to Postgres 18 as one
 transaction, which wrote the order and its trades.
 
 | Connections | Orders a second | Commit, half / 99 of 100 / 999 of 1,000 |
-| --- | --- | --- |
-| 1 | 708 | 1.39 / 1.96 / 6.6 ms |
-| 8 | 3,180 | 2.49 / 3.52 / 8.37 ms |
-| 32 | 10,952 | 2.77 / 4.87 / 7.68 ms |
+| ----------- | --------------- | --------------------------------------- |
+| 1           | 708             | 1.39 / 1.96 / 6.6 ms                    |
+| 8           | 3,180           | 2.49 / 3.52 / 8.37 ms                   |
+| 32          | 10,952          | 2.77 / 4.87 / 7.68 ms                   |
 
 The rate grew with connections. But many connections on one book bring back the question of
 who matches first, and 10,952 is a tenth of the open.
 
-> **Missed:** the drill said a transaction per order "reaches a few
-> thousand". One connection reached 708, and only 32 connections reached
-> ten thousand.
+> **Common mistake:** guessing that a transaction for each order reaches a few
+> thousand a second. One connection reached 708, and it took 32 to pass ten
+> thousand.
 
 ## Design: a log before the confirmation
 
@@ -226,10 +218,10 @@ confirmUpTo(end);
 We ran the engine on SPY's orders as fast as it went, and then with 100,000
 orders arriving each second to time the confirmations.
 
-| Way | Orders a second | Confirm at 100,000 a second, half / 99 of 100 / 999 of 1,000 |
-| --- | --- | --- |
-| A flush for each order | 403 | could not keep up |
-| One flush for the orders that arrived together | 1,142,091 | 4.19 / 6.74 / 11.8 ms |
+| Way                                            | Orders a second | Confirm at 100,000 a second, half / 99 of 100 / 999 of 1,000 |
+| ---------------------------------------------- | --------------- | ------------------------------------------------------------ |
+| A flush for each order                         | 403             | could not keep up                                            |
+| One flush for the orders that arrived together | 1,142,091       | 4.19 / 6.74 / 11.8 ms                                        |
 
 ![A log that flushes orders together keeps 104 times as many as a database](../../../../experiments/order-matching/charts/durable.svg)
 
@@ -261,17 +253,15 @@ Then we killed the engine. The engine and its copy matched SPY at 100,000
 orders a second, and after 3 seconds we sent the engine a SIGKILL.
 
 | Round | Took over after | Confirmed to traders | Held by the copy | Confirmed and lost | Same trades |
-| --- | --- | --- | --- | --- | --- |
-| 1 | 100.5 ms | 299,085 | 300,026 | 0 | yes |
-| 2 | 100.9 ms | 299,115 | 300,014 | 0 | yes |
-| 3 | 101.0 ms | 299,131 | 300,014 | 0 | yes |
+| ----- | --------------- | -------------------- | ---------------- | ------------------ | ----------- |
+| 1     | 100.5 ms        | 299,085              | 300,026          | 0                  | yes         |
+| 2     | 100.9 ms        | 299,115              | 300,014          | 0                  | yes         |
+| 3     | 101.0 ms        | 299,131              | 300,014          | 0                  | yes         |
 
 The 100 ms is the silence we chose. The copy held about 900 orders that the
 engine never confirmed. Their traders do not know if those orders traded, so
-the copy must tell them when it takes over.
-
-> **Met:** the drill writes each order to a log on two computers and has the
-> second take over within a second. It took a tenth of one.
+the copy must tell them when it takes over. The requirement was trading again
+within a second, and the copy needed a tenth of one.
 
 The silence trades speed for safety. If the network stalls for longer than
 100 ms, the copy takes over while the engine still runs, and two engines
@@ -295,13 +285,13 @@ We took SPY's 60 seconds from 10:00, 11,388 events. Each of the 4,319 orders
 Nasdaq deleted in that minute instead expired on its own at the same moment.
 We compared each run with a first run on the time written on each order.
 
-| Clock | Run | Expired | Events that traded differently |
-| --- | --- | --- | --- |
-| Time written on the order | 1 | 4,319 | 0 |
-| Time written on the order | 2 | 4,319 | 0 |
-| Machine clock, at the day's pace | 1 | 4,318 | 111 |
-| Machine clock, at the day's pace | 2 | 4,318 | 49 |
-| Machine clock, as fast as it goes | 1 | 0 | 1,626 |
+| Clock                             | Run | Expired | Events that traded differently |
+| --------------------------------- | --- | ------- | ------------------------------ |
+| Time written on the order         | 1   | 4,319   | 0                              |
+| Time written on the order         | 2   | 4,319   | 0                              |
+| Machine clock, at the day's pace  | 1   | 4,318   | 111                            |
+| Machine clock, at the day's pace  | 2   | 4,318   | 49                             |
+| Machine clock, as fast as it goes | 1   | 0       | 1,626                          |
 
 ![Only the time written on each order gives the same trades every run](../../../../experiments/order-matching/charts/clock.svg)
 
@@ -309,8 +299,6 @@ The machine's clock changed 111 trades in one run and 49 in the next. A copy
 that replays faster than the day, as every copy catching up does, saw no
 order expire at all. The same holds for a random number or the order in which
 two sockets are read: whatever decides a trade goes in the log.
-
-> **Met:** the drill names the clock and writes the time into the log.
 
 ## Deep dive: prices for 50,000 screens
 
@@ -327,18 +315,15 @@ We counted each change of the best buy or sell price, or of the shares at it,
 for every stock.
 
 | Stock | Changes in the day | Half of the busy seconds under | 99 of 100 under | Busiest second |
-| --- | --- | --- | --- | --- |
-| SPY | 1,221,190 | 18 | 234 | 1,213 |
-| QQQ | 1,117,884 | 13 | 196 | 1,005 |
-| AAPL | 504,690 | 12 | 95 | 728 |
-| MU | 649,113 | 14 | 206 | 862 |
+| ----- | ------------------ | ------------------------------ | --------------- | -------------- |
+| SPY   | 1,221,190          | 18                             | 234             | 1,213          |
+| QQQ   | 1,117,884          | 13                             | 196             | 1,005          |
+| AAPL  | 504,690            | 12                             | 95              | 728            |
+| MU    | 649,113            | 14                             | 206             | 862            |
 
 Most seconds carry a handful of changes. The busiest carry a thousand, which
 nobody reads. A screen that redraws ten times a second needs the newest price
 ten times a second.
-
-> **Met:** the drill sends prices from other computers that follow the log,
-> and gives a slow screen the newest price.
 
 ## Other designs that work
 
@@ -368,10 +353,10 @@ prices, and a slow screen gets the newest."
 
 Now say it yourself in [the practice question](https://lab.rising.sh/practice/order-matching/).
 
-## How this lesson was made
+## Built and measured
 
 We built the engine, its log and its copy, and replayed Nasdaq's TotalView-ITCH
-sample for 30 July 2019 through them. We ran every test twice; the figures
-here are from the first sitting, and the second agreed within a few percent.
-The code and every figure are in the
-[experiment](../../../../experiments/order-matching/).
+sample for 30 July 2019 through them. We ran every test twice. The figures here
+are from the first sitting, and the second agreed within a few percent. The
+code, the results and the guesses the numbers proved wrong are in the
+[order matching experiment](../../../../experiments/order-matching/).
