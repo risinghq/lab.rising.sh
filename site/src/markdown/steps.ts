@@ -6,8 +6,7 @@ const LESSON_PATH = /\/references\/lessons\/[^/]+\.md$/;
 /**
  * Turns each h2 section of a lesson into a step. A tall diagram moves to its own
  * column, so the page can pin it beside the text; a wide one stays in the flow.
- * Blockquotes that open with **Common mistake:**, **Met:** or **Missed:** become
- * cards. The label can say where, as in **Missed, in our first build:**.
+ * A blockquote that opens with **Common mistake:** becomes a card.
  */
 export function steps({ fileURL }: PluginFactoryContext) {
   if (!fileURL || !LESSON_PATH.test(fileURL.pathname)) return null;
@@ -61,21 +60,16 @@ function isTallDiagram(node: ElementContent): boolean {
 
 function markFeedback(node: ElementContent): ElementContent {
   if (node.type !== "element" || node.tagName !== "blockquote") return node;
-  const label = feedbackLabel(node);
-  if (!label) return node;
-  return { ...node, properties: { ...node.properties, className: ["feedback", label] } };
+  if (!opensWithMistake(node)) return node;
+  return { ...node, properties: { ...node.properties, className: ["feedback"] } };
 }
 
-function feedbackLabel(quote: Element): "mistake" | "met" | "missed" | null {
+function opensWithMistake(quote: Element): boolean {
   const para = quote.children.find((c): c is Element => c.type === "element");
   const strong = para?.children[0];
-  if (strong?.type !== "element" || strong.tagName !== "strong") return null;
+  if (strong?.type !== "element" || strong.tagName !== "strong") return false;
   const word = strong.children[0];
-  if (word?.type !== "text") return null;
-  if (word.value === "Common mistake:") return "mistake";
-  if (/^Met\b.*:$/.test(word.value)) return "met";
-  if (/^Missed\b.*:$/.test(word.value)) return "missed";
-  return null;
+  return word?.type === "text" && word.value === "Common mistake:";
 }
 
 function block(tagName: string, className: string[], children: ElementContent[]): Element {

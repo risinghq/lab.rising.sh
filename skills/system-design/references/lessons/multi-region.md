@@ -27,10 +27,6 @@ Four questions change the design. Ask them, then state the answer you assume:
 - **Where can a third place vote?** Any region apart from the two that hold the
   data, such as Amsterdam.
 
-In the steps below, **Met** marks what our first answer, the
-[multi-region drill](https://lab.rising.sh/drills/multi-region/), got right,
-and **Missed** marks what it got wrong.
-
 ## Functional requirements
 
 - Show a product page with its seller, reviews, rating and stock.
@@ -80,22 +76,19 @@ The page asks for the product, its seller, five reviews, the rating, the stock,
 and four more products of the seller. Written one call at a time, each query
 waits for the one before.
 
-| Page from Tokyo | Median |
-| --- | --- |
-| Six queries to Virginia, one after another | 983 ms |
-| The same on a new connection | 2,290 ms |
-| One statement to Virginia | 166 ms |
-| Six queries to the copy in Tokyo | 1.3 ms |
+| Page from Tokyo                            | Median   |
+| ------------------------------------------ | -------- |
+| Six queries to Virginia, one after another | 983 ms   |
+| The same on a new connection               | 2,290 ms |
+| One statement to Virginia                  | 166 ms   |
+| Six queries to the copy in Tokyo           | 1.3 ms   |
 
 - **Fix one:** ask for the page in one statement. It costs one round trip.
 - **Fix two:** read from the copy in Tokyo. It costs none.
+- **Fix three:** keep a pool of open connections in every region. A new
+  connection to Virginia pays several round trips before the first query, for
+  the TCP handshake and the login. That is the gap between 983 ms and 2,290 ms.
 - **Cost:** the copy may be a moment behind Virginia.
-
-> **Met:** six trips cost six round trips, and one statement costs one.
-
-> **Missed:** we had not counted the connection. A new connection to Virginia
-> costs several round trips before the first query: the TCP handshake and the
-> login. Keep a pool of open connections in every region.
 
 ## Design: reading your own order
 
@@ -116,20 +109,18 @@ copy in Tokyo.
 Virginia can answer an order once it is on its own disk, or wait until a copy
 has it too. One connection placing orders one after another:
 
-| Virginia waits for | Median commit |
-| --- | --- |
-| No copy | 2.3 ms |
-| Iowa | 33.5 ms |
-| Tokyo | 170 ms |
-| Either of Iowa and Tokyo | 33.5 ms |
-| Both | 170 ms |
+| Virginia waits for       | Median commit |
+| ------------------------ | ------------- |
+| No copy                  | 2.3 ms        |
+| Iowa                     | 33.5 ms       |
+| Tokyo                    | 170 ms        |
+| Either of Iowa and Tokyo | 33.5 ms       |
+| Both                     | 170 ms        |
 
 A commit that waits pays the round trip to the copy it waits for. Wait for the
 nearest copy that does not fail with Virginia: Iowa, in another region 29 ms
 away. With two copies to choose from, the first to answer is always Iowa, so
 "either" costs about the same as Iowa alone and survives Iowa's loss.
-
-> **Met:** the commit costs the round trip, and no more.
 
 ## Deep dive: Virginia is gone
 
@@ -137,11 +128,11 @@ Orders arrive at 1,000 a second. Then the link from Virginia to the copy is cut,
 as if Virginia went dark, and the copy is promoted. We count the orders that
 Virginia confirmed to a shopper and that the copy does not have.
 
-| Copy that takes over | Confirmed orders lost |
-| --- | --- |
-| Iowa, Virginia does not wait | 17 |
-| Iowa, Virginia waits for it | 0 |
-| Tokyo, Virginia does not wait | 85 |
+| Copy that takes over          | Confirmed orders lost |
+| ----------------------------- | --------------------- |
+| Iowa, Virginia does not wait  | 17                    |
+| Iowa, Virginia waits for it   | 0                     |
+| Tokyo, Virginia does not wait | 85                    |
 
 - **What breaks:** a copy that does not hold up commits loses the orders still
   on the way to it. The further away, the more are on the way: 17 ms of orders
@@ -151,12 +142,12 @@ Virginia confirmed to a shopper and that the copy does not have.
 - **Cost:** 29 ms on every order. The copy was promoted in 106 ms; deciding
   that Virginia is gone takes longer than that.
 
-> **Missed:** we counted the 29 ms and not the connections. An order that waits
-> holds its connection for about 36 ms, so 32 connections place about 890
-> orders a second. At 1,000 a second the orders queued: the median commit took
-> 584 ms, and 1,082 of the 10,000 orders were not yet confirmed when Virginia
-> went. None of the confirmed orders was lost. At 1,000 orders a second and 36 ms each, about 36
-> connections are busy at once, so give the pool twice that.
+The wait also holds a connection. An order that waits holds its connection for
+about 36 ms, so 32 connections place about 890 orders a second. At 1,000 a
+second the orders queued: the median commit took 584 ms, and 1,082 of the
+10,000 orders were not yet confirmed when Virginia went. None of the confirmed
+orders was lost. At 1,000 orders a second and 36 ms each, about 36 connections
+are busy at once, so give the pool twice that.
 
 The orders that a copy loses are not gone from the world. The payment provider
 has them. Write down before the bad day how they are found and entered again.
@@ -168,11 +159,11 @@ regions are healthy, and shoppers near each keep buying the last units of 100
 items. Iowa checks Virginia every half second, and takes over after six missed
 checks.
 
-| How Iowa takes over | Units sold twice | Confirmed orders lost |
-| --- | --- | --- |
-| When Virginia stops answering | 63 | 173 |
-| Only after Virginia's lease ran out | 38 | 124 |
-| The lease, and each sale waits for Iowa | 0 | 0 |
+| How Iowa takes over                     | Units sold twice | Confirmed orders lost |
+| --------------------------------------- | ---------------- | --------------------- |
+| When Virginia stops answering           | 63               | 173                   |
+| Only after Virginia's lease ran out     | 38               | 124                   |
+| The lease, and each sale waits for Iowa | 0                | 0                     |
 
 - **What breaks:** Iowa cannot tell a dead Virginia from a broken link. When it
   takes over on silence, both regions sell. Virginia confirmed 173 sales after
@@ -184,7 +175,7 @@ checks.
   witness frees it. Iowa takes over only after it gets the lease.
 - **Cost:** while the link is broken, Virginia's shoppers cannot buy.
 
-> **Missed:** we had said the lease alone stops the double sale. It stops two
+> **Common mistake:** saying the lease alone stops the double sale. It stops two
 > regions selling at once. It does not stop Iowa from selling a unit Virginia
 > sold in its last seconds, because that sale had not reached Iowa. Only the
 > lease together with commits that wait for Iowa sold nothing twice and lost
@@ -218,10 +209,9 @@ waited for it."
 
 Now say it yourself in [the practice question](https://lab.rising.sh/practice/multi-region/).
 
-## How this lesson was made
+## Built and measured
 
-We wrote the interview question first. Then we ran three Postgres servers as
-Virginia, Iowa and Tokyo, with links that add the measured round trips between
-the Azure regions, cut those links, and corrected both. The code and the
-results are in the
+We ran three Postgres servers as Virginia, Iowa and Tokyo, with links that add
+the measured round trips between the Azure regions, and cut those links. The
+code, the results and the guesses the numbers proved wrong are in the
 [multi-region experiment](../../../../experiments/multi-region/).

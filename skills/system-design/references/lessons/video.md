@@ -29,10 +29,6 @@ Four questions change the design. Ask them, then state the answer you assume:
 - **How fresh is the count?** A minute old is fine. No view is lost or counted
   twice.
 
-In the steps below, **Met** marks what our first answer, the
-[video streaming drill](https://lab.rising.sh/drills/video-streaming/), got
-right, and **Missed** marks what it got wrong.
-
 ## Functional requirements
 
 - A person uploads a video of any size. A broken connection does not start it
@@ -112,12 +108,12 @@ We uploaded the 557 MB source of a film over a link of
 30 seconds on average, with a round trip of
 100 ms:
 
-| Way | Finished | Median time | Slowest | Sent again, on average |
-| --- | --- | --- | --- | --- |
-| One request | 5 of 5 | 132.38 s | 295.16 s | 1,383 MB |
-| Parts of 1 MB | 5 of 5 | 104.64 s | 104.74 s | 1 MB |
-| Parts of 8 MB | 5 of 5 | 55.13 s | 55.73 s | 2 MB |
-| Parts of 64 MB | 5 of 5 | 50.76 s | 55.06 s | 25 MB |
+| Way            | Finished | Median time | Slowest  | Sent again, on average |
+| -------------- | -------- | ----------- | -------- | ---------------------- |
+| One request    | 5 of 5   | 132.38 s    | 295.16 s | 1,383 MB               |
+| Parts of 1 MB  | 5 of 5   | 104.64 s    | 104.74 s | 1 MB                   |
+| Parts of 8 MB  | 5 of 5   | 55.13 s     | 55.73 s  | 2 MB                   |
+| Parts of 64 MB | 5 of 5   | 50.76 s     | 55.06 s  | 25 MB                  |
 
 ![Parts keep what arrived](../../../../experiments/video-streaming/charts/upload.svg)
 
@@ -136,9 +132,9 @@ the 558 parts waits a round trip for its answer. Parts of
 whole part: they sent 25 MB again on average and took up to
 55.06 s.
 
-> **Met:** send the upload in parts of a few megabytes and keep each one whose
-> hash matches. A drop then costs one part, and the time stays close to the
-> time of the bytes.
+So send the upload in parts of a few megabytes, and keep each part whose hash
+matches. A drop then costs one part, and the time stays close to the time of
+the bytes.
 
 ## Design: convert pieces on many machines
 
@@ -164,12 +160,12 @@ We converted the 734 seconds of
 [Tears of Steel](https://mango.blender.org/) to 1280 wide on a machine of
 12 cores, once as one job and once in pieces:
 
-| Way | Time on this machine | Slowest piece | Bytes |
-| --- | --- | --- | --- |
-| The whole film | 65.19 s |  | 155,729,005 |
-| Pieces of 2 s (367) | 45.58 s | 2.54 s | 161,300,435 (+3.6%) |
-| Pieces of 4 s (184) | 44.13 s | 4.59 s | 156,631,282 (+0.6%) |
-| Pieces of 10 s (74) | 45.89 s | 9.55 s | 154,138,343 (−1%) |
+| Way                 | Time on this machine | Slowest piece | Bytes               |
+| ------------------- | -------------------- | ------------- | ------------------- |
+| The whole film      | 65.19 s              |               | 155,729,005         |
+| Pieces of 2 s (367) | 45.58 s              | 2.54 s        | 161,300,435 (+3.6%) |
+| Pieces of 4 s (184) | 44.13 s              | 4.59 s        | 156,631,282 (+0.6%) |
+| Pieces of 10 s (74) | 45.89 s              | 9.55 s        | 154,138,343 (−1%)   |
 
 ![Pieces help only across machines](../../../../experiments/video-streaming/charts/convert.svg)
 
@@ -183,9 +179,6 @@ With one machine for each piece, the film is done when its slowest piece is:
 Short pieces cost bytes, because each one starts with a full picture. Pieces of
 2 seconds made the film +3.6% larger. Pieces of 4 or 10 seconds
 cost almost nothing.
-
-> **Met:** cut the film into pieces of some seconds and convert them on many
-> machines. The film is ready when the slowest piece is.
 
 ## Design: the player picks each piece
 
@@ -207,12 +200,12 @@ metro, train, ferry and car, from the HSDPA logs of Riiser and others (MMSys 201
 for the next piece. A viewer gives up at twice the film's length, finished or
 not:
 
-| Rule | Trips with a pause | Gave up | Mean pause | Mean picture |
-| --- | --- | --- | --- | --- |
-| Always the best picture | 86 | 85 | 1,181.23 s | 6,055 kbit/s |
-| Always the smallest | 52 | 2 | 86.36 s | 196 kbit/s |
-| By the speed of the last pieces | 58 | 2 | 99.52 s | 754 kbit/s |
-| By the seconds in the buffer | 84 | 3 | 149.57 s | 1,273 kbit/s |
+| Rule                            | Trips with a pause | Gave up | Mean pause | Mean picture |
+| ------------------------------- | ------------------ | ------- | ---------- | ------------ |
+| Always the best picture         | 86                 | 85      | 1,181.23 s | 6,055 kbit/s |
+| Always the smallest             | 52                 | 2       | 86.36 s    | 196 kbit/s   |
+| By the speed of the last pieces | 58                 | 2       | 99.52 s    | 754 kbit/s   |
+| By the seconds in the buffer    | 84                 | 3       | 149.57 s   | 1,273 kbit/s |
 
 ![Picking by speed pauses almost as rarely as the smallest size](../../../../experiments/video-streaming/charts/abr.svg)
 
@@ -238,10 +231,6 @@ waits. The rule comes from Netflix (Huang and others, SIGCOMM 2014), whose
 player held four minutes of video. With 30 seconds there is no room for one
 slow piece.
 
-> **Met:** the player picks each piece from how fast the last ones came, and
-> takes a smaller one before its buffer runs dry. It paused on a few more trips
-> than the smallest size, with a far sharper picture.
-
 ## Design: count views in a log
 
 ```mermaid
@@ -266,11 +255,11 @@ is counted once even when the job dies halfway.
 We counted views of one video from 64 clients for
 30 seconds, three ways:
 
-| Way | Views a second | Median wait | Slowest 1 in 100 |
-| --- | --- | --- | --- |
-| One row | 729 | 68.4 ms | 355 ms |
-| 16 rows, one at random | 5,798 | 7.04 ms | 68.4 ms |
-| A log, added up every few seconds | 25,294 | 2.49 ms | 4.01 ms |
+| Way                               | Views a second | Median wait | Slowest 1 in 100 |
+| --------------------------------- | -------------- | ----------- | ---------------- |
+| One row                           | 729            | 68.4 ms     | 355 ms           |
+| 16 rows, one at random            | 5,798          | 7.04 ms     | 68.4 ms          |
+| A log, added up every few seconds | 25,294         | 2.49 ms     | 4.01 ms          |
 
 ![One row is one line to wait in](../../../../experiments/video-streaming/charts/views.svg)
 
@@ -281,8 +270,8 @@ popular video, and the job that added it up every 5 seconds
 never took more than 133 ms. All three ways counted every view
 exactly once.
 
-> **Met:** each view goes into a log that a job adds to the total every
-> minute. One row manages some hundreds a second, too few for a popular video.
+So each view goes into a log, and a job adds the log to the total. Once a minute
+is enough, since a count a minute old is fine.
 
 ## Deep dive: a converter dies
 
@@ -327,10 +316,11 @@ is hot."
 
 Now say it yourself in [the practice question](https://lab.rising.sh/practice/video/).
 
-## How this lesson was made
+## Built and measured
 
 We built the upload service, a converter and a player, and ran every claim
 above with ffmpeg on the film Tears of Steel (CC BY 3.0, Blender Foundation),
 over real 3G trips from the HSDPA dataset (Riiser et al., MMSys 2013), and a
-view counter on Postgres 18. The code and every figure are in the
-[experiment](../../../../experiments/video-streaming/).
+view counter on Postgres 18. The code, the results and the guesses the numbers
+proved wrong are in the
+[video streaming experiment](../../../../experiments/video-streaming/).

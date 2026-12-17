@@ -1,7 +1,7 @@
-/* A note card in a worked lesson: src/markdown/steps.ts sets the classes. */
+/* A Common mistake card in a worked lesson: src/markdown/steps.ts sets the class. */
 @layer prose {
   .prose blockquote.feedback {
-    --tone: var(--green-ink);
+    --tone: var(--terracotta-ink);
 
     padding: var(--space-3) var(--space-4);
     border: 0;
@@ -10,11 +10,6 @@
     color: var(--fg);
     font-size: var(--text-sm);
     line-height: 1.6;
-  }
-
-  .prose blockquote.missed,
-  .prose blockquote.mistake {
-    --tone: var(--terracotta-ink);
   }
 
   .prose blockquote.feedback strong:first-child {

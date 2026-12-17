@@ -26,11 +26,6 @@ Four questions change the design. Ask them, then state the answer you assume:
 - **Is the text plain?** The first version is. Bold and headings come after it, and
   one of the deep dives adds them.
 
-In the steps below, **Met** marks what our first answer got right, and
-**Missed** marks what it left out.
-
-> **Met:** a tight scope with targets that can be measured.
-
 ## Functional requirements
 
 - A person creates a document and opens it at its latest content.
@@ -42,13 +37,13 @@ In the steps below, **Met** marks what our first answer got right, and
 
 Each target is paired with the decision that meets it:
 
-| Target | Decision |
-| --- | --- |
-| Own typing shows at once | The editor applies it before the server answers |
-| Others in the region see it within 200 ms | One server per document, batches of 50 ms |
-| Every copy ends the same | One order for all edits, one merge rule |
-| An acknowledged edit survives a crash | Stored on several machines before the ack |
-| Opening takes about a second | A recent snapshot plus a short list of edits |
+| Target                                    | Decision                                        |
+| ----------------------------------------- | ----------------------------------------------- |
+| Own typing shows at once                  | The editor applies it before the server answers |
+| Others in the region see it within 200 ms | One server per document, batches of 50 ms       |
+| Every copy ends the same                  | One order for all edits, one merge rule         |
+| An acknowledged edit survives a crash     | Stored on several machines before the ack       |
+| Opening takes about a second              | A recent snapshot plus a short list of edits    |
 
 Arithmetic: 2 million open documents with 2 or 3 people each is about 5 million
 connections. At 50,000 connections a server, that is 100 servers. If one person in
@@ -59,8 +54,9 @@ log did not pause.
 A document with 100 steady typists makes 500 edits a second. Sent one by one to
 the other 99 people, that is 49,500 messages a second.
 
-> **Missed:** the first answer listed targets and decisions in separate places.
-> Put 200 ms next to the batch time that uses part of it.
+> **Common mistake:** listing the targets in one place and the decisions in
+> another. Put each target next to the decision that meets it, like 200 ms next
+> to the 50 ms batch that uses part of it.
 
 ## Core entities
 
@@ -105,8 +101,9 @@ question: is my last edit in the log? The stored edits after its version answer
 it, because each names its session. With several edits on their way, each would
 also need a number of its own.
 
-> **Missed:** the first answer named the sync message but not its fields. Write
-> down what the editor sends to say "this is what I have".
+> **Common mistake:** naming a sync message without its fields. Write down what
+> the editor sends to say "this is what I have": here, `fromVersion` in `join`
+> and `base` in each `edit`.
 
 ## Design: open a snapshot and the edits after it
 
@@ -150,8 +147,8 @@ Omar adds a full stop in the same place:
 Both screens read "The floods." This method is operational transformation, or OT. See
 [real-time collaboration](../concepts/real-time-collaboration.md).
 
-> **Met:** typing never waits for the server, each document has one owner, and a
-> fixed rule settles ties.
+It rests on three rules: typing never waits for the server, each document has
+one owner, and a fixed rule settles ties.
 
 ## Design: keep cursors out of the log
 
@@ -227,9 +224,9 @@ sequenceDiagram
   the log. Without that wait, Mila's own last edit could be on its way to the log
   and missing from the answer. She would send it again, and it would appear twice.
 
-> **Missed:** the first answer described this in a paragraph. Number the steps:
-> wait for the log, replay from it, then send the rest and go live in one step.
-> Then a reader can see why there is no gap.
+> **Common mistake:** telling the join as one paragraph. Number the steps: wait
+> for the log, replay from it, then send the rest and go live in one step. Then
+> the interviewer can see why there is no gap.
 
 ## Deep dive: store an edit before confirming it
 
@@ -274,9 +271,6 @@ new servers are not flooded. In our build 40,000 people were back on one other
 server after ten seconds, and no edit was lost or stored twice. That server was
 already running. The time to notice the crash comes on top.
 
-> **Met:** stored on most machines before the ack, with one write for a group of
-> edits.
-
 ## Deep dive: send edits in groups
 
 - **What breaks:** the 500 edits a second are easy to order. Sending them is more
@@ -318,8 +312,6 @@ interval writes the whole text more often and gains nothing that a reader sees.
 Merging also has a limit that no method removes. Two people who rewrite one
 sentence apart lose no letters, but the sentence may read badly. A person has to
 fix it.
-
-> **Met:** a set time to keep history, and a recovered copy when it has passed.
 
 ## Deep dive: bold is an edit with two ends
 
@@ -470,13 +462,10 @@ browser and go through the same rule on return. The busiest document sends one b
 50 ms. If distant regions or long offline work mattered more, I would choose a
 CRDT."
 
-## How this lesson was made
+## Built and measured
 
-Grind, by Lycana, marked our first answer at senior level. That
-answer merged edits with a CRDT. This lesson has one server that orders them, so
-it keeps only the **Met** and **Missed** notes that apply to both. Then we built
-the server and the syncing part of the editor, and measured them. We did not
-build the router, the browser storage or several copies of the log. The rule for
-bold is written and tested, but the server does not use it. The code and the
-results are in the
+We built the server and the syncing part of the editor, and measured them. We
+did not build the router, the browser storage or several copies of the log. The
+rule for bold is written and tested, but the server does not use it. The code,
+the results and the guesses the numbers proved wrong are in the
 [collaborative editor experiment](../../../../experiments/collaborative-editor/).
