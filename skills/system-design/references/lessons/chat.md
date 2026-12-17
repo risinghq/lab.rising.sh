@@ -22,9 +22,6 @@ Four questions change the design. Ask them, then state the answer you assume:
 - **How large is a group?** At most 500. A channel with a million readers is another
   problem.
 
-In the steps below, **Met** marks what our first answer got right, and
-**Missed** marks what we had to change after we built the design and measured it.
-
 ## Functional requirements
 
 - A person sends a message to a conversation.
@@ -102,8 +99,8 @@ transaction fails, and an app would wait for a message that never existed. The r
 moment, so one busy group has a limit. We measured about 700 messages a second in a single group of
 500, and more senders at once only waited longer. No group of 500 people writes that fast.
 
-> **Met:** saved first, sent second. Redis may lose anything after that, and the message is still
-> there. On one server machine, 5,000 messages a second were shown within half a second for 99 of 100.
+Saved first, sent second, so Redis may lose anything after that and the message is still there. On
+one server machine, 5,000 messages a second were shown within half a second for 99 of 100.
 
 ## Design: find the other servers
 
@@ -114,19 +111,19 @@ Ines is on server 3, and Omar is on server 7. There are two ways to reach him.
 - **A list of who is where.** Redis knows each person's server. The sender reads it and
   publishes once to each server it needs.
 
-| For each message or app | A channel for each conversation | Who is where |
-| --- | --- | --- |
-| Redis work, message between two | 23 µs | 35 µs |
-| Redis work, group of 500 | 56 µs | 800 µs |
-| Redis memory for an open app | 4.2 KB | 70 bytes |
-| Subscriptions on a server | one for each conversation | 1 |
+| For each message or app         | A channel for each conversation | Who is where |
+| ------------------------------- | ------------------------------- | ------------ |
+| Redis work, message between two | 23 µs                           | 35 µs        |
+| Redis work, group of 500        | 56 µs                           | 800 µs       |
+| Redis memory for an open app    | 4.2 KB                          | 70 bytes     |
+| Subscriptions on a server       | one for each conversation       | 1            |
 
 With mostly small conversations, the list is cheaper to keep. With large groups, the channel is
 far cheaper for each message. You can use both: the list for small conversations, and channels for
 the large ones.
 
-> **Missed:** we had counted the messages only. A server with 50,000 apps holds millions of
-> subscriptions, and each server start makes them again.
+> **Common mistake:** comparing the two by the messages only. With a channel for each conversation,
+> a server with 50,000 apps holds millions of subscriptions, and each server start makes them again.
 
 ## Design: come back with a number
 
@@ -181,12 +178,13 @@ sequenceDiagram
 
 We cut the line 14 times at 2,000 messages a second, with 48,000 apps open:
 
-| After the line is back | Apps left behind | Messages lost |
-| --- | --- | --- |
-| Wait for the next message | about 3,800 | 0 |
-| Tell the apps the newest numbers | 0 | 0 |
+| After the line is back           | Apps left behind | Messages lost |
+| -------------------------------- | ---------------- | ------------- |
+| Wait for the next message        | about 3,800      | 0             |
+| Tell the apps the newest numbers | 0                | 0             |
 
-> **Missed:** our first answer stopped at "the numbers show the gap".
+> **Common mistake:** stopping at "the numbers show the gap". A gap shows only when something comes
+> after it.
 
 ## Deep dive: Redis is gone
 
@@ -200,10 +198,10 @@ must not sit in silence.
 - **Cost:** messages that are late, and more reads. Postgres used 2.5 cores in that time, where it
   used 0.2 before.
 
-| While Redis is gone | Middle wait until shown | Slowest 1% |
-| --- | --- | --- |
-| Wait for Redis | 3 to 4 s | 15.7 s |
-| Tell the newest numbers every 3 s | 0.4 to 0.7 s | 3 s |
+| While Redis is gone               | Middle wait until shown | Slowest 1% |
+| --------------------------------- | ----------------------- | ---------- |
+| Wait for Redis                    | 3 to 4 s                | 15.7 s     |
+| Tell the newest numbers every 3 s | 0.4 to 0.7 s            | 3 s        |
 
 ## Deep dive: sent twice in a tunnel
 
@@ -231,15 +229,16 @@ A server restarts for an update, and its 50,000 apps connect somewhere else.
 
 We ended four of eight servers, with 24,000 apps on them:
 
-| How the server ends | Back after, middle | Slowest 1% |
-| --- | --- | --- |
-| Killed, apps wait up to 0.1 s | 0.6 s | 1.4 s |
-| Killed, apps wait up to 30 s | 15 s | 30 s |
-| Closes 500 apps a second | 2 ms | 7 ms |
+| How the server ends           | Back after, middle | Slowest 1% |
+| ----------------------------- | ------------------ | ---------- |
+| Killed, apps wait up to 0.1 s | 0.6 s              | 1.4 s      |
+| Killed, apps wait up to 30 s  | 15 s               | 30 s       |
+| Closes 500 apps a second      | 2 ms               | 7 ms       |
 
-> **Missed:** we had written "up to 30 seconds". Each person pays for that wait with silence. The four
-> servers that were left took all 24,000 apps in 1.4 seconds, and 99 of 100 live messages
-> still arrived within 0.3 seconds. So start with a short wait, and let it grow only after a failure.
+> **Common mistake:** spreading the apps over "up to 30 seconds". Each person pays for that wait with
+> silence. The four servers that were left took all 24,000 apps in 1.4 seconds, and 99 of 100 live
+> messages still arrived within 0.3 seconds. So start with a short wait, and let it grow only after a
+> failure.
 
 ## Deep dive: read by everybody
 
@@ -250,12 +249,12 @@ A group has 500 members. One message is read by 499 phones, and each tells all t
 - **Cost:** the count is two seconds late.
 
 | Receipts in groups of 500 | Postgres work for a message | Middle wait until a message is shown |
-| --- | --- | --- |
-| Each one at once | 96 ms | 8.7 s |
-| Collected for two seconds | 6 ms | 14 ms |
+| ------------------------- | --------------------------- | ------------------------------------ |
+| Each one at once          | 96 ms                       | 8.7 s                                |
+| Collected for two seconds | 6 ms                        | 14 ms                                |
 
-> **Missed:** we had counted only what goes over the connections. Each receipt is also a write, and
-> the writes filled the database as well. The message itself costs Postgres half a millisecond.
+> **Common mistake:** counting only what goes over the connections. Each receipt is also a write, and
+> the writes fill the database as well. The message itself costs Postgres half a millisecond.
 
 ## Deep dive: a billion a day
 
@@ -290,8 +289,8 @@ conversation."
 
 Now say it yourself in [the practice question](https://lab.rising.sh/practice/chat/).
 
-## How this lesson was made
+## Built and measured
 
-We wrote the interview question first. Then we built the design, cut its connections, killed its
-servers and stopped Redis, and corrected both. The code and the results are in the
+We built the design, cut its connections, killed its servers and stopped Redis. The code, the
+results and the guesses the numbers proved wrong are in the
 [chat experiment](../../../../experiments/chat/).

@@ -26,10 +26,6 @@ Four questions change the design. Ask them, then state the answer you assume:
 - **What happens to a viewer who stops reading?** The server must not wait for
   them or hold their lines without end.
 
-In the steps below, **Met** marks what our first answer, the
-[live stream chat drill](https://lab.rising.sh/drills/live-chat/), got right,
-and **Missed** marks what it got wrong.
-
 ## Functional requirements
 
 - Viewers see the chat of the stream as it happens.
@@ -100,11 +96,11 @@ Sent one at a time, each line is a write to every viewer. We tried it with
 20,000 viewers on 8 server processes, each with a core of its own. The table
 gives the server processor time.
 
-| Lines a second | Each line on its own | One frame each half second |
-| --- | --- | --- |
-| 10 | 1.63 cores | 0.42 cores |
-| 50 | 7.39 cores | 0.48 cores |
-| 200 | all 8 cores, 12 s behind | 0.83 cores |
+| Lines a second | Each line on its own     | One frame each half second |
+| -------------- | ------------------------ | -------------------------- |
+| 10             | 1.63 cores               | 0.42 cores                 |
+| 50             | 7.39 cores               | 0.48 cores                 |
+| 200            | all 8 cores, 12 s behind | 0.83 cores                 |
 
 ![One frame each half second keeps the server cost flat](../../../../experiments/live-chat/charts/fanout.svg)
 
@@ -114,23 +110,21 @@ gives the server processor time.
   after it was written, and 99 in 100 within 513 ms. Sent on its own, the
   median was 15 ms.
 
-> **Met:** a bundle each half second. Every viewer got 2 frames a second, so
-> 200,000 viewers take 400,000 frames a second, however busy the chat is.
-
-> **Missed:** we had not said what happens without it. Sent one at a time, the
-> lines did not only cost more. At 200 a second the servers fell 12 seconds
-> behind, and the removals waited in the same queue.
+Every viewer gets 2 frames a second, so 200,000 viewers take 400,000 frames a
+second, however busy the chat is. Without the frame, the lines do not only cost
+more. At 200 a second the servers fell 12 seconds behind, and the removals
+waited in the same queue.
 
 ## Design: a sample for each viewer
 
 A viewer's phone gets 1,500 lines a second. Nobody can read them, and the phone
 gets hot.
 
-| Each viewer gets | Each second |
-| --- | --- |
-| Every line | 1,500 lines, 174 KB |
-| A sample of 50 | 51 lines, 5.9 KB |
-| A sample of 10 | 10 lines, 1.2 KB |
+| Each viewer gets | Each second         |
+| ---------------- | ------------------- |
+| Every line       | 1,500 lines, 174 KB |
+| A sample of 50   | 51 lines, 5.9 KB    |
+| A sample of 10   | 10 lines, 1.2 KB    |
 
 ![A sample of the chat costs a fraction of all of it](../../../../experiments/live-chat/charts/sample.svg)
 
@@ -140,19 +134,16 @@ gets hot.
   moderators skip the sample.
 - **Cost:** two viewers see different chats. Nobody can tell.
 
-> **Met:** a sample of about 10 a second. It cost each viewer 1.2 KB a second,
-> against 174 KB for every line.
-
 ## Deep dive: a viewer who cannot keep up
 
 200 viewers are on connections that take nothing. The server keeps writing to
 them.
 
-| The server | Memory the 200 added |
-| --- | --- |
-| Keeps sending | 1,519 MB |
-| Skips their frames, sends removals | 262 MB |
-| Closes them | 37 MB |
+| The server                         | Memory the 200 added |
+| ---------------------------------- | -------------------- |
+| Keeps sending                      | 1,519 MB             |
+| Skips their frames, sends removals | 262 MB               |
+| Closes them                        | 37 MB                |
 
 ![A viewer who takes nothing grows the server until it is cut off](../../../../experiments/live-chat/charts/slow.svg)
 
@@ -164,9 +155,11 @@ them.
 - **Cost:** a skipped viewer misses lines. A closed one must reconnect and gets
   only the newest lines.
 
-> **Missed:** our first answer had nothing for a viewer who stops reading. In
-> the build, 200 of them added 1,519 MB. With the 200 closed, the servers held
-> 355 MB in all for the other 5,000 viewers.
+With the 200 closed, the servers held 355 MB in all for the other 5,000
+viewers.
+
+> **Common mistake:** saying nothing about a viewer who stops reading. A fast
+> design for readers still runs out of memory on the viewers who do not read.
 
 ## Deep dive: removing a line
 
@@ -178,8 +171,6 @@ A moderator removes an insult. It is on 200,000 screens already.
   except in one. When each line went on its own at 200 a second, they saw 2 of
   17, because the servers were 12 seconds behind.
 - **Cost:** the line is on screens until the next frame, up to half a second.
-
-> **Met:** a removal by id, down the same path, that skips the sample.
 
 ## Other designs that work
 
@@ -201,10 +192,10 @@ so their lines do not pile up in the server."
 
 Now say it yourself in [the practice question](https://lab.rising.sh/practice/live-chat/).
 
-## How this lesson was made
+## Built and measured
 
-We wrote the interview question first. Then we built the chat servers with
-Redis between them and 20,000 viewers on one machine, sent lines one at a
-time and in bundles, sampled them, and stopped some viewers from reading. The
-code and the results are in the
+We built the chat servers with Redis between them and 20,000 viewers on one
+machine, sent lines one at a time and in bundles, sampled them, and stopped
+some viewers from reading. The code, the results and the guesses the numbers
+proved wrong are in the
 [live chat experiment](../../../../experiments/live-chat/).

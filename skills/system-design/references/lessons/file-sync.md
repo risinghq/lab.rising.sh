@@ -26,10 +26,6 @@ Four questions change the design. Ask them, then state the answer you assume:
 - **How far back must a file come back?** 30 days, for any file, also after a
   delete.
 
-In the steps below, **Met** marks what our first answer got right, and
-**Missed** marks what we had to change after we built the design and measured
-it.
-
 ## Functional requirements
 
 - Upload a change from one device and show it on the others.
@@ -125,15 +121,15 @@ the text and keep their names.
 We tested this on a 95 MB file: one release of CPython's source packed into a
 single file. Each edit is five bytes.
 
-| Edit | Fixed 4 MB parts | Fixed 64 KB parts | Content cuts, 64 KB average |
-| --- | --- | --- | --- |
-| Added at the start | 95 MB | 95 MB | 19 KB |
-| Added in the middle | 51 MB | 48 MB | 35 KB |
-| Changed in the middle | 4 MB | 64 KB | 35 KB |
-| Added at the end | 3.3 MB | 22 KB | 21 KB |
+| Edit                  | Fixed 4 MB parts | Fixed 64 KB parts | Content cuts, 64 KB average |
+| --------------------- | ---------------- | ----------------- | --------------------------- |
+| Added at the start    | 95 MB            | 95 MB             | 19 KB                       |
+| Added in the middle   | 51 MB            | 48 MB             | 35 KB                       |
+| Changed in the middle | 4 MB             | 64 KB             | 35 KB                       |
+| Added at the end      | 3.3 MB           | 22 KB             | 21 KB                       |
 
-> **Met:** an added word sends kilobytes with content cuts. Fixed parts send
-> everything after the word.
+An added word sends kilobytes with content cuts. Fixed parts send everything
+after the word.
 
 The cuts are cheap. One core cut 138 to 155 MB a second and hashed 368 to
 375 MB a second with SHA-256. The link carries 12 MB a second, so the network
@@ -148,17 +144,19 @@ whatever the cut, so it goes up whole when it changes.
 We replayed eight real updates of CPython's source, from 3.12.0 to 3.12.8.
 Each update changed 432 to 694 files, out of about 4,500.
 
-| Way to send | Bytes sent over eight updates |
-| --- | --- |
-| Every file | 771 MB |
-| Only the changed files, whole | 196 MB |
-| Fixed 64 KB parts | 178 MB |
-| Content cuts, 64 KB average | 149 MB |
+| Way to send                   | Bytes sent over eight updates |
+| ----------------------------- | ----------------------------- |
+| Every file                    | 771 MB                        |
+| Only the changed files, whole | 196 MB                        |
+| Fixed 64 KB parts             | 178 MB                        |
+| Content cuts, 64 KB average   | 149 MB                        |
 
-> **Missed:** we had said the cuts do the saving. On a folder of source code,
-> sending only the changed files did most of it. Content cuts saved a quarter
-> more. They matter for the large file that gets edited, such as a database
-> or a disk image.
+On a folder of source code, sending only the changed files did most of the
+saving. Content cuts saved a quarter more. They matter for the large file that
+gets edited, such as a database or a disk image.
+
+> **Common mistake:** crediting the cuts with the saving. Say first that only
+> changed files go up, then where the cuts help.
 
 ## Design: the other devices learn of it
 
@@ -179,10 +177,8 @@ version 2. Ben's still says "from version 1", while the file is at 2.
 The server keeps both. Ben's is saved beside the file as
 `plan (Ben's laptop).xlsx`. The service cannot read the meaning of a
 spreadsheet, so it does not guess. The later save does not win, because Ben
-would overwrite hours of Ana's work and neither would be told.
-
-> **Met:** the conflicted copy loses nothing. Our model keeps both edits, and
-> the change log names each.
+would overwrite hours of Ana's work and neither would be told. The conflicted
+copy loses nothing: both edits are kept, and the change log names each.
 
 ## Deep dive: a program deletes every file
 
@@ -194,13 +190,13 @@ the last 30 days does.
 Old versions share most parts with new ones, so history costs little. We
 stored all nine CPython releases:
 
-| Stored as | Bytes for nine releases |
-| --- | --- |
-| Full copies | 866 MB |
-| Each distinct file once | 291 MB |
-| Each distinct 64 KB part once | 243 MB |
+| Stored as                     | Bytes for nine releases |
+| ----------------------------- | ----------------------- |
+| Full copies                   | 866 MB                  |
+| Each distinct file once       | 291 MB                  |
+| Each distinct 64 KB part once | 243 MB                  |
 
-> **Met:** nine versions cost less than three full copies.
+Nine versions cost less than three full copies.
 
 ## Deep dive: the size of a part
 
@@ -211,16 +207,15 @@ a million entries, 40 MB of list.
 We tried five average sizes over the eight updates:
 
 | Average part | Sent over eight updates | List of one release |
-| --- | --- | --- |
-| 16 KB | 94 MB | 361 KB |
-| 64 KB | 149 MB | 209 KB |
-| 256 KB | 181 MB | 179 KB |
-| 1 MB | 194 MB | 175 KB |
-| 4 MB | 196 MB | 174 KB |
+| ------------ | ----------------------- | ------------------- |
+| 16 KB        | 94 MB                   | 361 KB              |
+| 64 KB        | 149 MB                  | 209 KB              |
+| 256 KB       | 181 MB                  | 179 KB              |
+| 1 MB         | 194 MB                  | 175 KB              |
+| 4 MB         | 196 MB                  | 174 KB              |
 
-> **Missed:** we had guessed 64 KB to 1 MB. On these files, 16 KB sent half of
-> what 4 MB sent, and the list only doubled. Small files make the list short
-> whatever the size, because each is one part.
+On these files, 16 KB sent half of what 4 MB sent, and the list only doubled.
+Small files make the list short whatever the size, because each is one part.
 
 Dropbox cuts files into 4 MB blocks. rsync picks about the square root of the
 file size, between 700 bytes and 128 KB. Pick the size from the files you
@@ -252,10 +247,9 @@ conflicted copy. A delete is a version, so nine releases of CPython took
 
 Now say it yourself in [the practice question](https://lab.rising.sh/practice/file-sync/).
 
-## How this lesson was made
+## Built and measured
 
-We wrote the interview question first. Then we built the parts, the content
-cuts and a folder that keeps versions, conflicts and deletes, and replayed
-nine real releases of CPython's source through it. We measured each claim
-twice and corrected the ones that were wrong. The code and the results are in
-the [file sync experiment](../../../../experiments/file-sync/).
+We built the parts, the content cuts and a folder that keeps versions,
+conflicts and deletes, and replayed nine real releases of CPython's source
+through it. The code, the results and the guesses the numbers proved wrong are
+in the [file sync experiment](../../../../experiments/file-sync/).

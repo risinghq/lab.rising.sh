@@ -27,10 +27,6 @@ Four questions change the design. Ask them, then state the answer you assume:
 - **Which pages come first?** The starting list, then pages by how many links
   point to them. We keep the order simple here.
 
-In the steps below, **Met** marks what our first answer got right, and
-**Missed** marks what we had to change after we built the design and measured
-it.
-
 ## Functional requirements
 
 - Fetch pages from a list of starting addresses and follow their links.
@@ -55,9 +51,9 @@ The arithmetic:
 - The mean page holds 88 links, so the seen list is asked **about 34,000 times
   a second**.
 
-> **Missed:** we had assumed 40 links a page and 15,000 checks a second. The
-> middle page holds 43 links, but a few pages hold hundreds, and the mean is
-> 88.
+> **Common mistake:** counting the links of a typical page. The middle page
+> holds 43 links, but a few pages hold hundreds. The load is set by the mean,
+> 88, which more than doubles the checks.
 
 ## Core entities
 
@@ -130,16 +126,16 @@ We built the frontier and ran one crawler process against a made-up web of
 that comes before its site's pause has passed.
 
 | Pages in progress | Expected a second | Measured a second |
-| --- | --- | --- |
-| 100 | 50 | 49.9 |
-| 400 | 200 | 199.2 |
-| 1,600 | 800 | 783 to 785 |
-| 6,400 | 3,200 | 3,002 to 3,013 |
+| ----------------- | ----------------- | ----------------- |
+| 100               | 50                | 49.9              |
+| 400               | 200               | 199.2             |
+| 1,600             | 800               | 783 to 785        |
+| 6,400             | 3,200             | 3,002 to 3,013    |
 
 ![Pages a second for each number of pages in progress](../../../../experiments/web-crawler/charts/rate.svg)
 
-> **Met:** the rate is the pages in progress divided by the wait. No site was
-> asked twice within its pause in 127,500 requests.
+The rate is the pages in progress divided by the wait. No site was asked twice
+within its pause in 127,500 requests.
 
 The process spent 0.27 to 0.41 ms of processor on a page, so 3,000 pages a
 second took less than one core. The crawler waits; it barely computes. Finding
@@ -162,23 +158,23 @@ A Bloom filter keeps 10 bits for each address. To add one, set 7 bits picked
 by 7 hashes. To ask, check those 7 bits. When one is clear, the address is
 certainly new. When all are set, it is probably seen.
 
-| Kept as | Bytes for a billion | Wrongly seen |
-| --- | --- | --- |
-| A set of the addresses | 134 GB | 0 |
-| Postgres, one row each | 64 GB | 0 |
-| A table of 64-bit fingerprints | 17 GB | 0 |
-| A Bloom filter, 10 bits and 7 hashes | 1.25 GB | 0.8% |
+| Kept as                              | Bytes for a billion | Wrongly seen |
+| ------------------------------------ | ------------------- | ------------ |
+| A set of the addresses               | 134 GB              | 0            |
+| Postgres, one row each               | 64 GB               | 0            |
+| A table of 64-bit fingerprints       | 17 GB               | 0            |
+| A Bloom filter, 10 bits and 7 hashes | 1.25 GB             | 0.8%         |
 
 ![Bytes to remember a billion addresses](../../../../experiments/web-crawler/charts/memory.svg)
 
-> **Met:** a billion addresses fit in 1.25 GB. The filter wrongly said seen for
-> 0.82% of real new addresses, as the formula predicts. It never says new for
-> an address it holds, so no page is fetched twice because of it.
+A billion addresses fit in 1.25 GB. The filter wrongly said seen for 0.82% of
+real new addresses, as the formula predicts. It never says new for an address
+it holds, so no page is fetched twice because of it.
 
 The cost of the mistake is one page in 120 skipped. A later crawl, or another
 link to it found when the filter is rebuilt, brings most of them back.
 
-> **Missed:** we had said the database can answer the checks alone. Postgres
+> **Common mistake:** letting the database answer the checks alone. Postgres
 > with 32 connections answered 95,000 a second in one sitting and 3,300 in the
 > next on the same rented machine, while it sat almost idle waiting on the
 > disk. Keep the filter in memory in front of it.
@@ -195,10 +191,9 @@ Our made-up web had one such calendar. In the four 30-second runs it gave 0,
 76,505 links were dropped because their site was full, all from ordinary
 sites, and none for depth.
 
-> **Missed:** we had said the page limit ends the trap. In our runs the pause
-> did the work first: one page at a time, a second apart, is about one page
-> every 3 seconds. The limit still matters. Over a month that pace gives
-> 860,000 pages, and the limit of 500 stops it after about 25 minutes.
+The pause slows the trap first: one page at a time, a second apart, is about
+one page every 3 seconds. The limit still matters. Over a month that pace gives
+860,000 pages, and the limit of 500 stops it after about 25 minutes.
 
 ## Deep dive: fetching again
 
@@ -210,15 +205,15 @@ copy, so an unchanged page answers 304 with no body.
 This bets that the past predicts the future. We took the pages that appear in
 three monthly crawls of Common Crawl and compared the hash of their content.
 
-| Pages | In all three | Changed again, after a change | Changed, after staying the same |
-| --- | --- | --- | --- |
-| All | 79,367 | 98% | 14% |
-| Home pages | 37,569 | 97% | 12% |
-| Other pages | 41,798 | 98% | 22% |
+| Pages       | In all three | Changed again, after a change | Changed, after staying the same |
+| ----------- | ------------ | ----------------------------- | ------------------------------- |
+| All         | 79,367       | 98%                           | 14%                             |
+| Home pages  | 37,569       | 97%                           | 12%                             |
+| Other pages | 41,798       | 98%                           | 22%                             |
 
 ![Pages that changed by the third crawl](../../../../experiments/web-crawler/charts/change.svg)
 
-> **Met:** a page that changed is seven times as likely to change again.
+A page that changed is seven times as likely to change again, so the bet holds.
 
 The hash covers the whole page, so a new date or a new advertisement counts as
 a change. 90% of pages changed between two crawls by this hash. A crawler that
@@ -260,10 +255,9 @@ that had changed changed again, against 14% of those that had not."
 
 Now say it yourself in [the practice question](https://lab.rising.sh/practice/web-crawler/).
 
-## How this lesson was made
+## Built and measured
 
-We wrote the interview question first. Then we built the frontier, the seen
-list and the link finder, and tested them against three monthly crawls of
-Common Crawl and a made-up web. We measured each claim twice and corrected the
-ones that were wrong. The code and the results are in the
+We built the frontier, the seen list and the link finder, and tested them
+against three monthly crawls of Common Crawl and a made-up web. The code, the
+results and the guesses the numbers proved wrong are in the
 [web crawler experiment](../../../../experiments/web-crawler/).
