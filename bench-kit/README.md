@@ -18,5 +18,6 @@ experiment adds its own traffic, data and runs.
   fails while a mark is left or a figure is quoted nowhere.
 - `sittings.ts`: does every run twice and saves after each one. A run that
   throws is saved with its error and the others go on. `RESUME=1` keeps what
-  the file holds and does only the runs it lacks or that failed.
+  the file holds and does only the runs it lacks or that failed. A run named
+  on the command line is done again.
 - `isolated.sh`: runs a command on a loopback that does not track connections.

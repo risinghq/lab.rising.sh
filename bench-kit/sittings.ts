@@ -4,7 +4,7 @@ import { saveResults } from "./results-file";
 export interface SittingsOptions<Lab> {
   lab: Lab;
   runs: Record<string, (lab: Lab) => Promise<unknown>>;
-  /** The names of the runs to do. All of them when empty. */
+  /** The names of the runs to do, again when the file holds them. All of them when empty. */
   only: string[];
   /** The whole list runs this many times, to show how much the numbers move. */
   sittings: number;
@@ -13,9 +13,9 @@ export interface SittingsOptions<Lab> {
   /** What a reader needs to know about the setup. */
   about?: object;
   /**
-   * Keep what the file already holds and do only the runs it lacks or that
-   * failed. The file must come from a machine like this one. `RESUME=1` by
-   * default.
+   * Keep what the file already holds. With no names, do only the runs it
+   * lacks or that failed; named runs are done again. The file must come from
+   * a machine like this one. `RESUME=1` by default.
    */
   resume?: boolean;
 }
@@ -50,7 +50,7 @@ export async function measure<Lab>({
     const sitting: Sitting = (sittings[number - 1] ??= {});
     for (const [name, run] of Object.entries(runs)) {
       if (only.length && !only.includes(name)) continue;
-      if (name in sitting && !isFailed(sitting[name])) continue;
+      if (!only.length && name in sitting && !isFailed(sitting[name])) continue;
       const time = new Date().toISOString().slice(11, 19);
       console.log(`${time} sitting ${number}: ${name}`);
       const started = performance.now();

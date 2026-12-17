@@ -51,6 +51,17 @@ test("resume keeps finished runs and does again only the ones that failed or are
   ]);
 });
 
+test("resume does a named run again and keeps the others", async () => {
+  const file = tempFile();
+  const counts = { kept: 0, named: 0 };
+  const runs = { kept: async () => ++counts.kept, named: async () => ++counts.named };
+  await measure({ lab: {}, runs, only: [], sittings: 1, file, resume: false });
+  await measure({ lab: {}, runs, only: ["named"], sittings: 1, file, resume: true });
+  expect(counts).toEqual({ kept: 1, named: 2 });
+  const { sittings } = await read(file);
+  expect(sittings).toEqual([{ kept: 1, named: 2 }]);
+});
+
 test("resume refuses a file from another machine", async () => {
   const file = tempFile();
   await Bun.write(file, JSON.stringify({ machine: { cpu: "Another CPU", cpus: 1, memoryGb: 1 }, sittings: [{}] }));
