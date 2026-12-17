@@ -28,6 +28,8 @@ const TICK_MS = 10;
 Bun.serve({
   port: settings.port,
   idleTimeout: 0,
+  // Bun refuses a body over 128 MB by default, and the whole film is one upload.
+  maxRequestBodySize: 2 ** 32,
   async fetch(request) {
     const [, kind, a, b] = new URL(request.url).pathname.split("/");
     if (request.method === "GET" && kind === "piece") return piece(request, `${a}/${b}`);
