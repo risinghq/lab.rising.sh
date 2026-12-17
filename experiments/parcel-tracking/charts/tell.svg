@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 196" font-family="system-ui, sans-serif" font-size="14" role="img" aria-labelledby="title desc">
+<title id="title">An outbox loses no message when the sender fails</title>
+<desc id="desc">Sent during the scan, every message that fails is gone. Written to an outbox in the same transaction as the scan, it waits until the service is back.</desc>
+<rect width="720" height="196" rx="8" fill="#fff"/>
+<text x="16.0" y="30.0" fill="#1f2937" font-size="18" font-weight="600">An outbox loses no message when the sender fails</text>
+<text x="16.0" y="52.0" fill="#6b7280" font-size="13">Delivered parcels whose customer never heard, after the message service failed for 10 s</text>
+<text x="200.0" y="121.0" fill="#1f2937" text-anchor="end">send during the scan</text>
+<rect x="210" y="104" width="400.0" height="24" fill="#2563eb"/>
+<text x="704.0" y="121.0" fill="#1f2937" font-weight="600" text-anchor="end">5,000 parcels</text>
+<text x="200.0" y="161.0" fill="#1f2937" text-anchor="end">write to an outbox</text>
+<rect x="210" y="144" width="2.0" height="24" fill="#2563eb"/>
+<text x="704.0" y="161.0" fill="#1f2937" font-weight="600" text-anchor="end">0 parcels</text>
+</svg>

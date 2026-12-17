@@ -1,0 +1,395 @@
+{
+  "machine": {
+    "cpu": "AMD EPYC 7B13",
+    "cpus": 24,
+    "memoryGb": 47
+  },
+  "share": {
+    "app": [ 9, 21, 11, 23, 7, 19, 6, 18 ],
+    "postgres": [ 5, 17, 4, 16, 3, 15, 2, 14 ],
+    "load": [ 1, 13, 10, 22, 0, 12, 8, 20 ]
+  },
+  "replay": {
+    "firstDay": "06-05",
+    "days": 14,
+    "connections": 16,
+    "checks": 20
+  },
+  "uploads": {
+    "onlineDelaySeconds": [ 1, 10 ],
+    "offlineShare": 0.05,
+    "offlineMinutes": 60,
+    "workingHours": [ 8, 19 ],
+    "resendShare": 0.02,
+    "resendAfterSeconds": 30
+  },
+  "reads": {
+    "parcels": 2000000,
+    "perSecond": 7000,
+    "connections": 400,
+    "warmSeconds": 3,
+    "seconds": 20
+  },
+  "tell": {
+    "perSecond": 500,
+    "connections": 2000,
+    "warmSeconds": 3,
+    "seconds": 40,
+    "outage": {
+      "fromSecond": 15,
+      "seconds": 10
+    },
+    "pushMs": 80,
+    "failMs": 3000,
+    "timeoutMs": 2000,
+    "relayBatch": 200,
+    "leaseSeconds": 5,
+    "retrySeconds": 1
+  },
+  "sittings": [
+    {
+      "ingest": {
+        "parcels": 93026,
+        "scans": 558156,
+        "uploads": 568537,
+        "held": 241,
+        "sentAgain": 11194,
+        "methods": {
+          "oneRow": {
+            "scansPerSecond": 6210,
+            "uploadMs": {
+              "p50": 2.6,
+              "p99": 3.68
+            },
+            "wrong": [ 2, 5, 13, 16, 20, 23, 29, 40, 52, 52, 59, 74, 73, 79, 89, 95, 102, 117, 124, 149 ],
+            "rows": 93026,
+            "megabytes": 8
+          },
+          "everyScan": {
+            "scansPerSecond": 5766,
+            "uploadMs": {
+              "p50": 2.66,
+              "p99": 7.51
+            },
+            "wrong": [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ],
+            "rows": 569350,
+            "copies": 11194,
+            "megabytes": 54
+          },
+          "everyScanOnce": {
+            "scansPerSecond": 5710,
+            "uploadMs": {
+              "p50": 2.83,
+              "p99": 3.68
+            },
+            "wrong": [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ],
+            "rows": 558156,
+            "megabytes": 81
+          },
+          "withAnswer": {
+            "scansPerSecond": 5678,
+            "uploadMs": {
+              "p50": 2.83,
+              "p99": 3.68
+            },
+            "wrong": [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ],
+            "rows": 558156,
+            "megabytes": 113,
+            "badAnswers": 0
+          }
+        }
+      },
+      "readers": {
+        "parcels": 2000000,
+        "megabytes": {
+          "everyScan": 958,
+          "ready": 529
+        },
+        "passes": [
+          {
+            "path": "history",
+            "pass": 1,
+            "result": {
+              "statuses": {
+                "200": 140000
+              },
+              "latencyMs": {
+                "p50": 0.262,
+                "p99": 0.501
+              },
+              "loadLagP99Ms": 0.0226,
+              "cores": {
+                "app": 0.64,
+                "postgres": 0.64
+              }
+            }
+          },
+          {
+            "path": "answer",
+            "pass": 1,
+            "result": {
+              "statuses": {
+                "200": 140000
+              },
+              "latencyMs": {
+                "p50": 0.235,
+                "p99": 0.48
+              },
+              "loadLagP99Ms": 0.0217,
+              "cores": {
+                "app": 0.61,
+                "postgres": 0.46
+              }
+            }
+          },
+          {
+            "path": "history",
+            "pass": 2,
+            "result": {
+              "statuses": {
+                "200": 140000
+              },
+              "latencyMs": {
+                "p50": 0.262,
+                "p99": 0.622
+              },
+              "loadLagP99Ms": 0.0194,
+              "cores": {
+                "app": 0.66,
+                "postgres": 0.63
+              }
+            }
+          },
+          {
+            "path": "answer",
+            "pass": 2,
+            "result": {
+              "statuses": {
+                "200": 140000
+              },
+              "latencyMs": {
+                "p50": 0.235,
+                "p99": 0.523
+              },
+              "loadLagP99Ms": 0.0194,
+              "cores": {
+                "app": 0.58,
+                "postgres": 0.46
+              }
+            }
+          }
+        ]
+      },
+      "tell": {
+        "inline": {
+          "statuses": {
+            "204": 20000
+          },
+          "scanMs": {
+            "p50": 85,
+            "p99": 2010
+          },
+          "stored": 21504,
+          "lost": 5000,
+          "duplicates": 0,
+          "drainSeconds": 0,
+          "pushDelayMs": {
+            "p50": 83.2,
+            "p99": 88.8,
+            "max": 120
+          }
+        },
+        "outbox": {
+          "statuses": {
+            "204": 20000
+          },
+          "scanMs": {
+            "p50": 3.92,
+            "p99": 5.31
+          },
+          "stored": 21504,
+          "lost": 0,
+          "duplicates": 0,
+          "drainSeconds": 0.1,
+          "pushDelayMs": {
+            "p50": 153,
+            "p99": 11400,
+            "max": 11600
+          }
+        }
+      }
+    },
+    {
+      "ingest": {
+        "parcels": 93026,
+        "scans": 558156,
+        "uploads": 568537,
+        "held": 241,
+        "sentAgain": 11194,
+        "methods": {
+          "oneRow": {
+            "scansPerSecond": 5886,
+            "uploadMs": {
+              "p50": 2.71,
+              "p99": 3.92
+            },
+            "wrong": [ 2, 5, 14, 17, 22, 25, 30, 41, 52, 52, 59, 74, 73, 79, 89, 95, 102, 117, 124, 149 ],
+            "rows": 93026,
+            "megabytes": 8
+          },
+          "everyScan": {
+            "scansPerSecond": 5908,
+            "uploadMs": {
+              "p50": 2.71,
+              "p99": 3.6
+            },
+            "wrong": [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ],
+            "rows": 569350,
+            "copies": 11194,
+            "megabytes": 54
+          },
+          "everyScanOnce": {
+            "scansPerSecond": 5756,
+            "uploadMs": {
+              "p50": 2.83,
+              "p99": 3.76
+            },
+            "wrong": [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ],
+            "rows": 558156,
+            "megabytes": 81
+          },
+          "withAnswer": {
+            "scansPerSecond": 5629,
+            "uploadMs": {
+              "p50": 2.9,
+              "p99": 3.84
+            },
+            "wrong": [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 ],
+            "rows": 558156,
+            "megabytes": 112,
+            "badAnswers": 0
+          }
+        }
+      },
+      "readers": {
+        "parcels": 2000000,
+        "megabytes": {
+          "everyScan": 958,
+          "ready": 529
+        },
+        "passes": [
+          {
+            "path": "history",
+            "pass": 1,
+            "result": {
+              "statuses": {
+                "200": 140000
+              },
+              "latencyMs": {
+                "p50": 0.251,
+                "p99": 0.546
+              },
+              "loadLagP99Ms": 0.0221,
+              "cores": {
+                "app": 0.62,
+                "postgres": 0.6
+              }
+            }
+          },
+          {
+            "path": "answer",
+            "pass": 1,
+            "result": {
+              "statuses": {
+                "200": 140000
+              },
+              "latencyMs": {
+                "p50": 0.245,
+                "p99": 0.512
+              },
+              "loadLagP99Ms": 0.0174,
+              "cores": {
+                "app": 0.57,
+                "postgres": 0.46
+              }
+            }
+          },
+          {
+            "path": "history",
+            "pass": 2,
+            "result": {
+              "statuses": {
+                "200": 140000
+              },
+              "latencyMs": {
+                "p50": 0.262,
+                "p99": 0.609
+              },
+              "loadLagP99Ms": 0.0207,
+              "cores": {
+                "app": 0.62,
+                "postgres": 0.62
+              }
+            }
+          },
+          {
+            "path": "answer",
+            "pass": 2,
+            "result": {
+              "statuses": {
+                "200": 140000
+              },
+              "latencyMs": {
+                "p50": 0.235,
+                "p99": 0.523
+              },
+              "loadLagP99Ms": 0.0203,
+              "cores": {
+                "app": 0.57,
+                "postgres": 0.45
+              }
+            }
+          }
+        ]
+      },
+      "tell": {
+        "inline": {
+          "statuses": {
+            "204": 20000
+          },
+          "scanMs": {
+            "p50": 85,
+            "p99": 2010
+          },
+          "stored": 21504,
+          "lost": 5000,
+          "duplicates": 0,
+          "drainSeconds": 0,
+          "pushDelayMs": {
+            "p50": 83.2,
+            "p99": 86.9,
+            "max": 110
+          }
+        },
+        "outbox": {
+          "statuses": {
+            "204": 20000
+          },
+          "scanMs": {
+            "p50": 3.84,
+            "p99": 5.55
+          },
+          "stored": 21504,
+          "lost": 0,
+          "duplicates": 0,
+          "drainSeconds": 0.2,
+          "pushDelayMs": {
+            "p50": 153,
+            "p99": 11400,
+            "max": 11600
+          }
+        }
+      }
+    }
+  ]
+}

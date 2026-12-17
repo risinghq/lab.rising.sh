@@ -1,9 +1,4 @@
 ---
-topic:
-  title: Parcel tracking
-  summary: Scans from trucks and warehouses arrive late, twice and in the wrong order. The customer must still see one true story.
-  group: scale
-  order: 5
 concepts: [queues-and-retries, read-through-caching]
 questions:
   - id: events

@@ -110,6 +110,13 @@
         "@types/bun": "^1.4.5",
       },
     },
+    "experiments/parcel-tracking": {
+      "name": "@lab/parcel-tracking",
+      "devDependencies": {
+        "@lab/bench-kit": "workspace:*",
+        "@types/bun": "^1.4.5",
+      },
+    },
     "experiments/paste-service": {
       "name": "@lab/paste-service",
       "devDependencies": {
@@ -514,6 +521,8 @@
     "@lab/notifications": ["@lab/notifications@workspace:experiments/notifications"],
 
     "@lab/order-matching": ["@lab/order-matching@workspace:experiments/order-matching"],
+
+    "@lab/parcel-tracking": ["@lab/parcel-tracking@workspace:experiments/parcel-tracking"],
 
     "@lab/paste-service": ["@lab/paste-service@workspace:experiments/paste-service"],
 
