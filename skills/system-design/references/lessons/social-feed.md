@@ -25,9 +25,6 @@ Four questions change the design. Ask them, then state the answer you assume:
 - **How many accounts may one person follow?** 200 on average, and a few
   thousand at most.
 
-In the steps below, **Met** marks what our first answer got right, and
-**Missed** marks what we had to change after we built the design and measured it.
-
 ## Functional requirements
 
 - An author writes a post, and can edit or delete it.
@@ -132,6 +129,8 @@ flowchart LR
 ```
 
 1. The server writes the post and a copy job in one transaction, then answers.
+   A post is then never stored without its job. We killed workers 80 times
+   while they copied, and no feed missed a post.
 2. A worker takes the job and reads the followers.
 3. It adds the id of the post to the list of every follower.
 4. A reader's server takes the first 20 ids of one list.
@@ -139,13 +138,14 @@ flowchart LR
 The same page now costs Postgres 0.03 ms of work and Redis 0.04 ms. Our four
 servers answered 15,000 a second, with a p99 of about 10 ms.
 
-Use a plain Redis list. Our first draft used a sorted set, because it refuses an
-id that is already there.
+Use a plain Redis list. A sorted set looks like the better fit, because it
+refuses an id that is already there. It is five times larger and three times
+slower to fill.
 
-| One reader's list | Sorted set | Plain list |
-| --- | --- | --- |
-| 200 ids | 11.4 KB | 2.1 KB |
-| Ids that one Redis adds in a second | 160,000 | 460,000 |
+| One reader's list                   | Sorted set | Plain list |
+| ----------------------------------- | ---------- | ---------- |
+| 200 ids                             | 11.4 KB    | 2.1 KB     |
+| Ids that one Redis adds in a second | 160,000    | 460,000    |
 
 A plain list may hold an id twice, when a worker died in the middle and another
 one did its job again. The server sorts the ids and drops the double when it reads.
@@ -154,11 +154,8 @@ Keep 200 ids, about five days of posts. They take 105 GB for 50 million readers.
 Whoever scrolls further gets the older posts gathered from Postgres, as in the
 step before.
 
-> **Met:** the post and its job are in one transaction. We killed workers 80 times
-> while they copied, and no feed missed a post.
-
-> **Missed:** we counted 8 bytes for an id. In a sorted set it takes 57, so the
-> 800 ids we wanted to keep were 30 KB for each reader, not 6.
+> **Common mistake:** counting 8 bytes for an id in Redis. A sorted set takes 57
+> bytes for each id and a plain list 10. Measure the structure, not the number.
 
 ## Design: take the texts by id
 
@@ -212,9 +209,9 @@ Choose the border with the time you promised. At 500,000 ids a second, 1 million
 followers take two seconds. So copy the posts of accounts below 1 million. With
 four Redis machines the same border takes half a second.
 
-> **Missed:** our first border was 100,000 followers. We had guessed 100,000 ids a
-> second, and thought that everybody else's posts wait while one post is copied.
-> The next step shows that they need not.
+A border of 100,000 followers would be far too low. It assumes Redis adds only
+100,000 ids a second, and that everybody else's posts wait while one post is
+copied. The next step shows that they need not.
 
 ## Deep dive: let small posts pass a big one
 
@@ -316,8 +313,8 @@ on the next visit, with a fixed number at once, so Postgres survives the evening
 
 Now say it yourself in [the practice question](https://lab.rising.sh/practice/social-feed/).
 
-## How this lesson was made
+## Built and measured
 
-We wrote the interview question first, with estimates. Then we built the design and
-measured it on one server with 24 cores, and corrected both. The code and the
-results are in the [social feed experiment](../../../../experiments/social-feed/).
+We built the feed on Postgres and Redis and measured it on one server with 24
+cores. The code, the results and the guesses the numbers proved wrong are in the
+[social feed experiment](../../../../experiments/social-feed/).

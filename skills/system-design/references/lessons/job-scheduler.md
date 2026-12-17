@@ -29,9 +29,6 @@ Four questions change the design. Ask them, then state the answer you assume:
 - **May two runs of one job overlap?** No, unless the team says so. The next run
   waits, and at most one waits.
 
-In the steps below, **Met** marks what our first answer got right, and
-**Missed** marks what we had to change after we built the design and measured it.
-
 ## Functional requirements
 
 - A team plans a job for one time, or by a rule such as "every day at 2".
@@ -114,20 +111,22 @@ scheduler, the jobs that were missed are then the first in the list.
 The batch decides how fast this is:
 
 | Jobs in one transaction | Starts in a second, one scheduler |
-| --- | --- |
-| 1 | 615 |
-| 10 | 5,180 |
-| 100 | 22,700 |
-| 1,000 | 37,400 |
+| ----------------------- | --------------------------------- |
+| 1                       | 615                               |
+| 10                      | 5,180                             |
+| 100                     | 22,700                            |
+| 1,000                   | 37,400                            |
 
 A transaction waits once for the disk, however many jobs are in it. See
 [atomic check and set](../concepts/atomic-check-and-set.md).
 
-> **Met:** two schedulers never started a job twice, and forgot none. We killed
-> them 26 times in the middle of their work.
+Two schedulers on one Postgres started 62,300 jobs a second. We killed them 26
+times in the middle of their work, and they never started a job twice or forgot
+one.
 
-> **Missed:** we had estimated 2,500 starts a second, and wanted to split the jobs
-> over several databases above that. Two schedulers on one Postgres started 62,300.
+> **Common mistake:** splitting the jobs over several databases before you have
+> measured one. Batched, a single Postgres starts far more jobs than the workers
+> can run.
 
 ## Design: let the table of runs be the queue
 
@@ -149,10 +148,10 @@ statement, and each take adds one to the try number.
 Do you need a queue beside the database? We measured both ways to hand out runs:
 
 | Runs taken at once | Table in Postgres | Queue in Redis |
-| --- | --- | --- |
-| 1 | 5,430 a second | 5,490 |
-| 10 | 9,010 | 9,800 |
-| 100 | 10,100 | 8,620 |
+| ------------------ | ----------------- | -------------- |
+| 1                  | 5,430 a second    | 5,490          |
+| 10                 | 9,010             | 9,800          |
+| 100                | 10,100            | 8,620          |
 
 They are about the same, because the result has to be written to Postgres in both. The
 second store adds one more way to fail: a run that is in the table and not in the
@@ -199,11 +198,11 @@ sequenceDiagram
 One row for a machine is the part to remember. 240 machines with 500 runs each can
 report in three ways:
 
-| One round of reports | Time | Log on the disk |
-| --- | --- | --- |
-| A write for each run | 18.7 s | 46 MB |
-| A statement for the runs of each machine | 0.65 s | 40 MB |
-| A row for each machine | 0.05 s | 0.05 MB |
+| One round of reports                     | Time   | Log on the disk |
+| ---------------------------------------- | ------ | --------------- |
+| A write for each run                     | 18.7 s | 46 MB           |
+| A statement for the runs of each machine | 0.65 s | 40 MB           |
+| A row for each machine                   | 0.05 s | 0.05 MB         |
 
 The first way needs all of the 20 seconds that one round has.
 
@@ -215,7 +214,7 @@ happened. Machine B has the same run by now, and both write a result.
 - **What breaks:** A believes that the run is still its own. It can freeze right
   after any check, so checking first does not help.
 - **Fix:** the store refuses the old try. A result is written only `WHERE id = 7 AND
-  try = 1 AND worker = A`. No row matches any more, so A learns that it was late.
+try = 1 AND worker = A`. No row matches any more, so A learns that it was late.
 - **Cost:** none for our own table. But a mail that A sent is sent. Work outside
   needs a key that the other side checks, as in
   [idempotent payments](../concepts/idempotent-payments.md).
@@ -265,9 +264,9 @@ still a line, and 3,000 free starts a second need at least 13 seconds for it.
 To keep the promise, have workers for 10,000 starts a second at midnight, or let fewer
 jobs be exact.
 
-> **Missed:** we had estimated 160 seconds for the schedulers alone. They wrote down
-> all 400,000 runs in 17 seconds one time and 46 the other. The long line forms after
-> that, in front of the workers.
+The schedulers are not the slow part. They wrote down all 400,000 midnight runs in
+17 seconds one time and 46 the other. The long line forms after that, in front of
+the workers.
 
 ## Deep dive: somebody reads for an hour
 
@@ -310,8 +309,8 @@ they are exact, and the exact ones go first."
 
 Now say it yourself in [the practice question](https://lab.rising.sh/practice/job-scheduler/).
 
-## How this lesson was made
+## Built and measured
 
-We wrote the interview question first, with estimates. Then we built the design with
-10 million waiting jobs, measured it on one server with 24 cores, and corrected both. The code
-and the results are in the [job scheduler experiment](../../../../experiments/job-scheduler/).
+We built the design with 10 million waiting jobs and measured it on one server with
+24 cores. The code, the results and the guesses the numbers proved wrong are in the
+[job scheduler experiment](../../../../experiments/job-scheduler/).

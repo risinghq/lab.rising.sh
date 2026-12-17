@@ -24,9 +24,6 @@ Four questions change the design. Ask them, then state the answer you assume:
 - **Which is worse, a lost message or a second copy?** A lost one.
 - **What may a customer turn off?** The newsletter and the likes. A code is always sent.
 
-In the steps below, **Met** marks what our first answer got right, and
-**Missed** marks what we had to change after we built the design and measured it.
-
 ## Functional requirements
 
 - A team sends one message to one customer, or to millions.
@@ -104,8 +101,8 @@ flowchart LR
 **Why is a table the queue?** The load is small, and the message, its state and the queue are
 then one row. See [queues and retries](../concepts/queues-and-retries.md).
 
-> **Met:** the team never waits for a company. A mail company that needs 20 seconds does not
-> change the answer to the team.
+The team never waits for a company. A mail company that needs 20 seconds does not change the
+answer to the team.
 
 ## Design: a place for each channel
 
@@ -143,11 +140,11 @@ flowchart LR
 We sent 100 codes a second, and then 1,000 codes at once:
 
 | How codes and newsletter share | Slowest 1% of codes | After 1,000 at once | Newsletters a second |
-| --- | --- | --- | --- |
-| One queue | none arrived | none arrived | 930 |
-| Two queues, one limit | 305 ms | 3.0 s | 825 |
-| A fixed part for each | 120 ms | 6.3 s | 760 |
-| The newsletter leaves some | 123 ms | 1.25 s | 824 |
+| ------------------------------ | ------------------- | ------------------- | -------------------- |
+| One queue                      | none arrived        | none arrived        | 930                  |
+| Two queues, one limit          | 305 ms              | 3.0 s               | 825                  |
+| A fixed part for each          | 120 ms              | 6.3 s               | 760                  |
+| The newsletter leaves some     | 123 ms              | 1.25 s              | 824                  |
 
 A fixed part looks safe, but the codes cannot use what the newsletter leaves.
 
@@ -163,23 +160,23 @@ writes "sent".
 
 We killed 94 workers while 15,000 messages went out:
 
-| When the worker writes "sent" | Lost | Sent twice |
-| --- | --- | --- |
-| Before the call | 40 | 0 |
-| After the call | 0 | 780 |
-| After the call, and the company knows the id | 0 | 0 |
+| When the worker writes "sent"                | Lost | Sent twice |
+| -------------------------------------------- | ---- | ---------- |
+| Before the call                              | 40   | 0          |
+| After the call                               | 0    | 780        |
+| After the call, and the company knows the id | 0    | 0          |
 
 ## Deep dive: the company is back, and falls again
 
 The text message company was away for 30 seconds. 40,000 messages wait. It comes back, and it
 can take 2,000 a second. Above that it falls again.
 
-| What the workers do | Falls | All sent after |
-| --- | --- | --- |
-| Try again after a fixed wait | 24 | not in two minutes |
-| A wait that doubles | 3 | not in two minutes |
-| A wait that doubles, and a random part | 2 | 100 s |
-| One shared limit for all workers | 0 | 27 s |
+| What the workers do                    | Falls | All sent after     |
+| -------------------------------------- | ----- | ------------------ |
+| Try again after a fixed wait           | 24    | not in two minutes |
+| A wait that doubles                    | 3     | not in two minutes |
+| A wait that doubles, and a random part | 2     | 100 s              |
+| One shared limit for all workers       | 0     | 27 s               |
 
 - **What breaks:** waiting does not make the messages fewer. They come back together, or spread
   out, but still faster than the company can take them.
@@ -191,8 +188,8 @@ company was away, it cut the useless calls from 45,059 to 516. It also saves mes
 may try only five times. Without it, all 2,000 used up their tries and were dropped. With it,
 none was.
 
-> **Missed:** we had said that a growing, random wait protects the company. It helps, and the
-> company still fell twice. Only with the limit did it stay up.
+> **Common mistake:** answering "retry with a growing, random wait" and stopping there. It
+> helps, and the company still fell twice. Only the shared limit kept it up.
 
 ## Deep dive: the list for three million
 
@@ -200,10 +197,10 @@ The campaign is written out as 3 million messages, a thousand at a time. In our 
 the list had 1 million customers, and we killed the program that writes it about 180 times.
 
 | Where the campaign notes how far it is | Customers without a mail | With two mails |
-| --- | --- | --- |
-| Before it writes the messages | 55,000 | 0 |
-| After it writes the messages | 0 | 138,000 |
-| In the same transaction | 0 | 0 |
+| -------------------------------------- | ------------------------ | -------------- |
+| Before it writes the messages          | 55,000                   | 0              |
+| After it writes the messages           | 0                        | 138,000        |
+| In the same transaction                | 0                        | 0              |
 
 Read the customer's choice when the mail is sent, and not when the list is made. In our test
 1,126 customers turned the newsletter off while their copy waited, and did not get it. For
@@ -219,8 +216,6 @@ A photo is popular, and 300 people like it in ten minutes. Nobody wants 300 push
   count of a message that has already left. In our test 1,708 of 20,000 likes vanished like
   this.
 - **Fix:** taking the message closes it. Like 13 then starts a new one. No like was lost.
-
-> **Missed:** our first answer had only the count. The closing was not in it.
 
 ## Other designs that work
 
@@ -243,8 +238,8 @@ parts, with its position in the same transaction. The choice is read just before
 
 Now say it yourself in [the practice question](https://lab.rising.sh/practice/notifications/).
 
-## How this lesson was made
+## Built and measured
 
-We wrote the interview question first. Then we built the design with sending companies of our
-own that are slow, limited and away, and corrected both. The code and the results are in the
+We built the design with sending companies of our own that are slow, limited and away, and
+measured each step. The code and the results are in the
 [notifications experiment](../../../../experiments/notifications/).

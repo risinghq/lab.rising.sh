@@ -28,10 +28,6 @@ Four questions change the design. Ask them, then state the answer you assume:
 - **How old may the page be?** A few seconds.
 - **May a customer get a message twice?** Rarely, yes. Losing one is worse.
 
-In the steps below, **Met** marks what our first answer, the
-[parcel tracking drill](https://lab.rising.sh/drills/parcel-tracking/), got
-right, and **Missed** marks what it got wrong.
-
 ## Functional requirements
 
 - A courier or a depot sends scans of parcels, each with what happened, where
@@ -72,9 +68,6 @@ erDiagram
 - **Parcel:** number, state, the time of the scan that set the state, and the
   story the page shows.
 - **Outbox:** a message to send, written with the scan that causes it.
-
-> **Met:** the drill stores every scan as an entry that never changes, and
-> works the state out from them.
 
 ## API
 
@@ -129,12 +122,12 @@ been out of signal, and 11,194 scans came twice. 20
 times during the replay we compared what each parcel showed with its newest
 scan.
 
-| How scans are kept | Parcels wrong at the worst check | Copies of a scan | Scans a second | Upload p99 | Megabytes |
-| --- | --- | --- | --- | --- | --- |
-| One row, the last scan to arrive wins | 149 | no history | 6,210 | 3.68 ms | 8 |
-| Every scan as it arrives | 0 | 11,194 | 5,766 | 7.51 ms | 54 |
-| Every scan once, the newest scan wins | 0 | 0 | 5,710 | 3.68 ms | 81 |
-| Every scan once, and the page kept ready | 0 | 0 | 5,678 | 3.68 ms | 113 |
+| How scans are kept                       | Parcels wrong at the worst check | Copies of a scan | Scans a second | Upload p99 | Megabytes |
+| ---------------------------------------- | -------------------------------- | ---------------- | -------------- | ---------- | --------- |
+| One row, the last scan to arrive wins    | 149                              | no history       | 6,210          | 3.68 ms    | 8         |
+| Every scan as it arrives                 | 0                                | 11,194           | 5,766          | 7.51 ms    | 54        |
+| Every scan once, the newest scan wins    | 0                                | 0                | 5,710          | 3.68 ms    | 81        |
+| Every scan once, and the page kept ready | 0                                | 0                | 5,678          | 3.68 ms    | 113       |
 
 ![Keeping only the last scan to arrive shows the wrong state](../../../../experiments/parcel-tracking/charts/wrong.svg)
 
@@ -155,9 +148,6 @@ ready stored 5,678 scans a second and took
 113 MB against 81 MB, since every scan
 is written a second time, into the story.
 
-> **Met:** the drill lets the time of the scan decide, and skips a scan sent
-> again by its id.
-
 ## Design: the page reads one row
 
 ```mermaid
@@ -177,12 +167,12 @@ We filled 2,000,000 parcels of six scans each and opened
 7,000 random pages a second for 20 seconds, each path
 twice.
 
-| Page reads | Pass | p50 | p99 | Cores | Errors |
-| --- | --- | --- | --- | --- | --- |
-| Every scan of the parcel | 1 | 0.262 ms | 0.501 ms | 1.28 | 0 |
-| The ready row | 1 | 0.235 ms | 0.48 ms | 1.07 | 0 |
-| Every scan of the parcel | 2 | 0.262 ms | 0.622 ms | 1.29 | 0 |
-| The ready row | 2 | 0.235 ms | 0.523 ms | 1.04 | 0 |
+| Page reads               | Pass | p50      | p99      | Cores | Errors |
+| ------------------------ | ---- | -------- | -------- | ----- | ------ |
+| Every scan of the parcel | 1    | 0.262 ms | 0.501 ms | 1.28  | 0      |
+| The ready row            | 1    | 0.235 ms | 0.48 ms  | 1.07  | 0      |
+| Every scan of the parcel | 2    | 0.262 ms | 0.622 ms | 1.29  | 0      |
+| The ready row            | 2    | 0.235 ms | 0.523 ms | 1.04  | 0      |
 
 ![The ready row costs less at the same load](../../../../experiments/parcel-tracking/charts/reads.svg)
 
@@ -219,10 +209,10 @@ We sent 500 delivery scans a second for 40 seconds
 and stopped the message service for 10 seconds in the
 middle.
 
-| How the message goes | Messages lost | Scan p99 | Longest delay of a message | Sent twice | Errors |
-| --- | --- | --- | --- | --- | --- |
-| Send it during the scan | 5,000 | 2,010 ms | 0.1 s | 0 | 0 |
-| Write it to an outbox | 0 | 5.31 ms | 11.6 s | 0 | 0 |
+| How the message goes    | Messages lost | Scan p99 | Longest delay of a message | Sent twice | Errors |
+| ----------------------- | ------------- | -------- | -------------------------- | ---------- | ------ |
+| Send it during the scan | 5,000         | 2,010 ms | 0.1 s                      | 0          | 0      |
+| Write it to an outbox   | 0             | 5.31 ms  | 11.6 s                     | 0          | 0      |
 
 ![The outbox keeps every message through the outage](../../../../experiments/parcel-tracking/charts/tell.svg)
 
@@ -234,10 +224,9 @@ outbox, 0 messages were lost and the scan's p99 stayed at
 5.31 ms. The last message went out 11.6 s after its scan,
 once the service was back.
 
-> **Missed:** the drill keeps the message out of the scan's request and puts an
-> event on a queue, but it does not say how the event gets there. Stored first
-> and queued after, a crash between the two loses the message. The outbox
-> writes the scan and the message in one transaction.
+> **Common mistake:** "put an event on a queue" without saying how it gets
+> there. Stored first and queued after, a crash between the two loses the
+> message. The outbox writes the scan and the message in one transaction.
 
 ## Deep dive: a message sent twice
 
@@ -281,8 +270,9 @@ and the phone drops a copy."
 
 Now say it yourself in [the practice question](https://lab.rising.sh/practice/parcel-tracking/).
 
-## How this lesson was made
+## Built and measured
 
 We built the scan service on Postgres 18 and replayed two weeks of courier
-scans from LaDe (Cainiao, KDD 2023, CC BY-NC 4.0). The code and every figure
-are in the [experiment](../../../../experiments/parcel-tracking/).
+scans from LaDe (Cainiao, KDD 2023, CC BY-NC 4.0). The code, the results and the
+guesses the numbers proved wrong are in the
+[parcel tracking experiment](../../../../experiments/parcel-tracking/).
