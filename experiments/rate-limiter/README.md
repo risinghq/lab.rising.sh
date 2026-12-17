@@ -1,7 +1,7 @@
 ---
 title: Design a rate limiter
 summary: Hold each API key to its request limit, and tell clients when to slow down.
-source: https://grind.lycana.ai/questions/rate-limiter
+source: https://lab.rising.sh/practice/rate-limiter/
 started: 2026-12-11
 status: done
 lesson: Multiply every per-node mechanism by the node count before you claim its effect.
@@ -9,9 +9,9 @@ lesson: Multiply every per-node mechanism by the node count before you claim its
 
 ## Brief
 
-The problem is Grind's, at junior level. A company sells access to an API, and
-every customer calls it with a key. One customer's script got stuck in a loop,
-sent thousands of requests a second, and the API became slow for everyone.
+A company sells access to an API, and every customer calls it with a key. One
+customer's script got stuck in a loop, sent thousands of requests a second, and
+the API became slow for everyone.
 
 Give each key its own limit. A client that passes it gets a clear refusal that
 says when to come back. The limit depends on the customer's plan, and support
@@ -138,7 +138,7 @@ of the runaway key's load.
 
 ## Comparison
 
-Grind's example design is simpler:
+A reference design is simpler:
 
 - A fixed one-minute counter per key.
 - Limits refreshed from Postgres every minute, with no push.
@@ -147,7 +147,7 @@ Grind's example design is simpler:
 It names its own costs. A burst at the minute edge can pass twice the limit.
 A change takes up to a minute. No limit applies while Redis is down.
 
-Grind also marked our design. It had left out three things:
+A reviewer also marked our design. It had left out three things:
 
 - where the API key is read from;
 - how buckets are cleaned up;

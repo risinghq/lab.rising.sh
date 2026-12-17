@@ -1,7 +1,7 @@
 ---
 title: Collaborative editor
 summary: Type with a hundred people in one document, leave for two months, and see that every letter survives.
-source: https://grind.lycana.ai/questions/collaborative-editor
+source: https://lab.rising.sh/practice/collaborative-editor/
 started: 2026-12-12
 status: done
 lesson: Join the edits someone missed before you move theirs past them. Two months away then takes half a second to catch up.

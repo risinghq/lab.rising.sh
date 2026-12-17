@@ -1,7 +1,7 @@
 ---
 title: Design a URL shortener
 summary: Send visitors on from a short code, through a viral link, a lost cache and a stopped database.
-source: https://grind.lycana.ai/questions/url-shortener
+source: https://lab.rising.sh/practice/url-shortener/
 started: 2026-12-12
 status: done
 lesson: Keep the answer "expired" in the cache. Dropping a link when it expires sends its visitors to the database.
@@ -9,7 +9,7 @@ lesson: Keep the answer "expired" in the cache. Dropping a link when it expires 
 
 ## Brief
 
-Grind (mid) asks for the link service behind a marketing platform. Customers
+The question asks for the link service behind a marketing platform. Customers
 paste a long URL and share a short one. They can choose the code themselves,
 and a campaign's links often stop working on a set date.
 
@@ -149,15 +149,15 @@ once to write. No open failed in either run.
 
 ## Comparison
 
-Grind marked our design and passed every step. Its notes were about the diagrams:
-one showed two sources of ids, and another drew the expiry check twice.
+A reviewer marked our design and passed every step. Their notes were about the
+diagrams: one showed two sources of ids, and another drew the expiry check twice.
 
-Grind's example design has the same shape: a shared counter written in base62,
+A reference design has the same shape: a shared counter written in base62,
 Postgres, Redis in front of it, a 302, and a 410 after expiry. It accepts that a
 cached link can redirect for a moment after it expires. This design checks the
 clock on every open.
 
-Grind praised two ideas that the build then broke: ending a cache entry at
+The reviewer praised two ideas that the build then broke: ending a cache entry at
 the link's expiry, and caching "not found" against a bot. Both sound right in an
 interview. The load showed where they stop working.
 

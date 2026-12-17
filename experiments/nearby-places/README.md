@@ -1,7 +1,7 @@
 ---
 title: Nearby places
 summary: Find cafés within 1 km among 200 million places, and see what one machine can answer from memory and from PostGIS.
-source: https://grind.lycana.ai/questions/nearby-places
+source: https://lab.rising.sh/practice/nearby-places/
 started: 2026-12-12
 status: done
 lesson: Measure one machine before you count machines. Reading the nearest cells first made one machine enough for the peak.
@@ -209,7 +209,7 @@ searches a second, and failed at every higher rate we tried.
 
 ## Comparison
 
-Grind marked our first design, which searched in PostGIS. It praised the scope, the
+A reviewer marked our first design, which searched in PostGIS. It praised the scope, the
 endpoints and a search that covers the whole circle. It marked down the capacity
 figures: "add replicas" did not say how many.
 

@@ -1,7 +1,7 @@
 ---
 title: Design a ticket booking system
 summary: Let fans pick exact seats, hold them while they pay, and never sell one seat twice.
-source: https://grind.lycana.ai/questions/ticket-booking
+source: https://lab.rising.sh/practice/ticket-booking/
 started: 2026-12-11
 status: done
 lesson: Give every grant an owner that ends it, on every path, not only the happy one.
@@ -9,10 +9,9 @@ lesson: Give every grant an owner that ends it, on every path, not only the happ
 
 ## Brief
 
-The problem is Grind's, at senior level. A site sells numbered seats for
-concerts and matches. A fan picks seats on a map of the venue and has ten
-minutes to pay for them. Until then nobody else can take them, and unpaid seats
-go back on sale. Another company charges the card.
+A site sells numbered seats for concerts and matches. A fan picks seats on a map
+of the venue and has ten minutes to pay for them. Until then nobody else can
+take them, and unpaid seats go back on sale. Another company charges the card.
 
 Two fans must never own the same seat. That is easy on a normal day. When a
 famous band goes on sale, far more people arrive in the first minute than there
@@ -179,16 +178,16 @@ while the crowd is still there.
 
 ## Comparison
 
-Grind marked our design and passed all 16 steps. Three of them had gaps:
+A reviewer marked our design and passed all 16 steps. Three of them had gaps:
 
-- **Scale.** The design sized the burst at 50,000 fans for 5,000 seats. Grind's
+- **Scale.** The design sized the burst at 50,000 fans for 5,000 seats. The
   question has about 2 million fans for tens of thousands of seats.
 - **Entities.** The design had no Ticket. An order is the attempt; a ticket is
   what the fan owns after paying, and it outlives the order.
 - **API.** The pay endpoint takes no idempotency key from the client. Our answer
   also did not say that the fan comes from the session.
 
-Grind's example design differed in three places. We built the first two on
+A reference design differed in three places. We built the first two on
 Postgres:
 
 - **Seats move to `paying` before the charge.** Our design let the hold run on and
