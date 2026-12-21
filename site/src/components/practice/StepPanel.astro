@@ -3,6 +3,7 @@ import { phaseOf, stepPrompt, stepQuestions, stepTitle, type Step } from "../../
 import Eyebrow from "../ui/Eyebrow.astro";
 import AnswerField from "./AnswerField.astro";
 import InterviewChat from "./InterviewChat.astro";
+import InterviewMarks from "./InterviewMarks.astro";
 import InterviewerQuestions from "./InterviewerQuestions.astro";
 import RubricCheck from "./RubricCheck.astro";
 import SheetBody from "./SheetBody.astro";
@@ -29,6 +30,7 @@ const prompt = stepPrompt(step);
     {step.scenario && <p class="scenario">{step.scenario}</p>}
     <InterviewerQuestions index={index} questions={stepQuestions(step)} />
     <AnswerField index={index} />
+    <InterviewMarks index={index} />
     <InterviewChat index={index} />
     <RubricCheck index={index} points={step.points} conceptTitles={conceptTitles} />
   </SheetBody>

@@ -6,7 +6,8 @@ import ScaleFigures from "../question/ScaleFigures.astro";
 
 /**
  * The brief, at hand through the run. It is open on the two steps that ask for
- * the requirements, and the requirements join it after them.
+ * the requirements, and the requirements join it after them. A small screen
+ * keeps it closed, so that the answer is on the first screen.
  */
 interface Props {
   question: PracticeQuestion;
@@ -38,13 +39,14 @@ const lastOpen = question.steps.findIndex((step) => step.kind === "non-functiona
       const details = this.querySelector("details")!;
       const requirements = this.querySelector<HTMLElement>("[data-requirements]")!;
       const lastOpen = Number(this.dataset.lastOpen);
+      const isWide = matchMedia("(min-width: 1100px)");
       let shown: View | undefined;
       session.subscribe(() => {
         const { view } = session;
         this.hidden = view === "results";
         if (view === "results") return;
         requirements.hidden = view <= lastOpen;
-        if (view !== shown) details.open = view <= lastOpen;
+        if (view !== shown) details.open = isWide.matches && view <= lastOpen;
         shown = view;
       });
     }

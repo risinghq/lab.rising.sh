@@ -1,0 +1,139 @@
+---
+/**
+ * What the interviewer found so far, above its next question: how many points
+ * are covered and left, and the reader's words behind each mark.
+ */
+interface Props {
+  index: number;
+}
+---
+
+<interview-marks data-index={Astro.props.index} hidden>
+  <p class="count" role="status">
+    <strong data-covered></strong>
+    <span data-left></span>
+  </p>
+  <ul data-marks></ul>
+  <template data-mark>
+    <li>
+      <p class="mark">
+        <strong data-label></strong> <span data-text></span>
+      </p>
+      <p class="quote" data-quote></p>
+    </li>
+  </template>
+</interview-marks>
+
+<script>
+  import { marksOf, type Interview, type Marks } from "../../../shared/interview.ts";
+  import { isInterviewing } from "../../practice/interviewer.ts";
+  import { session } from "../../practice/session.ts";
+
+  class InterviewMarks extends HTMLElement {
+    #index = Number(this.dataset.index);
+    #step = session.question.steps[this.#index]!;
+    #drawn: Interview | undefined;
+
+    connectedCallback() {
+      const work = session.attempt.steps[this.#index]!;
+      session.subscribe(() => {
+        const { interview } = work;
+        this.hidden = !interview || !isInterviewing(this.#index);
+        if (this.hidden || !interview || interview === this.#drawn) return;
+        this.#drawn = interview;
+        this.draw(interview);
+      });
+    }
+
+    draw(interview: Interview) {
+      const marks = marksOf(this.#step, interview);
+      this.find("[data-covered]").textContent = `${marks.covered} of ${marks.total} covered`;
+      this.find("[data-left]").textContent = leftOf(marks);
+
+      const texts = new Map(this.#step.points.map((point) => [point.id, point.text]));
+      this.find("[data-marks]").replaceChildren(
+        ...interview.met.map(({ id, quote }) =>
+          this.row("covered", "Covered", texts.get(id) ?? "", quote),
+        ),
+        ...marks.short.map(({ quote, lacks }) => this.row("short", "Needs more", lacks, quote)),
+      );
+    }
+
+    row(state: string, label: string, text: string, quote: string): Node {
+      const template = this.querySelector<HTMLTemplateElement>("template")!;
+      const row = template.content.cloneNode(true) as DocumentFragment;
+      row.querySelector("li")!.dataset.state = state;
+      row.querySelector("[data-label]")!.textContent = label;
+      row.querySelector("[data-text]")!.textContent = text;
+      row.querySelector("[data-quote]")!.textContent = `“${quote}”`;
+      return row;
+    }
+
+    find(selector: string): HTMLElement {
+      return this.querySelector<HTMLElement>(selector)!;
+    }
+  }
+
+  function leftOf({ short, unsaid, missed }: Marks): string {
+    return [
+      short.length && `${short.length} ${short.length === 1 ? "needs" : "need"} more`,
+      unsaid && `${unsaid} not mentioned`,
+      missed && `${missed} missed`,
+    ]
+      .filter(Boolean)
+      .join(" · ");
+  }
+
+  customElements.define("interview-marks", InterviewMarks);
+</script>
+
+<style>
+  interview-marks {
+    display: grid;
+    gap: var(--space-3);
+    font-size: var(--text-sm);
+  }
+
+  .count {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .count span,
+  .quote {
+    color: var(--fg-muted);
+  }
+
+  .quote {
+    overflow-wrap: anywhere;
+  }
+
+  ul {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  ul:empty {
+    display: none;
+  }
+
+  /* The rows are cloned from the template, which keeps the scope of these styles. */
+  li {
+    padding-left: var(--space-3);
+    border-left: 2px solid var(--green);
+  }
+
+  .mark strong {
+    color: var(--green-ink);
+  }
+
+  [data-state="short"] {
+    border-color: var(--terracotta);
+  }
+
+  [data-state="short"] .mark strong {
+    color: var(--terracotta-ink);
+  }
+</style>

@@ -21,6 +21,12 @@ export interface Met {
   quote: string;
 }
 
+/** A point that the reader's words touch but do not meet yet. */
+export interface Touched extends Met {
+  /** What the words leave open, without naming what fills it. */
+  lacks: string;
+}
+
 export interface InterviewRequest {
   question: string;
   step: number;
@@ -42,6 +48,8 @@ export interface Move {
 /** What a step keeps of its interview. Set once the first call succeeds. */
 export interface Interview {
   met: Met[];
+  /** Absent in a run that was saved before the page showed marks. */
+  touched?: Touched[];
   turns: Turn[];
   corrections: string[];
   /** The open question. Absent when the interview is over. */
@@ -50,6 +58,7 @@ export interface Interview {
 
 export interface InterviewReply {
   met: Met[];
+  touched: Touched[];
   /**
    * A wrong fact in the newest words, with a case that breaks it, or empty. It
    * can give a point away, so the page shows it when the step has ended.
@@ -93,6 +102,30 @@ export function nextPoint(
     if (level) return { point, level };
   }
   return undefined;
+}
+
+/** Where the required points of a step stand. Each one is counted once. */
+export interface Marks {
+  total: number;
+  covered: number;
+  /** Touched and still open. */
+  short: Touched[];
+  /** Still open, with nothing said about them. */
+  unsaid: number;
+  missed: number;
+}
+
+export function marksOf(step: Step, { met, touched = [], turns }: Interview): Marks {
+  const marks: Marks = { total: 0, covered: 0, short: [], unsaid: 0, missed: 0 };
+  for (const point of step.points.filter((each) => each.required)) {
+    const short = touched.find((each) => each.id === point.id);
+    marks.total += 1;
+    if (met.some((each) => each.id === point.id)) marks.covered += 1;
+    else if (isMissed(point, turns)) marks.missed += 1;
+    else if (short) marks.short.push(short);
+    else marks.unsaid += 1;
+  }
+  return marks;
 }
 
 /** The move that needs no model: the question written for the first open point. */

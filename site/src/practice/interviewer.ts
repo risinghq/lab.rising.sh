@@ -86,6 +86,7 @@ async function judge(index: number, interview: Interview): Promise<void> {
     "idle",
     {
       met: [...interview.met, ...reply.met],
+      touched: reply.touched,
       turns: interview.turns,
       corrections: [...interview.corrections, ...(reply.correction ? [reply.correction] : [])],
     },
@@ -111,14 +112,14 @@ async function ask(request: InterviewRequest): Promise<InterviewReply | undefine
 function keep(
   index: number,
   call: Call,
-  { met, turns, corrections }: Interview,
+  { met, touched, turns, corrections }: Interview,
   next = plainMove(
     session.question.steps[index]!,
     met.map((each) => each.id),
     turns,
   ),
 ): void {
-  const interview: Interview = { met, turns, corrections, ...(next && { next }) };
+  const interview: Interview = { met, touched, turns, corrections, ...(next && { next }) };
   change(index, call, {
     asked: true,
     interview,

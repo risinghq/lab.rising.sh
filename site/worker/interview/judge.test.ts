@@ -15,9 +15,9 @@ const request: InterviewRequest = {
   turns: [],
 };
 
-function read(quote: string, stop_reason = "end_turn") {
+function read(quote: string, stop_reason = "end_turn", state = "met", lacks = "") {
   const judgement = {
-    points: [{ id: "cache", quote, state: "met" }],
+    points: [{ id: "cache", quote, state, lacks }],
     correction: "",
     asks_about: "index",
     say: "How do you find a link?",
@@ -32,6 +32,7 @@ function read(quote: string, stop_reason = "end_turn") {
 test("a point is met by the reader's own words, whatever their case and punctuation", () => {
   expect(read("hot links in redis for one hour")).toEqual({
     met: [{ id: "cache", quote: "hot links in redis for one hour" }],
+    touched: [],
     correction: "",
     next: { point: "index", level: "question", say: "How do you find a link?" },
   });
@@ -40,8 +41,18 @@ test("a point is met by the reader's own words, whatever their case and punctuat
 test("a quote the reader never wrote leaves the point open, with its written question", () => {
   expect(read("I use a write-through cache")).toEqual({
     met: [],
+    touched: [],
     correction: "",
     next: { point: "cache", level: "question", say: "cache?" },
+  });
+});
+
+test("a point that the words only touch stays open, with what they leave out", () => {
+  const lacks = "Says where links are kept, not what happens when one changes";
+  expect(read("hot links in Redis", "end_turn", "partial", lacks)).toMatchObject({
+    met: [],
+    touched: [{ id: "cache", quote: "hot links in Redis", lacks }],
+    next: { point: "cache" },
   });
 });
 
