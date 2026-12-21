@@ -486,6 +486,57 @@
             "differentTexts": 0
           }
         }
+      },
+      "far": {
+        "roundTripMs": 162,
+        "seenMs": {
+          "near": {
+            "half": 28,
+            "p99": 80,
+            "longest": 230
+          },
+          "away": {
+            "half": 301,
+            "p99": 400,
+            "longest": 401
+          },
+          "onlyServerMoved": {
+            "half": 302,
+            "p99": 400,
+            "longest": 413
+          },
+          "moved": {
+            "half": 28,
+            "p99": 52,
+            "longest": 54
+          }
+        },
+        "moves": {
+          "documents": 40,
+          "edits": 10000,
+          "copyMs": {
+            "half": 561,
+            "p99": 1053,
+            "longest": 1053
+          },
+          "closedMs": {
+            "half": 660,
+            "p99": 1316,
+            "longest": 1316
+          },
+          "backMs": {
+            "half": 1601,
+            "p99": 2121,
+            "longest": 2121
+          },
+          "openInBoth": 0,
+          "found": {
+            "typed": 2498,
+            "missing": 0,
+            "twice": 0,
+            "differentTexts": 0
+          }
+        }
       }
     },
     {
@@ -959,6 +1010,57 @@
           },
           "after": {
             "typed": 100,
+            "missing": 0,
+            "twice": 0,
+            "differentTexts": 0
+          }
+        }
+      },
+      "far": {
+        "roundTripMs": 162,
+        "seenMs": {
+          "near": {
+            "half": 28,
+            "p99": 52,
+            "longest": 53
+          },
+          "away": {
+            "half": 301,
+            "p99": 399,
+            "longest": 401
+          },
+          "onlyServerMoved": {
+            "half": 302,
+            "p99": 399,
+            "longest": 413
+          },
+          "moved": {
+            "half": 28,
+            "p99": 53,
+            "longest": 55
+          }
+        },
+        "moves": {
+          "documents": 40,
+          "edits": 10000,
+          "copyMs": {
+            "half": 561,
+            "p99": 1051,
+            "longest": 1051
+          },
+          "closedMs": {
+            "half": 659,
+            "p99": 1151,
+            "longest": 1151
+          },
+          "backMs": {
+            "half": 1603,
+            "p99": 2086,
+            "longest": 2086
+          },
+          "openInBoth": 0,
+          "found": {
+            "typed": 2486,
             "missing": 0,
             "twice": 0,
             "differentTexts": 0
