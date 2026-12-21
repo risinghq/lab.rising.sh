@@ -381,6 +381,55 @@ Someone pastes a 40 MB log file into the story.
 Our server refuses a message over 4 MB. It does not limit the document, and it does not
 cut a large paste. The two limits above are our choice. We did not measure them.
 
+## Deep dive: move a document to its writers
+
+Two reporters sit side by side in Tokyo. Their document was created in Virginia, and a
+round trip between the two takes 162 ms.
+
+```mermaid
+sequenceDiagram
+  participant E as Editors in Tokyo
+  participant V as Virginia: server and log
+  participant T as Tokyo: server and log
+  V->>T: copy the edits, while everyone types
+  Note over V: a last entry takes version 10,051. The log is closed
+  V->>T: copy the edits since then, up to 10,050
+  Note over T: open the document
+  E->>V: edit
+  V-->>E: refused, it lives in Tokyo now
+  E->>T: join from 10,050, then the edit
+```
+
+- **What breaks:** each letter crosses the ocean and comes back to the next desk. In our
+  build half of the letters took 301 ms, and 1 in 100 took 400 ms. That is more than one
+  round trip, because an editor sends one edit at a time, and the next one waits.
+- **Moving only the server does not help.** It must store an edit before it sends it on,
+  and the log is still in Virginia. We measured 302 ms.
+- **Fix:** move the server and the log together. Copy the edits while people type. Then
+  write one last entry in the old log, with the next version. The old server needs that
+  same version for its next edit, so it is refused. Copy the few edits that are left,
+  open the document in Tokyo, and change the address that the router reads.
+- **Also close it for readers.** The old server learns nothing from the log if nobody
+  types there. The move has to tell it to drop its connections.
+- **Cost:** a pause. In our build no log took an edit for about 0.7 seconds, and
+  everyone was back after 1.6. Typing went on, and nothing was lost or stored twice. After
+  the move, half of the letters took 28 ms again.
+- **When to move:** when most of the edits have come from another region for some
+  minutes, and not more than once an hour. Otherwise a document with two offices moves
+  back and forth. This rule is our choice, and we did not build it.
+
+A log in one region has another limit. If the whole region is lost, so are the edits
+that were not copied out of it. Copy them to a second region after the acknowledgement,
+and the last second or so can be lost. Wait for the copy before the acknowledgement, and
+each edit takes a round trip more. For Virginia and Tokyo that is 162 ms, so pick a
+second region nearby. The promise "survives a crash" has to say which crash.
+
+Moving helps when the writers are in one place. With one in Tokyo and one in Virginia,
+one of them is always far away. Each still sees their own typing at once.
+
+> **Common mistake:** answering distance with "a server in each region". Say where the
+> log is, and which server may give out the next version.
+
 ## Deep dive: what a CRDT would change
 
 The newspaper opens offices on three continents. Each wants a server nearby, and no
@@ -447,8 +496,8 @@ carries plain text only.
 - **Save the whole document.** The last save wins and the other person's work is
   lost. It fails the main requirement.
 
-In this design a document lives in one region. An editor on another continent
-types without delay, but waits a longer round trip to see others.
+In this design a document lives in one region at a time. An editor on another continent
+types without delay, but waits longer to see others.
 
 ## Say it in a minute
 

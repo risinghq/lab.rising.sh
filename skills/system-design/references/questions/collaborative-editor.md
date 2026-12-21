@@ -271,6 +271,41 @@ steps:
         answer: If nobody on the old server types, nothing is refused, and its readers look at a text that no longer changes. It must also close articles that were moved away.
         concept: real-time-collaboration
   - kind: deep-dive
+    title: Two desks in Tokyo
+    minutes: 5
+    prompt: >-
+      Two reporters sit side by side in Tokyo and write one article. It was
+      started in Virginia, and its server and its log are there. A message to
+      Virginia and back takes 160 ms. Each sees the other's words late. Why, and
+      what do you change?
+    points:
+      - id: follow-one-letter
+        required: true
+        text: Follows one letter, and adds up its way.
+        ask: One of them types a letter. Which way does it go until the other one sees it, and how long does that take?
+        answer: It goes to Virginia, waits for the log and for the 50 ms group, and comes back. That is about 200 ms, and more if the change before it is still on its way.
+      - id: move-the-log-too
+        required: true
+        text: Moves the log, and not only the server.
+        ask: You start a server for this article in Tokyo. What does it wait for before it sends a letter on?
+        answer: It stores each change first, and the log is still in Virginia, so nothing is gained. The article's server and its log move together.
+        concept: real-time-collaboration
+      - id: one-home
+        required: true
+        text: Changes the home while people write, and never has two.
+        ask: They go on typing while you move the article. How do you make sure that no change is lost, and that Virginia takes none after the move?
+        answer: Copy the changes, then close the log in Virginia with a last entry, so it refuses the old server. Copy the rest, open the article in Tokyo, and let the screens join there.
+        concept: real-time-collaboration
+      - id: lost-region
+        required: false
+        text: Says what "saved" means when a whole region is lost.
+        answer: Copies within the region do not help then. Waiting for a copy in a second region makes each confirmation slower. Copying afterwards can lose the last second.
+      - id: two-offices
+        required: false
+        text: Knows when moving does not help.
+        answer: With one writer in Tokyo and one in Virginia, one is always far away. Accept that, or use a CRDT with a server in each region.
+        concept: crdts
+  - kind: deep-dive
     title: Election night
     minutes: 5
     prompt: >-
@@ -359,10 +394,18 @@ The router gives its articles to other servers, and each one reads the log. Only
 stored changes were confirmed, so no confirmed word is lost. The log takes one
 change for each version, so the old server cannot write beside the new one.
 
+## Far away
+
+An article lives in one region, with its server and its log. When its writers
+are in another region, both move there. The old log is closed with a last entry
+first, so there is never a second home. People wait a second or two for each
+other's words, and go on typing.
+
 ## Trade-offs
 
-- One server for each article makes the order simple. People far from it wait
-  longer for the words of others, and a crash stops the article for some seconds.
+- One server for each article makes the order simple. Writers in two regions
+  wait longer for each other's words, and a crash stops the article for some
+  seconds.
 - A CRDT such as Yjs needs no server to put things in order, and suits long work
   without a connection. Each character has an id, which costs space.
 - Storing before confirming costs a millisecond or two for each change. When the
