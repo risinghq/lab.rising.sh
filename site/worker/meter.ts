@@ -1,12 +1,12 @@
 import { DurableObject } from "cloudflare:workers";
 
-/** The most the interviewer may cost in a day, in US dollars. */
+/** The most the models may cost in a day, in US dollars. */
 const DAILY_BUDGET = 0.3;
 /** A full run takes about 25 calls. */
 const DAILY_CALLS = 120;
 
 /**
- * Counts what the interviewer costs today, and the calls of each visitor. One
+ * Counts what the models cost today, and the calls of each visitor. One
  * object holds the count for the whole site. It keeps no address: a visitor is
  * a hash with a salt that the next day replaces.
  */

@@ -1,5 +1,6 @@
 import { askClaude, costOf, type Message } from "./claude.ts";
 import { refuse, type Env } from "./env.ts";
+import { addressOf, guard } from "./guard.ts";
 
 const CLAUDE_TIMEOUT_MS = 25_000;
 
@@ -21,20 +22,16 @@ export async function paidCall(
   ctx: ExecutionContext,
   prepare: (input: unknown, origin: string) => Call | Response | Promise<Call | Response>,
 ): Promise<Response> {
-  const { origin } = new URL(request.url);
-  if (request.method !== "POST") return refuse(405, "Use POST");
-  if (request.headers.get("origin") !== origin) return refuse(403, "Other sites cannot call this");
   if (!env.ANTHROPIC_API_KEY) return refuse(503, "Claude is off");
+  const refused = await guard(request, env);
+  if (refused) return refused;
 
-  const address = request.headers.get("cf-connecting-ip") ?? "";
-  const { success } = await env.PACE.limit({ key: address });
-  if (!success) return refuse(429, "Too many calls in a minute");
-
-  const call = await prepare(await request.json().catch(() => undefined), origin);
+  const input: unknown = await request.json().catch(() => undefined);
+  const call = await prepare(input, new URL(request.url).origin);
   if (call instanceof Response) return call;
 
   const meter = env.METER.getByName("site");
-  if (!(await meter.admit(address))) return refuse(503, "The budget of today is spent");
+  if (!(await meter.admit(addressOf(request)))) return refuse(503, "The budget of today is spent");
 
   let reply: object | undefined;
   try {

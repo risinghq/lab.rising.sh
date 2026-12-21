@@ -2,6 +2,7 @@
 import { LIMITS } from "../../../shared/interview.ts";
 import Note from "../ui/Note.astro";
 import TextField from "../ui/TextField.astro";
+import Dictation from "./Dictation.astro";
 
 interface Props {
   index: number;
@@ -15,8 +16,14 @@ interface Props {
     maxlength={LIMITS.answer}
     placeholder="Write it as you would say it to the interviewer."
   />
+  <div class="speech" data-speech>
+    <Dictation />
+  </div>
   <div class="notice" data-notice>
-    <Note>“Ask me about it” and “Draw my answer” send your answer to Claude, an AI model.</Note>
+    <Note>
+      “Ask me about it” and “Draw my answer” send your answer to Claude, an AI model. “Speak” sends
+      your recording to Cloudflare, which turns it into text. We keep no copy.
+    </Note>
   </div>
 </answer-field>
 
@@ -31,6 +38,8 @@ interface Props {
       const work = session.attempt.steps[index]!;
       const field = this.querySelector("textarea")!;
       const notice = this.querySelector<HTMLElement>("[data-notice]")!;
+      const speech = this.querySelector<HTMLElement>("[data-speech]")!;
+      const dictation = this.querySelector("speech-input")!;
       field.addEventListener("input", () => session.update(index, { text: field.value }));
       session.subscribe(() => {
         // The same text again would move the caret to its end.
@@ -38,7 +47,8 @@ interface Props {
         this.toggleAttribute("data-pinned", work.checked && work.text !== "");
         notice.hidden = stageOf(work) !== "answer";
         // The interviewer quotes these words, so they stay as they were sent.
-        field.readOnly = isInterviewing(index);
+        field.readOnly = speech.hidden = isInterviewing(index);
+        dictation.toggleAttribute("disabled", field.readOnly || session.view !== index);
       });
     }
   }
@@ -50,6 +60,7 @@ interface Props {
     display: block;
   }
 
+  .speech,
   .notice {
     margin-top: var(--space-2);
   }

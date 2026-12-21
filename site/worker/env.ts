@@ -8,6 +8,7 @@ export interface Env {
   ACCOUNT: DurableObjectNamespace<Account>;
   TICKET: DurableObjectNamespace<Ticket>;
   PACE: RateLimit;
+  AI: Ai;
   VIEWS: AnalyticsEngineDataset;
   ANTHROPIC_API_KEY?: string;
 }

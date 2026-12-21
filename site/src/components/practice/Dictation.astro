@@ -1,0 +1,190 @@
+---
+import Button from "../ui/Button.astro";
+
+/**
+ * Records the reader and adds the words to the nearest text area. The reader
+ * corrects them there before they send anything. The parent sets `disabled`
+ * when the text area does not take words, which drops a recording in progress.
+ */
+---
+
+<speech-input hidden>
+  <Button variant="plain" data-main>
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+      <rect x="5.75" y="1.5" width="4.5" height="8" rx="2.25"></rect>
+      <path d="M3.25 7.5a4.75 4.75 0 0 0 9.5 0M8 12.25v2.25"></path>
+    </svg>
+    <span data-text>Speak</span>
+  </Button>
+  <button type="button" data-drop hidden>
+    Discard
+  </button>
+  <p role="status" data-status></p>
+</speech-input>
+
+<script>
+  import { Recording, transcribe } from "../../practice/speech.ts";
+
+  type State = "idle" | "opening" | "recording" | "writing" | "failed";
+
+  const MAIN = { idle: "Speak", opening: "Speak", writing: "Speak", failed: "Try again" };
+
+  const clock = (seconds: number) =>
+    `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
+
+  class SpeechInput extends HTMLElement {
+    static observedAttributes = ["disabled"];
+
+    #state: State = "idle";
+    #recording?: Recording;
+    #audio?: Blob;
+    /** Changes when a recording starts or is dropped, so a late result is ignored. */
+    #turn = 0;
+
+    connectedCallback() {
+      if (!Recording.supported) return;
+      this.hidden = false;
+      this.#part("[data-main]").addEventListener("click", () => void this.#next());
+      this.#part("[data-drop]").addEventListener("click", () => this.#drop());
+    }
+
+    attributeChangedCallback() {
+      if (this.hasAttribute("disabled") && this.#state !== "idle") this.#drop();
+      else this.#part<HTMLButtonElement>("[data-main]").disabled = this.#isBusy();
+    }
+
+    async #next() {
+      if (this.#state === "recording") this.#recording?.stop();
+      else if (this.#state === "failed") await this.#write(this.#turn);
+      else await this.#record();
+    }
+
+    async #record() {
+      const turn = ++this.#turn;
+      this.#draw("opening", "Allow the microphone if your browser asks.");
+      try {
+        const recording = await Recording.start((seconds, level) => {
+          if (turn !== this.#turn) return;
+          this.#part("[data-text]").textContent = `Stop · ${clock(seconds)}`;
+          this.style.setProperty("--level", level.toFixed(2));
+        });
+        if (turn !== this.#turn) return recording.stop();
+        this.#recording = recording;
+        this.#draw("recording", "Listening. You can speak for two minutes.");
+        const audio = await recording.audio;
+        if (turn !== this.#turn) return;
+        this.#audio = audio;
+      } catch (error) {
+        if (turn !== this.#turn) return;
+        const blocked = error instanceof DOMException && error.name === "NotAllowedError";
+        this.#draw(
+          "idle",
+          blocked
+            ? "Your browser blocks the microphone here. Allow it in the site settings, or type."
+            : "No microphone answered. Connect one, or type.",
+        );
+        return;
+      }
+      await this.#write(turn);
+    }
+
+    async #write(turn: number) {
+      if (!this.#audio) return;
+      this.#draw("writing", "Writing it down…");
+      const text = await transcribe(this.#audio);
+      if (turn !== this.#turn) return;
+      if (text === undefined) {
+        this.#draw("failed", "The recording could not be written down. It is still here.");
+        return;
+      }
+      this.#audio = undefined;
+      if (text) this.#add(text);
+      this.#draw("idle", text ? "Check the words before you go on." : "No words heard.");
+    }
+
+    #add(text: string) {
+      const field = this.closest(":has(textarea)")!.querySelector("textarea")!;
+      const before = field.value.trimEnd();
+      field.value = (before ? `${before} ${text}` : text).slice(0, field.maxLength);
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+      field.focus();
+      field.scrollTop = field.scrollHeight;
+    }
+
+    #drop() {
+      this.#turn++;
+      this.#recording?.stop();
+      this.#recording = undefined;
+      this.#audio = undefined;
+      this.#draw("idle");
+    }
+
+    #isBusy() {
+      return (
+        this.hasAttribute("disabled") || this.#state === "opening" || this.#state === "writing"
+      );
+    }
+
+    #draw(state: State, status = "") {
+      this.#state = state;
+      this.dataset.state = state;
+      this.#part<HTMLButtonElement>("[data-main]").disabled = this.#isBusy();
+      if (state !== "recording") this.#part("[data-text]").textContent = MAIN[state];
+      this.#part("[data-drop]").hidden = state !== "recording" && state !== "failed";
+      this.#part("[data-status]").textContent = status;
+    }
+
+    #part<T extends HTMLElement = HTMLElement>(selector: string): T {
+      return this.querySelector<T>(selector)!;
+    }
+  }
+  customElements.define("speech-input", SpeechInput);
+</script>
+
+<style>
+  speech-input:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+  }
+
+  svg {
+    margin-right: var(--space-2);
+    border-radius: 50%;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+  }
+
+  [data-text] {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* The ring follows the voice, so the reader sees that the microphone hears them. */
+  [data-state="recording"] svg {
+    box-shadow: 0 0 0 calc(var(--level, 0) * 7px) color-mix(in srgb, var(--blue) 30%, transparent);
+  }
+
+  [data-drop] {
+    min-height: 2.75rem;
+    padding: 0 var(--space-2);
+    border: 0;
+    background: none;
+    color: var(--fg-muted);
+    font-size: var(--text-sm);
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  p {
+    flex: 1 1 12rem;
+    color: var(--fg-muted);
+    font-size: var(--text-sm);
+  }
+
+  p:empty {
+    display: none;
+  }
+</style>

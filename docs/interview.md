@@ -15,7 +15,13 @@ Each step of a practice run has three stages:
    evidence. The reader can change any tick.
 
 The interviewer is Claude, called by [`site/worker`](../site/worker), which keeps
-no copy of the answer. It has a daily budget, set in
+no copy of the answer.
+
+The reader can speak an answer or a reply. A speech model on Workers AI writes
+the recording down, and the words go into the text box, where the reader
+corrects them before sending. The Worker keeps no copy of the recording.
+
+Both models share one daily budget, set in
 [`meter.ts`](../site/worker/meter.ts).
 
 ## Without the interviewer
