@@ -37,7 +37,7 @@ export async function fleetPace(servers: RedisServer[], cpus: number[], perSecon
     /** Of a million checks, how many wait longer than the timeout. */
     lateInAMillion: Math.round(latency.above(GUARD.timeout * 1000) * 1e6),
     /** Share of one core, for the busiest Redis. */
-    redisCpu: Number(Math.max(...redisCpu).toFixed(2)),
+    redisCpu: servers.length ? Number(Math.max(...redisCpu).toFixed(2)) : null,
     unanswered,
   };
 }

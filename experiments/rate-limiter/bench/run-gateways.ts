@@ -6,6 +6,7 @@ import { GuardedStore, type Guard } from "../src/guarded-store";
 import { LimitCache, type Plan } from "../src/limits";
 import { RedisStore } from "../src/redis-store";
 import { ShardedStore } from "../src/sharded-store";
+import { MemoryStore } from "../src/store";
 
 /** Requests of one kind of customer. */
 export interface Kind {
@@ -19,7 +20,7 @@ export interface Kind {
 }
 
 export interface Traffic {
-  /** One Redis, or several that share the keys. */
+  /** One Redis, or several that share the keys. With none, each gateway keeps its own buckets. */
   urls: string[];
   /** Gateways in the whole fleet. */
   fleet: number;
@@ -59,7 +60,8 @@ process.send!("ready");
 process.send!(await run(await started));
 
 async function connect(number: number) {
-  const store = new ShardedStore(await Promise.all(settings.urls.map(connectStore)));
+  const { urls } = settings;
+  const store = urls.length ? new ShardedStore(await Promise.all(urls.map(connectStore))) : new MemoryStore(now);
   const records = { plans: new Map([["plan", settings.plan]]), planOf: { get: () => "plan" }, overrides: new Map() };
   const limits = new LimitCache(records, now);
   const gateway = new Gateway({ store, limits, withoutKey: settings.plan.history, now, gateways: settings.fleet });
