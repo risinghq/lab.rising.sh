@@ -1,11 +1,14 @@
 ---
 interface Props {
   figures: { figure: string; label: string }[];
+  /** Each figure beside its label, where other work needs the height. */
+  compact?: boolean;
 }
+const { figures, compact = false } = Astro.props;
 ---
 
-<dl>
-  {Astro.props.figures.map((item) => (
+<dl class:list={{ compact }}>
+  {figures.map((item) => (
     <div>
       <dt>{item.figure}</dt>
       <dd>{item.label}</dd>
@@ -37,5 +40,28 @@ interface Props {
     margin-top: var(--space-1);
     color: var(--fg-muted);
     font-size: var(--text-xs);
+  }
+
+  .compact {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: var(--space-2) var(--space-5);
+    margin-top: var(--space-3);
+  }
+
+  .compact div {
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: var(--space-2);
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .compact dt {
+    font-size: var(--text-body);
+  }
+
+  .compact dd {
+    margin-top: 0;
   }
 </style>

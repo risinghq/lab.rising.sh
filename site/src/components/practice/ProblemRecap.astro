@@ -5,28 +5,25 @@ import Requirements from "../question/Requirements.astro";
 import ScaleFigures from "../question/ScaleFigures.astro";
 
 /**
- * The brief, at hand through the run. It opens by itself on the first step. The
- * requirements join it once the reader is past the step that asks for them.
+ * The brief, at hand through the run. It is open on the two steps that ask for
+ * the requirements, and the requirements join it after them.
  */
 interface Props {
   question: PracticeQuestion;
 }
 const { question } = Astro.props;
-const functional = question.steps.findIndex((step) => step.kind === "functional");
-const nonFunctional = question.steps.findIndex((step) => step.kind === "non-functional");
+const lastOpen = question.steps.findIndex((step) => step.kind === "non-functional");
 ---
 
-<problem-recap>
+<problem-recap data-last-open={lastOpen}>
   <details>
     <summary>The problem and its numbers</summary>
     <div class="body">
       <Problem>{question.brief}</Problem>
-      <ScaleFigures figures={question.scale} />
-      <div data-after={functional} hidden>
+      <ScaleFigures figures={question.scale} compact />
+      <div class="requirements" data-requirements hidden>
         <Requirements title="Functional" items={question.functional} />
         <Requirements title="Out of scope" items={question.outOfScope} muted />
-      </div>
-      <div data-after={nonFunctional} hidden>
         <Requirements title="How well it must work" items={question.nonFunctional} />
       </div>
     </div>
@@ -39,17 +36,15 @@ const nonFunctional = question.steps.findIndex((step) => step.kind === "non-func
   class ProblemRecap extends HTMLElement {
     connectedCallback() {
       const details = this.querySelector("details")!;
-      const lists = [...this.querySelectorAll<HTMLElement>("[data-after]")];
+      const requirements = this.querySelector<HTMLElement>("[data-requirements]")!;
+      const lastOpen = Number(this.dataset.lastOpen);
       let shown: View | undefined;
       session.subscribe(() => {
-        const { view, attempt } = session;
+        const { view } = session;
         this.hidden = view === "results";
         if (view === "results") return;
-        for (const list of lists) {
-          const step = Number(list.dataset.after);
-          list.hidden = view <= step && !attempt.steps[step]!.checked;
-        }
-        if (view !== shown) details.open = view === 0;
+        requirements.hidden = view <= lastOpen;
+        if (view !== shown) details.open = view <= lastOpen;
         shown = view;
       });
     }
@@ -72,10 +67,10 @@ const nonFunctional = question.steps.findIndex((step) => step.kind === "non-func
   }
 
   .body {
-    padding: 0 clamp(20px, 2.4vw, 28px) var(--space-5);
+    padding: 0 clamp(20px, 2.4vw, 28px) var(--space-4);
   }
 
-  [data-after] {
+  .requirements {
     margin-top: var(--space-6);
   }
 </style>
