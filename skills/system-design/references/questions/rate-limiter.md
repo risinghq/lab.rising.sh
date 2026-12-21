@@ -299,6 +299,32 @@ steps:
         text: Makes the next outage shorter, and visible.
         answer: A copy of each Redis node takes over when it fails. An alert fires while the breaker is open, because customers will not complain.
         concept: dependency-failure
+  - kind: deep-dive
+    title: The storm brings a million a second
+    minutes: 5
+    prompt: >-
+      A storm crosses the country, and every weather app asks at once. The API
+      now gets 1,000,000 requests a second on 600 servers. One Redis node runs
+      about 50,000 checks a second before they queue. What do you change, and
+      what stays the same?
+    points:
+      - id: spread-keys
+        required: true
+        text: Spreads the callers over many Redis nodes, with room to spare.
+        ask: How many nodes do you need, and how does a server know which one to ask?
+        answer: At half of what a node can do, 25,000 checks a second each, a million needs 40 nodes. A hash of the caller's name picks the node, so every server asks the same one, and all buckets of a caller are together.
+        concept: sharding
+      - id: one-key-stays
+        required: true
+        text: Says what more nodes do not fix, one very busy key.
+        ask: One customer's script sends 30,000 requests a second with one key. Which nodes feel it, and what keeps it small?
+        answer: Its bucket is on one node, so 40 nodes do not share that load. The servers remember the refusal and answer most of it themselves. With 600 servers, each may still ask once for each token that returns.
+        concept: per-node-caches
+      - id: lost-node
+        required: false
+        text: Keeps the loss of one node small.
+        answer: One dead node holds a fortieth of the callers. Each server has a breaker for each node, so the other callers keep their exact limits.
+        concept: dependency-failure
 ---
 
 Each **API server** checks the caller before it does any work. The tokens are in
@@ -343,6 +369,17 @@ message uses the old one for up to 60 seconds.
 A check waits 5 ms at most. After repeated failures the servers stop asking, and
 each uses its own small bucket with a thirtieth of the limit. One of them tries
 Redis again every few seconds.
+
+## A million requests a second
+
+One Redis node is not enough, so there are 40, each at about half of what it can
+do. A hash of the caller picks the node. All buckets of one caller are on one
+node, so the script still takes from all of them or from none. Each server has a
+breaker for each node: when one dies, only its callers get the small local
+bucket.
+
+More nodes do not help with one busy key, whose bucket stays on one of them. The
+servers' memory of refusals keeps that load small.
 
 ## Trade-offs
 

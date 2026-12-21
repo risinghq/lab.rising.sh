@@ -52,10 +52,10 @@ Five questions change the design. Ask them, then state the answer you assume:
 - The API keeps working when the store of the counts is down. Each server then
   applies a rough limit of its own.
 
-Arithmetic: a bucket is two numbers, 116 bytes with its Redis key. If all 1
-million keys were active at once, that is 116 MB. One Redis process runs 50,000
-scripts a second at 81% of its core. Two or three shards leave room for a busy
-day.
+Arithmetic: a bucket is two numbers, 124 bytes with its Redis key. If all 1
+million keys were active at once, that is 124 MB. One Redis process needs 88% of
+its core for 50,000 scripts a second. Two shards take half each, which leaves room
+for a busy day.
 
 ## Core entities
 
@@ -251,6 +251,43 @@ flowchart LR
 The refusal cache then remembers the limit that refused, not the key. A key that
 is out of downloads can still ask for forecasts.
 
+## Deep dive: spread a million checks over many shards
+
+The API grows to 1 million requests a second on 600 servers. One Redis process
+runs about 50,000 checks a second, on one core, before they start to queue.
+
+```mermaid
+flowchart LR
+  S[API servers, ×600] --> H{Hash of the caller}
+  H -->|sk_42| A[(Shard 1:<br/>all buckets of sk_42)]
+  H -->|sk_77| B[(Shard 2)]
+  H -->|203.0.113.9| C[(Shard 40)]
+```
+
+- **What breaks:** one Redis. Checks arrive faster than it can run them, so each
+  one waits behind all the others.
+- **Fix:** more [shards](../concepts/sharding.md), with half of each core free. At
+  25,000 checks a second each, a million needs 40. A hash of the caller picks the
+  shard, so every server asks the same one, and one script still reaches all the
+  caller's buckets.
+  We ran one to four shards at 25,000 checks a second each. The busiest Redis
+  used 46% to 61% of its core, so the load does split.
+- **Cost:** there are 40 machines to run, each with a replica. When you add one,
+  some callers move to it and start with a full bucket. That gives them one extra
+  burst.
+
+More shards do not help with one busy key. Its limit is counted in one place, so
+all its checks go to one shard. Two things keep that load small:
+
+- The largest plan allows 10,000 requests a minute, or 167 a second. That is
+  little for a shard.
+- The servers answer the refusals from memory. But each server remembers alone.
+  With 600 of them, up to 600 may ask for each token that returns.
+
+A dead shard takes a fortieth of the callers with it. Give each server one
+circuit breaker for each shard, or that fortieth opens the breaker for everyone.
+The next deep dive says what a server does then.
+
 ## Deep dive: limit locally when Redis is gone
 
 Redis stops answering in the busiest hour. Every request waits for it, the
@@ -304,8 +341,10 @@ server:
 | Question                                               | Measured                                                                      |
 | ------------------------------------------------------ | ----------------------------------------------------------------------------- |
 | Without the script, how often is the last token spent? | 30 of 30 requests passed. With the script, 1                                  |
-| How long does the check take for 99 of 100 requests?   | 3.6 ms at 50,000 a second, and 15 ms at 75,000                                |
-| How fast does a changed limit reach every server?      | 1 ms for 99 of 100 changes                                                    |
+| Do refused downloads use up the key's other limit?     | No. Of 300 at once, 10 passed, and the key lost 10 tokens                     |
+| How long does the check take for 99 of 100 requests?   | 5.7 ms at 50,000 a second with one Redis, and 1.6 ms with two                 |
+| What does a second limit cost?                         | A download takes about 40% more of Redis's core than a forecast               |
+| How fast does a changed limit reach every server?      | Less than 1 ms for 99 of 100 changes                                          |
 | Is a share of 1/30 a safe fallback?                    | **Only when each request is balanced.** 12% of a pinned key's requests passed |
 
 The servers shared one machine, so add your network's round trip to each check.
@@ -363,14 +402,16 @@ refills a token bucket and takes one token as a single step, so 30 servers share
 one limit. A costly call has a second bucket, and the script takes from both or
 from neither. A refused caller gets a 429 with a retry time, and each server
 remembers the refusal, so a runaway client stops loading Redis. Limits live in
-Postgres and are cached for a minute, with a push when support changes one. If Redis is slow for 5 ms, a circuit
-breaker opens and each server limits alone. Our load balancer spreads every
-request, so each server applies 1/30 of the limit. The API stays up, and we
-accept a less exact limit until Redis returns."
+Postgres and are cached for a minute, with a push when support changes one. When
+Redis stops answering within 5 ms, a circuit breaker opens and each server limits
+alone. Our load balancer spreads every request, so each server applies 1/30 of
+the limit. The API stays up, and we accept a less exact limit until Redis
+returns."
 
 ## Built and measured
 
-We built this design with one limit for each key, and measured it. The limit for
-downloads and the limit by address are designed and not built. The code, the
-results and the guesses the numbers proved wrong are in the
+We built this design and measured it on one machine, with up to four Redis
+processes. The forty shards, the replicas and the loss of one shard among several
+are designed and not measured. The code, the results and the guesses the numbers
+proved wrong are in the
 [rate limiter experiment](../../../../experiments/rate-limiter/).
