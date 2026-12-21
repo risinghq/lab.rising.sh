@@ -56,6 +56,12 @@ export function serve({ port, store, tickMs, snapshotEvery }: ServerOptions) {
           ? Response.json(document)
           : new Response(null, { status: 404 });
       },
+      "/docs/:id/close": {
+        POST: async (request) => {
+          await documents.close(Number(request.params.id) || 0);
+          return new Response(null, { status: 204 });
+        },
+      },
       "/docs/:id/live": (request, server) => {
         const documentId = Number(request.params.id) || 0;
         const data = {

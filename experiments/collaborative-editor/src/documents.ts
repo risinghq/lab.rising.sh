@@ -32,6 +32,11 @@ export class Documents {
     return found;
   }
 
+  /** Sends everyone away to find the document at its new place. */
+  async close(id: number): Promise<void> {
+    (await this.open.get(id))?.lost();
+  }
+
   private async load(id: number): Promise<LiveDocument | null> {
     const { store, snapshotEvery, tickMs, publish } = this.options;
     const latest = await store.latest(id);

@@ -11,6 +11,11 @@ import type {
 const KEPT_DAYS = 30;
 const DUPLICATE_KEY = "23505";
 
+/** An error, so that people try again and find the new place. */
+function refuseMoved(id: number, place: string | null) {
+  if (place !== null) throw new Error(`document ${id} moved to ${place}`);
+}
+
 export class PostgresStore implements DocumentStore {
   constructor(private readonly sql: SQL) {}
 
@@ -23,33 +28,46 @@ export class PostgresStore implements DocumentStore {
   }
 
   async latest(id: number): Promise<Latest | null> {
-    const [snapshot]: { version: number; text: string }[] = await this.sql`
-      SELECT version, text FROM snapshots WHERE document_id = ${id}`;
-    if (!snapshot) return null;
-    const [edit]: { version: number; length: number }[] = await this.sql`
-      SELECT version, length FROM edits WHERE document_id = ${id} ORDER BY version DESC LIMIT 1`;
-    const snapshotVersion = snapshot.version;
+    // One statement reads both, so a move cannot close the log between them.
+    const [row]: {
+      snapshotVersion: number;
+      text: string;
+      movedTo: string | null;
+      version: number | null;
+      length: number;
+    }[] = await this.sql`
+      SELECT snapshots.version AS "snapshotVersion", text,
+        moved_to AS "movedTo", newest.version, newest.length
+      FROM snapshots LEFT JOIN LATERAL (
+        SELECT version, length FROM edits WHERE document_id = ${id}
+        ORDER BY version DESC LIMIT 1) newest ON true
+      WHERE document_id = ${id}`;
+    if (!row) return null;
+    refuseMoved(id, row.movedTo);
+    const { snapshotVersion, text, version, length } = row;
     // Without a newer edit, the old ones may be gone.
-    return edit && edit.version >= snapshotVersion
-      ? { ...edit, snapshotVersion }
-      : {
-          version: snapshotVersion,
-          length: snapshot.text.length,
-          snapshotVersion,
-        };
+    return version !== null && version >= snapshotVersion
+      ? { version, length, snapshotVersion }
+      : { version: snapshotVersion, length: text.length, snapshotVersion };
   }
 
   async read(id: number): Promise<{ version: number; text: string } | null> {
     // One statement reads both, so a snapshot written meanwhile cannot leave a gap.
-    const rows: { version: number; text: string | null; change: string }[] =
-      await this.sql`
-      SELECT version, text, NULL AS change FROM snapshots WHERE document_id = ${id}
+    const rows: {
+      version: number;
+      text: string | null;
+      movedTo: string | null;
+      change: string;
+    }[] = await this.sql`
+      SELECT version, text, moved_to AS "movedTo", NULL AS change
+      FROM snapshots WHERE document_id = ${id}
       UNION ALL
-      SELECT edits.version, NULL, change FROM edits JOIN snapshots USING (document_id)
+      SELECT edits.version, NULL, NULL, change FROM edits JOIN snapshots USING (document_id)
       WHERE document_id = ${id} AND edits.version > snapshots.version
       ORDER BY version`;
     const [snapshot, ...edits] = rows;
     if (!snapshot) return null;
+    refuseMoved(id, snapshot.movedTo);
     return {
       version: rows.at(-1)!.version,
       text: apply(

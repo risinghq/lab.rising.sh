@@ -61,15 +61,27 @@ export class Lab {
     }
   }
 
+  /** A second log beside this one, as another region has. */
+  another(place: { directory: string; port: number }): Promise<Lab> {
+    return Lab.start(this.trace, place);
+  }
+
+  get database(): string {
+    return this.postgres.url(DATABASE);
+  }
+
   /** One server process, as a document has one owner. */
   startServer({
     tickMs = 50,
     port = PORT,
-  }: Partial<Pick<Settings, "tickMs" | "port">> = {}): Promise<Servers> {
+    database = this.database,
+  }: Partial<
+    Pick<Settings, "tickMs" | "port" | "database">
+  > = {}): Promise<Servers> {
     const settings: Settings = {
       port,
       tickMs,
-      database: this.postgres.url(DATABASE),
+      database,
       connections: 8,
       snapshotEvery: 1000,
     };

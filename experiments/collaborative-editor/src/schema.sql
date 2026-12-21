@@ -7,7 +7,9 @@ CREATE TABLE documents (
 CREATE TABLE snapshots (
   document_id bigint PRIMARY KEY REFERENCES documents,
   version int NOT NULL,
-  text text NOT NULL
+  text text NOT NULL,
+  -- The region that has the document now, or null while it is here.
+  moved_to text
 );
 
 -- The key refuses a second edit with one version, so a server that wakes up late cannot write.

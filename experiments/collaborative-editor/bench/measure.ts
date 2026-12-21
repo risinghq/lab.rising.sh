@@ -7,6 +7,7 @@ import { Lab } from "./lab";
 import { behind } from "./runs/behind";
 import { crash } from "./runs/crash";
 import { crdt } from "./runs/crdt";
+import { far } from "./runs/far";
 import { frozen } from "./runs/frozen";
 import { logWrite } from "./runs/log-write";
 import { manyDocuments } from "./runs/many-documents";
@@ -26,6 +27,7 @@ const RUNS = {
   slow,
   crash,
   frozen,
+  far,
 };
 
 const DIRECTORY = `${Bun.env.BENCH_DIR ?? "/var/tmp"}/collaborative-editor-bench`;
