@@ -317,8 +317,8 @@ flowchart LR
   S -->|map| C[(Map cache, 1 s)]
   S -->|hold, sell| PG[(Postgres)]
   S <-->|charge, callback| P[Card processor]
-  P ---|ask, refund| R[Reconciler]
-  PG ---|sell, release| R
+  R[Reconciler] -->|ask, refund| P
+  R -->|sell, release| PG
 ```
 
 ## The map

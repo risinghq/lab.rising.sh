@@ -1,0 +1,73 @@
+---
+import CanvasHeader from "../../../components/practice/CanvasHeader.astro";
+import DiagramCanvas from "../../../components/practice/DiagramCanvas.astro";
+import JsonData from "../../../components/ui/JsonData.astro";
+import { exampleDiagram } from "../../../diagrams/example.ts";
+import Practice from "../../../layouts/Practice.astro";
+import { sortedQuestions } from "../../../questions.ts";
+
+export async function getStaticPaths() {
+  const questions = await sortedQuestions();
+  return questions.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { title } = entry.data;
+---
+
+<Practice
+  title={`Example design: ${title}`}
+  description={`The example design for ${title}, as a diagram you can change.`}
+>
+  <CanvasHeader slot="header" question={entry.id} title={title} />
+  <JsonData id="example" value={exampleDiagram(entry.body!)} />
+  <div class="page">
+    <div class="about">
+      <h1>Example design</h1>
+      <p>Take a part away or add one, and ask what breaks. Nothing here is saved.</p>
+    </div>
+    <DiagramCanvas
+      empty="The diagram is empty. Reset brings the example back, or add your first component below."
+      canReset
+    />
+  </div>
+</Practice>
+
+<script>
+  import { editor } from "../../../practice/editor.ts";
+  import { scratchSheet } from "../../../practice/scratch-sheet.ts";
+
+  editor.open(scratchSheet(JSON.parse(document.getElementById("example")!.textContent!)));
+</script>
+
+<style>
+  .page {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: var(--space-3);
+    height: 100%;
+    padding: var(--space-4);
+  }
+
+  .about {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  h1 {
+    font-size: 1.25rem;
+  }
+
+  p {
+    color: var(--fg-muted);
+    font-size: var(--text-sm);
+  }
+
+  @media (max-width: 1099px) {
+    .page {
+      grid-template-rows: auto auto;
+      align-content: start;
+      overflow-y: auto;
+    }
+  }
+</style>

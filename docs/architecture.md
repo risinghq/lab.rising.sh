@@ -33,7 +33,7 @@ the skill reads what the site shows.
 | File | Page |
 | --- | --- |
 | `references/lessons/ID.md` and `references/concepts/ID.md` | `/learn/ID/` |
-| `references/questions/ID.md` | `/practice/ID/`, and `/practice/ID/run/` for the timed run |
+| `references/questions/ID.md` | `/practice/ID/`, `/practice/ID/run/` for the timed run, and `/practice/ID/example/` for the example's diagram, open to changes |
 | `references/quizzes/ID.md` | `/drills/ID/`, the quiz before the drill |
 | `references/reviews/ID.md` | `/drills/review/ID/`, a design with faults to find |
 | `experiments/ID/README.md` | `/experiments/ID/` |
@@ -88,10 +88,12 @@ the same budget. [`draw/arrows.ts`](../site/worker/draw/arrows.ts) asks the mode
 for arrows.
 
 The diagram is text. [`shared/diagram.ts`](../site/shared/diagram.ts) reads it
-and edits it, [`practice/editor.ts`](../site/src/practice/editor.ts) holds the
-open step's diagram and what is selected in it, and
+and edits it, [`practice/editor.ts`](../site/src/practice/editor.ts) holds the open
+diagram, what is selected in it and the changes to undo, and
 [`DiagramDrawing.astro`](../site/src/components/practice/DiagramDrawing.astro)
-draws it.
+draws it. The editor saves through the sheet that the page opens: a run's sheet
+writes to the session, and the example's sheet lives in memory and is never
+saved.
 
 ## Accounts
 

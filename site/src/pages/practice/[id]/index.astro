@@ -77,6 +77,14 @@ const level = LEVELS.find((l) => l.id === q.level)!;
         <Prose>
           <Content />
         </Prose>
+        <RowList>
+          <Row
+            href={`/practice/${entry.id}/example/`}
+            title="Change this design"
+            summary="Open the diagram, take a part away or add one, and ask what breaks."
+            compact
+          />
+        </RowList>
       </TryFirst>
     </Group>
 

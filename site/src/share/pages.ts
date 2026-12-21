@@ -1,5 +1,11 @@
-/** Not worth sending to another person: the reader's own records, a timed run, a source file. */
-const UNSHARED = [/^\/404/, /^\/account\//, /^\/practice\/history\//, /\/run\/$/, /\/files\//];
+/** Not worth sending to another person: the reader's own records, a canvas, a source file. */
+const UNSHARED = [
+  /^\/404/,
+  /^\/account\//,
+  /^\/practice\/history\//,
+  /^\/practice\/[^/]+\/(run|example)\/$/,
+  /\/files\//,
+];
 
 export const isShared = (pathname: string) => !UNSHARED.some((page) => page.test(pathname));
 

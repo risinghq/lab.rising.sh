@@ -46,6 +46,21 @@ steps:
 ...
 ```
 
+## The example's diagram
+
+The example design holds one Mermaid diagram. The reader can also open it at
+`/practice/<file name>/example/` and change it, so
+[`site/src/diagrams/example.ts`](../site/src/diagrams/example.ts) turns it into
+the text of the canvas. The build fails on anything else than these forms:
+
+| Part | Forms |
+| --- | --- |
+| First line | `flowchart LR` |
+| Component | `Client`, `A[Name]`, `A[(Store)]`, `A[[Queue]]`, and `A & B` for several |
+| Arrow | `-->`, `-.->` and `<-->`, each with an optional `\|label\|` |
+
+`Name: detail` and `Name:<br/>detail` read as `Name (detail)` on the canvas.
+
 ## Question fields
 
 | Field | Holds |
