@@ -1,12 +1,15 @@
 ---
 // Draws the diagram. Components are buttons over an SVG of the arrows: drag one
 // to move it, or drag its dot to another component to connect them.
+interface Props {
+  empty: string;
+}
+const { empty } = Astro.props;
 ---
 
 <diagram-drawing tabindex="-1">
   <p class="empty" data-empty>
-    Write your answer, then let its sentences draw the diagram. Or add your first component below,
-    such as the client, and drag its dot to the next one.
+    {empty}
   </p>
   <p id="diagram-keys" hidden>
     Enter selects it. The arrow keys move it. Delete removes it.
@@ -390,7 +393,7 @@
       const line = (event.target as HTMLElement).dataset.line;
       const by = MOVES[event.key];
       if (key && by) {
-        editor.move(this.moved(key, this.#places[key]!, by));
+        editor.move(this.moved(key, this.#places[key]!, by), key);
       } else if ((event.key === "Delete" || event.key === "Backspace") && editor.isOpen) {
         if (key) editor.select({ kind: "part", key });
         else if (line) editor.select({ kind: "arrow", line: Number(line) });

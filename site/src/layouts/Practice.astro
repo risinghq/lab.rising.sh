@@ -1,12 +1,13 @@
 ---
 import Head from "../components/site/Head.astro";
 
-/** The full-screen canvas of a practice run: header, rail and workspace. */
+/** A full-screen canvas: a header, a rail when the page has steps, and the work. */
 interface Props {
   title: string;
   description?: string;
 }
 const { title, description } = Astro.props;
+const hasRail = Astro.slots.has("rail");
 ---
 
 <!doctype html>
@@ -18,9 +19,11 @@ const { title, description } = Astro.props;
     <div class="header">
       <slot name="header" />
     </div>
-    <div class="rail">
-      <slot name="rail" />
-    </div>
+    {hasRail && (
+      <div class="rail">
+        <slot name="rail" />
+      </div>
+    )}
     <main>
       <slot />
     </main>
@@ -45,12 +48,13 @@ const { title, description } = Astro.props;
   }
 
   main {
+    grid-area: -2 / -2;
     min-width: 0;
     min-height: 0;
   }
 
   @media (min-width: 1100px) {
-    body {
+    body:has(> .rail) {
       grid-template-rows: auto minmax(0, 1fr);
       grid-template-columns: 64px minmax(0, 1fr);
     }

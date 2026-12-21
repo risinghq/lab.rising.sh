@@ -1,17 +1,24 @@
 ---
-// The diagram of the run: the drawing, the tools for it, and its text.
+// The diagram of the open sheet: the drawing, the tools for it, and its text.
+// The slot holds a tool that only one page has.
 import DiagramBar from "./DiagramBar.astro";
 import DiagramDrawing from "./DiagramDrawing.astro";
-import DiagramFromAnswer from "./DiagramFromAnswer.astro";
 import DiagramText from "./DiagramText.astro";
+
+interface Props {
+  /** What the drawing says while it has no component. */
+  empty: string;
+  canReset?: boolean;
+}
+const { empty, canReset } = Astro.props;
 ---
 
 <diagram-canvas>
-  <DiagramDrawing />
+  <DiagramDrawing empty={empty} />
   <div class="tools">
-    <DiagramFromAnswer />
+    <slot />
     <div class="by-hand">
-      <DiagramBar />
+      <DiagramBar canReset={canReset} />
       <DiagramText />
     </div>
   </div>
@@ -29,6 +36,12 @@ import DiagramText from "./DiagramText.astro";
       });
       this.addEventListener("keydown", (event) => {
         if (event.key === "Escape" && editor.selection.kind !== "none") editor.clear();
+        // A text field has its own undo.
+        if ((event.target as HTMLElement).matches("input, textarea")) return;
+        if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "z") return;
+        event.preventDefault();
+        if (event.shiftKey) editor.redo();
+        else editor.undo();
       });
     }
   }

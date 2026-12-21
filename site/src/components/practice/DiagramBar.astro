@@ -2,6 +2,12 @@
 // The tools for what is selected on the canvas. One panel shows at a time.
 import Button from "../ui/Button.astro";
 import LineField from "../ui/LineField.astro";
+
+interface Props {
+  /** The sheet has a starting diagram to go back to. */
+  canReset?: boolean;
+}
+const { canReset = false } = Astro.props;
 ---
 
 <diagram-bar tabindex="-1" aria-label="Diagram tools" role="group">
@@ -48,12 +54,20 @@ import LineField from "../ui/LineField.astro";
 
   <div class="foot">
     <p role="status" data-message></p>
-    <button type="button" data-undo hidden>
+    <button type="button" data-act="undo" disabled>
       Undo
     </button>
-    <button type="button" class="tidy" data-tidy hidden>
+    <button type="button" data-act="redo" disabled>
+      Redo
+    </button>
+    <button type="button" data-act="tidy" disabled>
       Tidy up
     </button>
+    {canReset && (
+      <button type="button" data-act="reset" disabled>
+        Reset
+      </button>
+    )}
   </div>
 </diagram-bar>
 
@@ -87,8 +101,9 @@ import LineField from "../ui/LineField.astro";
       });
       this.on("[data-remove]", () => editor.remove());
       this.on("[data-clear]", () => editor.clear());
-      this.on("[data-undo]", () => editor.undo?.());
-      this.on("[data-tidy]", () => editor.tidy());
+      for (const act of ["undo", "redo", "tidy", "reset"] as const) {
+        this.on(`[data-act="${act}"]`, () => editor[act]());
+      }
 
       editor.subscribe(() => this.draw());
     }
@@ -112,8 +127,18 @@ import LineField from "../ui/LineField.astro";
         panel.hidden = !editor.isOpen || panel.dataset.panel !== selection.kind;
       }
       this.querySelector("[data-message]")!.textContent = editor.message;
-      this.querySelector<HTMLElement>("[data-undo]")!.hidden = !editor.undo;
-      this.querySelector<HTMLElement>("[data-tidy]")!.hidden = !editor.places;
+      const can = {
+        undo: editor.canUndo,
+        redo: editor.canRedo,
+        tidy: editor.places !== undefined,
+        reset: editor.canReset,
+      };
+      for (const button of this.querySelectorAll<HTMLButtonElement>("[data-act]")) {
+        // A disabled button drops the focus, and the keyboard would start again at the top.
+        const off = !can[button.dataset.act as keyof typeof can];
+        if (off && button === document.activeElement) this.focus({ preventScroll: true });
+        button.disabled = off;
+      }
 
       const shown = JSON.stringify(selection);
       const changed = shown !== this.#shown;
@@ -197,12 +222,16 @@ import LineField from "../ui/LineField.astro";
     cursor: pointer;
   }
 
-  .foot button[hidden] {
-    display: none;
+  .foot button:disabled {
+    color: var(--fg-muted);
+    font-weight: 400;
+    text-decoration: none;
+    cursor: default;
   }
 
-  .foot .tidy {
-    margin-left: auto;
+  .foot p {
+    flex: 1 1 auto;
+    min-width: 0;
   }
 
   @media (pointer: coarse) {
