@@ -5,8 +5,9 @@ summary: Stop one customer's runaway script from using the whole API, with 30 se
 brief: >-
   A company sells weather data through an API. Each customer has a key, and each
   plan allows a number of requests a minute. Last week one customer's script got
-  stuck in a loop and slowed the API for everyone. Design the part that holds
-  each key to its plan.
+  stuck in a loop and slowed the API for everyone. A download of old weather
+  costs far more than a forecast, and anyone may try the forecast without a key.
+  Design the part that holds every caller to a limit.
 scale:
   - figure: 50K
     label: requests a second on a busy day
@@ -21,6 +22,8 @@ scale:
 functional:
   - Count what each key uses, and stop it at its limit.
   - Tell a stopped client how long to wait.
+  - Hold the costly history downloads to a lower limit of their own.
+  - Let people try the forecast without a key, a few times a minute.
   - Give every plan a limit, and let support give one customer a different one.
 nonFunctional:
   - Customers do not notice the check. It costs a few milliseconds.
@@ -30,7 +33,7 @@ nonFunctional:
 outOfScope:
   - Invoices.
   - Attacks on the network itself.
-  - Creating keys, and requests that arrive without one.
+  - Creating keys.
 concepts:
   - token-bucket
   - atomic-check-and-set
@@ -40,7 +43,7 @@ concepts:
 lesson: rate-limiter
 steps:
   - kind: functional
-    minutes: 3
+    minutes: 4
     points:
       - id: hold-to-limit
         required: true
@@ -48,6 +51,16 @@ steps:
         ask: Exactly what do you count, for whom, and over what time?
         answer: A customer's key can make so many requests a minute, whichever server they reach.
         concept: token-bucket
+      - id: costly-calls
+        required: true
+        text: A costly call has a limit of its own, next to the one for the key.
+        ask: One history download costs the API as much as hundreds of forecasts. What stops a key that spends its whole limit on downloads?
+        answer: Downloads have a lower limit of their own, such as 10 a minute. They count toward the key's 100 too.
+      - id: no-key
+        required: true
+        text: Who is counted when a request has no key.
+        ask: Somebody tries the forecast without a key. Whose limit does that request use?
+        answer: The limit of the network address it comes from, 10 a minute. People in one office share an address, so this limit is only for trying the API.
       - id: told-to-wait
         required: true
         text: A stopped client learns what to do.
@@ -99,21 +112,21 @@ steps:
         required: true
         text: The plan and the exception are stored apart.
         ask: Support raises one customer's limit for a week. What is stored, and how do you get back to the old number?
-        answer: "Plan: name and limit. Exception: key, limit, who set it and when. Take the exception away, and the plan's limit applies again."
+        answer: "Plan: name, and a limit for each kind of call. Exception: key, kind of call, limit, who set it and when. Take the exception away, and the plan's limit applies again."
       - id: recent-use
         required: true
         text: What is remembered about recent use.
         ask: What do you remember about a key's last minute, and what happens if you lose it?
-        answer: "Bucket: the tokens left and the time of the last change, for each key. It can be lost without harm, so it does not live with the plans."
+        answer: "Bucket: the tokens left and the time of the last change, for each limit of each caller. It can be lost without harm, so it does not live with the plans."
         concept: token-bucket
   - kind: api
-    minutes: 5
+    minutes: 6
     points:
       - id: check-call
         required: true
         text: The question the API asks the limiter.
         ask: The API asks your limiter about one request. What does it pass in, and what does it need back?
-        answer: take(key) answers yes or no, with the limit, what is left and how long to wait.
+        answer: take(caller, kind of call) answers yes or no, with the limit, what is left and how long to wait.
       - id: refusal
         required: true
         text: A refusal a program can understand.
@@ -124,6 +137,11 @@ steps:
         text: Where the key is read.
         ask: Where in the request is the key, and who else could read it there?
         answer: From the Authorization header. A key in the address ends up in logs and browser histories.
+      - id: honest-address
+        required: true
+        text: Which address counts for a request without a key, and why the caller cannot choose it.
+        ask: A load balancer stands before your servers, and any client can write any header. Which address do you count, and who wrote it?
+        answer: The one our load balancer saw, which it adds at the end of X-Forwarded-For. The client can write the entries before it, so the server ignores them.
       - id: change-limit
         required: true
         text: How support changes one limit and takes the change back.
@@ -231,6 +249,32 @@ steps:
         answer: A script in Redis reads, compares and takes the token. Redis runs one script at a time, so exactly 100 pass.
         concept: atomic-check-and-set
   - kind: deep-dive
+    title: Ten downloads, and no forecast
+    minutes: 5
+    prompt: >-
+      A key may make 100 requests a minute, and 10 of them may be downloads. Its
+      script asks for 100 downloads in half a second, and 10 pass. Then the
+      customer's app asks for one forecast and is refused. The code takes a token
+      for the key, and then one for the download. Explain the refusal and remove
+      it.
+    points:
+      - id: lost-tokens
+        required: true
+        text: Says where the key's tokens went.
+        ask: Follow the eleventh download through both limits. What has it taken by the time it is refused?
+        answer: It took one of the key's tokens, and then the download limit refused it. Ninety refused downloads used up ninety tokens, so the forecast found none.
+      - id: all-or-none
+        required: true
+        text: Takes from every limit or from none, in one step.
+        ask: A request must pass two limits. How do you make sure that a refusal by one takes nothing from the other?
+        answer: One script reads both buckets, and takes a token from each only when each has one. Both buckets of a key are on the same Redis node, or one script could not reach them.
+        concept: atomic-check-and-set
+      - id: refusal-of-one-limit
+        required: false
+        text: A remembered refusal belongs to the limit that refused.
+        answer: The servers remember that downloads are refused, not that the key is. The app's forecasts still pass.
+        concept: per-node-caches
+  - kind: deep-dive
     title: The limiter takes the API down
     minutes: 5
     prompt: >-
@@ -257,7 +301,7 @@ steps:
         concept: dependency-failure
 ---
 
-Each **API server** checks the key before it does any work. The tokens are in
+Each **API server** checks the caller before it does any work. The tokens are in
 **Redis**, where all servers see them. The limits are in **Postgres**, and the
 servers remember them for a minute.
 
@@ -278,11 +322,15 @@ memory. It runs one script on the Redis node that owns the key. The script adds
 the tokens that came back since the last request, takes one and stores the rest.
 The request goes on, and the answer says how many are left.
 
+A download has two buckets, one for the key and one for its downloads. The
+script takes from both, or from neither. A request without a key uses a bucket
+for the address that the load balancer saw.
+
 ## A request that does not
 
 The bucket is empty, and one token returns every 0.6 seconds. The server answers
-`429` with `Retry-After: 1`, and remembers the refusal. The next requests of that
-key get their no without a trip to Redis.
+`429` with `Retry-After: 1`, and remembers which limit refused. The next requests
+under that limit get their no without a trip to Redis.
 
 ## A new limit
 
@@ -302,5 +350,7 @@ Redis again every few seconds.
   command, and may be enough if double the limit around the minute does no harm.
 - Letting requests pass during an outage keeps customers working, and leaves the
   API open to the next loop. For a login or a payment, refuse instead.
+- An address is a weak name for a caller. An office shares one, and an attacker
+  has many. So the limit without a key is small, and real use needs a key.
 - The memory of refusals is in each server, so a busy key still costs up to 30
   checks for each token that returns.

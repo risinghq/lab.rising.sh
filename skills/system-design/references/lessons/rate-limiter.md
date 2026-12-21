@@ -13,14 +13,19 @@ else's requests become slow.
 
 - Scale: 1 million keys and 30 API servers. The busiest hour brings 50,000
   requests a second.
-- Limits: a top plan of 10,000 requests a minute.
+- Limits: from 100 requests a minute on the free plan to 10,000 on the largest.
+- Costly calls: a history download costs far more than a forecast. The free plan
+  allows 10 of them a minute.
+- Without a key: anyone may try the forecast, 10 times a minute.
 - Today: 50 ms per request.
-- Out of scope: billing, DDoS defence, issuing keys, requests without a key.
+- Out of scope: billing, DDoS defence, issuing keys.
 
-Four questions change the design. Ask them, then state the answer you assume:
+Five questions change the design. Ask them, then state the answer you assume:
 
-- **What is limited?** One API key. A limit per customer would add the keys of
-  one customer together.
+- **Who is limited?** One API key, or the network address when there is no key. A
+  limit per customer would add the keys of one customer together.
+- **Do all requests count the same?** No. A history download counts toward the
+  key's limit, and toward a lower limit for downloads.
 - **Over what time?** A minute, with short bursts allowed.
 - **How strict is it?** One limit across all servers while the store works. A
   small overshoot is fine during an outage.
@@ -31,6 +36,9 @@ Four questions change the design. Ask them, then state the answer you assume:
 
 - A customer's requests are checked against their key's limit before the API
   handles them.
+- A costly kind of call has a second, lower limit. A request passes only when
+  every limit on it allows it.
+- A request without a key is counted by the address it comes from.
 - A customer over the limit gets 429 at once, with when to retry.
 - Every response tells the customer what the limit is and how much is left.
 - The plan a customer pays for sets the limit of their keys.
@@ -70,15 +78,19 @@ can change it for one key with an override. Each change leaves an audit record.
 sequenceDiagram
   participant C as Client
   participant S as API server
-  C->>S: GET /v1/orders, Authorization: Bearer sk_42
+  C->>S: GET /v1/forecast, Authorization: Bearer sk_42
   S-->>C: 200, 37 requests left
-  C->>S: GET /v1/orders (101st in the minute)
+  C->>S: GET /v1/forecast (101st in the minute)
   S-->>C: 429, Retry-After: 1
 ```
 
 - Identity: the key comes from `Authorization: Bearer <key>`. Every check
   depends on it, so name where it is read before anything else.
-- Middleware: `check(key) -> {allowed, limit, remaining, retryAfter}`.
+- Without a key: count the address that our load balancer saw. It adds that
+  address at the end of `X-Forwarded-For`. The client can write the entries
+  before it. A server that trusts the first one lets a script pick a new address
+  for each request.
+- Middleware: `check(caller, call) -> {allowed, limit, remaining, retryAfter}`.
 - Every response: `RateLimit-Policy: "key";q=100;w=60` gives the quota and its
   window in seconds. `RateLimit: "key";a=37;w=22` gives the requests available
   now and the seconds they cover. This is the syntax of an
@@ -212,6 +224,33 @@ sequenceDiagram
 
 See [atomic check-and-set](../concepts/atomic-check-and-set.md).
 
+## Deep dive: take from every limit or from none
+
+A free key may make 100 requests a minute, and 10 of them may be downloads. Its
+script asks for 100 downloads in half a second. Ten pass. Then the customer's app
+asks for one forecast and gets a 429.
+
+```mermaid
+flowchart LR
+  D[Download with sk_42] --> S{Does each bucket<br/>have a token?}
+  S -->|yes| T[Take one from each]
+  S -->|no| N[Take nothing:<br/>429 with the longer wait]
+```
+
+- **What breaks:** the code takes a token for the key, and then asks the download
+  limit. That limit refuses 90 requests, and their 90 tokens are gone. The
+  customer pays for requests that were never served.
+- **Fix:** one script gets both buckets. It reads them, and takes a token from
+  each only when each has one. Redis Cluster runs a script only on keys in the
+  same hash slot, so the names share a
+  [hash tag](https://redis.io/docs/latest/operate/oss_and_stack/reference/cluster-spec/#hash-tags):
+  `limit:{sk_42}:all` and `limit:{sk_42}:history`.
+- **Cost:** the script does more work for a download, and all the buckets of a
+  key stay on one shard.
+
+The refusal cache then remembers the limit that refused, not the key. A key that
+is out of downloads can still ask for forecasts.
+
 ## Deep dive: limit locally when Redis is gone
 
 Redis stops answering in the busiest hour. Every request waits for it, the
@@ -318,18 +357,20 @@ needs the extra mechanism.
 
 ## Say it in a minute
 
-"Every request carries an API key. Middleware on each server runs one Lua script
-on the Redis shard that owns the key. The script refills a token bucket and takes
-one token as a single step, so 30 servers share one limit. A refused key gets a
-429 with a retry time, and each server remembers the refusal, so a runaway
-client stops loading Redis. Limits live in Postgres and are cached for a minute,
-with a push when support changes one. If Redis is slow for 5 ms, a circuit
+"A caller is an API key, or an address when there is no key. Middleware on each
+server runs one Lua script on the Redis shard that owns the caller. The script
+refills a token bucket and takes one token as a single step, so 30 servers share
+one limit. A costly call has a second bucket, and the script takes from both or
+from neither. A refused caller gets a 429 with a retry time, and each server
+remembers the refusal, so a runaway client stops loading Redis. Limits live in
+Postgres and are cached for a minute, with a push when support changes one. If Redis is slow for 5 ms, a circuit
 breaker opens and each server limits alone. Our load balancer spreads every
 request, so each server applies 1/30 of the limit. The API stays up, and we
 accept a less exact limit until Redis returns."
 
 ## Built and measured
 
-We built this design and measured it. The code, the results and the guesses the
-numbers proved wrong are in the
+We built this design with one limit for each key, and measured it. The limit for
+downloads and the limit by address are designed and not built. The code, the
+results and the guesses the numbers proved wrong are in the
 [rate limiter experiment](../../../../experiments/rate-limiter/).
