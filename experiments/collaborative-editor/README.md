@@ -49,6 +49,7 @@ written: 259,778 of them, published under CC BY 4.0.
 - `live-document.ts` and `documents.ts`: one open document, and all that a server
   holds.
 - `log-writer.ts`, `store.ts` and `postgres-store.ts`: grouped writes to the log.
+- `move.ts`: moves a document to a log in another region while people type.
 - `history.ts` and `replay.ts`: what someone who returns has missed.
 - `cursors.ts`: where the others are in the text.
 - `format.ts`: what happens to bold text while others type in it. The tests check
@@ -274,8 +275,45 @@ closed the connection when it had been silent for 30 s.
 and it dropped everyone. In the 100 where people only read, all of them kept an
 old copy, and nothing told them. No edit was lost or stored twice.
 
+### Two people far from their document
+
+Two reporters sit side by side in Tokyo, and their document lives in Virginia. One
+types eight letters a second, and we measure when each letter shows for the other.
+The bench adds a round trip of 162 ms, the median between Azure's East US and Japan
+East over the 30 days to 30 July 2026, from Microsoft's "Azure network round-trip
+latency statistics" (CC BY 4.0). Both runs were on one machine.
+
+| Where the server and the log are | Half within | 99% within |
+| --- | --- | --- |
+| Both near the reporters | 28 / 28 ms | 80 / 52 ms |
+| Both in Virginia | 301 / 301 ms | 400 / 399 ms |
+| Server in Tokyo, log in Virginia | 302 / 302 ms | 400 / 399 ms |
+| Both moved to Tokyo | 28 / 28 ms | 52 / 53 ms |
+
+One crossing takes 162 ms, and the wait is longer than that. An editor has one edit on
+its way at a time, so a letter also waits for the edit before it. Moving the server
+alone gains nothing, because it sends an edit on only after the log has it.
+
+So `move.ts` moves both, while people type. It copies the edits first. Then it takes
+the next version in the old log, which refuses the old server from there on. It copies
+the few edits that came meanwhile, and opens the new log. We moved 40 documents of
+10,000 edits, with two people typing in each:
+
+| | Half | Longest |
+| --- | --- | --- |
+| Copying, while everyone types | 561 / 561 ms | 1.1 / 1.1 s |
+| No log takes an edit | 660 / 659 ms | 1.3 / 1.2 s |
+| Everyone is back, from the moment the old log closed | 1.6 / 1.6 s | 2.1 / 2.1 s |
+
+People went on typing during the move, and saw each other's words later. They typed
+2,498 / 2,486 marks. None was missing, none was there twice, and the copies were the
+same. No document stayed open in both places.
+
 ### What these numbers do not show
 
+- The distance to Tokyo is a delay that we added, with no lost packets and no jitter.
+  The bench told the editors the new address. We did not build the part that notices
+  where people are, or the one that tells every router.
 - There was one Postgres without copies. A log that waits for a second machine
   takes longer for each write.
 - The server, Postgres and the editors shared one machine, so no message crossed a
@@ -316,3 +354,5 @@ server in the middle. Either way, an edit is safe only once it is stored.
    the documents that moved away.
 6. All copies can agree on a text that nobody wrote. Test what a merge does to whole
    words, and not only that the copies are equal.
+7. Move the log with the server. A server near its writers waits for a log that is far
+   away, and they see no difference.
