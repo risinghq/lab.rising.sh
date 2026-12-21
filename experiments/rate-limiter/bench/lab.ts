@@ -5,13 +5,16 @@ import { RedisServer } from "@lab/bench-kit/redis-server";
 export const FLEET = 30;
 export const KEYS = Number(Bun.env.KEYS ?? 1_000_000);
 /** 100 requests at once, and 100 a minute after that. */
-export const FREE = { capacity: 100, rate: 100 / 60 };
+const FREE = { capacity: 100, rate: 100 / 60 };
+/** 10 downloads of the history a minute. */
+const HISTORY = { capacity: 10, rate: 10 / 60 };
+export const PLAN = { all: FREE, history: HISTORY };
 
 /** Redis on a third of the machine, and the gateways on the rest. */
 export class Lab {
   private constructor(
     readonly cpus: Shares,
-    private readonly directory: string,
+    readonly directory: string,
     public redis: RedisServer,
   ) {}
 

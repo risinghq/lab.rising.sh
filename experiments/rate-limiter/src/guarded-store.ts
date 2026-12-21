@@ -1,5 +1,5 @@
-import type { Decision, Limit } from "./bucket";
-import type { BucketStore } from "./store";
+import type { Decision } from "./bucket";
+import type { BucketStore, NamedLimit } from "./store";
 
 export interface Guard {
   /** Seconds to wait for an answer. */
@@ -23,12 +23,12 @@ export class GuardedStore implements BucketStore {
     private guard: Guard = GUARD,
   ) {}
 
-  async take(key: string, limit: Limit): Promise<Decision> {
+  async take(caller: string, limits: NamedLimit[]): Promise<Decision[]> {
     if (this.failed >= this.guard.failures) this.allowOneTry();
     try {
-      const decision = await within(this.guard.timeout, this.store.take(key, limit));
+      const decisions = await within(this.guard.timeout, this.store.take(caller, limits));
       this.failed = 0;
-      return decision;
+      return decisions;
     } catch (error) {
       this.failed++;
       if (this.failed === this.guard.failures) this.closedUntil = this.now() + this.guard.pause;

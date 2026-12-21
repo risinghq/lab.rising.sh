@@ -5,7 +5,6 @@
  * support lowers the runaway key's limit. Writes per-second series to
  * results.json for the experiment page and prints the summary.
  */
-import type { Limit } from "./bucket";
 import { Gateway } from "./gateway";
 import { LimitCache, type LimitRecords } from "./limits";
 import { MemoryStore } from "./store";
@@ -15,20 +14,21 @@ const SECONDS = 120;
 const RUNAWAY_RPS = 5000;
 const QUIET_KEYS = 50;
 const CHANGE_AT = 60;
-const free: Limit = { capacity: 100, rate: 100 / 60 };
-const lowered: Limit = { capacity: 10, rate: 10 / 60 };
+const free = { capacity: 100, rate: 100 / 60 };
+const history = { capacity: 10, rate: 10 / 60 };
+const lowered = { capacity: 10, rate: 10 / 60 };
 
 const clock = { now: 0 };
 const now = () => clock.now;
 const records: LimitRecords = {
-  plans: new Map([["free", free]]),
+  plans: new Map([["free", { all: free, history }]]),
   planOf: new Map([["sk_runaway", "free"], ...Array.from({ length: QUIET_KEYS }, (_, i) => [`sk_quiet_${i}`, "free"] as [string, string])]),
   overrides: new Map(),
 };
 const store = new MemoryStore(now);
 const servers = Array.from({ length: GATEWAYS }, () => {
   const limits = new LimitCache(records, now);
-  return { limits, gateway: new Gateway({ store, limits, now, gateways: GATEWAYS }) };
+  return { limits, gateway: new Gateway({ store, limits, withoutKey: history, now, gateways: GATEWAYS }) };
 });
 
 interface Second {
@@ -50,7 +50,7 @@ let allowedAfterChange = 0;
 
 for (let t = 0; t < SECONDS; t++) {
   if (t === CHANGE_AT) {
-    records.overrides.set("sk_runaway", lowered);
+    records.overrides.set("sk_runaway", { all: lowered });
     for (const { limits } of servers) limits.invalidate("sk_runaway");
   }
   const second: Second = { t, runawayAllowed: 0, quietAllowed: 0, quietSent: 0, storeCalls: 0 };

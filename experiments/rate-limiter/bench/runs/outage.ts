@@ -1,6 +1,6 @@
 import { GUARD, type Guard } from "../../src/guarded-store";
 import { runFleet, type KindResult } from "../gateways";
-import { FLEET, type Lab } from "../lab";
+import { FLEET, PLAN, type Lab } from "../lab";
 
 /** 100 requests at once, and 10 a second after that. */
 const LIMIT = { capacity: 100, rate: 10 };
@@ -45,7 +45,14 @@ export async function outage(lab: Lab) {
 async function during(lab: Lab, guard: Guard | null, fail: () => Promise<void>) {
   await lab.clear();
   const { phases, waiting, unanswered } = await runFleet(
-    { url: lab.redis.url, fleet: FLEET, limit: LIMIT, kinds: KINDS, guard, phases: [BEFORE, BEFORE + DOWN, BEFORE + DOWN + AFTER] },
+    {
+      urls: [lab.redis.url],
+      fleet: FLEET,
+      plan: { ...PLAN, all: LIMIT },
+      kinds: KINDS,
+      guard,
+      phases: [BEFORE, BEFORE + DOWN, BEFORE + DOWN + AFTER],
+    },
     lab.gatewayCpus,
     async (startAt) => {
       await Bun.sleep(startAt + BEFORE * 1000 - Date.now());

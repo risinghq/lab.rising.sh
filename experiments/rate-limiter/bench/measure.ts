@@ -6,12 +6,13 @@ import { memory } from "./runs/memory";
 import { outage } from "./runs/outage";
 import { pace } from "./runs/pace";
 import { race } from "./runs/race";
+import { shards } from "./runs/shards";
 
 const lab = await Lab.open(`${Bun.env.BENCH_DIR ?? "/var/tmp"}/rate-limiter-bench`);
 try {
   await measure({
     lab,
-    runs: { race, memory, pace, limitChange, outage },
+    runs: { race, memory, pace, shards, limitChange, outage },
     only: Bun.argv.slice(2),
     sittings: Number(Bun.env.SITTINGS ?? 2),
     file: new URL(Bun.env.RESULTS ?? "results.json", import.meta.url),

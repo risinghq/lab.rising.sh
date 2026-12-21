@@ -3,7 +3,7 @@ import { mkdirSync, rmSync } from "node:fs";
 import { pinned } from "./machine";
 
 const PORT = 16379;
-const URL = `redis://127.0.0.1:${PORT}`;
+const urlOf = (port: number) => `redis://127.0.0.1:${port}`;
 
 /** A Redis server of the bench's own. It keeps its data in memory only. */
 export class RedisServer {
@@ -12,13 +12,18 @@ export class RedisServer {
   private constructor(
     private readonly directory: string,
     private readonly cpus: number[],
+    private readonly port: number,
     readonly client: RedisClient,
   ) {}
 
-  static async start(directory: string, cpus: number[]): Promise<RedisServer> {
+  static async start(
+    directory: string,
+    cpus: number[],
+    port = PORT,
+  ): Promise<RedisServer> {
     mkdirSync(directory, { recursive: true });
-    const client = new RedisClient(URL, { maxRetries: 1_000_000 });
-    const server = new RedisServer(directory, cpus, client);
+    const client = new RedisClient(urlOf(port), { maxRetries: 1_000_000 });
+    const server = new RedisServer(directory, cpus, port, client);
     // A bench that fails before it can stop the server must not leave it running.
     process.once("exit", () => server.process.kill());
     await server.run();
@@ -26,7 +31,7 @@ export class RedisServer {
   }
 
   get url(): string {
-    return URL;
+    return urlOf(this.port);
   }
 
   get pid(): number {
@@ -35,7 +40,7 @@ export class RedisServer {
 
   /** Starts Redis, or starts it again after `crash`. */
   async run(): Promise<void> {
-    const command = `${Bun.env.REDIS_BIN ?? "redis-server"} --port ${PORT} --bind 127.0.0.1 --save --appendonly no --dir ${this.directory}`;
+    const command = `${Bun.env.REDIS_BIN ?? "redis-server"} --port ${this.port} --bind 127.0.0.1 --save --appendonly no --dir ${this.directory}`;
     this.process = Bun.spawn(pinned(this.cpus, command.split(" ")), {
       stdout: "ignore",
       stderr: "inherit",

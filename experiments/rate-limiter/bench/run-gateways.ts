@@ -1,12 +1,11 @@
 /** A process with some of the gateways of the fleet. It sends them requests at a fixed rate. */
 import { Histogram } from "@lab/bench-kit/histogram";
 import { RedisClient } from "bun";
-import type { Limit } from "../src/bucket";
 import { Gateway } from "../src/gateway";
 import { GuardedStore, type Guard } from "../src/guarded-store";
-import { LimitCache } from "../src/limits";
+import { LimitCache, type Plan } from "../src/limits";
 import { RedisStore } from "../src/redis-store";
-import type { BucketStore } from "../src/store";
+import { ShardedStore } from "../src/sharded-store";
 
 /** Requests of one kind of customer. */
 export interface Kind {
@@ -15,13 +14,16 @@ export interface Kind {
   perSecond: number;
   /** All requests of a key go to one gateway, as on a connection that stays open. */
   pinned?: boolean;
+  /** Downloads of the history, which two limits cover. */
+  downloads?: boolean;
 }
 
 export interface Traffic {
-  url: string;
+  /** One Redis, or several that share the keys. */
+  urls: string[];
   /** Gateways in the whole fleet. */
   fleet: number;
-  limit: Limit;
+  plan: Plan;
   kinds: Kind[];
   guard: Guard | null;
   /** Seconds at which each phase ends. The last one ends the run. */
@@ -57,13 +59,18 @@ process.send!("ready");
 process.send!(await run(await started));
 
 async function connect(number: number) {
-  const redis = new RedisClient(settings.url);
-  await redis.connect();
-  const real = new RedisStore(redis);
-  const store: BucketStore = settings.guard ? new GuardedStore(real, now, settings.guard) : real;
-  const records = { plans: new Map([["plan", settings.limit]]), planOf: { get: () => "plan" }, overrides: new Map() };
-  const gateway = new Gateway({ store, limits: new LimitCache(records, now), now, gateways: settings.fleet });
+  const store = new ShardedStore(await Promise.all(settings.urls.map(connectStore)));
+  const records = { plans: new Map([["plan", settings.plan]]), planOf: { get: () => "plan" }, overrides: new Map() };
+  const limits = new LimitCache(records, now);
+  const gateway = new Gateway({ store, limits, withoutKey: settings.plan.history, now, gateways: settings.fleet });
   return { number, gateway };
+}
+
+async function connectStore(url: string) {
+  const redis = new RedisClient(url);
+  await redis.connect();
+  const store = new RedisStore(redis);
+  return settings.guard ? new GuardedStore(store, now, settings.guard) : store;
 }
 
 async function run(startAt: number): Promise<GatewayResult> {
@@ -80,7 +87,7 @@ async function run(startAt: number): Promise<GatewayResult> {
     const count = phases[settings.phases.findIndex((phase) => dueMs < phase * 1000)]![kind.name]!;
     const { number, gateway } = fleet[Math.floor(Math.random() * fleet.length)]!;
     waiting = Math.max(waiting, ++open);
-    const { status } = await gateway.handle(requestOf(keyOf(kind, number)));
+    const { status } = await gateway.handle(requestOf(kind, keyOf(kind, number)));
     open--;
     count.latency.add(elapsedMs() - dueMs);
     count[status === 200 ? "allowed" : "refused"]++;
@@ -109,8 +116,8 @@ function keyOf({ name, keys, pinned }: Kind, gateway: number): string {
   return `sk_${name}_${String(n).padStart(12, "0")}`;
 }
 
-function requestOf(key: string): Request {
-  return new Request("http://api/v1/orders", { headers: { authorization: `Bearer ${key}` } });
+function requestOf({ downloads }: Kind, key: string): Request {
+  return new Request(`http://api/v1/${downloads ? "history" : "orders"}`, { headers: { authorization: `Bearer ${key}` } });
 }
 
 // Lets the answers that are waiting come in before more requests go out.

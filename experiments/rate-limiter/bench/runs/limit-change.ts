@@ -1,8 +1,7 @@
 import { RedisClient } from "bun";
-import type { Limit } from "../../src/bucket";
 import { followLimitChanges, publishLimitChange } from "../../src/limit-changes";
-import { LimitCache } from "../../src/limits";
-import { FLEET, FREE, type Lab } from "../lab";
+import { LimitCache, type Plan } from "../../src/limits";
+import { FLEET, PLAN, type Lab } from "../lab";
 
 const CHANGES = 500;
 const KEY = "sk_live_1";
@@ -10,8 +9,8 @@ const GIVE_UP_MS = 10_000;
 
 /** How long until every gateway uses a new limit, and what a lost connection does to it. */
 export async function limitChange(lab: Lab) {
-  const overrides = new Map<string, Limit>();
-  const records = { plans: new Map([["free", FREE]]), planOf: { get: () => "free" }, overrides };
+  const overrides = new Map<string, Partial<Plan>>();
+  const records = { plans: new Map([["free", PLAN]]), planOf: { get: () => "free" }, overrides };
   const now = () => performance.now() / 1000;
   const fleet = await Promise.all(
     Array.from({ length: FLEET }, async () => {
@@ -21,11 +20,11 @@ export async function limitChange(lab: Lab) {
       return { limits, client };
     }),
   );
-  const withOther = (limit: Limit) => fleet.filter(({ limits }) => limits.get(KEY) !== limit).length;
+  const withOther = (limit: Plan["all"]) => fleet.filter(({ limits }) => limits.get(KEY)?.all !== limit).length;
   const change = async () => {
     const limit = { capacity: 1, rate: 1 };
     withOther(limit);
-    overrides.set(KEY, limit);
+    overrides.set(KEY, { all: limit });
     const began = performance.now();
     await publishLimitChange(lab.redis.client, KEY);
     return { limit, waited: () => performance.now() - began };

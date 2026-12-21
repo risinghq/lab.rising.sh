@@ -5,7 +5,7 @@ const AT_ONCE = 1000;
 
 /** Bytes that Redis holds for one bucket, in the two shapes people use. */
 export async function memory(lab: Lab) {
-  const key = (n: number) => `limit:sk_live_${String(n).padStart(12, "0")}`;
+  const key = (n: number) => `limit:{sk_live_${String(n).padStart(12, "0")}}:all`;
   const bytes = async (write: (redis: RedisClient, n: number) => Promise<unknown>) => {
     await lab.clear();
     const before = await used(lab.redis.client);
