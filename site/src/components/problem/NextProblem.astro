@@ -1,6 +1,7 @@
 ---
-import { problemPage } from "../../../shared/addresses.ts";
+import { FIVE_DAYS, problemPage } from "../../../shared/addresses.ts";
 import { learningPath } from "../../path.ts";
+import { fiveDays } from "../../plan.ts";
 import Group from "../ui/Group.astro";
 import Row from "../ui/Row.astro";
 import RowList from "../ui/RowList.astro";
@@ -8,10 +9,17 @@ import RowList from "../ui/RowList.astro";
 /** What to do after a page of a problem: practise it, or go to the next one. */
 interface Props {
   problem: string;
+  /** Leads from a lesson to the next lesson, for a reader who takes them in order. */
+  lesson?: boolean;
 }
-const { problem } = Astro.props;
+const { problem, lesson = false } = Astro.props;
 const path = await learningPath();
-const next = path[path.findIndex((stop) => stop.question.id === problem) + 1]?.question;
+const next = path[path.findIndex((stop) => stop.question.id === problem) + 1];
+const following = next && (lesson ? next.lesson : next.question).data;
+
+const { days } = await fiveDays();
+const day = days.findIndex((each) => each.problem.question.id === problem);
+const tomorrow = days[day + 1]?.problem.question.data.title;
 ---
 
 <Group title="Next">
@@ -23,11 +31,23 @@ const next = path[path.findIndex((stop) => stop.question.id === problem) + 1]?.q
       compact
     />
     <slot />
-    {next && (
+    {following && (
       <Row
-        href={problemPage(next.id)}
-        title={`Next problem: ${next.data.title}`}
-        summary={next.data.summary}
+        href={problemPage(next.question.id, lesson ? "lesson" : undefined)}
+        title={`Next ${lesson ? "lesson" : "problem"}: ${following.title}`}
+        summary={following.summary}
+        compact
+      />
+    )}
+    {day >= 0 && (
+      <Row
+        href={FIVE_DAYS}
+        title="Back to the five-day plan"
+        summary={
+          tomorrow
+            ? `This is day ${day + 1}. Day ${day + 2} is ${tomorrow}.`
+            : "This is the last day. The plan lists what it leaves out."
+        }
         compact
       />
     )}
