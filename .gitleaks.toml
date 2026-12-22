@@ -1,6 +1,7 @@
 [extend]
 useDefault = true
 
-# Built pages copy the source, and dependencies are not ours.
+# Built pages copy the source, dependencies are not ours, and git ignores the
+# file that holds the keys of a local Worker.
 [[allowlists]]
-paths = ['''^site/dist/''', '''(^|/)node_modules/''', '''^site/\.astro/''']
+paths = ['''^site/dist/''', '''^site/\.dev\.vars$''','''(^|/)node_modules/''', '''^site/\.astro/''']

@@ -5,6 +5,9 @@ import Button from "../ui/Button.astro";
  * Writes what the reader says into the nearest text area while they speak. The
  * reader corrects it there before they send anything. The parent sets `disabled`
  * when the text area does not take words, which drops a recording in progress.
+ *
+ * Fires `spoken` when the words are complete. A parent that does more with them
+ * prevents the default and shows its own status.
  */
 ---
 
@@ -23,6 +26,7 @@ import Button from "../ui/Button.astro";
 </speech-input>
 
 <script>
+  import type { Spoken } from "../../practice/points.ts";
   import { Recording, transcribe } from "../../practice/speech.ts";
 
   type State = "idle" | "opening" | "recording" | "writing" | "failed";
@@ -121,7 +125,10 @@ import Button from "../ui/Button.astro";
     #finish(words: string) {
       this.#show(words);
       this.#release();
-      this.#draw("idle", words ? "Check the words before you go on." : "No words heard.");
+      if (!words) return this.#draw("idle", "No words heard.");
+      const detail: Spoken = { before: this.#before, words };
+      const isTaken = !this.dispatchEvent(new CustomEvent("spoken", { cancelable: true, detail }));
+      this.#draw("idle", isTaken ? "" : "Check the words before you go on.");
     }
 
     get #field(): HTMLTextAreaElement {

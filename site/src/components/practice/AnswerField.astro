@@ -18,18 +18,23 @@ interface Props {
   />
   <div class="speech" data-speech>
     <Dictation />
+    <p class="points" role="status" data-points></p>
+    <button type="button" data-exact hidden>
+      Keep my exact words
+    </button>
   </div>
   <div class="notice" data-notice>
     <Note>
-      “Ask me about it” and “Draw my answer” send your answer to Claude, an AI model. “Speak” sends
-      your voice to ElevenLabs, or to Cloudflare when ElevenLabs does not answer, to turn it into
-      text. We keep no copy.
+      “Speak” sends your voice to ElevenLabs, or to Cloudflare when ElevenLabs does not answer, to
+      turn it into text. Claude, an AI model, then turns the text into points. “Ask me about it” and
+      “Draw my answer” send your answer to Claude too. We keep no copy.
     </Note>
   </div>
 </answer-field>
 
 <script>
   import { isInterviewing } from "../../practice/interviewer.ts";
+  import { writePoints, type Spoken } from "../../practice/points.ts";
   import { session } from "../../practice/session.ts";
   import { stageOf } from "../../practice/store.ts";
 
@@ -50,7 +55,44 @@ interface Props {
         // The interviewer quotes these words, so they stay as they were sent.
         field.readOnly = speech.hidden = isInterviewing(index);
         dictation.toggleAttribute("disabled", field.readOnly || session.view !== index);
+        if (field.readOnly) this.#say("");
       });
+
+      field.addEventListener("input", () => this.#say(""));
+      dictation.addEventListener("spoken", (event) => {
+        event.preventDefault();
+        void this.#writePoints((event as CustomEvent<Spoken>).detail);
+      });
+      this.#exact.addEventListener("click", () => {
+        this.#say("");
+        session.update(index, { text: this.#raw });
+        field.focus();
+      });
+    }
+
+    /** Replaces the words that were just spoken, unless the reader has moved on. */
+    async #writePoints(spoken: Spoken) {
+      const index = Number(this.dataset.index);
+      const field = this.querySelector("textarea")!;
+      const raw = (this.#raw = field.value);
+      this.#say("Turning it into points…");
+      const text = await writePoints(spoken);
+      const { state = "idle" } = this.querySelector<HTMLElement>("speech-input")!.dataset;
+      if (field.value !== raw || state !== "idle" || isInterviewing(index)) return;
+      if (text === undefined || text === raw) return this.#say("Check the words before you go on.");
+      session.update(index, { text });
+      this.#say("Check the points before you go on.", true);
+    }
+
+    #raw = "";
+
+    get #exact() {
+      return this.querySelector<HTMLElement>("[data-exact]")!;
+    }
+
+    #say(status: string, canRestore = false) {
+      this.querySelector("[data-points]")!.textContent = status;
+      this.#exact.hidden = !canRestore;
     }
   }
   customElements.define("answer-field", AnswerField);
@@ -64,6 +106,33 @@ interface Props {
   .speech,
   .notice {
     margin-top: var(--space-2);
+  }
+
+  .speech:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--space-3);
+  }
+
+  .points {
+    color: var(--fg-muted);
+    font-size: var(--text-sm);
+  }
+
+  .points:empty {
+    display: none;
+  }
+
+  [data-exact] {
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--fg-muted);
+    font-size: var(--text-sm);
+    text-decoration: underline;
+    cursor: pointer;
   }
 
   /* The reader judges their own words, so the words stay above the checklist. */
