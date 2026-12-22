@@ -36,7 +36,6 @@ interface Props {
 <script>
   import { isInterviewing } from "../../practice/interviewer.ts";
   import { session } from "../../practice/session.ts";
-  import { stageOf } from "../../practice/store.ts";
 
   class AnswerField extends HTMLElement {
     connectedCallback() {
@@ -51,8 +50,11 @@ interface Props {
       session.subscribe(() => {
         // The same text again would move the caret to its end.
         if (field.value !== work.text) field.value = work.text;
-        bar.toggleAttribute("data-pinned", work.checked && work.text !== "");
-        notice.hidden = stageOf(work) !== "answer";
+        // After an interview the checklist quotes the answer, so it needs no pin.
+        const pinned = work.checked && !work.interview && work.text !== "";
+        bar.toggleAttribute("data-pinned", pinned);
+        // One notice covers the run, so it goes once an answer was sent.
+        notice.hidden = session.attempt.steps.some((step) => step.asked);
         // The interviewer quotes these words, so they stay as they were sent.
         field.readOnly = isInterviewing(index);
         speech.hidden = field.readOnly || work.checked;

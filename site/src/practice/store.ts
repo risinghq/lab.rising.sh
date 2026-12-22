@@ -23,6 +23,11 @@ export function stageOf(work: StepWork): Stage {
   return work.asked ? "questions" : "answer";
 }
 
+/** Nothing is written or drawn, so the interviewer has nothing to read. */
+export function isBlank({ text, edges }: StepWork): boolean {
+  return !text.trim() && !edges.trim();
+}
+
 export interface Attempt {
   id: string;
   question: string;

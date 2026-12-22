@@ -5,52 +5,75 @@ import Paragraphs from "../ui/Paragraphs.astro";
 import AnswerField from "./AnswerField.astro";
 import HowToSay from "./HowToSay.astro";
 import InterviewChat from "./InterviewChat.astro";
-import InterviewMarks from "./InterviewMarks.astro";
 import InterviewerQuestions from "./InterviewerQuestions.astro";
 import RubricCheck from "./RubricCheck.astro";
 import SheetBody from "./SheetBody.astro";
 
-/** One step of the run: what to answer, the answer, the questions about it and its rubric. */
+/**
+ * One step of the run. It shows one stage at a time: the answer, the questions
+ * about it, or its rubric. What an earlier stage held folds behind one button.
+ */
 interface Props {
   step: Step;
   index: number;
   conceptTitles: Record<string, string>;
 }
 const { step, index, conceptTitles } = Astro.props;
-const required = step.points.filter((point) => point.required).length;
 ---
 
-<step-panel data-index={index} hidden>
+<step-panel data-index={index} data-stage="answer" hidden>
   <SheetBody>
     <div>
       <Eyebrow>
-        {phaseOf(step)} · about {step.minutes} min · {required} points to make
+        {phaseOf(step)} · about {step.minutes} min
       </Eyebrow>
       <h1 tabindex="-1">{stepTitle(step)}</h1>
+      <button type="button" class="recall" data-recall aria-expanded="false"></button>
     </div>
     {step.scenario && <p class="scenario">{step.scenario}</p>}
     <div class="prompt">
       <Paragraphs text={step.prompt} />
     </div>
-    <HowToSay kind={step.kind} />
+    <div class="help">
+      <HowToSay kind={step.kind} />
+    </div>
     <InterviewerQuestions index={index} questions={stepQuestions(step)} />
     <AnswerField index={index} />
-    <InterviewMarks index={index} />
     <InterviewChat index={index} />
     <RubricCheck index={index} points={step.points} conceptTitles={conceptTitles} />
   </SheetBody>
 </step-panel>
 
 <script>
+  import { isInterviewing } from "../../practice/interviewer.ts";
   import { session } from "../../practice/session.ts";
+  import { stageOf } from "../../practice/store.ts";
 
   class StepPanel extends HTMLElement {
     connectedCallback() {
       const index = Number(this.dataset.index);
+      const work = session.attempt.steps[index]!;
+      const recall = this.querySelector<HTMLElement>("[data-recall]")!;
+      const setRecalled = (recalled: boolean) => {
+        this.toggleAttribute("data-recalled", recalled);
+        recall.setAttribute("aria-expanded", String(recalled));
+      };
+      recall.addEventListener("click", () => setRecalled(!this.hasAttribute("data-recalled")));
+
       let mounted = false;
       session.subscribe(() => {
         const opened = this.hidden && session.view === index;
         this.hidden = session.view !== index;
+
+        const stage = stageOf(work);
+        if (opened || stage !== this.dataset.stage) setRecalled(false);
+        this.dataset.stage = stage;
+        // Without an interview the reader works on the answer to the end.
+        const folded = isInterviewing(index) || (work.checked && !!work.interview);
+        const written = work.text.trim() !== "";
+        this.dataset.answer = !folded ? "open" : written ? "folded" : "none";
+        recall.textContent = folded && written ? "The question and your answer" : "The question";
+
         // A reader on a screen reader hears the new step; the first load keeps
         // focus at the top of the page.
         if (opened && mounted) this.querySelector("h1")!.focus({ preventScroll: true });
@@ -65,13 +88,50 @@ const required = step.points.filter((point) => point.required).length;
   step-panel {
     /* The height of the answer while it is pinned above its checklist. */
     --pinned-answer: clamp(5.5rem, 18svh, 9rem);
+    /* What stays above the checklist when the page scrolls to it. */
+    --check-offset: var(--space-4);
 
     display: block;
+  }
+
+  [data-stage="check"][data-answer="open"] {
+    --check-offset: calc(var(--pinned-answer) + 5rem);
   }
 
   h1 {
     font-size: var(--text-title);
     outline: none;
+  }
+
+  .recall {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-top: var(--space-1);
+    padding: var(--space-1) 0;
+    border: 0;
+    background: none;
+    color: var(--blue-ink);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .recall::before {
+    content: "";
+    border-block: 0.3em solid transparent;
+    border-left: 0.5em solid;
+  }
+
+  .recall[aria-expanded="true"]::before {
+    rotate: 90deg;
+  }
+
+  @media (pointer: coarse) {
+    .recall {
+      min-height: 44px;
+      margin-bottom: calc(-1 * var(--space-3));
+    }
   }
 
   .prompt {
@@ -84,5 +144,14 @@ const required = step.points.filter((point) => point.required).length;
     border-radius: var(--radius-sm);
     background: color-mix(in srgb, var(--yellow) 16%, var(--canvas-sheet));
     font-size: var(--text-sm);
+  }
+
+  [data-stage="answer"] .recall,
+  step-panel:not([data-stage="answer"]) .help,
+  step-panel:not([data-stage="answer"], [data-recalled]) .prompt,
+  [data-stage="check"]:not([data-recalled]) .scenario,
+  [data-answer="folded"]:not([data-recalled]) :global(answer-field),
+  [data-answer="none"] :global(answer-field) {
+    display: none;
   }
 </style>

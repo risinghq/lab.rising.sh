@@ -48,7 +48,7 @@ export interface Move {
 /** What a step keeps of its interview. Set once the first call succeeds. */
 export interface Interview {
   met: Met[];
-  /** Absent in a run that was saved before the page showed marks. */
+  /** Absent in a run that was saved before the interviewer returned them. */
   touched?: Touched[];
   turns: Turn[];
   corrections: string[];
@@ -104,28 +104,17 @@ export function nextPoint(
   return undefined;
 }
 
-/** Where the required points of a step stand. Each one is counted once. */
-export interface Marks {
-  total: number;
-  covered: number;
-  /** Touched and still open. */
-  short: Touched[];
-  /** Still open, with nothing said about them. */
-  unsaid: number;
-  missed: number;
+/** How many of the required points the reader's words meet. */
+export function progressOf(step: Step, met: Met[]): { covered: number; total: number } {
+  const required = step.points.filter((point) => point.required);
+  const covered = required.filter((point) => met.some((each) => each.id === point.id));
+  return { covered: covered.length, total: required.length };
 }
 
-export function marksOf(step: Step, { met, touched = [], turns }: Interview): Marks {
-  const marks: Marks = { total: 0, covered: 0, short: [], unsaid: 0, missed: 0 };
-  for (const point of step.points.filter((each) => each.required)) {
-    const short = touched.find((each) => each.id === point.id);
-    marks.total += 1;
-    if (met.some((each) => each.id === point.id)) marks.covered += 1;
-    else if (isMissed(point, turns)) marks.missed += 1;
-    else if (short) marks.short.push(short);
-    else marks.unsaid += 1;
-  }
-  return marks;
+/** The turn that the open question builds on: the first try at the same point. */
+export function turnBefore({ turns, next }: Interview): Turn | undefined {
+  const last = turns.at(-1);
+  return next && last?.point === next.point ? last : undefined;
 }
 
 /** The move that needs no model: the question written for the first open point. */

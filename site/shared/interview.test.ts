@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { marksOf, plainMove, type Turn } from "./interview.ts";
+import { plainMove, progressOf, turnBefore, type Turn } from "./interview.ts";
 import type { Step } from "./steps.ts";
 
 const point = (id: string, required = true) => ({
@@ -41,20 +41,17 @@ test.each(CASES)("the interview %s", (_, met, turns, expected) => {
   expect(move && `${move.point} ${move.level}`).toBe(expected);
 });
 
-test("each required point has one mark, and a point given up is missed even when touched", () => {
-  const touched = (id: string) => ({ id, quote: "words", lacks: "the rest" });
-  const points = [...step.points, point("third"), point("fourth")];
-  const marks = marksOf(
-    { ...step, points },
-    {
-      met: [
-        { id: "first", quote: "words" },
-        { id: "extra", quote: "words" },
-      ],
-      touched: [touched("second"), touched("third")],
-      turns: [turn("second", "question", "")],
-      corrections: [],
-    },
-  );
-  expect(marks).toEqual({ total: 4, covered: 1, short: [touched("third")], unsaid: 1, missed: 1 });
+test("the progress counts the required points only", () => {
+  const met = ["first", "extra"].map((id) => ({ id, quote: "words" }));
+  expect(progressOf(step, met)).toEqual({ covered: 1, total: 2 });
+});
+
+test("a hint keeps the turn it builds on, and a question about a new point keeps none", () => {
+  const before = (turns: Turn[], met: string[] = []) =>
+    turnBefore({ met: [], corrections: [], turns, next: plainMove(step, met, turns) });
+  const first = turn("first", "question");
+  expect(before([first])).toBe(first);
+  expect(before([first, turn("first", "hint")])).toBeUndefined();
+  expect(before([])).toBeUndefined();
+  expect(before([first], ["first", "second"])).toBeUndefined();
 });

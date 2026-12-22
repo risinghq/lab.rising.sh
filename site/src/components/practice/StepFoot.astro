@@ -21,7 +21,7 @@ import Button from "../ui/Button.astro";
   import { isInterviewing, openChecklist, startInterview } from "../../practice/interviewer.ts";
   import { session } from "../../practice/session.ts";
   import { isSpeaking, onSpeaking } from "../../practice/speaking.ts";
-  import { stageOf } from "../../practice/store.ts";
+  import { isBlank, stageOf } from "../../practice/store.ts";
 
   class StepFoot extends HTMLElement {
     connectedCallback() {
@@ -50,13 +50,17 @@ import Button from "../ui/Button.astro";
         const work = session.attempt.steps[session.view]!;
         const stage = stageOf(work);
         back.style.visibility = session.view === 0 ? "hidden" : "visible";
-        skip.hidden = stage === "check" || session.view === last;
+        skip.hidden = stage !== "answer" || session.view === last;
         // During an interview the main action is to send the reply.
         end.hidden = !isInterviewing(session.view);
         primary.hidden = !end.hidden;
         primary.disabled = stage === "answer" && isSpeaking();
+        // Before there is an answer, the main action is to write one.
+        const helps = stage === "answer" && isBlank(work);
+        primary.classList.toggle("primary", !helps);
+        primary.classList.toggle("secondary", helps);
         label.textContent = {
-          answer: work.text.trim() ? "Ask me about it" : "Give me a hint",
+          answer: helps ? "Give me a hint" : "Ask me about it",
           questions: "Show the checklist",
           check: session.view === last ? "See the results" : "Next step",
         }[stage];

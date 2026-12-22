@@ -1,18 +1,19 @@
 # The interview
 
-Each step of a practice run has three stages:
+Each step of a practice run has three stages. The page shows one at a time, and
+the prompt and the answer fold behind a button once the interview starts. The
+brief stays in reach.
 
 1. **Answer.** The reader writes with the prompt and the brief in view.
 2. **Interview.** An AI interviewer reads the answer and asks about one open
    required point at a time: first a question, then a hint. After that the
-   point is missed. A question must not contain its own answer. Each reply also
-   marks the points. The page shows how many are covered and how many are left,
-   with the reader's own words under each mark. A point that the words only
-   touch says what they leave open, never what fills the gap. A point that the
-   reader has not touched is counted, not named.
-3. **Check.** The points and their model answers appear below the answer. The
-   points the interviewer heard are ticked, each with the reader's own words as
-   evidence. The reader can change any tick.
+   point is missed. A question must not contain its own answer. The page shows
+   the open question and how many points are covered. A hint also shows the
+   question and the reply it builds on.
+3. **Check.** The required points the reader missed come first, and the model
+   answer of the first one is open. The points the interviewer heard are ticked,
+   each with the reader's own words as evidence. A point that the words only
+   touch says what they leave open. The reader can change any tick.
 
 The interviewer is Claude, called by [`site/worker`](../site/worker), which keeps
 no copy of the answer.
@@ -79,12 +80,12 @@ Undo takes the whole change back.
 Run the matching eval after a change to a prompt or to the model. Each one needs
 `ANTHROPIC_API_KEY`, from the environment or from `.env`, and calls the paid API.
 
-| Command | Scores against |
-| --- | --- |
-| `bun run eval:interview` | [`eval/interview/`](../site/eval/interview): answers with the points they meet and miss. |
-| `bun run eval:draw` | [`draw/cases.ts`](../site/eval/draw/cases.ts): answers with the arrows they describe. |
-| `bun run eval:points` | [`points/cases.ts`](../site/eval/points/cases.ts): speech with the points it should become. |
-| `bun run eval:edit` | [`edit/cases.ts`](../site/eval/edit/cases.ts): commands with the diagram they should leave. |
+| Command                  | Scores against                                                                              |
+| ------------------------ | ------------------------------------------------------------------------------------------- |
+| `bun run eval:interview` | [`eval/interview/`](../site/eval/interview): answers with the points they meet and miss.    |
+| `bun run eval:draw`      | [`draw/cases.ts`](../site/eval/draw/cases.ts): answers with the arrows they describe.       |
+| `bun run eval:points`    | [`points/cases.ts`](../site/eval/points/cases.ts): speech with the points it should become. |
+| `bun run eval:edit`      | [`edit/cases.ts`](../site/eval/edit/cases.ts): commands with the diagram they should leave. |
 
 Add a number to run each case that many times, and `--show` to print what the
 model said.

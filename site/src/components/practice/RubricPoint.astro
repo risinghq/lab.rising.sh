@@ -8,7 +8,7 @@ interface Props {
 const { point, conceptTitle } = Astro.props;
 ---
 
-<li>
+<li data-point={point.id}>
   <label>
     <input type="checkbox" value={point.id} />
     <span>
@@ -17,7 +17,7 @@ const { point, conceptTitle } = Astro.props;
     </span>
   </label>
   <p class="evidence" data-evidence={point.id} hidden>
-    <q></q> <small data-help></small>
+    <q></q> <small data-remark></small>
   </p>
   <details>
     <summary>What a strong answer says</summary>
@@ -66,8 +66,12 @@ const { point, conceptTitle } = Astro.props;
 
   .evidence {
     padding: 0 var(--space-4) var(--space-1) 46px;
-    color: var(--green-ink);
+    color: var(--fg-muted);
     overflow-wrap: anywhere;
+  }
+
+  li:has(input:checked) .evidence {
+    color: var(--green-ink);
   }
 
   details {
