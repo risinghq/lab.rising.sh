@@ -1,11 +1,17 @@
 ---
+import SectionTabs, { type Section } from "../site/SectionTabs.astro";
+
 interface Props {
   title: string;
+  /** The section whose index pages to list above the title. */
+  section?: Section;
 }
+const { title, section } = Astro.props;
 ---
 
 <header>
-  <h1>{Astro.props.title}</h1>
+  {section && <SectionTabs section={section} />}
+  <h1>{title}</h1>
   <p>
     <slot />
   </p>

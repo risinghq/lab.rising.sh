@@ -1,5 +1,5 @@
 ---
-title: Design a notification service
+title: Notifications
 summary: Send mails, texts and pushes through companies that are slow, limited and sometimes away.
 ---
 

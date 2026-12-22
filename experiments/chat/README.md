@@ -1,7 +1,6 @@
 ---
-title: Design a chat
+title: Chat
 summary: Messages stored and numbered first, then passed from server to server, with the numbers showing what got lost on the way.
-source: https://lab.rising.sh/practice/chat/
 started: 2026-12-14
 question: chat
 status: done

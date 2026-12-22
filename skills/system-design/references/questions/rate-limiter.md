@@ -1,5 +1,5 @@
 ---
-title: API rate limiter
+title: Rate limiter
 level: foundation
 summary: Stop one customer's runaway script from using the whole API, with 30 servers that must agree on the count.
 brief: >-

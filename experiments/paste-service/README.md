@@ -1,7 +1,6 @@
 ---
 title: Paste service
 summary: Two million pastes of real code and docs, stored in the row or in object storage, a bot that counts through the links, and a deleted paste in a CDN.
-source: https://lab.rising.sh/practice/paste-service/
 started: 2026-12-16
 question: paste-service
 status: done

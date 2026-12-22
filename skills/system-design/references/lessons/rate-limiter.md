@@ -1,5 +1,5 @@
 ---
-title: Design a rate limiter
+title: Rate limiter
 summary: One customer's script can slow an API for everyone. Count requests across 30 servers, refuse extras in milliseconds, and survive a lost counter.
 ---
 

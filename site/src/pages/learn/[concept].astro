@@ -25,8 +25,9 @@ const drills = (await sortedDrills()).filter((d) => d.concepts.some((c) => c.id 
 
 <Article
   title={entry.data.title}
+  kind="concept"
   deck={entry.data.summary}
-  back={{ href: "/learn/", label: "Learn" }}
+  back={{ href: "/learn/concepts/", label: "Concepts" }}
   sections={headings.filter((heading) => heading.depth === 2)}
 >
   <Content />
@@ -66,7 +67,7 @@ const drills = (await sortedDrills()).filter((d) => d.concepts.some((c) => c.id 
       <Group title="Decide with it in a drill">
         <RowList>
           {drills.map((d) => (
-            <Row href={`/drills/${d.id}/`} title={d.title} summary={d.summary} compact />
+            <Row href={`/practice/drills/${d.id}/`} title={d.title} summary={d.summary} compact />
           ))}
         </RowList>
       </Group>

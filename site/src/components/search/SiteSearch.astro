@@ -26,7 +26,7 @@ import LineField from "../ui/LineField.astro";
   </button>
   <template data-page>
     <li>
-      <small data-section></small>
+      <small data-kind></small>
       <h2>
         <a data-title></a>
       </h2>
@@ -42,12 +42,6 @@ import LineField from "../ui/LineField.astro";
 
   const BATCH = 8;
   const PARTS = 3;
-  const SECTIONS: Record<string, string> = {
-    learn: "Learn",
-    practice: "Practice",
-    drills: "Drill",
-    experiments: "Experiment",
-  };
 
   class SiteSearch extends HTMLElement {
     #results: { data(): Promise<Page> }[] = [];
@@ -117,7 +111,7 @@ import LineField from "../ui/LineField.astro";
       const title = row.querySelector<HTMLAnchorElement>("[data-title]")!;
       title.href = page.url;
       title.textContent = page.meta.title;
-      row.querySelector("[data-section]")!.textContent = SECTIONS[page.url.split("/")[1]!] ?? "";
+      row.querySelector("[data-kind]")!.textContent = page.meta.kind ?? "";
       row.querySelector("[data-excerpt]")!.innerHTML = page.excerpt;
       const parts = page.sub_results.filter((part) => part.url !== page.url).slice(0, PARTS);
       const list = row.querySelector("[data-parts]")!;

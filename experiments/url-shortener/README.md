@@ -1,7 +1,6 @@
 ---
-title: Design a URL shortener
+title: URL shortener
 summary: Send visitors on from a short code, through a viral link, a lost cache and a stopped database.
-source: https://lab.rising.sh/practice/url-shortener/
 started: 2026-12-12
 question: url-shortener
 status: done

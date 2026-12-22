@@ -1,7 +1,6 @@
 ---
 title: Game leaderboard
 summary: 25 million players in Postgres and in a Redis sorted set, with each player's place counted, the board rebuilt after a crash, and the traffic of 2,000 matches a second.
-source: https://lab.rising.sh/practice/leaderboard/
 started: 2026-12-16
 question: leaderboard
 status: done

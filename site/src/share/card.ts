@@ -15,7 +15,7 @@ const TERRACOTTA = "#c45832";
 
 const SECTIONS: Record<string, { name: string; crayon: string }> = {
   learn: { name: "Learn", crayon: "#35689e" },
-  practice: { name: "Practice", crayon: TERRACOTTA },
+  practice: { name: "Practise", crayon: TERRACOTTA },
   drills: { name: "Drills", crayon: "#3f7560" },
   experiments: { name: "Experiments", crayon: "#d7a928" },
 };
@@ -35,7 +35,7 @@ const box = (style: object, ...children: unknown[]) =>
   element("div", { style: { display: "flex", boxSizing: "border-box", ...style }, children });
 
 interface Card {
-  /** The first part of the page's address. */
+  /** The part of the site the page is in: a key of SECTIONS. */
   section: string;
   title: string;
   description: string;

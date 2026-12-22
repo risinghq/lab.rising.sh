@@ -1,7 +1,6 @@
 ---
 title: Split a database
 summary: Tasks of 10,000 companies on one, two and four Postgres shards, with a ninth shard added, a part moved while people write, and one company with a third of everything.
-source: https://lab.rising.sh/practice/split-database/
 started: 2026-12-16
 question: split-database
 status: done
@@ -52,7 +51,7 @@ each claim.
 `results.json` and the charts. It needs Linux and Postgres 18.
 
 ```sh
-cd experiments/sharding
+cd experiments/split-database
 bun run measure
 ```
 

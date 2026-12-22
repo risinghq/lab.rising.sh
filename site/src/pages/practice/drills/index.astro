@@ -1,58 +1,62 @@
 ---
-import DrillCard from "../../components/drills/DrillCard.astro";
-import DrillGrid from "../../components/drills/DrillGrid.astro";
-import Group from "../../components/ui/Group.astro";
-import IndexHeader from "../../components/ui/IndexHeader.astro";
-import Note from "../../components/ui/Note.astro";
-import Base from "../../layouts/Base.astro";
-import LessonArt from "../../components/lesson/LessonArt.astro";
-import { GROUPS, sortedDrills } from "../../drills/catalog.ts";
-import { reviewStars, sortedReviews } from "../../drills/reviews.ts";
+import DrillCard from "../../../components/drills/DrillCard.astro";
+import DrillGrid from "../../../components/drills/DrillGrid.astro";
+import LessonArt from "../../../components/lesson/LessonArt.astro";
+import Group from "../../../components/ui/Group.astro";
+import IndexHeader from "../../../components/ui/IndexHeader.astro";
+import Note from "../../../components/ui/Note.astro";
+import { sortedDrills } from "../../../drills/catalog.ts";
+import { reviewStars, sortedReviews } from "../../../drills/reviews.ts";
+import Base from "../../../layouts/Base.astro";
+import { LEVELS } from "../../../path.ts";
 
 const drills = await sortedDrills();
 const reviews = await sortedReviews();
-const groups = Object.entries(GROUPS).map(([id, title]) => ({
-  title,
-  drills: drills.filter((drill) => drill.group === id),
-}));
+const groups = [
+  ...LEVELS.map(({ id, label }) => ({
+    title: label,
+    drills: drills.filter((drill) => drill.problem?.level.id === id),
+  })),
+  { title: "Running at scale", drills: drills.filter((drill) => !drill.problem) },
+];
 ---
 
 <Base
-  title="Drills"
+  title="System design drills"
   description="Short quizzes on real design decisions, and small models to tune until they hold."
   measure="index"
 >
-  <IndexHeader title="Drills">
+  <IndexHeader title="Drills" section="Practise">
     Ten minutes on one design. Answer five questions. Some drills then let you set up the system and
     run it on a bad day. A right first choice earns a star, and a setup that holds earns a gold one.
     In a design review you read a finished design and find its faults.
   </IndexHeader>
 
   {groups.map((group) => (
-    <Group title={group.title} note={`${group.drills.length} drills`}>
+    <Group title={group.title}>
       <DrillGrid>
         {group.drills.map((drill) => (
           <DrillCard
-            href={`/drills/${drill.id}/`}
+            href={`/practice/drills/${drill.id}/`}
             title={drill.title}
-            summary={drill.summary}
+            summary={drill.problem ? undefined : drill.summary}
             size={`${drill.questions.length} questions${drill.sim ? " and a build" : ""}`}
             stars={drill}
           >
-            {drill.group === "lesson" && <LessonArt lesson={drill.id} />}
+            {drill.problem && <LessonArt lesson={drill.id} />}
           </DrillCard>
         ))}
       </DrillGrid>
     </Group>
   ))}
 
-  <Group title="Design reviews" note={`${reviews.length} designs`}>
+  <Group title="Design reviews">
     <DrillGrid>
       {reviews.map((review) => {
         const stars = reviewStars(review);
         return (
           <DrillCard
-            href={`/drills/review/${review.id}/`}
+            href={`/practice/drills/review/${review.id}/`}
             title={review.data.title}
             summary={review.data.summary}
             size={`${stars.questions.length} faults to find`}

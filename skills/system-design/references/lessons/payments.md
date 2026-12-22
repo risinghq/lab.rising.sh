@@ -1,5 +1,5 @@
 ---
-title: Design payments for a shop
+title: Payments
 summary: Charge each order once, although servers crash, customers press twice and the card company stays silent.
 ---
 

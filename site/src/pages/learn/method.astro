@@ -1,5 +1,6 @@
 ---
 import { getEntry, render } from "astro:content";
+import MethodList from "../../components/learn/MethodList.astro";
 import Group from "../../components/ui/Group.astro";
 import Row from "../../components/ui/Row.astro";
 import RowList from "../../components/ui/RowList.astro";
@@ -19,9 +20,12 @@ const [first] = await learningPath();
 <Article
   title="The method"
   deck="The order a senior design answer is built in, and what each section must hold. An agent that installs the system-design skill reads this same page."
-  back={{ href: "/learn/", label: "Learn" }}
+  back={{ href: "/learn/", label: "Lessons" }}
   sections={sections}
 >
+  <Group slot="meta" title="In a 45-minute interview">
+    <MethodList />
+  </Group>
   <Content />
   <Group slot="after" title="Use it on a design">
     <RowList>

@@ -1,7 +1,6 @@
 ---
 title: Hotel booking
 summary: Guests racing for the last rooms across several nights, searches moved to a copy, and a real hotel's bookings replayed to test overbooking.
-source: https://lab.rising.sh/practice/hotel-booking/
 started: 2026-12-16
 question: hotel-booking
 status: done

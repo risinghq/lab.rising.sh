@@ -13,6 +13,7 @@ const experiments = defineCollection({
   schema: z.object({
     title: z.string(),
     summary: z.string(),
+    // Who set the challenge, when it is not a question of this site.
     source: z.url().optional(),
     started: z.coerce.date(),
     status: z.enum(["designing", "building", "measured", "graded", "done"]),
@@ -31,7 +32,7 @@ const concepts = defineCollection({
   }),
   schema: z.object({
     title: z.string(),
-    // The group on /learn/ that lists it.
+    // The group on /learn/concepts/ that lists it.
     family: z.enum(["reads", "counting", "writes", "load", "writers", "storage", "interfaces"]),
     summary: z.string(),
   }),
@@ -137,8 +138,7 @@ const quizzes = defineCollection({
       .object({
         title: z.string(),
         summary: z.string(),
-        // The group on /drills/ that lists it, and its place there.
-        group: z.enum(["people", "media", "money", "scale"]),
+        // Its place among the topics on /practice/drills/.
         order: z.number(),
       })
       .optional(),

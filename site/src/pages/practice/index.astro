@@ -1,4 +1,5 @@
 ---
+import OpenRun from "../../components/attempts/OpenRun.astro";
 import Progress from "../../components/question/Progress.astro";
 import Group from "../../components/ui/Group.astro";
 import IndexHeader from "../../components/ui/IndexHeader.astro";
@@ -20,14 +21,15 @@ const levels = LEVELS.map((level) => ({
 ---
 
 <Base
-  title="Practise"
-  description="System design interview questions with timed steps and a rubric."
+  title="System design interview questions"
+  description="Practise a system design interview against the clock, with an interviewer who asks back and a rubric."
   measure="index"
 >
-  <IndexHeader title="Practise">
+  <IndexHeader title="Interview questions" section="Practise">
     Pick a question. A run walks the steps an interviewer expects, against the clock, and a rubric
     checks each one.
   </IndexHeader>
+  <OpenRun questions={questions} />
 
   {levels.map((level) => (
     <Group title={level.label}>

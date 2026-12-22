@@ -1,5 +1,5 @@
 ---
-title: Design a URL shortener
+title: URL shortener
 summary: Short codes that never collide, redirects that skip the database, and one viral link that gets more traffic than all the others.
 ---
 

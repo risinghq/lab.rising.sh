@@ -1,5 +1,5 @@
 ---
-title: Design a chat app
+title: Chat
 summary: Deliver a message in half a second, and lose none when servers, connections and Redis fail.
 ---
 

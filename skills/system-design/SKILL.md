@@ -212,11 +212,11 @@ an interviewer who goes past the requirements. Skip those the first time.
   stock's book, and a copy that makes the same trades.
 - [Metrics and alarms](references/lessons/metrics.md): numbers from 10,000
   servers, a year of one drawn in a second, and one alarm per fault.
-- [Video](references/lessons/video.md): uploads in parts, conversion on many
+- [Video streaming](references/lessons/video.md): uploads in parts, conversion on many
   machines, and a player that picks each next piece.
 - [Collaborative editor](references/lessons/collaborative-editor.md): many
   writers in one document, some of them offline.
-- [Several regions](references/lessons/multi-region.md): a shop that loses a
+- [A shop in several regions](references/lessons/multi-region.md): a shop that loses a
   whole region, and two regions that must not sell the same last unit.
 
 ## Concepts

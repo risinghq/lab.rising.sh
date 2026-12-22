@@ -1,28 +1,28 @@
 ---
-import { getCollection, getEntry, render } from "astro:content";
+import { getEntry, render } from "astro:content";
 import Facts from "../../../components/experiment/Facts.astro";
 import Lesson from "../../../components/experiment/Lesson.astro";
-import Group from "../../../components/ui/Group.astro";
-import Row from "../../../components/ui/Row.astro";
-import RowList from "../../../components/ui/RowList.astro";
+import ProblemLinks from "../../../components/ui/ProblemLinks.astro";
 import Article from "../../../layouts/Article.astro";
+import { learningPath } from "../../../path.ts";
 
 export async function getStaticPaths() {
-  const experiments = await getCollection("experiments");
-  return experiments.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+  return (await learningPath()).map(({ experiment }) => ({
+    params: { id: experiment.id },
+    props: { entry: experiment },
+  }));
 }
 
 const { entry } = Astro.props;
 const { title, summary, status, source, lesson } = entry.data;
 const { Content, headings } = await render(entry);
 const sections = headings.filter((heading) => heading.depth === 2);
-const question = await getEntry(entry.data.question);
 const design = await getEntry("designs", entry.id);
 ---
 
 <Article
   title={title}
-  tabTitle={`Experiment: ${title}`}
+  kind="experiment"
   deck={summary}
   back={{ href: "/experiments/", label: "Experiments" }}
   sections={sections}
@@ -32,20 +32,5 @@ const design = await getEntry("designs", entry.id);
     {lesson && <Lesson>{lesson}</Lesson>}
   </Fragment>
   <Content />
-  <Group slot="after" title="The design it tests">
-    <RowList>
-      <Row
-        href={`/learn/${question.data.lesson}/`}
-        title="Read the worked lesson"
-        summary="The whole design, with the reason for each decision."
-        compact
-      />
-      <Row
-        href={`/practice/${question.id}/`}
-        title="Practise the question"
-        summary="Answer it yourself, step by step, against the clock."
-        compact
-      />
-    </RowList>
-  </Group>
+  <ProblemLinks slot="after" problem={entry.id} from="experiment" />
 </Article>

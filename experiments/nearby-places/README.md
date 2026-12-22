@@ -1,7 +1,6 @@
 ---
 title: Nearby places
 summary: Find cafés within 1 km among 200 million places, and see what one machine can answer from memory and from PostGIS.
-source: https://lab.rising.sh/practice/nearby-places/
 started: 2026-12-12
 question: nearby-places
 status: done

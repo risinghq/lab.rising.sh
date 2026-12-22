@@ -1,20 +1,20 @@
 ---
 import { render } from "astro:content";
-import Review from "../../../components/drills/Review.astro";
-import StarRow from "../../../components/drills/StarRow.astro";
-import LessonIntro from "../../../components/lesson/LessonIntro.astro";
-import Prose from "../../../components/prose/Prose.astro";
-import ScaleFigures from "../../../components/question/ScaleFigures.astro";
-import BackLink from "../../../components/ui/BackLink.astro";
-import Deck from "../../../components/ui/Deck.astro";
-import Eyebrow from "../../../components/ui/Eyebrow.astro";
-import Group from "../../../components/ui/Group.astro";
-import Note from "../../../components/ui/Note.astro";
-import Row from "../../../components/ui/Row.astro";
-import RowList from "../../../components/ui/RowList.astro";
-import Stack from "../../../components/ui/Stack.astro";
-import Base from "../../../layouts/Base.astro";
-import { furtherReading, reviewStars, sortedReviews } from "../../../drills/reviews.ts";
+import Review from "../../../../components/drills/Review.astro";
+import StarRow from "../../../../components/drills/StarRow.astro";
+import LessonIntro from "../../../../components/lesson/LessonIntro.astro";
+import Prose from "../../../../components/prose/Prose.astro";
+import ScaleFigures from "../../../../components/question/ScaleFigures.astro";
+import BackLink from "../../../../components/ui/BackLink.astro";
+import Deck from "../../../../components/ui/Deck.astro";
+import Eyebrow from "../../../../components/ui/Eyebrow.astro";
+import Group from "../../../../components/ui/Group.astro";
+import Note from "../../../../components/ui/Note.astro";
+import Row from "../../../../components/ui/Row.astro";
+import RowList from "../../../../components/ui/RowList.astro";
+import Stack from "../../../../components/ui/Stack.astro";
+import Base from "../../../../layouts/Base.astro";
+import { furtherReading, reviewStars, sortedReviews } from "../../../../drills/reviews.ts";
 
 export async function getStaticPaths() {
   const reviews = await sortedReviews();
@@ -29,8 +29,8 @@ const [concepts, questions] = await furtherReading(review);
 const { Content } = await render(review);
 ---
 
-<Base title={`Design review: ${title}`} description={summary} measure="index">
-  <BackLink href="/drills/">Drills</BackLink>
+<Base title={title} kind="review" description={summary} measure="index">
+  <BackLink href="/practice/drills/">Drills</BackLink>
   <LessonIntro>
     <Eyebrow>Design review</Eyebrow>
     <h1>{title}</h1>

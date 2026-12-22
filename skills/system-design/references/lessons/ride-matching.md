@@ -1,5 +1,5 @@
 ---
-title: Design ride matching
+title: Ride matching
 summary: Find the nearest driver who is really free, offer the ride to one at a time, and lose no rider when a server dies.
 ---
 

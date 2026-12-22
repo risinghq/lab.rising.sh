@@ -1,5 +1,5 @@
 {
-  "name": "@lab/video-streaming",
+  "name": "@lab/video",
   "private": true,
   "type": "module",
   "scripts": {

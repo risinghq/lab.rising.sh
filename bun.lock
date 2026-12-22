@@ -145,15 +145,15 @@
         "@types/bun": "^1.4.5",
       },
     },
-    "experiments/sharding": {
-      "name": "@lab/sharding",
+    "experiments/social-feed": {
+      "name": "@lab/social-feed",
       "devDependencies": {
         "@lab/bench-kit": "workspace:*",
         "@types/bun": "^1.4.5",
       },
     },
-    "experiments/social-feed": {
-      "name": "@lab/social-feed",
+    "experiments/split-database": {
+      "name": "@lab/split-database",
       "devDependencies": {
         "@lab/bench-kit": "workspace:*",
         "@types/bun": "^1.4.5",
@@ -173,8 +173,8 @@
         "@types/bun": "^1.4.5",
       },
     },
-    "experiments/video-streaming": {
-      "name": "@lab/video-streaming",
+    "experiments/video": {
+      "name": "@lab/video",
       "devDependencies": {
         "@lab/bench-kit": "workspace:*",
         "@types/bun": "^1.4.5",
@@ -533,17 +533,17 @@
 
     "@lab/ride-matching": ["@lab/ride-matching@workspace:experiments/ride-matching"],
 
-    "@lab/sharding": ["@lab/sharding@workspace:experiments/sharding"],
-
     "@lab/site": ["@lab/site@workspace:site"],
 
     "@lab/social-feed": ["@lab/social-feed@workspace:experiments/social-feed"],
+
+    "@lab/split-database": ["@lab/split-database@workspace:experiments/split-database"],
 
     "@lab/ticket-booking": ["@lab/ticket-booking@workspace:experiments/ticket-booking"],
 
     "@lab/url-shortener": ["@lab/url-shortener@workspace:experiments/url-shortener"],
 
-    "@lab/video-streaming": ["@lab/video-streaming@workspace:experiments/video-streaming"],
+    "@lab/video": ["@lab/video@workspace:experiments/video"],
 
     "@lab/web-crawler": ["@lab/web-crawler@workspace:experiments/web-crawler"],
 

@@ -3,23 +3,25 @@ import Prose from "../components/prose/Prose.astro";
 import WithContents from "../components/prose/WithContents.astro";
 import BackLink from "../components/ui/BackLink.astro";
 import Deck from "../components/ui/Deck.astro";
+import Eyebrow from "../components/ui/Eyebrow.astro";
+import { KINDS, type Kind } from "../kinds.ts";
 import Base from "./Base.astro";
 
 /** A page of Markdown under a title. */
 interface Props {
   title: string;
-  /** What the browser tab says, when another page has the same title. */
-  tabTitle?: string;
+  kind?: Kind;
   deck?: string;
   back: { href: string; label: string };
   /** The sections to list beside a long page. */
   sections?: { slug: string; text: string }[];
 }
-const { title, tabTitle = title, deck, back, sections } = Astro.props;
+const { title, kind, deck, back, sections } = Astro.props;
 ---
 
-<Base title={tabTitle} description={deck} measure={sections ? "index" : "article"}>
+<Base title={title} kind={kind} description={deck} measure={sections ? "index" : "article"}>
   <BackLink href={back.href}>{back.label}</BackLink>
+  {kind && <Eyebrow>{KINDS[kind].name}</Eyebrow>}
   <h1>{title}</h1>
   {deck && <Deck>{deck}</Deck>}
   <slot name="meta" />

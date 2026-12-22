@@ -1,5 +1,5 @@
 ---
-title: The chat of a live stream
+title: Live stream chat
 summary: Carry one stream's chat to 200,000 viewers, send each a bundle and a sample, remove a message everywhere, and survive viewers on slow phones.
 ---
 

@@ -1,7 +1,6 @@
 ---
 title: Video streaming
 summary: A real film uploaded over a link that drops, converted whole and in pieces, and played over real 3G trips with four rules for picking each piece.
-source: https://lab.rising.sh/practice/video/
 started: 2026-12-16
 question: video
 status: done
@@ -47,11 +46,11 @@ each one with a real film, real phone network logs and Postgres.
 - `chart.ts`: draws the charts from `results.json`.
 
 `bun run measure` needs ffmpeg and Postgres 18 on the path. It keeps its files
-in `/var/tmp/video-streaming-bench`, and `BENCH_DIR` moves that folder. It
+in `/var/tmp/video-bench`, and `BENCH_DIR` moves that folder. It
 writes `results.json` and the charts.
 
 ```sh
-cd experiments/video-streaming
+cd experiments/video
 bun run measure
 ```
 

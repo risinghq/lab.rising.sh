@@ -1,7 +1,6 @@
 ---
-title: Match riders with drivers
+title: Ride matching
 summary: Find the nearest driver that no other rider is being offered, while 300,000 of them move and servers die.
-source: https://lab.rising.sh/practice/ride-matching/
 started: 2026-12-14
 question: ride-matching
 status: done

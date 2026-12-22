@@ -1,5 +1,5 @@
 ---
-title: A front page for a million users
+title: Front page
 summary: How many people one server can carry, and which change to the design decides it.
 source: https://github.com/arjaythedev/million-users-challenge
 started: 2026-12-12

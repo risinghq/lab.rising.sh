@@ -19,10 +19,11 @@ export const LEVELS = [
   },
 ] as const;
 
-/** One lesson on the path, with the question that practises it. */
+/** One problem on the path: the pages about it, all with its id and its name. */
 export interface Stop {
   lesson: CollectionEntry<"lessons">;
   question: CollectionEntry<"questions">;
+  experiment: CollectionEntry<"experiments">;
   level: (typeof LEVELS)[number];
   /** Concepts no earlier lesson uses. */
   introduces: CollectionEntry<"concepts">[];
@@ -30,38 +31,67 @@ export interface Stop {
   buildsOn: CollectionEntry<"concepts">[];
 }
 
-/** The lesson ids in the order SKILL.md lists them. */
-function lessonOrder(markdown: string): string[] {
-  return [...markdown.matchAll(/\(references\/lessons\/([a-z0-9-]+)\.md\)/g)].map((m) => m[1]);
+/** The problems in the order SKILL.md lists their lessons, under the names it gives them. */
+function listedProblems(markdown: string): { id: string; name: string }[] {
+  const links = markdown.matchAll(/\[([^\]]+)\]\(references\/lessons\/([a-z0-9-]+)\.md\)/g);
+  return [...links].map(([, name, id]) => ({ id: id!, name: name! }));
+}
+
+/** What keeps the pages of the problems from being one set with one name each. */
+async function mismatches(listed: { id: string; name: string }[]): Promise<string[]> {
+  const titled = {
+    lesson: await getCollection("lessons"),
+    question: await getCollection("questions"),
+    experiment: await getCollection("experiments"),
+  };
+  const drills = new Set((await getCollection("quizzes")).map((quiz) => quiz.id));
+  const ids = listed.map(({ id }) => id);
+  return [
+    ...ids.filter((id, i) => ids.indexOf(id) !== i).map((id) => `it lists "${id}" twice`),
+    ...ids.filter((id) => !drills.has(id)).map((id) => `"${id}" has no quiz`),
+    ...Object.entries(titled).flatMap(([kind, entries]) => {
+      const titles = new Map<string, string>(entries.map(({ id, data }) => [id, data.title]));
+      return [
+        ...[...titles.keys()]
+          .filter((id) => !ids.includes(id))
+          .map((id) => `it misses the ${kind} "${id}"`),
+        ...listed
+          .filter(({ id, name }) => titles.get(id) !== name)
+          .map(({ id, name }) =>
+            titles.has(id)
+              ? `it calls "${id}" "${name}", and the ${kind} says "${titles.get(id)}"`
+              : `"${id}" has no ${kind}`,
+          ),
+      ];
+    }),
+    ...titled.question
+      .filter(({ id, data }) => data.lesson !== id)
+      .map(({ id, data }) => `the question "${id}" names the lesson "${data.lesson}"`),
+    ...titled.experiment
+      .filter(({ id, data }) => data.question.id !== id)
+      .map(({ id, data }) => `the experiment "${id}" names the question "${data.question.id}"`),
+  ];
 }
 
 /**
  * The study path. SKILL.md lists the lessons in order, so the skill and the
- * site share it. A lesson's concepts are its question's. The build fails when
- * the list misses a lesson, repeats one, names one that does not exist, or
- * puts a harder level before an easier one.
+ * site share it. A lesson's concepts are its question's. The build fails when a
+ * problem misses a page or has two names, or when a harder level comes before
+ * an easier one.
  */
 export async function learningPath(): Promise<Stop[]> {
-  const lessons = new Map((await getCollection("lessons")).map((l) => [l.id, l]));
-  const questions = new Map((await getCollection("questions")).map((q) => [q.data.lesson, q]));
-  const order = lessonOrder(skill);
-  const problems = [
-    ...order.filter((id, i) => order.indexOf(id) !== i).map((id) => `lists "${id}" twice`),
-    ...order.filter((id) => !lessons.has(id)).map((id) => `lists "${id}", which has no lesson`),
-    ...[...lessons.keys()].filter((id) => !order.includes(id)).map((id) => `misses "${id}"`),
-    ...order
-      .filter((id) => !questions.has(id))
-      .map((id) => `lists "${id}", which no question practises`),
-  ];
-  if (questions.size !== (await getCollection("questions")).length)
-    problems.push("has a lesson that two questions practise");
-  if (problems.length) throw new Error(`SKILL.md's lesson list ${problems.join("; ")}.`);
+  const listed = listedProblems(skill);
+  const problems = await mismatches(listed);
+  if (problems.length) throw new Error(`SKILL.md's lesson list: ${problems.join("; ")}.`);
 
+  const lessons = new Map((await getCollection("lessons")).map((l) => [l.id, l]));
+  const questions = new Map((await getCollection("questions")).map((q) => [q.id, q]));
+  const experiments = new Map((await getCollection("experiments")).map((e) => [e.id, e]));
   const conceptsById = new Map((await getCollection("concepts")).map((c) => [c.id, c]));
   const seen = new Set<string>();
   let rank = 0;
   const stops: Stop[] = [];
-  for (const id of order) {
+  for (const { id } of listed) {
     const question = questions.get(id)!;
     const level = LEVELS.find((l) => l.id === question.data.level)!;
     const levelRank = LEVELS.indexOf(level);
@@ -76,6 +106,7 @@ export async function learningPath(): Promise<Stop[]> {
     stops.push({
       lesson: lessons.get(id)!,
       question,
+      experiment: experiments.get(id)!,
       level,
       introduces: concepts.filter((c) => !seen.has(c.id)),
       buildsOn: concepts.filter((c) => seen.has(c.id)),
@@ -83,4 +114,13 @@ export async function learningPath(): Promise<Stop[]> {
     for (const c of concepts) seen.add(c.id);
   }
   return stops;
+}
+
+/** The path split by level, as every index of the problems shows it. */
+export async function learningLevels() {
+  const path = await learningPath();
+  return LEVELS.map((level) => ({
+    ...level,
+    stops: path.filter((stop) => stop.level.id === level.id),
+  }));
 }

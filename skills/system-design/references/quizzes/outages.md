@@ -2,7 +2,6 @@
 topic:
   title: Famous outages
   summary: Five real bad days, told by the companies themselves. Decide what would have kept the day small.
-  group: scale
   order: 6
 concepts: [safe-rollouts, replication]
 sources:

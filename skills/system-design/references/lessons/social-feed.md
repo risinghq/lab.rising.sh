@@ -1,5 +1,5 @@
 ---
-title: Design a social feed
+title: Social feed
 summary: A prepared list for every reader, famous people merged in on reading, and an evening when all the lists are gone.
 ---
 
