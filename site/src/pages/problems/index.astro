@@ -1,5 +1,5 @@
 ---
-import { acrossPage, METHOD, problemPage } from "../../../shared/addresses.ts";
+import { acrossPage, FIVE_DAYS, METHOD, problemPage } from "../../../shared/addresses.ts";
 import { totalMinutes } from "../../../shared/steps.ts";
 import OpenRun from "../../components/attempts/OpenRun.astro";
 import Progress from "../../components/question/Progress.astro";
@@ -14,8 +14,10 @@ import Base from "../../layouts/Base.astro";
 import { sortedDrills } from "../../drills/catalog.ts";
 import { problemOf, reviewStars, sortedReviews } from "../../drills/reviews.ts";
 import { learningLevels } from "../../path.ts";
+import { fiveDays } from "../../plan.ts";
 import { sortedQuestions } from "../../questions.ts";
 
+const { plan } = await fiveDays();
 const levels = await learningLevels();
 const questions = await sortedQuestions();
 const across = [
@@ -50,6 +52,12 @@ const across = [
     them in order. If you know it, start with any question.
   </IndexHeader>
   <OpenRun questions={questions} />
+
+  <Group title="Interview in a few days?">
+    <RowList>
+      <Row href={FIVE_DAYS} title={plan.data.title} summary={plan.data.summary} />
+    </RowList>
+  </Group>
 
   <Group title="For every problem">
     <RowList>

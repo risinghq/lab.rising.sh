@@ -1,0 +1,103 @@
+---
+import { getEntry, render } from "astro:content";
+import { conceptPage, METHOD, problemPage, PROBLEMS } from "../../../shared/addresses.ts";
+import Progress from "../../components/question/Progress.astro";
+import BackLink from "../../components/ui/BackLink.astro";
+import Group from "../../components/ui/Group.astro";
+import IndexHeader from "../../components/ui/IndexHeader.astro";
+import Meta from "../../components/ui/Meta.astro";
+import Note from "../../components/ui/Note.astro";
+import Row from "../../components/ui/Row.astro";
+import RowList from "../../components/ui/RowList.astro";
+import Stack from "../../components/ui/Stack.astro";
+import TextLink from "../../components/ui/TextLink.astro";
+import Base from "../../layouts/Base.astro";
+import { fiveDays } from "../../plan.ts";
+import { readingMinutes } from "../../reading-time.ts";
+
+const { plan, days, leftOut } = await fiveDays();
+const { Content } = await render(plan);
+const method = await getEntry("method", "system-design");
+const readMethod = {
+  href: METHOD,
+  title: "Read the method",
+  minutes: readingMinutes(method?.body ?? ""),
+  practice: false,
+};
+
+const route = days.map(({ problem, first, why, lessonMinutes, practiceMinutes }, index) => {
+  const { id, data } = problem.question;
+  const cold = first === "practice";
+  const lesson = {
+    href: problemPage(id, "lesson"),
+    title: cold ? "Read the lesson for what you missed" : "Read the lesson",
+    minutes: lessonMinutes,
+    practice: false,
+  };
+  const practice = {
+    href: problemPage(id, "practice"),
+    title: "Practise this question",
+    minutes: practiceMinutes,
+    practice: true,
+  };
+  const tasks = cold ? [practice, lesson] : [lesson, practice];
+  if (index === 0) tasks.unshift(readMethod);
+  const minutes = tasks.reduce((sum, task) => sum + task.minutes, 0);
+  return { id, title: data.title, why, tasks, minutes };
+});
+const hours = Math.round(route.reduce((sum, day) => sum + day.minutes, 0) / 30) / 2;
+---
+
+<Base title={plan.data.title} description={plan.data.summary} measure="index">
+  <BackLink href={PROBLEMS}>Problems</BackLink>
+  <IndexHeader title={plan.data.title}>
+    {plan.data.summary} About {hours} hours in all.
+  </IndexHeader>
+  <div class="advice">
+    <Content />
+  </div>
+
+  {route.map(({ id, title, why, tasks, minutes }, index) => (
+    <Group title={`Day ${index + 1}: ${title}`} note={`about ${minutes} min`}>
+      <Stack>
+        <Note>{why}</Note>
+        <RowList>
+          {tasks.map((task) => (
+            <Row href={task.href} title={task.title} compact>
+              <Meta>
+                {task.minutes} min
+                {task.practice && <Progress question={id} />}
+              </Meta>
+            </Row>
+          ))}
+        </RowList>
+        <div>
+          <TextLink href={problemPage(id, "drill")}>
+            Only ten minutes today? Take the drill
+          </TextLink>
+        </div>
+      </Stack>
+    </Group>
+  ))}
+
+  <Group title="What this leaves out">
+    <Stack>
+      <Note>
+        The five problems do not use these concepts. Read the ones that fit the company you are
+        meeting. Each takes a few minutes.
+      </Note>
+      <RowList>
+        {leftOut.map(({ id, data }) => (
+          <Row href={conceptPage(id)} title={data.title} summary={data.summary} compact />
+        ))}
+      </RowList>
+    </Stack>
+  </Group>
+</Base>
+
+<style>
+  .advice {
+    max-width: 560px;
+    margin-top: var(--space-4);
+  }
+</style>

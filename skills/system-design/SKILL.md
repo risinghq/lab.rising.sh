@@ -275,5 +275,8 @@ The concepts behind the deep dives, each with diagrams and worked numbers:
 To practise alone, answer a question against the clock, take a drill or find the
 faults in a design at [lab.rising.sh/problems](https://lab.rising.sh/problems/).
 
+With an interview in a few days, follow
+[the five-day plan](references/plans/five-days.md).
+
 To interview, drill or review another person, follow
 [how to run a session](references/interview/sessions.md).

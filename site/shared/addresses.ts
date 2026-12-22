@@ -14,6 +14,8 @@ export const PROBLEMS = "/problems/";
 export const CONCEPTS = "/concepts/";
 /** The first thing to read in the list of problems. No problem can take this id. */
 export const METHOD = `${PROBLEMS}method/`;
+/** The short route for an interview that is near. No problem can take this id either. */
+export const FIVE_DAYS = `${PROBLEMS}five-days/`;
 export const ACCOUNT = "/account/";
 
 export const problemPage = (id: string, part?: Part) =>
