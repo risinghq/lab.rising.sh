@@ -40,6 +40,10 @@ lesson: chat
 steps:
   - kind: functional
     minutes: 3
+    prompt: >-
+      Say what the chat must do, in three to five short sentences. Cover who can
+      be in a conversation, what the other phone shows while the app is open,
+      and what a phone shows after it was off.
     points:
       - id: send-to-people
         required: true
@@ -62,6 +66,10 @@ steps:
         answer: That it was sent, and who has read it.
   - kind: non-functional
     minutes: 3
+    prompt: >-
+      Give each quality a number. Cover the time a message takes from one open
+      app to another, and the servers it takes to hold all the open apps. Then
+      say what may no longer happen to a message that shows as sent.
     points:
       - id: time-to-arrive
         required: true
@@ -85,6 +93,10 @@ steps:
         answer: All members see the messages of a conversation in the same order. Two conversations need no common order.
   - kind: entities
     minutes: 2
+    prompt: >-
+      Name each thing the chat must remember, and what it holds. Say what tells
+      you which of two messages comes first, who gets a message, and what each
+      person has already read.
     points:
       - id: message
         required: true
@@ -99,6 +111,10 @@ steps:
         answer: "Member: conversation, person, and the number of the last message they read. Unread messages are a subtraction."
   - kind: api
     minutes: 4
+    prompt: >-
+      Give the call that sends a message and the call that brings a phone up to
+      date, with what goes in and what comes back. Say what happens when 5,000
+      messages were missed.
     points:
       - id: send-call
         required: true
@@ -122,6 +138,10 @@ steps:
     scenario: >-
       Ines is connected to server 3 and writes to Omar, who is connected to
       server 8. Both have the conversation open.
+    prompt: >-
+      Follow the message from Ines to Omar. Say in which order server 3 does its
+      work and when Ines sees "sent". Say how the message gets to server 8, and
+      how it reaches an app that asked for nothing.
     points:
       - id: open-connection
         required: true
@@ -156,6 +176,10 @@ steps:
     scenario: >-
       Omar's phone was off for a day. The last message it has is number 412. The
       newest one is number 460.
+    prompt: >-
+      Follow Omar's phone from the moment it connects. Say how it gets the
+      messages it does not have, and what happens to message 461, which arrives
+      in the meantime.
     points:
       - id: ask-after-number
         required: true
@@ -180,6 +204,10 @@ steps:
     scenario: >-
       A message takes about 200 bytes. After a year there are some 73 TB of
       them. People almost always read the newest messages of one conversation.
+    prompt: >-
+      Say how you split the messages over many machines, and what one opened
+      conversation reads. Then say where the app's first screen gets the list of
+      all conversations of one person.
     points:
       - id: split-by-conversation
         required: true

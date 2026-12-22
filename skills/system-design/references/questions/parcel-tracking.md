@@ -43,6 +43,10 @@ lesson: parcel-tracking
 steps:
   - kind: functional
     minutes: 3
+    prompt: >-
+      Say what the system must do, in three to five short sentences. Cover what
+      a courier's handheld sends, what the customer sees on the page, and when
+      the customer hears from you.
     points:
       - id: send-scan
         required: true
@@ -61,6 +65,10 @@ steps:
         answer: One message when the parcel is out for delivery, and one when it is delivered.
   - kind: non-functional
     minutes: 3
+    prompt: >-
+      Say how well the system must work, with a number where you can. Cover what
+      the page shows when scans arrive in the wrong order, what a scan that is
+      sent twice may do, and how many scans and page opens a second there are.
     points:
       - id: scan-time-decides
         required: true
@@ -85,6 +93,9 @@ steps:
         answer: If the message service is down for a minute, every message of that minute still goes once it is back.
   - kind: entities
     minutes: 2
+    prompt: >-
+      Name each thing the system must remember, and what it holds. Say if a
+      stored scan ever changes, and what answers "where is it now".
     points:
       - id: scan-row
         required: true
@@ -103,6 +114,10 @@ steps:
         concept: capacity-arithmetic
   - kind: api
     minutes: 3
+    prompt: >-
+      Give the call that takes a scan and the call that fills the customer's
+      page, with what goes in and what comes back. Say what the first one
+      answers when the same scan comes again.
     points:
       - id: scan-call
         required: true
@@ -123,6 +138,10 @@ steps:
       A courier's handheld loses signal at 9:00 and keeps its scans. At 10:00
       it sends them all at once, and it sends two of them again because no
       answer came. Meanwhile the depot scanned the same parcels.
+    prompt: >-
+      Follow the scans that arrive at 10:00. Say how the server knows a scan it
+      already has, and what a scan from 9:00 does to a parcel that the depot
+      scanned at 9:30.
     points:
       - id: id-from-handheld
         required: true
@@ -145,6 +164,9 @@ steps:
     scenario: >-
       At 19:00 people come home and open the page 7,000 times a second, for
       parcels spread over 20 million.
+    prompt: >-
+      Say what one page open reads, and how much of what is read fits in memory.
+      Then set that against 7,000 opens a second.
     points:
       - id: ready-answer
         required: true
@@ -166,6 +188,10 @@ steps:
     scenario: >-
       The service that sends messages to customers stops answering for ten
       seconds. "Out for delivery" scans keep coming.
+    prompt: >-
+      Follow one "out for delivery" scan to the customer's phone. Say where the
+      message is kept in the meantime, who sends it, and what happens while the
+      service is down.
     points:
       - id: outbox
         required: true

@@ -88,13 +88,16 @@ by phase:
 | Design | `design` |
 | Deep dives | `deep-dive` |
 
-A step may set `title`, `prompt` and `scenario`. Without them,
-[`site/shared/steps.ts`](../site/shared/steps.ts) supplies a title
-and a prompt per kind. Give a `design` step the requirement it walks as its
-`title`, and a `deep-dive` step its scenario with numbers as its `prompt`. A step that
-assumes one design opens with "Suppose" and describes it, because the reader may
-have drawn another. The
-rail shows a neutral name for both until the reader opens the step, because the
+Every step has a `prompt`. It names each topic a required point judges, without
+the answer: "Say what a cancel answers when the order has just traded." The
+`prompt` of a `deep-dive` step is its scenario with numbers. A step that assumes
+one design opens with "Suppose" and describes it, because the reader may have
+drawn another.
+
+A step may set `title` and `scenario`. Without a title,
+[`site/shared/steps.ts`](../site/shared/steps.ts) supplies one per kind. Give a
+`design` step the requirement it walks as its `title`. The rail shows a neutral
+name for `design` and `deep-dive` steps until the reader opens them, because the
 title gives the requirement away.
 
 ## Points

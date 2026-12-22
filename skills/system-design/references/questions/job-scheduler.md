@@ -38,6 +38,10 @@ lesson: job-scheduler
 steps:
   - kind: functional
     minutes: 3
+    prompt: >-
+      Say what the service must do, in three to five short sentences. Cover a
+      job that runs once, a job that comes back every night, and what a team can
+      find out afterwards.
     points:
       - id: plan-once
         required: true
@@ -60,6 +64,10 @@ steps:
         answer: A job that has not started can be cancelled. One that is running finishes.
   - kind: non-functional
     minutes: 3
+    prompt: >-
+      Say how well the service must work, with a number where you can. Cover how
+      late a job may start, what happens to a job whose time passed while you
+      were down, and what you promise about a job that broke off in the middle.
     points:
       - id: how-late
         required: true
@@ -84,6 +92,10 @@ steps:
         concept: capacity-arithmetic
   - kind: entities
     minutes: 2
+    prompt: >-
+      Name each thing the service must remember, and what it holds. Cover the
+      field the scheduler looks at all day, where last night's result is kept,
+      and who is working on tonight's job.
     points:
       - id: job
         required: true
@@ -97,6 +109,10 @@ steps:
         answer: "Run: job, planned time, try number, worker, start, end, result. Worker: id, and the time until which it counts as alive."
   - kind: api
     minutes: 4
+    prompt: >-
+      Give the call that plans a job and the call that shows how it went, with
+      what goes in and what comes back. Say what happens when the first one is
+      sent twice.
     points:
       - id: plan-call
         required: true
@@ -121,6 +137,10 @@ steps:
     scenario: >-
       50 million jobs are waiting. Two schedulers run, so that one may fail. At
       9:00 a reminder for a patient is due.
+    prompt: >-
+      Say how a scheduler finds the due jobs among 50 million, and what exactly
+      it asks, also after ten minutes of being down. Then say what happens when
+      both schedulers see the reminder at once.
     points:
       - id: index-on-time
         required: true
@@ -149,6 +169,10 @@ steps:
     scenario: >-
       A worker has taken a job that usually needs five minutes. After two minutes
       the machine loses power. Nobody tells you.
+    prompt: >-
+      Say how you find out that nobody is working on this job any more, and how
+      soon. Then say how a healthy worker keeps a job that takes longer than
+      that.
     points:
       - id: lent-for-a-time
         required: true
@@ -173,6 +197,10 @@ steps:
     scenario: >-
       A report runs every night at 2. Last night it needed 26 hours, because a
       disk was slow.
+    prompt: >-
+      Say when the next run is written down, and what happens if the server
+      stops at that moment. Then say what you do at 2 o'clock while the last run
+      is still working.
     points:
       - id: plan-the-next
         required: true

@@ -39,6 +39,10 @@ lesson: leaderboard
 steps:
   - kind: functional
     minutes: 3
+    prompt: >-
+      Say what the board must do, in two to four short sentences. Cover what the
+      players of a match see when it ends, and what every player sees on the
+      home screen.
     points:
       - id: after-match
         required: true
@@ -56,6 +60,10 @@ steps:
         answer: The game's server works out the points from the match. A phone can claim any number, so the board never takes its word.
   - kind: non-functional
     minutes: 4
+    prompt: >-
+      Work out how many requests a second the board takes at the busiest hour.
+      Say what a player's place is, as something you can compute. Then say what
+      a crash may never lose.
     points:
       - id: rate
         required: true
@@ -75,6 +83,9 @@ steps:
         answer: The points of every player. The order of the board can be made again from them.
   - kind: entities
     minutes: 3
+    prompt: >-
+      Name what you store for each player. Then say how you store the score so
+      that the earlier of two equal scores is above.
     points:
       - id: player-score
         required: true
@@ -88,6 +99,9 @@ steps:
         answer: One number with the points in the high bits and the seconds left in the season in the low bits. More points sort higher, and among equal points, more time left sorts higher.
   - kind: api
     minutes: 2
+    prompt: >-
+      Give the calls the board needs, with what goes in and what comes back.
+      Cover the end of a match, one player's place, and the top of the board.
     points:
       - id: calls
         required: true
@@ -101,6 +115,10 @@ steps:
     scenario: >-
       The scores are in a table with an index on the score. A player's place is
       SELECT count(*) + 1 FROM players WHERE score > their score.
+    prompt: >-
+      Work out how many rows that query reads for a player in the middle, and
+      set it against the busiest hour. Then say if it helps to compute every
+      place at once, now and then.
     points:
       - id: walks-entries
         required: true
@@ -122,6 +140,10 @@ steps:
     scenario: >-
       A sorted set in memory keeps the members in order, and each step of it
       knows how many members it skips.
+    prompt: >-
+      Say how the set finds one place among 25 million players, and how long
+      that takes. Then check if one server is enough for the busiest hour, in
+      requests and in memory.
     points:
       - id: sorted-set
         required: true

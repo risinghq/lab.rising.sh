@@ -76,7 +76,7 @@ const step = z.object({
   kind: z.enum(["functional", "non-functional", "entities", "api", "design", "deep-dive"]),
   title: z.string().optional(),
   minutes: z.number().positive(),
-  prompt: z.string().optional(),
+  prompt: z.string(),
   scenario: z.string().optional(),
   points: z.array(point).min(1),
 });

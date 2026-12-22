@@ -43,6 +43,10 @@ lesson: hotel-booking
 steps:
   - kind: functional
     minutes: 3
+    prompt: >-
+      Say what the site must do, in three to five short sentences. Cover what a
+      guest types and gets back, what they get when one night of the stay is
+      full, and what a cancellation does.
     points:
       - id: search
         required: true
@@ -65,6 +69,11 @@ steps:
         answer: The hotel sets the number of rooms of each kind it sells on each night, and may set it above the rooms it has.
   - kind: non-functional
     minutes: 3
+    prompt: >-
+      Say how well the site must work, with a number where you can. Cover what
+      may never happen to the count of a night, how many searches and bookings a
+      second there are, how fast a search answers, and how old its result may
+      be.
     points:
       - id: never-past-limit
         required: true
@@ -89,6 +98,10 @@ steps:
         answer: Searches never slow a booking down. A booking is the part that earns money.
   - kind: entities
     minutes: 2
+    prompt: >-
+      Name each thing the site must remember, and what it holds. Cover what
+      exactly a guest books, how you know that one is free on a given night, and
+      what a stay of three nights looks like.
     points:
       - id: room-type
         required: true
@@ -112,6 +125,10 @@ steps:
         concept: capacity-arithmetic
   - kind: api
     minutes: 4
+    prompt: >-
+      Give the calls to search, to book and to cancel, with what goes in and
+      what comes back. Say what a booking answers when the room went a second
+      ago, and what a second cancel does.
     points:
       - id: search-call
         required: true
@@ -141,6 +158,9 @@ steps:
       One double is left for Monday, Tuesday and Wednesday. Ana books those
       three nights, and Ben books Tuesday to Thursday. Their requests reach two
       servers in the same millisecond.
+    prompt: >-
+      Follow both bookings to the place where they meet. Say what stops them
+      from both taking Tuesday, and what the one who loses has at the end.
     points:
       - id: check-in-the-write
         required: true
@@ -164,6 +184,9 @@ steps:
     scenario: >-
       During a busy evening, the database log fills with deadlocks. Some
       bookings wait two minutes and then fail.
+    prompt: >-
+      Say how two bookings can end up waiting for each other. Then say what you
+      change so that it cannot happen.
     points:
       - id: lock-order
         required: true
@@ -180,6 +203,10 @@ steps:
     scenario: >-
       It is Friday evening. 12,000 searches a second arrive, and every booking
       takes longer than at noon.
+    prompt: >-
+      Say where the searches run, and what that frees. Say what happens when a
+      guest books a room that the search should no longer have shown. Then say
+      what you add when searches double.
     points:
       - id: copy
         required: true

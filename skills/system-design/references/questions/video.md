@@ -40,6 +40,10 @@ lesson: video
 steps:
   - kind: functional
     minutes: 3
+    prompt: >-
+      Say what the service must do, in three to five short sentences. Cover an
+      upload whose link breaks, what viewers on different devices and links get,
+      and how soon a video can be watched.
     points:
       - id: upload
         required: true
@@ -62,6 +66,10 @@ steps:
         answer: The page shows the number of views. The author may be paid by it.
   - kind: non-functional
     minutes: 3
+    prompt: >-
+      Give each quality a number where you can. Cover how playback must feel to
+      a viewer on a train, how much video leaves the system each second in the
+      evening, and how exact and how fresh the count is.
     points:
       - id: no-pause
         required: true
@@ -86,6 +94,10 @@ steps:
         concept: capacity-arithmetic
   - kind: entities
     minutes: 2
+    prompt: >-
+      Name each thing the service must remember, and what it holds. Cover a
+      video before and after its conversion, how much of an upload has arrived,
+      and what the player fetches.
     points:
       - id: video
         required: true
@@ -108,6 +120,10 @@ steps:
         answer: "Views: video, total, and a log of single views that is added to the total."
   - kind: api
     minutes: 4
+    prompt: >-
+      Give the calls of an upload, in order, with what goes in and what comes
+      back. Cover how it begins, how each piece of the file is sent and checked,
+      and how the app goes on tomorrow.
     points:
       - id: start-upload
         required: true
@@ -136,6 +152,10 @@ steps:
     scenario: >-
       A teacher uploads a recording of 4 GB from a school whose link drops
       every few minutes. Every attempt so far began again and never ended.
+    prompt: >-
+      Work out what one drop costs when the file is one long request. Then say
+      how you change the upload, how large each piece is, and why not much
+      smaller or larger.
     points:
       - id: parts
         required: true
@@ -158,6 +178,9 @@ steps:
     scenario: >-
       A film of 2 hours arrives. One machine needs about 2 hours to convert it
       into all the sizes. The author wants it online in 5 minutes.
+    prompt: >-
+      Say how you get from 2 hours to 5 minutes. Say what is lost when a machine
+      dies halfway. Then say if the same trick helps on a single machine.
     points:
       - id: pieces
         required: true
@@ -185,6 +208,10 @@ steps:
     scenario: >-
       A viewer watches on a train. The link swings between 3 Mbit and almost
       nothing, every few minutes.
+    prompt: >-
+      Say what the server keeps so that the quality can change in the middle of
+      the film. Say who chooses each next piece, and from what. Then choose for
+      a player that has only 3 seconds left but a fast link.
     points:
       - id: ladder
         required: true

@@ -41,6 +41,10 @@ lesson: nearby-places
 steps:
   - kind: functional
     minutes: 3
+    prompt: >-
+      Say what the app must do, in three to five short sentences. Cover what a
+      traveller gives and gets in a search, what they do with a place on the
+      list, and how a wrong entry is corrected.
     points:
       - id: list-around
         required: true
@@ -63,6 +67,10 @@ steps:
         answer: A straight line. Walking time would need a map of the streets.
   - kind: non-functional
     minutes: 3
+    prompt: >-
+      Give each quality a number. Cover how long a search may take and for which
+      share of searches, and how many searches and corrections a second there
+      are. Then say what the list may not get wrong about distance.
     points:
       - id: time-of-search
         required: true
@@ -86,6 +94,10 @@ steps:
         answer: A list that is a few minutes old. For a pharmacy that has been there for years, that is fine.
   - kind: entities
     minutes: 2
+    prompt: >-
+      Name what you store about one place, and who may change it. Then say which
+      of those fields a search needs, and work out the memory they take for 200
+      million places.
     points:
       - id: place
         required: true
@@ -100,6 +112,11 @@ steps:
         concept: geospatial-indexes
   - kind: api
     minutes: 5
+    prompt: >-
+      Give the calls to search, to read one place, and to add or correct one,
+      with what goes in and what comes back. Say how a search is limited, and
+      what comes back when a place is gone, belongs to someone else, or is saved
+      by two people at once.
     points:
       - id: search-call
         required: true
@@ -129,6 +146,10 @@ steps:
     scenario: >-
       A traveller in Helsinki has a headache and looks for a pharmacy, at most
       5 km away.
+    prompt: >-
+      Follow the search. Say how you get from 200 million places to a few
+      thousand, which parts of the map you read when the traveller stands near
+      an edge, and how you get from there to the 20 you return.
     points:
       - id: map-in-cells
         required: true
@@ -157,6 +178,10 @@ steps:
     scenario: >-
       The traveller picks the second pharmacy on the list and wants to know if it
       is still open. Few of the 200 million places are ever picked.
+    prompt: >-
+      Say where the opening hours are read, and what protects the database from
+      the places everybody picks. Then say what the traveller reads if the hours
+      changed a minute ago.
     points:
       - id: full-entry
         required: true
@@ -181,6 +206,10 @@ steps:
     scenario: >-
       The pharmacy moves to the next street. The person who runs it corrects the
       address, and expects new customers there in the evening.
+    prompt: >-
+      Follow the new address. Say what is written before the service answers,
+      how the search learns of it and how late, and what a person finds who
+      searches in the old street that evening.
     points:
       - id: database-first
         required: true

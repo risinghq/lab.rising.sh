@@ -37,6 +37,10 @@ lesson: autocomplete
 steps:
   - kind: functional
     minutes: 3
+    prompt: >-
+      Say what the box must do, in two to four short sentences. Cover what a
+      person sees after each letter, how many suggestions there are, and what
+      "most often" is counted from.
     points:
       - id: five-per-letter
         required: true
@@ -54,6 +58,9 @@ steps:
         answer: A search that suddenly many people make shows in the box within minutes, even though its count over the day is small.
   - kind: non-functional
     minutes: 4
+    prompt: >-
+      Work out how many requests a second reach the servers at the busiest hour.
+      Then say how fast an answer must be, and why typing sets that time.
     points:
       - id: rate
         required: true
@@ -77,6 +84,9 @@ steps:
         answer: An insult or a private name must leave every list within seconds, without waiting for a rebuild.
   - kind: entities
     minutes: 3
+    prompt: >-
+      Name what you store about past searches. Then say what you could store so
+      that one letter in the box costs one row.
     points:
       - id: search-count
         required: true
@@ -90,6 +100,9 @@ steps:
         answer: "Suggestions: a beginning, such as \"ca\", and its five best searches in order."
   - kind: api
     minutes: 2
+    prompt: >-
+      Give the call the box makes after a letter, with what goes in and what
+      comes back. Say who else may keep the answer, and for how long.
     points:
       - id: call
         required: true
@@ -104,6 +117,10 @@ steps:
       The searches are in a table with an index on the text. For each key, the
       server reads every search that begins with what was typed, sorts them by
       count and returns five.
+    prompt: >-
+      Work out how many searches the server reads and sorts for one or two
+      letters. Then set that against the requests at the busiest hour, and say
+      if it holds.
     points:
       - id: range-size
         required: true
@@ -126,6 +143,10 @@ steps:
     scenario: >-
       Each night a job makes the five best for every beginning and stores them
       as one row per beginning. A key reads one row.
+    prompt: >-
+      Say what one key costs now. Say how the job builds the lists without
+      sorting every range again. Then work out how large all the lists are, and
+      at which length you stop.
     points:
       - id: one-row
         required: true

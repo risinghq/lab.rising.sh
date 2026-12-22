@@ -33,6 +33,9 @@ lesson: url-shortener
 steps:
   - kind: functional
     minutes: 3
+    prompt: >-
+      Say what the service must do, in three to five short sentences. Cover what
+      the city gives and gets, what a visitor can do, and who needs an account.
     points:
       - id: make-link
         required: true
@@ -50,6 +53,11 @@ steps:
         answer: The owner may choose the code or an end date. Counting visitors is left out, and you say so.
   - kind: non-functional
     minutes: 3
+    prompt: >-
+      Give each quality a number. Cover how fast a link opens and where you
+      measure that, and the opens a second, new links a second and disk you
+      need. Then say what must never happen to the codes when many servers make
+      links.
     points:
       - id: fast-open
         required: true
@@ -74,6 +82,9 @@ steps:
         concept: read-through-caching
   - kind: entities
     minutes: 2
+    prompt: >-
+      Read out one stored link, field by field. Check that it covers everything
+      the city can ask for.
     points:
       - id: link
         required: true
@@ -87,6 +98,11 @@ steps:
         concept: unique-ids
   - kind: api
     minutes: 5
+    prompt: >-
+      Give the call that makes a link and the call a browser makes for the short
+      address, with what goes in and what comes back. Say how the visitor gets
+      to the long address, and what each call answers for each thing that can go
+      wrong.
     points:
       - id: make-call
         required: true
@@ -117,6 +133,9 @@ steps:
     scenario: >-
       The city shortens the address of its book fair. In the same second, 19
       other servers are making links too.
+    prompt: >-
+      Say where the seven characters come from, and why no other server makes
+      the same ones. Then say what must be done before the city sees its link.
     points:
       - id: code-from-number
         required: true
@@ -140,6 +159,10 @@ steps:
     scenario: >-
       A visitor at a bus stop types sho.rt/x7Kp2qR from the poster. About 1,160
       other people open a link in the same second.
+    prompt: >-
+      Follow the open from the browser to the long address. Say where the server
+      looks for the code, in order. Then choose the status code, and say what
+      you would lose with another one.
     points:
       - id: cache-first
         required: true
@@ -163,6 +186,10 @@ steps:
     scenario: >-
       The city wants the code bookfair, and the link should end on Sunday at
       midnight. A bookshop asks for bookfair too, in the same moment.
+    prompt: >-
+      Follow both requests for bookfair, and say what decides who gets it. Then
+      say what a visitor sees just after Sunday midnight, also when the link is
+      still in the cache.
     points:
       - id: database-decides
         required: true

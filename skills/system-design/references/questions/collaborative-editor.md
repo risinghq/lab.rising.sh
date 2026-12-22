@@ -42,6 +42,10 @@ lesson: collaborative-editor
 steps:
   - kind: functional
     minutes: 3
+    prompt: >-
+      Say what the editor must do, in three to five short sentences. Cover what
+      two people can do in one article at the same time, what a person sees on
+      opening it, and what happens without a connection.
     points:
       - id: write-with-others
         required: true
@@ -64,6 +68,11 @@ steps:
         answer: Each person sees the names and the cursors of the others.
   - kind: non-functional
     minutes: 3
+    prompt: >-
+      Say how well the editor must work, with a number where you can. Cover how
+      soon you see your own letters and those of others, what is true when
+      everybody stops typing, what "saved" promises, and how many connections
+      and servers the busiest hour needs.
     points:
       - id: two-delays
         required: true
@@ -89,6 +98,10 @@ steps:
         answer: 2 million articles with two or three people are about 5 million connections. With 50,000 on each server, that is 100 servers.
   - kind: entities
     minutes: 2
+    prompt: >-
+      Say exactly what you store when somebody types one letter. Then say what
+      an article of 1 MB is in your storage, so that five letters a second stay
+      cheap.
     points:
       - id: change
         required: true
@@ -111,6 +124,11 @@ steps:
         answer: A cursor. It is old after a second, and the next one replaces it.
   - kind: api
     minutes: 5
+    prompt: >-
+      Give the calls to start and to open an article, and the messages that go
+      over the open connection. Say what comes back besides the text, what a
+      change says about the text it was made in, and what a person sends first
+      after ten minutes away.
     points:
       - id: open-call
         required: true
@@ -146,6 +164,10 @@ steps:
     scenario: >-
       An editor opens an article with 3 million changes behind it. Two reporters
       are typing in it at that moment.
+    prompt: >-
+      Say what you read so that the article opens fast. Then say what happens to
+      the letters the two reporters type between that read and the live
+      connection.
     points:
       - id: saved-plus-later
         required: true
@@ -169,6 +191,11 @@ steps:
     scenario: >-
       The text is "The flood", version 17. Mila adds an "s" at the end. Omar has
       not seen it yet, and adds a full stop in the same place.
+    prompt: >-
+      Follow both changes. Say what each person sees at once, who decides which
+      change is first, and what happens to the place in the other one. Say when
+      a change counts as saved, and when the others may see it. End with the
+      text both read.
     points:
       - id: show-first
         required: true
@@ -199,6 +226,10 @@ steps:
     scenario: >-
       Mila sees a blue line with Omar's name three lines below. Omar moves
       through the text with the arrow keys, then closes the laptop.
+    prompt: >-
+      Say how Omar's cursor reaches Mila, and what you store of it. Say what a
+      lost update does. Then say what makes the blue line go when his laptop
+      never says goodbye.
     points:
       - id: light-messages
         required: true
@@ -221,6 +252,10 @@ steps:
     scenario: >-
       Lena's train enters a long tunnel. Her text is at version 120. She rewrites
       the ending. When the signal is back, the others are at version 400.
+    prompt: >-
+      Follow the new ending. Say where it is while there is no signal, what
+      Lena's screen does first when the signal is back, how her changes fit into
+      version 400, and what happens if the signal drops while she sends.
     points:
       - id: on-the-device
         required: true

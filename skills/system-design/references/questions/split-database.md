@@ -40,6 +40,10 @@ lesson: split-database
 steps:
   - kind: functional
     minutes: 3
+    prompt: >-
+      Say what the tool must do, in three to five short sentences. Cover who
+      looks at a task and what they usually ask for, what a link to one task
+      tells you, and what must be possible as the data grows.
     points:
       - id: whose-tasks
         required: true
@@ -58,6 +62,10 @@ steps:
         answer: Add a database and move part of the data to it while people work.
   - kind: non-functional
     minutes: 4
+    prompt: >-
+      Say which limits one machine meets, with numbers, and why replicas do not
+      solve them. Then say what may never happen to a company's tasks while they
+      move.
     points:
       - id: why-split
         required: true
@@ -82,6 +90,9 @@ steps:
         concept: capacity-arithmetic
   - kind: entities
     minutes: 3
+    prompt: >-
+      Name what you store for a task, and the field that decides where it lives.
+      Then say how a server knows which database to ask.
     points:
       - id: task
         required: true
@@ -96,6 +107,10 @@ steps:
         concept: sharding
   - kind: api
     minutes: 3
+    prompt: >-
+      Give the calls to list tasks, to create one and to open one by its link.
+      Say how the server knows the database for each of them, also when the call
+      has only the id of a task.
     points:
       - id: company-in-path
         required: true
@@ -115,6 +130,9 @@ steps:
     scenario: >-
       Nine of ten requests ask for the tasks of one company. You can split by the
       task id, by the day a task was made, by the person, or by the company.
+    prompt: >-
+      Choose one of the four, and say what the most common request costs with
+      it. Then say what goes wrong with each of the others.
     points:
       - id: by-company
         required: true
@@ -137,6 +155,9 @@ steps:
     scenario: >-
       You have 8 databases and add a ninth. The rows were placed with
       hash(company) % 8.
+    prompt: >-
+      Work out how many companies must move if the rule becomes hash(company) %
+      9. Then say how you would place the rows so that far fewer have to.
     points:
       - id: modulo-moves
         required: true

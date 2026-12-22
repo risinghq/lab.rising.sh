@@ -40,6 +40,10 @@ lesson: payments
 steps:
   - kind: functional
     minutes: 3
+    prompt: >-
+      Say what the payments part must do, in three to five short sentences.
+      Cover what a customer pays for and how often, what they can see while they
+      wait, and what happens to the money when an article comes back.
     points:
       - id: pay-order
         required: true
@@ -62,6 +66,10 @@ steps:
         answer: The accountants need a list of what was paid, returned and owed for any day.
   - kind: non-functional
     minutes: 3
+    prompt: >-
+      Say which mistake with the money must never happen. Say what the customer
+      is told while the result is unknown. Then say what you must still be able
+      to show about an amount in two years.
     points:
       - id: never-twice
         required: true
@@ -85,6 +93,10 @@ steps:
         concept: capacity-arithmetic
   - kind: entities
     minutes: 3
+    prompt: >-
+      Name each thing you must remember. For a payment, say how the amount is
+      stored and which states it can have. Then say where the accountants look,
+      and who may change what is there.
     points:
       - id: payment
         required: true
@@ -103,6 +115,10 @@ steps:
         concept: idempotent-payments
   - kind: api
     minutes: 4
+    prompt: >-
+      Give the call that starts a payment, with what goes in and what comes
+      back. Say what it returns on the second press, what it returns while
+      nobody knows the result, and how the page learns the result.
     points:
       - id: pay-call
         required: true
@@ -127,6 +143,10 @@ steps:
     scenario: >-
       Nadia pays 40 dollars for order 812. She presses the button twice, and the
       server that handles the first press may crash at any moment.
+    prompt: >-
+      Follow both presses, which reach two servers at once. Say what you write
+      before you call the card company. Then let the server crash during the
+      call, and say how another one goes on without a second charge.
     points:
       - id: one-for-order
         required: true
@@ -157,6 +177,10 @@ steps:
       The card company also calls your server when something happens to a payment.
       For payment 77 the message "paid" comes three times. For payment 78 it
       comes before the answer to your own call.
+    prompt: >-
+      Follow one message from its arrival to the changed payment. Say when you
+      answer the card company, what the second and third copy do, and what
+      happens when an older answer comes after a newer one.
     points:
       - id: store-then-answer
         required: true
@@ -181,6 +205,10 @@ steps:
     scenario: >-
       Nadia's 40 dollars have arrived. A week later she sends one article back
       and gets 12 dollars.
+    prompt: >-
+      Say what is written in the books when the 40 dollars arrive, and how the
+      books and the payment stay the same if the server crashes in between. Then
+      say what the books hold after the 12 dollars went back.
     points:
       - id: state-and-books
         required: true
