@@ -24,6 +24,7 @@ interface Props {
 
 <script>
   import { writePoints, type Spoken } from "../../practice/points.ts";
+  import { announceSpeaking } from "../../practice/speaking.ts";
 
   class SpokenPoints extends HTMLElement {
     static observedAttributes = ["disabled"];
@@ -52,7 +53,7 @@ interface Props {
     async #writePoints(spoken: Spoken) {
       const field = this.#field;
       const raw = (this.#raw = field.value);
-      this.#say("Turning it into points…");
+      this.#say("Turning it into points…", { isWriting: true });
       const text = await writePoints(spoken);
       const { state = "idle" } = this.#dictation.dataset;
       if (field.value !== raw || state !== "idle" || field.readOnly) return;
@@ -60,7 +61,7 @@ interface Props {
         return this.#say("Check the words before you go on.");
       }
       this.#write(text);
-      this.#say("Check the points before you go on.", true);
+      this.#say("Check the points before you go on.", { canRestore: true });
     }
 
     #write(text: string) {
@@ -68,10 +69,12 @@ interface Props {
       this.#field.dispatchEvent(new Event("input", { bubbles: true }));
     }
 
-    #say(status: string, canRestore = false) {
+    #say(status: string, { isWriting = false, canRestore = false } = {}) {
       this.querySelector("[data-points]")!.textContent = status;
       this.querySelector<HTMLElement>("[data-note]")!.hidden = !status;
       this.#exact.hidden = !canRestore;
+      this.toggleAttribute("data-writing", isWriting);
+      announceSpeaking();
     }
 
     get #field(): HTMLTextAreaElement {

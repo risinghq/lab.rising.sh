@@ -32,6 +32,7 @@ const { label = "Speak" } = Astro.props;
 
 <script>
   import type { Spoken } from "../../practice/points.ts";
+  import { announceSpeaking } from "../../practice/speaking.ts";
   import { Recording, transcribe } from "../../practice/speech.ts";
 
   type State = "idle" | "opening" | "recording" | "writing" | "failed";
@@ -171,6 +172,7 @@ const { label = "Speak" } = Astro.props;
     #draw(state: State, status = "") {
       this.#state = state;
       this.dataset.state = state;
+      announceSpeaking();
       this.#part<HTMLButtonElement>("[data-main]").disabled = this.#isBusy();
       if (state !== "recording") {
         const text = state === "failed" ? "Try again" : this.dataset.label!;

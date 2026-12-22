@@ -32,7 +32,8 @@ words appear in the text box while the reader speaks:
    Worker, and a speech model on Workers AI writes it down after the reader
    stops. The Worker keeps no copy.
 
-A spoken answer then becomes short points. A sentence that corrects an earlier
+A spoken answer then becomes short points. The buttons that send an answer wait
+for them, since sending locks the text. A sentence that corrects an earlier
 point changes that point and adds no second one. The reader can put the exact
 words back. When this step fails, the exact words stay in the box.
 
