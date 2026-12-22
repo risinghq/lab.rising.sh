@@ -1,6 +1,6 @@
 ---
 title: Metrics and alarms
-summary: Alibaba's public machine readings packed into Gorilla blocks, a year drawn from points and from hourly values, the p99 of each service merged three ways, and one database's reach through a real call graph.
+summary: Alibaba's public machine readings packed into small blocks, a year drawn from points and from hours, and the p99 of each service merged three ways.
 source: https://lab.rising.sh/practice/metrics/
 started: 2026-12-16
 question: metrics

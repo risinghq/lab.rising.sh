@@ -33,6 +33,7 @@ the skill reads what the site shows.
 | File | Page |
 | --- | --- |
 | `references/lessons/ID.md` and `references/concepts/ID.md` | `/learn/ID/` |
+| `references/further/ID.md`, more deep dives for a lesson | `/learn/ID/further/` |
 | `references/questions/ID.md` | `/practice/ID/`, `/practice/ID/run/` for the timed run, and `/practice/ID/example/` for the example's diagram, open to changes |
 | `references/quizzes/ID.md` | `/drills/ID/`, the quiz before the drill |
 | `references/reviews/ID.md` | `/drills/review/ID/`, a design with faults to find |

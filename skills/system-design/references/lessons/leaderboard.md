@@ -102,7 +102,7 @@ five of them:
 
 For the last player, Postgres read the table from end to end instead of the
 index, which was faster than the middle. Eight connections asking for the
-middle player at once got 2.2 answers a second. The question needs 20,000.
+middle player at once got about two answers a second. The question needs 20,000.
 
 Another way is to rank everyone now and then and store the places. Postgres
 took 43 to 49 s to rank 25 million rows, and the same sort in memory took

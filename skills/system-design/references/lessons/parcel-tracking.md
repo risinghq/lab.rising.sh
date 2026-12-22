@@ -1,6 +1,6 @@
 ---
 title: Track parcels from scans that arrive late and twice
-summary: Keep every scan once by the id the handheld gave it, let the time of the scan decide the state, keep the page's answer ready in one row, and send messages from an outbox so an outage loses none.
+summary: Keep every scan once, let the time of the scan decide the state, keep the page's answer in one row, and lose no message when a provider is down.
 ---
 
 # Worked example: parcel tracking

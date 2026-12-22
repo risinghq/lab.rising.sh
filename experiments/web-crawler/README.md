@@ -1,6 +1,6 @@
 ---
 title: Web crawler
-summary: A crawler for a billion pages a month, tested against three monthly crawls of Common Crawl and a made-up web. It measures pages in progress against pages a second, the pause for each site, the memory of the seen list, a trap site and how often pages change.
+summary: A crawler for a billion pages a month, tested on three crawls of Common Crawl and a made-up web with a trap site and a pause for each site.
 source: https://lab.rising.sh/practice/web-crawler/
 started: 2026-12-16
 question: web-crawler

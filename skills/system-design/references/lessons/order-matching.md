@@ -1,6 +1,6 @@
 ---
 title: Match buy and sell orders for a stock exchange
-summary: Give each stock's book to one thread, write every order to a log that a second computer follows before you confirm it, and let the time written in the log decide, so the copy makes the same trades.
+summary: Give each stock's book to one thread, write every order to a log that a second computer follows, and make the copy decide the same trades.
 ---
 
 # Worked example: order matching

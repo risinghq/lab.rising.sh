@@ -21,7 +21,7 @@ export async function getStaticPaths() {
 }
 
 const { entry } = Astro.props;
-const { title, summary } = entry.data;
+const { title } = entry.data;
 const question = await practiceQuestion(entry);
 const { steps, conceptTitles } = question;
 const names = outlineNames(steps);
@@ -38,7 +38,10 @@ const phases = PHASES.map(({ name }) => ({
 })).filter((phase) => phase.steps.length > 0);
 ---
 
-<Practice title={`Practise: ${title}`} description={summary}>
+<Practice
+  title={`Practise: ${title}`}
+  description={`Answer the ${title} question in timed steps, and see what each answer missed.`}
+>
   <PracticeHeader slot="header" question={entry.id} title={title} minutes={question.minutes} />
   <StepRail slot="rail" phases={phases} />
   <JsonData id="question" value={question} />

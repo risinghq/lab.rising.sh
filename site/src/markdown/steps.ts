@@ -1,7 +1,7 @@
 import { defineHastPlugin, type PluginFactoryContext } from "satteri";
 import type { Element, ElementContent, RootContent } from "hast";
 
-const LESSON_PATH = /\/references\/lessons\/[^/]+\.md$/;
+const LESSON_PATH = /\/references\/(lessons|further)\/[^/]+\.md$/;
 
 /**
  * Turns each h2 section of a lesson into a step. A tall diagram moves to its own

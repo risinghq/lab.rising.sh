@@ -50,7 +50,7 @@ on how long an entry lives. This model has 1 billion links, and the link at rank
   old row, the owner edits and deletes, and then the reader stores the old value
   for a whole TTL. Where that matters, store the row's version with the copy and
   let the cache refuse an older one. Then the owner's edit can write the new
-  value. [Nearby places](../lessons/nearby-places.md) shows the steps.
+  value. [More on nearby places](../further/nearby-places.md) shows the steps.
 - **Negative caching.** Cache "not found" for a short TTL, so many people opening
   one wrong code cost a few database reads. It does not stop a bot that asks for
   a new random code each time, because no answer is used twice. A

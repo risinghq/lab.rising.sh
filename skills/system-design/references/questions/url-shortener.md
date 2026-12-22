@@ -28,6 +28,7 @@ outOfScope:
 concepts:
   - unique-ids
   - read-through-caching
+  - dependency-failure
   - resource-apis
 lesson: url-shortener
 steps:
@@ -256,6 +257,37 @@ steps:
         text: Says what happens to a block when its server crashes.
         answer: The rest of its numbers is never used. With 3,500 codes for each link, nobody misses them.
         concept: unique-ids
+  - kind: deep-dive
+    title: Redis comes back empty
+    minutes: 5
+    prompt: >-
+      In a busy hour people open 20,000 links a second, spread over many codes.
+      Redis restarts and holds nothing. Say what happens to Postgres and to new
+      links, what your servers do about it, and what a visitor sees.
+    points:
+      - id: reads-move
+        required: true
+        text: Sees that Postgres gets the reads.
+        ask: Redis is empty. Where do the 20,000 opens a second go?
+        answer: Almost all go to Postgres, which normally gets a small part of them. It slows down, requests pile up, and new links fail with it.
+        concept: read-through-caching
+      - id: cap-the-reads
+        required: true
+        text: Limits the reads of Postgres.
+        ask: What keeps Postgres alive while Redis fills?
+        answer: Each server runs only 4 reads of Postgres at once, so 20 servers use 80 of its 100 connections. The busiest links still come from the memory of the servers.
+        concept: dependency-failure
+      - id: refuse-some
+        required: true
+        text: Says what the others get.
+        ask: What does a visitor over that limit get?
+        answer: A 503 that says when to try again. Some visitors wait a moment, and each read that gets through puts a link back in Redis.
+        concept: dependency-failure
+      - id: short-timeout
+        required: false
+        text: Gives Redis little time to answer.
+        answer: A Redis that hangs is worse than one that is gone. After 5 ms the server stops waiting and goes on.
+        concept: dependency-failure
 ---
 
 **Postgres** holds every link, and its primary key decides who owns a code.

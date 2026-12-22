@@ -127,7 +127,10 @@ once, also when it is "try again", and the feeds are fast again sooner.
 Twenty accounts that everybody follows posted at the same second, while 100
 normal posts a second went on. Normal posts reached their last follower within
 half a second in every order we tried, and most in 0.02 seconds. The large posts
-took 4.4 to 4.8 seconds. A worker that takes 1,000 followers of a post and then
+took 4.4 to 4.8 seconds. That is up to 910,000 ids a second, more than the limit
+in the table above. There each command added a post to about 200 lists. Here it
+added one to 1,000, and the twenty posts went to the same lists in turn. We did
+not measure how much each difference helps. A worker that takes 1,000 followers of a post and then
 the next post is enough. So the reason to merge famous people on reading is the
 work that their posts make, not the delay of the others.
 
