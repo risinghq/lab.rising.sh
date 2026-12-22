@@ -11,7 +11,9 @@
     "fix": "bun run --cwd site format",
     "secrets": "gitleaks dir --no-banner --redact .",
     "eval:interview": "bun site/eval/interview/run.ts",
-    "eval:draw": "bun site/eval/draw/run.ts"
+    "eval:draw": "bun site/eval/draw/run.ts",
+    "eval:edit": "bun site/eval/edit/run.ts",
+    "eval:points": "bun site/eval/points/run.ts"
   },
   "overrides": {
     "css-what": "^8.1.0"

@@ -203,7 +203,8 @@ const { canReset = false } = Astro.props;
 
   .foot {
     display: flex;
-    gap: var(--space-3);
+    flex-wrap: wrap;
+    gap: 0 var(--space-3);
     align-items: baseline;
     min-height: 24px;
     line-height: 24px;
@@ -230,7 +231,8 @@ const { canReset = false } = Astro.props;
   }
 
   .foot p {
-    flex: 1 1 auto;
+    /* On a phone, a long message takes its own line above the buttons. */
+    flex: 1 1 18rem;
     min-width: 0;
   }
 

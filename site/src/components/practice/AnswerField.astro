@@ -10,25 +10,33 @@ interface Props {
 ---
 
 <answer-field data-index={Astro.props.index}>
-  <TextField
-    label="Your answer"
-    rows={7}
-    maxlength={LIMITS.answer}
-    placeholder="Write it as you would say it to the interviewer."
-  />
-  <div class="speech" data-speech>
-    <Dictation />
+  <div class="bar" data-bar>
+    <TextField
+      label="Your answer"
+      rows={7}
+      maxlength={LIMITS.answer}
+      placeholder="Speak, as you would in the interview, or type here."
+    />
+    <div class="speech" data-speech>
+      <Dictation label="Speak your answer" />
+      <p class="points" role="status" data-points></p>
+      <button type="button" data-exact hidden>
+        Keep my exact words
+      </button>
+    </div>
   </div>
   <div class="notice" data-notice>
     <Note>
-      “Ask me about it” and “Draw my answer” send your answer to Claude, an AI model. “Speak” sends
-      your recording to Cloudflare, which turns it into text. We keep no copy.
+      “Speak” sends your voice to ElevenLabs, or to Cloudflare when ElevenLabs does not answer, to
+      turn it into text. Claude, an AI model, then turns the text into points. “Ask me about it”,
+      “Draw my answer” and the changes you ask for in the diagram go to Claude too. We keep no copy.
     </Note>
   </div>
 </answer-field>
 
 <script>
   import { isInterviewing } from "../../practice/interviewer.ts";
+  import { writePoints, type Spoken } from "../../practice/points.ts";
   import { session } from "../../practice/session.ts";
   import { stageOf } from "../../practice/store.ts";
 
@@ -37,6 +45,7 @@ interface Props {
       const index = Number(this.dataset.index);
       const work = session.attempt.steps[index]!;
       const field = this.querySelector("textarea")!;
+      const bar = this.querySelector<HTMLElement>("[data-bar]")!;
       const notice = this.querySelector<HTMLElement>("[data-notice]")!;
       const speech = this.querySelector<HTMLElement>("[data-speech]")!;
       const dictation = this.querySelector("speech-input")!;
@@ -44,25 +53,91 @@ interface Props {
       session.subscribe(() => {
         // The same text again would move the caret to its end.
         if (field.value !== work.text) field.value = work.text;
-        this.toggleAttribute("data-pinned", work.checked && work.text !== "");
+        bar.toggleAttribute("data-pinned", work.checked && work.text !== "");
         notice.hidden = stageOf(work) !== "answer";
         // The interviewer quotes these words, so they stay as they were sent.
-        field.readOnly = speech.hidden = isInterviewing(index);
-        dictation.toggleAttribute("disabled", field.readOnly || session.view !== index);
+        field.readOnly = isInterviewing(index);
+        speech.hidden = field.readOnly || work.checked;
+        bar.toggleAttribute("data-docked", !speech.hidden);
+        dictation.toggleAttribute("disabled", speech.hidden || session.view !== index);
+        if (field.readOnly) this.#say("");
       });
+
+      field.addEventListener("input", () => this.#say(""));
+      dictation.addEventListener("spoken", (event) => {
+        event.preventDefault();
+        void this.#writePoints((event as CustomEvent<Spoken>).detail);
+      });
+      this.#exact.addEventListener("click", () => {
+        this.#say("");
+        session.update(index, { text: this.#raw });
+        field.focus();
+      });
+    }
+
+    /** Replaces the words that were just spoken, unless the reader has moved on. */
+    async #writePoints(spoken: Spoken) {
+      const index = Number(this.dataset.index);
+      const field = this.querySelector("textarea")!;
+      const raw = (this.#raw = field.value);
+      this.#say("Turning it into points…");
+      const text = await writePoints(spoken);
+      const { state = "idle" } = this.querySelector<HTMLElement>("speech-input")!.dataset;
+      if (field.value !== raw || state !== "idle" || isInterviewing(index)) return;
+      if (text === undefined || text === raw) return this.#say("Check the words before you go on.");
+      session.update(index, { text });
+      this.#say("Check the points before you go on.", true);
+    }
+
+    #raw = "";
+
+    get #exact() {
+      return this.querySelector<HTMLElement>("[data-exact]")!;
+    }
+
+    #say(status: string, canRestore = false) {
+      this.querySelector("[data-points]")!.textContent = status;
+      this.#exact.hidden = !canRestore;
     }
   }
   customElements.define("answer-field", AnswerField);
 </script>
 
 <style>
+  /* The bar sticks within its parent, which must be the whole step. */
   answer-field {
-    display: block;
+    display: contents;
   }
 
-  .speech,
-  .notice {
+  .speech {
     margin-top: var(--space-2);
+  }
+
+  .speech:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--space-3);
+  }
+
+  .points {
+    color: var(--fg-muted);
+    font-size: var(--text-sm);
+  }
+
+  .points:empty {
+    display: none;
+  }
+
+  [data-exact] {
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--fg-muted);
+    font-size: var(--text-sm);
+    text-decoration: underline;
+    cursor: pointer;
   }
 
   /* The reader judges their own words, so the words stay above the checklist. */
@@ -78,5 +153,40 @@ interface Props {
   [data-pinned] :global(textarea) {
     height: var(--pinned-answer);
     resize: none;
+  }
+
+  /* The answer stays in reach at the bottom while the reader reads the step. */
+  [data-docked] {
+    position: sticky;
+    bottom: var(--foot-height);
+    z-index: var(--z-sticky);
+    margin-inline: calc(-1 * var(--sheet-padding));
+    padding: var(--space-3) var(--sheet-padding) var(--space-2);
+    border-top: 1px solid var(--canvas-border);
+    background: var(--canvas-sheet);
+  }
+
+  [data-docked] :global(textarea) {
+    min-height: 5rem;
+    /* Seven lines. More would cover the question on a laptop. */
+    max-height: 13rem;
+    field-sizing: content;
+    resize: none;
+  }
+
+  /* One height for the whole recording, so new lines never move the Stop button. */
+  [data-docked]:has(:global([data-state="recording"])) :global(textarea) {
+    height: 13rem;
+  }
+
+  @media (max-width: 1099.98px) {
+    [data-docked] :global(textarea) {
+      max-height: 6.6rem;
+    }
+
+    [data-docked] :global(textarea:focus),
+    [data-docked]:has(:global([data-state="recording"])) :global(textarea) {
+      max-height: 30svh;
+    }
   }
 </style>

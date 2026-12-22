@@ -12,8 +12,12 @@ import {
   type DrawnEdge,
   type Edge,
 } from "../../shared/diagram.ts";
+import { applyEdits, type DiagramEdit } from "../../shared/edits.ts";
 import { LIMITS } from "../../shared/interview.ts";
 import type { Places } from "./layout.ts";
+
+/** A command with more changes than this is summed up in one sentence. */
+const MAX_SAID = 3;
 
 /** What the reader has in hand on the canvas. */
 export type Selection =
@@ -152,6 +156,19 @@ class Editor {
   addArrows(edges: Edge[]): boolean {
     const said = edges.length === 1 ? "Added 1 arrow." : `Added ${edges.length} arrows.`;
     return this.#write(connect(this.text, ...edges), NONE, said);
+  }
+
+  /** Makes the changes of one command, which one undo takes back. */
+  apply(edits: DiagramEdit[]): boolean {
+    const { text, renamed, done, refused } = applyEdits(this.#sheet.earlier, this.text, edits);
+    if (done.length === 0) return this.#say(refused.join(" "));
+    let { places } = this;
+    for (const [before, after] of renamed) {
+      const place = places?.[before];
+      if (place) places = { ...places, [after]: place };
+    }
+    const said = done.length > MAX_SAID ? [`Made ${done.length} changes.`] : done;
+    return this.#save({ text, places }, NONE, [...said, ...refused].join(" "));
   }
 
   relabel(label: string): void {

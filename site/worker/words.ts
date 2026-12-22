@@ -14,6 +14,9 @@ const plain = (words: string) =>
     .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
 
+/** The words of a passage, in order. */
+export const wordsOf = (passage: string): string[] => plain(passage).split(" ").filter(Boolean);
+
 /**
  * True when the phrase is the passage with words left out, in the same order:
  * "asks for a page" is cut from "asks the API for a page".

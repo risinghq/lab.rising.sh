@@ -1,0 +1,146 @@
+---
+// Changes the diagram as the reader says or types. The editor says what changed,
+// and one undo takes a whole command back.
+import Button from "../ui/Button.astro";
+import TextField from "../ui/TextField.astro";
+import Dictation from "./Dictation.astro";
+import { MAX_COMMAND } from "../../../shared/edits.ts";
+---
+
+<diagram-command>
+  <form>
+    <TextField
+      label="Say or type a change"
+      rows="1"
+      maxlength={MAX_COMMAND}
+      placeholder="Put a cache between the API and Postgres"
+    />
+    <div class="actions">
+      <Dictation label="Speak" />
+      <Button type="submit" variant="secondary" data-apply>
+        Change it
+      </Button>
+    </div>
+    <p role="status" data-message></p>
+  </form>
+</diagram-command>
+
+<script>
+  import { editor } from "../../practice/editor.ts";
+  import type { Spoken } from "../../practice/points.ts";
+  import { session } from "../../practice/session.ts";
+  import { readEdits } from "../../practice/sketch.ts";
+
+  class DiagramCommand extends HTMLElement {
+    #view = session.view;
+
+    connectedCallback() {
+      const form = this.querySelector("form")!;
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        void this.#change();
+      });
+      this.#field.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
+        event.preventDefault();
+        form.requestSubmit();
+      });
+      this.querySelector("speech-input")!.addEventListener("spoken", (event) => {
+        event.preventDefault();
+        const { before, words } = (event as CustomEvent<Spoken>).detail;
+        this.#field.value = [before, words].filter(Boolean).join(" ");
+        void this.#change();
+      });
+      editor.subscribe(() => {
+        this.hidden = !editor.isOpen;
+      });
+      session.subscribe(() => {
+        if (this.#view === session.view) return;
+        this.#view = session.view;
+        this.#field.value = "";
+        this.#say("");
+        this.#setBusy(false);
+      });
+    }
+
+    get #field() {
+      return this.querySelector("textarea")!;
+    }
+
+    #say(message: string) {
+      this.querySelector("[data-message]")!.textContent = message;
+    }
+
+    #setBusy(isBusy: boolean) {
+      this.#field.readOnly = isBusy;
+      this.querySelector<HTMLButtonElement>("[data-apply]")!.disabled = isBusy;
+      this.querySelector("speech-input")!.toggleAttribute("disabled", isBusy);
+    }
+
+    async #change() {
+      const command = this.#field.value.trim();
+      if (!command) return this.#say("Say what to add, connect, rename or remove.");
+      if (this.#field.readOnly) return;
+      const { view } = session;
+      const { text } = editor;
+      this.#setBusy(true);
+      this.#say("Changing the diagram…");
+      const edits = await readEdits(command);
+      // The command belongs to a step that the reader has left.
+      if (view !== session.view) return;
+      this.#setBusy(false);
+      this.toggleAttribute("data-failed", !edits);
+      if (!edits) return this.#say("That did not work. Try again, or change it by hand.");
+      if (text !== editor.text) return this.#say("The diagram changed meanwhile. Try again.");
+      if (edits.length === 0) {
+        return this.#say("No change found. Name the parts as the diagram does.");
+      }
+      this.#say("");
+      if (editor.apply(edits)) this.#field.value = "";
+    }
+  }
+  customElements.define("diagram-command", DiagramCommand);
+</script>
+
+<style>
+  diagram-command {
+    display: block;
+  }
+
+  diagram-command[hidden] {
+    display: none;
+  }
+
+  form {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    align-items: center;
+  }
+
+  /* A spoken change is often longer than a line. */
+  form :global(textarea) {
+    max-height: 8rem;
+    padding-block: var(--space-2);
+    field-sizing: content;
+  }
+
+  /* One height for the whole recording, so new lines never move the Stop button. */
+  form:has(:global([data-state="recording"])) :global(textarea) {
+    height: 6rem;
+  }
+
+  p {
+    color: var(--fg-muted);
+    font-size: var(--text-sm);
+  }
+
+  p:empty {
+    display: none;
+  }
+</style>

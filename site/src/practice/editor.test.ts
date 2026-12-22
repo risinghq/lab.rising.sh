@@ -37,6 +37,19 @@ test("undo and redo walk through every kind of change, and a reset can be undone
   expect(editor.canRedo).toBe(false);
 });
 
+test("one undo takes a whole command back, and a part it renamed keeps its place", () => {
+  editor.open(scratchSheet(START));
+  editor.move({ redis: { x: 1, y: 2 } });
+  editor.apply([
+    { do: "rename", part: "Redis", to: "Cache", label: "" },
+    { do: "connect", part: "API", to: "Postgres", label: "saves" },
+  ]);
+  expect(editor.text).toBe("Client -> API\nAPI -> Cache\nAPI -> Postgres: saves");
+  expect(editor.places?.cache).toEqual({ x: 1, y: 2 });
+  editor.undo();
+  expect(editor.text).toBe(START);
+});
+
 test("a renamed component keeps its place, and one undo takes both back", () => {
   editor.open(scratchSheet(START));
   editor.move({ api: { x: 1, y: 2 } });

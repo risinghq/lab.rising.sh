@@ -31,13 +31,14 @@ export async function paidCall(
   if (call instanceof Response) return call;
 
   const meter = env.METER.getByName("site");
-  if (!(await meter.admit(addressOf(request)))) return refuse(503, "The budget of today is spent");
+  if (!(await meter.admit(addressOf(request), "models")))
+    return refuse(503, "The budget of today is spent");
 
   let reply: object | undefined;
   try {
     const signal = AbortSignal.timeout(CLAUDE_TIMEOUT_MS);
     const message = await askClaude(env.ANTHROPIC_API_KEY, call.body, signal);
-    ctx.waitUntil(meter.spend(costOf(message.usage)));
+    ctx.waitUntil(meter.spend("models", costOf(message.usage)));
     reply = call.read(message);
   } catch (error) {
     console.error(error);

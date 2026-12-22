@@ -1,4 +1,5 @@
 import { LONGEST_SPEECH, type SpeechReply } from "../../shared/speech.ts";
+import { LiveWords } from "./live-words.ts";
 
 const BITS_PER_SECOND = 32_000;
 const TIMEOUT_MS = 40_000;
@@ -14,18 +15,22 @@ export class Recording {
 
   /** Settles when the recording stops. */
   readonly audio: Promise<Blob>;
+  /** The words heard live. They need no `transcribe` when they arrive. */
+  readonly live: LiveWords;
   #recorder: MediaRecorder;
 
-  static async start(onTick: OnTick): Promise<Recording> {
+  static async start(onTick: OnTick, onWords: (words: string) => void): Promise<Recording> {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    return new Recording(stream, onTick);
+    return new Recording(stream, onTick, onWords);
   }
 
-  private constructor(stream: MediaStream, onTick: OnTick) {
+  private constructor(stream: MediaStream, onTick: OnTick, onWords: (words: string) => void) {
     this.#recorder = new MediaRecorder(stream, { audioBitsPerSecond: BITS_PER_SECOND });
     const context = new AudioContext();
     const analyser = context.createAnalyser();
-    context.createMediaStreamSource(stream).connect(analyser);
+    const source = context.createMediaStreamSource(stream);
+    source.connect(analyser);
+    this.live = new LiveWords(context, source, onWords);
     const samples = new Float32Array(analyser.fftSize);
     const started = performance.now();
 

@@ -1,7 +1,8 @@
-// Asks the Worker for the arrows that the reader's answer says. Nothing is
-// drawn here: the reader chooses which arrows to keep.
+// Asks the Worker what the reader's words mean for the diagram: the arrows in an
+// answer, or the changes in a command. Nothing is drawn here.
 
 import { MAX_WORDS, type DrawReply, type DrawRequest, type SaidArrow } from "../../shared/draw.ts";
+import type { DiagramEdit, EditReply, EditRequest } from "../../shared/edits.ts";
 import { session } from "./session.ts";
 
 const TIMEOUT_MS = 30_000;
@@ -16,20 +17,34 @@ export function wordsOfStep(): string {
 
 /** The arrows in the words, or undefined when the call failed. */
 export async function readArrows(answer: string): Promise<SaidArrow[] | undefined> {
-  const diagram = session.attempt.steps
+  const request: DrawRequest = { answer, diagram: diagramSoFar() };
+  return (await post<DrawReply>("/api/draw", request))?.arrows;
+}
+
+/** The changes that the command asks for, or undefined when the call failed. */
+export async function readEdits(command: string): Promise<DiagramEdit[] | undefined> {
+  const request: EditRequest = { command, diagram: diagramSoFar() };
+  return (await post<EditReply>("/api/edit", request))?.edits;
+}
+
+/** The open step's diagram with the steps it adds to. */
+function diagramSoFar(): string {
+  return session.attempt.steps
     .slice(0, Number(session.view) + 1)
     .map((work) => work.edges.trim())
     .filter(Boolean)
     .join("\n");
-  const request: DrawRequest = { answer, diagram };
+}
+
+async function post<Reply>(route: string, request: object): Promise<Reply | undefined> {
   try {
-    const response = await fetch("/api/draw", {
+    const response = await fetch(route, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify(request),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
-    return response.ok ? ((await response.json()) as DrawReply).arrows : undefined;
+    return response.ok ? ((await response.json()) as Reply) : undefined;
   } catch {
     return undefined;
   }

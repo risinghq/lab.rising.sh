@@ -2,15 +2,10 @@
 // The program then drops every arrow whose words the reader did not write, so
 // the drawing can hold only what they said.
 
-import { cleanName, joinSteps, keyOf } from "../../shared/diagram.ts";
-import {
-  MAX_ARROWS,
-  MAX_NAME,
-  type DrawReply,
-  type DrawRequest,
-  type SaidArrow,
-} from "../../shared/draw.ts";
+import { joinSteps, keyOf } from "../../shared/diagram.ts";
+import { MAX_ARROWS, type DrawReply, type DrawRequest, type SaidArrow } from "../../shared/draw.ts";
 import { MODEL, type Message } from "../claude.ts";
+import { nameOf } from "../names.ts";
 import { isCutFrom, isQuoted, tag } from "../words.ts";
 
 const text = (description: string) => ({ type: "string", description });
@@ -95,20 +90,4 @@ export function readArrows(request: DrawRequest, message: Message): DrawReply | 
 
 function lineOf({ from, to, label }: Omit<SaidArrow, "quote">): string {
   return [keyOf(from), keyOf(to), label.toLowerCase()].join("\n");
-}
-
-/**
- * The name a part goes by, or undefined when the reader never wrote it. The
- * first use of a name sets how it is written, and `names` keeps that.
- */
-function nameOf(name: string, names: Map<string, string>, words: string): string | undefined {
-  const key = keyOf(name);
-  const known = names.get(key);
-  if (known) return known;
-  if (!key || key.length > MAX_NAME || !isQuoted(name, words)) return undefined;
-  const clean = cleanName(name);
-  // A name with a capital, such as "iOS app", is already as the reader wants it.
-  const written = clean === key ? clean[0]!.toUpperCase() + clean.slice(1) : clean;
-  names.set(key, written);
-  return written;
 }

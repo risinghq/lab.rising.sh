@@ -4,9 +4,12 @@
 
 <style>
   div {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    --sheet-padding: clamp(20px, 2.4vw, 28px);
+
+    /* A grid would hold a sticky child to its own row. */
+    display: flex;
+    flex-direction: column;
     gap: var(--space-5);
-    padding: clamp(20px, 2.4vw, 28px);
+    padding: var(--sheet-padding);
   }
 </style>
