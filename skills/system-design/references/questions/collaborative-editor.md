@@ -204,15 +204,15 @@ steps:
         answer: The screen shows it at once, and keeps the change until the server confirms it.
       - id: one-server
         required: true
-        text: One place puts the changes in order.
+        text: One place, or one fixed rule, puts the changes in order.
         ask: Who decides which change came first? What if Mila and Omar are connected to different servers?
-        answer: The article's id decides the server, so Mila and Omar are on the same one. It takes their changes one after the other.
+        answer: The article's id decides the server, so Mila and Omar are on the same one. It takes their changes one after the other. A CRDT needs no such server, because every copy orders two letters in one place by the same rule.
         concept: real-time-collaboration
       - id: move-the-later
         required: true
-        text: The later change is moved, on the server and on the screen.
+        text: The later change still lands in the right place, on every screen.
         ask: Omar's change says "after nine characters". Is that still right? What do both screens read at the end?
-        answer: Mila's "s" is version 18. Omar's full stop moves from 9 to 10 and is version 19. Omar's screen uses the same rule, and both read "The floods."
+        answer: Mila's "s" is version 18. Omar's full stop moves from 9 to 10 and is version 19. Omar's screen uses the same rule, and both read "The floods." With a CRDT nothing moves, because the full stop is tied to a letter and not to a number.
         concept: real-time-collaboration
       - id: store-then-say
         required: true
@@ -284,8 +284,8 @@ steps:
     title: The old server wakes up
     minutes: 5
     prompt: >-
-      The server of an article stops answering, and another one takes over. After
-      twenty seconds the first one wakes up. It does not know that it was
+      Suppose one server orders the changes of each article. It stops answering,
+      and another one takes over. After twenty seconds the first one wakes up. It does not know that it was
       replaced, and it still has Omar's connection. What can go wrong
       now, and what stops it?
     points:

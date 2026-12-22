@@ -156,7 +156,7 @@ steps:
         concept: idempotent-payments
       - id: write-before-call
         required: true
-        text: What exists before the card company is called.
+        text: The payment is stored before the card company is called.
         ask: The server crashes while the card company is charging the card. What do you find in your database afterwards?
         answer: The payment was stored as "started" before the call. So there is a trace, and another server can find out what happened.
         concept: idempotent-payments

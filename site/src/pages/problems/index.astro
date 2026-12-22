@@ -27,7 +27,8 @@ const questions = await sortedQuestions();
   <IndexHeader title="Problems">
     New to system design? Start with{" "}
     <a href={problemPage(levels[0].stops[0].question.id, "lesson")}>the first lesson</a>. Each
-    lesson leads to the next. If you know it, pick any problem.
+    lesson leads to the next. If you know it, go to the <a href="#intermediate">intermediate</a> or
+    the <a href="#advanced">advanced</a> problems.
   </IndexHeader>
   <OpenRun questions={questions} />
   <p>
@@ -35,7 +36,7 @@ const questions = await sortedQuestions();
   </p>
 
   {levels.map((level) => (
-    <Group title={level.label}>
+    <Group title={level.label} id={level.id}>
       <Stack>
         <Note>{level.blurb}</Note>
         <RowList>

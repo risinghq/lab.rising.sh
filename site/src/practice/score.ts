@@ -7,17 +7,22 @@ export interface Scorable {
 }
 
 export interface Score {
+  /** Steps whose checklist the reader has seen. The other counts are over these. */
+  checked: number;
   required: number;
   requiredMet: number;
   points: number;
   pointsMet: number;
 }
 
-/** Counts ticked points over the steps the reader has checked so far. */
+/** Counts ticked points over the checked steps, so a skipped step is no failure. */
 export function score(steps: Scorable[], attempt: Attempt): Score {
-  const s: Score = { required: 0, requiredMet: 0, points: 0, pointsMet: 0 };
+  const s: Score = { checked: 0, required: 0, requiredMet: 0, points: 0, pointsMet: 0 };
   steps.forEach((step, i) => {
-    const ticked = new Set(attempt.steps[i]?.ticked ?? []);
+    const work = attempt.steps[i];
+    if (!work?.checked) return;
+    s.checked++;
+    const ticked = new Set(work.ticked);
     for (const p of step.points) {
       s.points++;
       if (p.required) s.required++;

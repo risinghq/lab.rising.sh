@@ -90,8 +90,11 @@ const rubric: Scorable[] = steps.map((step) => ({
     status(attempt: Attempt): string {
       if (!isCurrent(attempt, this.rubric)) return "Earlier version of this question";
       if (!attempt.finishedAt) return `In progress, ${formatClock(attempt.seconds)}`;
-      const { requiredMet, required } = score(this.rubric, attempt);
-      return `${requiredMet} of ${required} required`;
+      const { requiredMet, required, checked } = score(this.rubric, attempt);
+      if (checked === 0) return "No step checked";
+      const met = `${requiredMet} of ${required} required`;
+      const steps = this.rubric.length;
+      return checked === steps ? met : `${met}, in ${checked} of ${steps} steps`;
     }
   }
   customElements.define("attempt-list", AttemptList);

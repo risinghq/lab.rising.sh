@@ -67,7 +67,7 @@ interface Props {
     /** Where the reader is, for a phone. The step prints its own name right below. */
     here(buttons: HTMLButtonElement[]): string {
       const { view, question, readingBrief } = session;
-      if (readingBrief) return "First, the problem";
+      if (readingBrief) return "First, the problem. Tap a step to start there.";
       if (view === "results") return "Your results. Tap a step to go back to it.";
       return `Step ${view + 1} of ${buttons.length} · about ${question.steps[view]!.minutes} min`;
     }
