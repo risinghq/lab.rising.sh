@@ -9,7 +9,7 @@ import {
   type InterviewRequest,
 } from "../../shared/interview.ts";
 import { session } from "./session.ts";
-import { stageOf, type StepWork } from "./store.ts";
+import { isBlank, stageOf, type StepWork } from "./store.ts";
 
 /** `waiting` and `failed` are not saved: a reload forgets a call in flight. */
 type Call = "idle" | "waiting" | "failed";
@@ -32,7 +32,7 @@ export function isInterviewing(index: number): boolean {
 export async function startInterview(index: number): Promise<void> {
   const work = workOf(index);
   const empty: Interview = { met: [], turns: [], corrections: [] };
-  if (!work.text.trim() && !work.edges.trim()) {
+  if (isBlank(work)) {
     keep(index, "idle", empty);
     return;
   }

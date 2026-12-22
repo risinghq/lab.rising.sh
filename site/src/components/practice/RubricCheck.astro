@@ -19,15 +19,14 @@ const { index, points, conceptTitles } = Astro.props;
   </div>
   <div data-interviewed hidden>
     <Note>
-      The interviewer ticked the points it found in your words. It can be wrong: change a tick you
-      disagree with.
+      The interviewer ticked what it found in your words. Change a tick you disagree with.
     </Note>
   </div>
   <div class="facts" data-facts hidden>
     <h3>Facts to check</h3>
     <ul data-corrections></ul>
   </div>
-  <ul class="points">
+  <ul class="points" data-points>
     {points.map((point) => (
       <RubricPoint point={point} conceptTitle={point.concept && conceptTitles[point.concept]} />
     ))}
@@ -62,7 +61,7 @@ const { index, points, conceptTitles } = Astro.props;
       });
     }
 
-    drawInterview({ met, turns, corrections }: Interview) {
+    drawInterview({ met, touched = [], turns, corrections }: Interview) {
       this.find("[data-own]").hidden = true;
       this.find("[data-interviewed]").hidden = false;
       this.find("[data-facts]").hidden = corrections.length === 0;
@@ -73,13 +72,32 @@ const { index, points, conceptTitles } = Astro.props;
           return item;
         }),
       );
+      const heard = new Set(met.map((each) => each.id));
       for (const { id, quote } of met) {
-        const evidence = this.find(`[data-evidence="${id}"]`);
         const last = turns.findLast((turn) => turn.point === id);
-        evidence.querySelector("q")!.textContent = quote;
-        evidence.querySelector("[data-help]")!.textContent = last ? `after a ${last.level}` : "";
-        evidence.hidden = false;
+        this.drawEvidence(id, quote, last ? `after a ${last.level}` : "");
       }
+      for (const { id, quote, lacks } of touched) {
+        if (!heard.has(id)) this.drawEvidence(id, quote, `Needs more: ${lacks}`);
+      }
+      this.leadWithMissed(heard);
+    }
+
+    drawEvidence(id: string, quote: string, remark: string) {
+      const evidence = this.find(`[data-evidence="${id}"]`);
+      evidence.querySelector("q")!.textContent = quote;
+      evidence.querySelector("[data-remark]")!.textContent = remark;
+      evidence.hidden = false;
+    }
+
+    /** Puts the missed points on top, and opens the model answer of the first one. */
+    leadWithMissed(heard: Set<string>) {
+      const index = Number(this.dataset.index);
+      const missed = session.question.steps[index]!.points.filter(
+        (point) => point.required && !heard.has(point.id),
+      ).map((point) => this.find(`[data-point="${point.id}"]`));
+      missed[0]?.querySelector("details")!.toggleAttribute("open", true);
+      this.find("[data-points]").prepend(...missed);
     }
 
     find(selector: string) {
@@ -92,8 +110,7 @@ const { index, points, conceptTitles } = Astro.props;
 <style>
   rubric-check {
     display: block;
-    /* Clears the answer pinned above it. */
-    scroll-margin-top: calc(var(--pinned-answer) + 5rem);
+    scroll-margin-top: var(--check-offset);
   }
 
   h2 {

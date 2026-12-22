@@ -4,21 +4,21 @@ import Button from "../ui/Button.astro";
 import TextField from "../ui/TextField.astro";
 import SpokenPoints from "./SpokenPoints.astro";
 
-/** The interview on one step: what was said so far, the open question and the reply to it. */
+/** The interview on one step: the open question, the try it builds on and the reply to it. */
 interface Props {
   index: number;
 }
 ---
 
 <interview-chat data-index={Astro.props.index} hidden>
-  <h2 tabindex="-1">The interviewer asks</h2>
-  <ol data-turns></ol>
-  <template data-turn>
-    <li>
-      <p class="asked" data-asked></p>
-      <p class="reply" data-reply></p>
-    </li>
-  </template>
+  <div class="head">
+    <h2 tabindex="-1">The interviewer asks</h2>
+    <p class="status" data-progress role="status"></p>
+  </div>
+  <div class="before" data-before hidden>
+    <p data-asked></p>
+    <p class="reply" data-reply></p>
+  </div>
   <p class="say" data-say aria-live="polite"></p>
   <form>
     <TextField
@@ -41,7 +41,7 @@ interface Props {
 </interview-chat>
 
 <script>
-  import type { Turn } from "../../../shared/interview.ts";
+  import { progressOf, turnBefore, type Interview } from "../../../shared/interview.ts";
   import { callOf, isInterviewing, passPoint, sendReply } from "../../practice/interviewer.ts";
   import { session } from "../../practice/session.ts";
   import { isSpeaking, onSpeaking } from "../../practice/speaking.ts";
@@ -49,16 +49,18 @@ interface Props {
 
   class InterviewChat extends HTMLElement {
     #index = Number(this.dataset.index);
+    #drawn: Interview | undefined;
 
     connectedCallback() {
       const form = this.querySelector("form")!;
       const field = this.querySelector("textarea")!;
       const send = this.querySelector<HTMLButtonElement>("[type=submit]")!;
       const pass = this.querySelector<HTMLButtonElement>("[data-pass]")!;
-      const say = this.querySelector<HTMLElement>("[data-say]")!;
-      const status = this.querySelector<HTMLElement>("[data-reading]")!;
+      const say = this.find("[data-say]");
+      const status = this.find("[data-reading]");
       const spoken = this.querySelector("spoken-points")!;
       const work = session.attempt.steps[this.#index]!;
+      const step = this.closest<HTMLElement>("step-panel")!;
 
       form.addEventListener("submit", (event) => {
         event.preventDefault();
@@ -90,7 +92,7 @@ interface Props {
         form.hidden = !interview;
         pass.disabled = field.readOnly = waiting;
         drawSend();
-        this.drawTurns(interview?.turns ?? []);
+        if (interview && interview !== this.#drawn) this.draw(interview);
         const line = interview?.next?.say ?? "Reading your answer…";
         if (say.textContent !== line) say.textContent = line;
         status.textContent = {
@@ -103,22 +105,26 @@ interface Props {
         if (interview?.next !== asked) {
           asked = interview?.next;
           field.value = "";
-          if (mounted && !opened && session.view === this.#index) reveal(say, field);
+          if (mounted && !opened && session.view === this.#index) reveal(this, field, step);
         }
-        if (opened && mounted) reveal(this, this.querySelector("h2")!);
+        if (opened && mounted) reveal(this, this.querySelector("h2")!, step);
       });
       mounted = true;
     }
 
-    drawTurns(turns: Turn[]) {
-      const list = this.querySelector("[data-turns]")!;
-      const template = this.querySelector<HTMLTemplateElement>("[data-turn]")!;
-      for (const { say, reply } of turns.slice(list.childElementCount)) {
-        const row = template.content.cloneNode(true) as DocumentFragment;
-        row.querySelector("[data-asked]")!.textContent = say;
-        row.querySelector("[data-reply]")!.textContent = reply || "You passed.";
-        list.append(row);
-      }
+    draw(interview: Interview) {
+      this.#drawn = interview;
+      const { covered, total } = progressOf(session.question.steps[this.#index]!, interview.met);
+      this.find("[data-progress]").textContent = `${covered} of ${total} points covered`;
+
+      const before = turnBefore(interview);
+      this.find("[data-before]").hidden = !before;
+      this.find("[data-asked]").textContent = before?.say ?? "";
+      this.find("[data-reply]").textContent = before?.reply ?? "";
+    }
+
+    find(selector: string): HTMLElement {
+      return this.querySelector<HTMLElement>(selector)!;
     }
   }
   customElements.define("interview-chat", InterviewChat);
@@ -134,28 +140,24 @@ interface Props {
     scroll-margin-top: var(--space-4);
   }
 
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 var(--space-4);
+  }
+
   h2 {
     font-size: var(--text-subtitle);
     outline: none;
   }
 
-  ol {
-    display: grid;
-    gap: var(--space-4);
-    font-size: var(--text-sm);
-  }
-
-  ol:empty {
-    display: none;
-  }
-
-  li {
+  .before:not([hidden]) {
     display: grid;
     gap: var(--space-2);
-  }
-
-  .asked {
     color: var(--fg-muted);
+    font-size: var(--text-sm);
   }
 
   .reply {
@@ -168,8 +170,6 @@ interface Props {
   .say {
     max-width: 66ch;
     font-weight: 500;
-    /* Leaves room for the heading above the first question. */
-    scroll-margin-top: 5rem;
   }
 
   form {
@@ -191,6 +191,7 @@ interface Props {
   .status {
     color: var(--fg-muted);
     font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
   }
 
   .status:empty {
@@ -203,6 +204,11 @@ interface Props {
     interview-chat:not([hidden]) {
       display: flex;
       flex-direction: column;
+      padding-inline: var(--space-4);
+    }
+
+    .actions {
+      gap: var(--space-2);
     }
 
     form {
@@ -210,8 +216,8 @@ interface Props {
       bottom: var(--foot-height);
       z-index: var(--z-sticky);
       gap: var(--space-2);
-      margin: 0 calc(-1 * var(--space-5)) calc(-1 * var(--space-5));
-      padding: var(--space-3) var(--space-5);
+      margin: 0 calc(-1 * var(--space-4)) calc(-1 * var(--space-5));
+      padding: var(--space-3) var(--space-4);
       border-top: 1px solid var(--canvas-border);
       background: inherit;
     }
