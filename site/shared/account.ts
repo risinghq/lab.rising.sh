@@ -3,8 +3,7 @@
 /** The sites a reader can sign in with, and their names. */
 export const PROVIDERS = { github: "GitHub", gitlab: "GitLab" } as const;
 export type Provider = keyof typeof PROVIDERS;
-/** The ones the page offers: those whose app is registered. */
-export const OFFERED: Provider[] = ["github"];
+export const PROVIDER_IDS = Object.keys(PROVIDERS) as Provider[];
 export const isProvider = (value: unknown): value is Provider =>
   typeof value === "string" && Object.hasOwn(PROVIDERS, value);
 
