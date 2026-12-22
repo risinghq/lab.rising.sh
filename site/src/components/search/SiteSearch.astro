@@ -1,0 +1,232 @@
+---
+import Note from "../ui/Note.astro";
+import LineField from "../ui/LineField.astro";
+
+// Searches the text of every page. The address holds the words, so a search can
+// be shared and the back button returns to it.
+---
+
+<site-search>
+  <form action="/search/" role="search">
+    <LineField
+      label="Search the lab"
+      type="search"
+      name="q"
+      enterkeyhint="search"
+      placeholder="idempotency key"
+      autofocus
+    />
+  </form>
+  <div role="status" data-status>
+    <Note />
+  </div>
+  <ol data-pages></ol>
+  <button type="button" data-more hidden>
+    Show more
+  </button>
+  <template data-page>
+    <li>
+      <small data-section></small>
+      <h2>
+        <a data-title></a>
+      </h2>
+      <p data-excerpt></p>
+      <ul data-parts></ul>
+    </li>
+  </template>
+</site-search>
+
+<script>
+  import { loadPagefind, type Page } from "../../search/pagefind.ts";
+  import { isMatch, searchWords } from "../../search/words.ts";
+
+  const BATCH = 8;
+  const PARTS = 3;
+  const SECTIONS: Record<string, string> = {
+    learn: "Learn",
+    practice: "Practice",
+    drills: "Drill",
+    experiments: "Experiment",
+  };
+
+  class SiteSearch extends HTMLElement {
+    #results: { data(): Promise<Page> }[] = [];
+    #shown = 0;
+
+    connectedCallback() {
+      const field = this.#field;
+      field.value = new URL(location.href).searchParams.get("q") ?? "";
+      field.addEventListener("input", () => this.#search());
+      this.querySelector("form")!.addEventListener("submit", (event) => {
+        event.preventDefault();
+        this.#search();
+      });
+      this.#more.addEventListener("click", () => this.#showMore());
+      if (field.value) this.#search();
+    }
+
+    async #search() {
+      const words = this.#field.value.trim();
+      const address = words ? `?q=${encodeURIComponent(words)}` : location.pathname;
+      history.replaceState(history.state, "", address);
+      const asked = searchWords(words);
+      try {
+        const pagefind = await loadPagefind();
+        // An empty search still has to replace the one that is waiting.
+        const found = await pagefind.debouncedSearch(asked.join(" "), {}, 150);
+        if (!found) return;
+        const pages = await Promise.all(found.results.slice(0, BATCH).map((r) => r.data()));
+        if (words !== this.#field.value.trim()) return;
+        const matched = this.#matched(asked, pages);
+        this.#results = matched ? found.results : [];
+        this.#list.replaceChildren();
+        this.#append(matched ? pages : []);
+        this.#say(words && this.#count(words));
+      } catch {
+        this.#say("The search did not load. Check your connection and try again.");
+      }
+    }
+
+    #matched(asked: string[], pages: Page[]): boolean {
+      const marked = pages.flatMap((page) =>
+        [...page.excerpt.matchAll(/<mark>(.*?)<\/mark>/g)].map((mark) => mark[1]!),
+      );
+      return asked.some((word) => marked.some((found) => isMatch(word, found)));
+    }
+
+    async #showMore() {
+      const results = this.#results;
+      const next = results.slice(this.#shown, this.#shown + BATCH);
+      const pages = await Promise.all(next.map((r) => r.data()));
+      if (results !== this.#results) return;
+      const first = this.#list.children.length;
+      this.#append(pages);
+      this.#list.children[first]?.querySelector("a")?.focus();
+    }
+
+    #append(pages: Page[]) {
+      this.#list.append(...pages.map((page) => this.#row(page)));
+      this.#shown = this.#list.children.length;
+      this.#more.hidden = this.#shown >= this.#results.length;
+    }
+
+    #row(page: Page): Node {
+      const row = this.querySelector<HTMLTemplateElement>("[data-page]")!.content.cloneNode(
+        true,
+      ) as DocumentFragment;
+      const title = row.querySelector<HTMLAnchorElement>("[data-title]")!;
+      title.href = page.url;
+      title.textContent = page.meta.title;
+      row.querySelector("[data-section]")!.textContent = SECTIONS[page.url.split("/")[1]!] ?? "";
+      row.querySelector("[data-excerpt]")!.innerHTML = page.excerpt;
+      const parts = page.sub_results.filter((part) => part.url !== page.url).slice(0, PARTS);
+      const list = row.querySelector("[data-parts]")!;
+      if (parts.length === 0) list.remove();
+      else list.append(...parts.map((part) => this.#part(part)));
+      return row;
+    }
+
+    #part({ title, url }: { title: string; url: string }): Node {
+      const link = document.createElement("a");
+      link.href = url;
+      link.textContent = title;
+      const item = document.createElement("li");
+      item.append(link);
+      return item;
+    }
+
+    #count(words: string): string {
+      const { length } = this.#results;
+      if (length === 0) return `Nothing has “${words}”. Try one word, or a more common one.`;
+      return `${length} ${length === 1 ? "page" : "pages"} for “${words}”`;
+    }
+
+    #say(text: string) {
+      this.querySelector("[data-status] p")!.textContent = text;
+    }
+
+    get #field() {
+      return this.querySelector("input")!;
+    }
+
+    get #list() {
+      return this.querySelector("[data-pages]")!;
+    }
+
+    get #more() {
+      return this.querySelector<HTMLButtonElement>("[data-more]")!;
+    }
+  }
+  customElements.define("site-search", SiteSearch);
+</script>
+
+<style>
+  site-search {
+    display: block;
+    max-width: 680px;
+    margin-top: var(--space-6);
+  }
+
+  [data-status] {
+    min-height: 1.5em;
+    margin-top: var(--space-4);
+  }
+
+  [data-pages] {
+    margin-top: var(--space-4);
+  }
+
+  [data-pages] > :global(li) {
+    padding-block: var(--space-5);
+    border-top: 1px solid var(--border);
+  }
+
+  small {
+    color: var(--fg-muted);
+    font-size: var(--text-xs);
+  }
+
+  h2 {
+    font-size: var(--text-subtitle);
+  }
+
+  h2 a {
+    text-decoration: none;
+  }
+
+  h2 a:hover {
+    text-decoration: underline;
+  }
+
+  li p {
+    margin-top: var(--space-2);
+    color: var(--fg-muted);
+    font-size: var(--text-sm);
+    overflow-wrap: anywhere;
+  }
+
+  li p :global(mark) {
+    background: var(--selection);
+    color: var(--fg);
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-5);
+    margin-top: var(--space-2);
+    font-size: var(--text-sm);
+  }
+
+  ul :global(a) {
+    display: inline-block;
+    padding-block: var(--space-1);
+  }
+
+  [data-more] {
+    padding: var(--space-3) 0;
+    color: var(--blue-ink);
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+</style>

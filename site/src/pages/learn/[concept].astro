@@ -15,7 +15,7 @@ export async function getStaticPaths() {
 }
 
 const { entry } = Astro.props;
-const { Content } = await render(entry);
+const { Content, headings } = await render(entry);
 const firstTaught = (await learningPath()).find((stop) =>
   stop.introduces.some((c) => c.id === entry.id),
 )?.lesson;
@@ -27,6 +27,7 @@ const drills = (await sortedDrills()).filter((d) => d.concepts.some((c) => c.id 
   title={entry.data.title}
   deck={entry.data.summary}
   back={{ href: "/learn/", label: "Learn" }}
+  sections={headings.filter((heading) => heading.depth === 2)}
 >
   <Content />
   <Fragment slot="after">

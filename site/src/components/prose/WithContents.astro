@@ -13,7 +13,7 @@ const { label, sections, wide = false } = Astro.props;
 ---
 
 <div class="columns">
-  <div class="nav">
+  <div class="nav" data-pagefind-ignore>
     <Contents label={label} sections={sections} />
   </div>
   <article class:list={{ wide }}>

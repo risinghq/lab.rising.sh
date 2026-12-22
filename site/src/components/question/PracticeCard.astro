@@ -1,4 +1,5 @@
 ---
+import OnlyHere from "../account/OnlyHere.astro";
 import AttemptList from "../attempts/AttemptList.astro";
 import Button from "../ui/Button.astro";
 import Card from "../ui/Card.astro";
@@ -30,7 +31,7 @@ const facts = [
   </ul>
   <AttemptList question={question} steps={steps} />
   <p>
-    An <a href="/account/">account</a> keeps your runs on all your devices.
+    <OnlyHere />
   </p>
 </Card>
 

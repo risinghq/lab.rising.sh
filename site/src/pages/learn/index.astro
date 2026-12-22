@@ -2,6 +2,7 @@
 import { getCollection, type CollectionEntry } from "astro:content";
 import OpenRun from "../../components/attempts/OpenRun.astro";
 import MethodList from "../../components/learn/MethodList.astro";
+import Progress from "../../components/question/Progress.astro";
 import Button from "../../components/ui/Button.astro";
 import Card from "../../components/ui/Card.astro";
 import Group from "../../components/ui/Group.astro";
@@ -68,8 +69,15 @@ const families = Object.entries(FAMILIES).map(([id, name]) => ({
                 title={stop.lesson.data.title}
                 summary={stop.lesson.data.summary}
               >
-                {stop.introduces.length > 0 && (
-                  <Meta>New here: {stop.introduces.map((c) => c.data.title).join(", ")}</Meta>
+                {stop.introduces.length > 0 ? (
+                  <Meta>
+                    New here: {stop.introduces.map((c) => c.data.title).join(", ")}
+                    <Progress question={stop.question.id} lead=" · Practice runs: " />
+                  </Meta>
+                ) : (
+                  <Meta>
+                    <Progress question={stop.question.id} lead="Practice runs: " />
+                  </Meta>
                 )}
               </Row>
             ))}

@@ -1,0 +1,26 @@
+---
+// Says where runs are kept. A signed-in reader has them everywhere, so it leaves.
+---
+
+<only-here>
+  <slot>
+    Your runs stay in this browser. <a href="/account/">Sign&nbsp;in</a> to have them on all your
+    devices.
+  </slot>
+</only-here>
+
+<script>
+  import { onStateChange, readState } from "../../account/state.ts";
+
+  class OnlyHere extends HTMLElement {
+    connectedCallback() {
+      onStateChange(() => this.render());
+      this.render();
+    }
+
+    render() {
+      this.hidden = Boolean(readState());
+    }
+  }
+  customElements.define("only-here", OnlyHere);
+</script>

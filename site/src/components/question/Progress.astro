@@ -2,10 +2,13 @@
 /** How many runs of a question this browser holds. Empty until there is one. */
 interface Props {
   question: string;
+  /** What joins the counts to the text before them. */
+  lead?: string;
 }
+const { question, lead = " · " } = Astro.props;
 ---
 
-<question-progress data-question={Astro.props.question}></question-progress>
+<question-progress data-question={question} data-lead={lead}></question-progress>
 
 <script>
   import { attemptsFor, onAttemptsChange } from "../../practice/store.ts";
@@ -23,7 +26,7 @@ interface Props {
       const parts = [];
       if (finished > 0) parts.push(`${finished} finished`);
       if (open > 0) parts.push(`${open} in progress`);
-      this.textContent = parts.length > 0 ? ` · ${parts.join(", ")}` : "";
+      this.textContent = parts.length > 0 ? this.dataset.lead + parts.join(", ") : "";
     }
   }
   customElements.define("question-progress", QuestionProgress);
