@@ -39,6 +39,10 @@ lesson: live-chat
 steps:
   - kind: functional
     minutes: 3
+    prompt: >-
+      Say what the chat must do, in three to five short sentences. Cover what a
+      viewer gets on opening the stream, what happens to a message they write,
+      and what a moderator can do.
     points:
       - id: watch
         required: true
@@ -58,6 +62,9 @@ steps:
         answer: Remove a message by its id, and stop a viewer from writing.
   - kind: non-functional
     minutes: 4
+    prompt: >-
+      Work out how many deliveries a second there are if every viewer gets every
+      message. Then work out how many servers hold the connections.
     points:
       - id: deliveries
         required: true
@@ -78,6 +85,9 @@ steps:
         concept: capacity-arithmetic
   - kind: entities
     minutes: 3
+    prompt: >-
+      Name what a message holds. Then say what you store when a moderator
+      removes one, and how every screen knows which message is meant.
     points:
       - id: message
         required: true
@@ -95,6 +105,9 @@ steps:
         answer: The server keeps, for each viewer, the open connection, whether they may write and how much waits unsent.
   - kind: api
     minutes: 2
+    prompt: >-
+      Give the way the app watches the chat, and the calls to write and to
+      remove a message. For each, say what goes in and what comes back.
     points:
       - id: calls
         required: true
@@ -108,6 +121,10 @@ steps:
     scenario: >-
       The viewers are spread over many servers. A message arrives at one of
       them.
+    prompt: >-
+      Follow the message from the server where it arrives to viewers on all the
+      others. Say how often it is sent between servers. Then say how you make
+      fewer writes to each viewer.
     points:
       - id: publish
         required: true
@@ -130,6 +147,9 @@ steps:
     scenario: >-
       A viewer's phone gets 1,500 lines a second. Nobody can read them, and
       the phone becomes hot.
+    prompt: >-
+      Say what you send to the phone instead of every line, and how much that
+      is. Then say what a viewer sees of the message they have just written.
     points:
       - id: sample
         required: true

@@ -38,6 +38,10 @@ lesson: front-page
 steps:
   - kind: functional
     minutes: 3
+    prompt: >-
+      Say what the site must do, in three to five short sentences. Cover what a
+      reader without an account can do, who may like a post and how often, and
+      where new posts come from.
     points:
       - id: read-pages
         required: true
@@ -87,6 +91,10 @@ steps:
         answer: Under 500 ms at p95 and under 1 second at p99, at peak load.
   - kind: entities
     minutes: 2
+    prompt: >-
+      Name each thing the site must remember, and what it holds. Say where the
+      number of likes on the front page is kept, and what stops one person from
+      liking a post twice.
     points:
       - id: post
         required: true
@@ -105,6 +113,10 @@ steps:
         answer: "Person: the account behind the session."
   - kind: api
     minutes: 4
+    prompt: >-
+      Give the calls a reader's browser makes for the front page, for one post
+      and for a like, with what each returns. Say what a like that is sent twice
+      returns, and how you know whose like it is.
     points:
       - id: read-endpoints
         required: true
@@ -133,6 +145,10 @@ steps:
     title: Open the front page and see the newest posts with their likes
     minutes: 4
     scenario: A reader opens the site. The newest post went up two minutes ago and has 50,000 likes.
+    prompt: >-
+      Follow the request from the browser to the stored posts and back. Say what
+      happens at each stop, and how many rows the database reads to show the
+      50,000.
     points:
       - id: read-path
         required: true
@@ -149,6 +165,10 @@ steps:
     title: Like a post, once per person
     minutes: 4
     scenario: A reader taps the like button. The network is slow, so the phone sends the request twice.
+    prompt: >-
+      Follow both requests. Say what you write for one like, what the second
+      request changes, and when the phone gets its answer. Then say what is left
+      if the server crashes in the middle.
     points:
       - id: one-transaction
         required: true
@@ -170,6 +190,9 @@ steps:
   - kind: design
     title: Publish a post
     minutes: 2
+    prompt: >-
+      An editor presses publish. Follow the post until a reader sees it on the
+      front page. Say what puts it at the top, and how long that may take.
     points:
       - id: handles-request
         required: true

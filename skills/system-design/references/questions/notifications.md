@@ -38,6 +38,10 @@ lesson: notifications
 steps:
   - kind: functional
     minutes: 3
+    prompt: >-
+      Say what the service must do, in three to five short sentences. Cover one
+      message to one customer and the ways to reach them, one message to
+      millions, and what a customer can decide.
     points:
       - id: one-message
         required: true
@@ -60,6 +64,10 @@ steps:
         answer: A team can give a time, such as 9 o'clock where the customer lives.
   - kind: non-functional
     minutes: 3
+    prompt: >-
+      Say how well the service must work, with a number where you can. Cover how
+      late each kind of message may be, what the team that asks notices when a
+      provider is slow, and if a lost message is worse than a second one.
     points:
       - id: urgent-and-patient
         required: true
@@ -84,6 +92,10 @@ steps:
         concept: capacity-arithmetic
   - kind: entities
     minutes: 2
+    prompt: >-
+      Name each thing the service must remember, and what it holds. Cover the
+      record you open when a customer says that nothing came, and what you look
+      up before you send.
     points:
       - id: message
         required: true
@@ -97,6 +109,10 @@ steps:
         answer: "Choice: customer, kind of message, channel, on or off. Address: customer, channel, and the mail address, number or phone."
   - kind: api
     minutes: 4
+    prompt: >-
+      Give the call another team makes to send one message, with what goes in
+      and what comes back. Say what the answer promises, and what happens when
+      the same call comes again.
     points:
       - id: send-call
         required: true
@@ -121,6 +137,10 @@ steps:
     scenario: >-
       Dilek places an order at the shop and expects a mail. The mail provider
       needs 20 seconds for each call this morning.
+    prompt: >-
+      Follow the mail from the order to the provider. Say what makes sure that
+      it is sent if the server crashes, who waits the 20 seconds, and when the
+      work counts as done. Then say what a text message has to wait for.
     points:
       - id: order-and-job
         required: true
@@ -152,6 +172,10 @@ steps:
     scenario: >-
       It is Monday at 9. The newsletter for 3 million customers went into the
       queue a minute ago. Tomasz wants to sign in and waits for his code by mail.
+    prompt: >-
+      Work out how long Tomasz waits if his code goes to the end of the queue.
+      Say how it gets past the newsletter. Then say how you share the 1,000
+      mails a second the provider takes.
     points:
       - id: own-queue
         required: true
@@ -175,6 +199,10 @@ steps:
     scenario: >-
       Tomasz turns the newsletter off at 9:10. His copy is somewhere in the
       queue, and the workers will reach it at 9:40.
+    prompt: >-
+      Follow his copy from the queue to the provider. Say when you look at what
+      he has chosen. Then say what happens to a sign-in code when he has turned
+      everything off.
     points:
       - id: check-before-sending
         required: true

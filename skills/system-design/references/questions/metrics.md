@@ -39,6 +39,9 @@ lesson: metrics
 steps:
   - kind: functional
     minutes: 3
+    prompt: >-
+      Say what the system must do, in three to five short sentences. Cover what
+      each server sends and how often, and what a chart asks for.
     points:
       - id: write-path
         required: true
@@ -56,6 +59,10 @@ steps:
         answer: Failed orders and slow pages wake someone. A busy processor alone does not.
   - kind: non-functional
     minutes: 4
+    prompt: >-
+      Work out how many values a second arrive, and how much that is a day at 16
+      bytes each. Say how you make a value smaller. Then say what decides how
+      much memory the store needs.
     points:
       - id: rate
         required: true
@@ -75,6 +82,9 @@ steps:
         answer: The number of series, one for each mix of name and labels. Each keeps an open block in memory.
   - kind: entities
     minutes: 3
+    prompt: >-
+      Name what you store. Say what identifies one line on a chart, and what one
+      reading of it holds.
     points:
       - id: series
         required: true
@@ -87,6 +97,9 @@ steps:
         answer: Two hours of one series go into one block. A block is written once and read whole.
   - kind: api
     minutes: 2
+    prompt: >-
+      Give the call that writes readings and the call that reads them for a
+      chart, with what goes in and what comes back.
     points:
       - id: calls
         required: true
@@ -100,6 +113,10 @@ steps:
     scenario: >-
       Each server sends its batch to collectors behind a load balancer. The
       collectors write the points to a time-series store.
+    prompt: >-
+      Follow one batch from the server to the store. Say what happens to it
+      while the store restarts for a minute. Then say what a customer id as a
+      label would do to the store, and why.
     points:
       - id: queue
         required: true
@@ -123,6 +140,10 @@ steps:
     scenario: >-
       A chart shows one year of one number that is read every 10 seconds. It
       takes too long to open.
+    prompt: >-
+      Work out how many points the chart reads. Say what you keep so that a year
+      is cheap to draw, and which values you keep for each stretch of time, so
+      that a short peak still shows.
     points:
       - id: too-many-points
         required: true

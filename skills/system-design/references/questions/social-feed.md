@@ -39,6 +39,10 @@ lesson: social-feed
 steps:
   - kind: functional
     minutes: 3
+    prompt: >-
+      Say what the app must do, in three to five short sentences. Cover what an
+      author can do with a post, now and later, which posts a feed shows and in
+      which order, and how the app knows whose posts to show.
     points:
       - id: write-post
         required: true
@@ -61,6 +65,10 @@ steps:
         answer: Sort by time. An order by interest is a second system that takes this list as its input.
   - kind: non-functional
     minutes: 3
+    prompt: >-
+      Give each quality a number. Cover how long the first page may take and for
+      which share of members, how many feeds are opened and posts written a
+      second, and how late a new post may appear.
     points:
       - id: time-to-open
         required: true
@@ -84,6 +92,10 @@ steps:
         answer: The average is 200 followers, and the largest account has 20 million. A design for the average fails there.
   - kind: entities
     minutes: 2
+    prompt: >-
+      Name each thing the app must remember, and what it holds. Cover a post and
+      who should see it. Then say what you could prepare for each member in
+      advance, and work out the memory for everybody.
     points:
       - id: post-and-follow
         required: true
@@ -98,6 +110,10 @@ steps:
         concept: feed-fan-out
   - kind: api
     minutes: 4
+    prompt: >-
+      Give the call that writes a post and the call that opens the feed, with
+      what goes in and what comes back. Say what a post that is sent twice does,
+      and how much one page of the feed returns.
     points:
       - id: write-calls
         required: true
@@ -122,6 +138,10 @@ steps:
     scenario: >-
       Wanjiru has 300 followers and posts a picture of a cake. They will open
       their feeds at different times during the day.
+    prompt: >-
+      Say what must be done when Wanjiru reads "posted", and what can wait. Then
+      say when you do the work that puts the post in front of 300 followers, and
+      why then.
     points:
       - id: post-is-safe
         required: true
@@ -151,6 +171,9 @@ steps:
     scenario: >-
       Teemu opens the app on the bus. He follows 200 accounts. Wanjiru has just
       corrected a spelling mistake in her post.
+    prompt: >-
+      Say what the server reads first to find Teemu's 20 posts, and where it
+      gets their text. Then say what Wanjiru's correction had to change.
     points:
       - id: read-one-list
         required: true
@@ -175,6 +198,9 @@ steps:
     scenario: >-
       Teemu has read 20 posts and scrolls on. In the meantime three new posts
       arrived, and the author of post 24 deleted it.
+    prompt: >-
+      Say what the app sends to ask for page 2, and which post comes first
+      there. Then say how post 24 stays away, though many lists still name it.
     points:
       - id: after-last-seen
         required: true

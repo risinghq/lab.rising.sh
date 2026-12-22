@@ -43,6 +43,10 @@ lesson: ticket-booking
 steps:
   - kind: functional
     minutes: 3
+    prompt: >-
+      Say what the sale must do, in three to five short sentences. Cover what a
+      buyer sees before choosing, what happens to chosen seats while they look
+      for the card, and what a payment turns into.
     points:
       - id: see-seats
         required: true
@@ -66,6 +70,10 @@ steps:
         answer: Resale, finding concerts and venue tools are another system.
   - kind: non-functional
     minutes: 3
+    prompt: >-
+      Say how well the sale must work, with a number where you can. Cover what
+      may never happen to a seat, how many people want each one and what happens
+      to the rest, how fast the page opens, and what on it may be old.
     points:
       - id: one-buyer
         required: true
@@ -91,6 +99,10 @@ steps:
         concept: idempotent-payments
   - kind: entities
     minutes: 2
+    prompt: >-
+      Name each thing the sale must remember, and what it holds. Cover one seat
+      and its states, what ties three seats to a buyer before any money moves,
+      and what you store when a first card is declined.
     points:
       - id: seat
         required: true
@@ -114,6 +126,11 @@ steps:
         answer: "Ticket: seat, buyer, code. It exists only after a payment succeeds."
   - kind: api
     minutes: 5
+    prompt: >-
+      Give the calls to draw the map, to hold seats and to pay, and the one the
+      card processor uses to reach you. For each, say what goes in and what
+      comes back. Cover a seat that is gone, a bank that needs two minutes, and
+      a second tap on Pay.
     points:
       - id: read-seats
         required: true
@@ -156,6 +173,10 @@ steps:
     scenario: >-
       The sale opened a minute ago. 30,000 people look at the same map, and
       seats change state hundreds of times a second.
+    prompt: >-
+      Follow the map from the seat database to the 30,000 viewers. Say how often
+      it is built, and how old it may be. Then say what happens to a buyer who
+      picks a seat that is already gone.
     points:
       - id: one-copy
         required: true
@@ -174,6 +195,10 @@ steps:
     scenario: >-
       Rosa picks row F, seats 7 and 8. Iván picks seats 8 and 9. Their requests
       reach two different servers at almost the same moment.
+    prompt: >-
+      Follow both requests to the place where they meet. Say what stops them
+      from both getting seat 8, and what the one who loses it has at the end.
+      Then say what frees Rosa's seats if she never comes back.
     points:
       - id: check-and-write
         required: true
@@ -202,6 +227,10 @@ steps:
     scenario: >-
       Rosa has two minutes left when she presses Pay. Her bank asks her to
       confirm on her phone, and she cannot find it.
+    prompt: >-
+      Say what you write before you call the processor, and who can buy the
+      seats while the bank waits. Then follow the bank's yes. Say what is saved
+      together, and what happens when that yes comes twice.
     points:
       - id: claim-first
         required: true
@@ -230,6 +259,10 @@ steps:
     scenario: >-
       The sale opens at noon. At 11:58 there are 600,000 people on the page, and
       1.4 million more arrive in the next few minutes.
+    prompt: >-
+      Say how many buyers may choose seats at once, and who decides that. Say
+      what the others see while they wait. Then say what stops a script that
+      calls the hold endpoint directly.
     points:
       - id: measured-entry
         required: true

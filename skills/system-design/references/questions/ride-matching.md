@@ -41,6 +41,10 @@ lesson: ride-matching
 steps:
   - kind: functional
     minutes: 3
+    prompt: >-
+      Say what the app must do, in three to five short sentences. Cover what the
+      rider tells you, what the driver can do with an offer, and what the rider
+      sees while the car is coming.
     points:
       - id: ask-for-ride
         required: true
@@ -63,6 +67,11 @@ steps:
         answer: The rider or the driver can cancel before the ride begins. After a driver cancels, the search starts again.
   - kind: non-functional
     minutes: 3
+    prompt: >-
+      Say how well the app must work, with a number where you can. Cover how
+      long the rider may wait for a driver, which result is never allowed
+      between rides and drivers, and how many positions and requests arrive a
+      second.
     points:
       - id: time-to-driver
         required: true
@@ -88,6 +97,10 @@ steps:
         concept: sharding
   - kind: entities
     minutes: 3
+    prompt: >-
+      Name each thing the app must remember. For a ride, say which states it
+      goes through. For a driver, say how you know that they can be asked, and
+      if that lives with their position.
     points:
       - id: ride
         required: true
@@ -106,6 +119,10 @@ steps:
         concept: holds-with-expiry
   - kind: api
     minutes: 4
+    prompt: >-
+      Give the rider's call for a car and the driver's call to accept, with what
+      goes in and what comes back. Say what the first returns when it is sent
+      twice, and what the second returns when it comes too late.
     points:
       - id: ride-call
         required: true
@@ -130,6 +147,10 @@ steps:
     scenario: >-
       300,000 drivers send their position every 4 seconds. Aroha drives through
       the city, and then her phone's battery dies.
+    prompt: >-
+      Follow one position from Aroha's phone. Say where you keep it and what a
+      restart there loses. Say how the positions are arranged to answer "who is
+      near", and what happens to hers when the phone dies.
     points:
       - id: in-memory
         required: true
@@ -154,6 +175,10 @@ steps:
     scenario: >-
       Mateo stands at the edge of a cell, beside a river. The nearest car is 300 m
       away, on the other side of the water.
+    prompt: >-
+      Say which drivers you look at when Mateo stands at the edge of a cell. Say
+      how you compare the car across the river with the others, and how you
+      leave out drivers who cannot take a ride.
     points:
       - id: cells-around
         required: true
@@ -177,6 +202,10 @@ steps:
     scenario: >-
       Two riders ask in the same second, and two servers choose the same driver,
       Sefa, as the best one for both. Sefa is looking at the road.
+    prompt: >-
+      Follow both offers to Sefa. Say what lets only one of them succeed, what
+      ends an offer that nobody answers even if the server crashed, and what
+      happens to the rider next.
     points:
       - id: free-to-offered
         required: true

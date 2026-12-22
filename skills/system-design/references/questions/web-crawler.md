@@ -39,6 +39,9 @@ lesson: web-crawler
 steps:
   - kind: functional
     minutes: 3
+    prompt: >-
+      Say what the crawler must do, in two to four short sentences. Cover what
+      happens to one address from start to end, and who uses what was fetched.
     points:
       - id: fetch-follow
         required: true
@@ -56,6 +59,10 @@ steps:
         answer: A page fetched once goes stale. The crawler comes back to it, sooner for a page that changes often.
   - kind: non-functional
     minutes: 4
+    prompt: >-
+      Work out the pages a second for a billion a month. With 2 seconds for each
+      page, work out how many are in progress at once. Then work out the storage
+      and the bandwidth.
     points:
       - id: rate
         required: true
@@ -77,6 +84,10 @@ steps:
         concept: capacity-arithmetic
   - kind: entities
     minutes: 3
+    prompt: >-
+      Name each thing the crawler must remember. Cover how the addresses still
+      to fetch are kept, how you know an address was already added, and what you
+      keep about a page you fetched.
     points:
       - id: site-queue
         required: true
@@ -96,6 +107,9 @@ steps:
         answer: The address, when it was fetched, a hash of its content, where the stored copy is, and how often the hash changed.
   - kind: api
     minutes: 2
+    prompt: >-
+      The crawler has no users who call it, so give the calls between its own
+      parts. For each, say what goes in and what comes back.
     points:
       - id: calls
         required: true
@@ -109,6 +123,10 @@ steps:
     scenario: >-
       The queue of addresses happens to hold 50,000 pages of one small shop in
       a row, and the crawler must still fetch 386 pages a second.
+    prompt: >-
+      Say what stops the crawler from sending the shop many requests at once,
+      and how long the shop's 50,000 pages may take. Then say how you still
+      reach 386 pages a second.
     points:
       - id: per-site
         required: true
@@ -134,6 +152,10 @@ steps:
     scenario: >-
       A page holds about 90 links. The crawler must check each one against a
       billion addresses it has seen.
+    prompt: >-
+      Work out how many times a second the crawler asks if it has seen an
+      address. Then say what holds a billion addresses so that one machine can
+      answer, and what mistakes it may make.
     points:
       - id: check-rate
         required: true

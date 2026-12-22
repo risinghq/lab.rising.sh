@@ -38,6 +38,10 @@ lesson: multi-region
 steps:
   - kind: functional
     minutes: 3
+    prompt: >-
+      Say which requests any region may answer alone, and which ones all regions
+      must agree on. Then say what the owner needs to know about the day
+      Virginia is lost.
     points:
       - id: reads-writes
         required: true
@@ -51,6 +55,11 @@ steps:
         answer: How long the shop cannot sell, and how many orders that were confirmed are gone.
   - kind: non-functional
     minutes: 4
+    prompt: >-
+      Work out where the time goes when a page in Tokyo makes six queries to
+      Virginia, one after another. Say what a shopper can see just after
+      ordering if a copy answers. Then say what may be lost with a region, as a
+      time.
     points:
       - id: distance-is-trips
         required: true
@@ -70,6 +79,9 @@ steps:
         answer: How many seconds of orders a lost region may take with it, and where they are found again, such as in the payment provider's list.
   - kind: entities
     minutes: 2
+    prompt: >-
+      Name the data the shop keeps. For the stock count, say which region may
+      change it, and what the other regions hold.
     points:
       - id: one-writer
         required: true
@@ -87,6 +99,10 @@ steps:
     scenario: >-
       The product page makes six queries, each waiting for the one before. The
       database is in Virginia and a copy of it is in Tokyo.
+    prompt: >-
+      First keep the database in Virginia, and say how the code can make fewer
+      trips. Then use the copy in Tokyo, and say what it gives. Last, say how a
+      shopper sees the order they have just placed.
     points:
       - id: one-statement
         required: true
@@ -114,6 +130,10 @@ steps:
     scenario: >-
       Virginia can answer an order as soon as it is on its own disk, or wait
       until a copy in Iowa or in Tokyo has it too.
+    prompt: >-
+      Work out what each order costs in time if Virginia waits for Iowa, and if
+      it waits for Tokyo. Then choose what it waits for, and say what you gain
+      and give up.
     points:
       - id: wait-costs-distance
         required: true

@@ -40,6 +40,10 @@ lesson: file-sync
 steps:
   - kind: functional
     minutes: 3
+    prompt: >-
+      Say what the service must do, in three to five short sentences. Cover what
+      happens after a person saves a file, and what a laptop does after ten
+      hours offline.
     points:
       - id: upload-change
         required: true
@@ -57,6 +61,10 @@ steps:
         answer: A person can bring back a deleted file or the file as it was on an earlier day.
   - kind: non-functional
     minutes: 4
+    prompt: >-
+      Work out the storage for 50 million folders of 20 GB. Work out the
+      requests if ten million devices ask for news every 5 seconds. Then say how
+      much should go up when one word changes in a file of 1 GB.
     points:
       - id: storage
         required: true
@@ -77,6 +85,10 @@ steps:
         answer: A few kilobytes, not a gigabyte. Measured on a 95 MB file, five added bytes sent 35 KB with the right cuts, and 51 MB with parts of a fixed size.
   - kind: entities
     minutes: 3
+    prompt: >-
+      Name each thing the service must remember. Say what you store for the
+      bytes, what a version of a file is, and what tells a device which changes
+      it missed.
     points:
       - id: parts
         required: true
@@ -96,6 +108,9 @@ steps:
         answer: Each folder has a numbered log of changes. A device keeps the last number it saw and asks for everything after it.
   - kind: api
     minutes: 2
+    prompt: >-
+      Give the calls a device needs to send a changed file and to catch up with
+      others, with what goes in and what comes back.
     points:
       - id: calls
         required: true
@@ -109,6 +124,10 @@ steps:
     scenario: >-
       A person changes a 1 GB file on a laptop. The laptop has a 100 Mbit/s
       connection, and the other devices need the new version.
+    prompt: >-
+      Say how the laptop cuts the file, and what one word added at the start
+      does to those cuts. Say how it sends only what the server lacks. Then drop
+      the connection halfway, and say what the other devices see.
     points:
       - id: content-cuts
         required: true
@@ -136,6 +155,10 @@ steps:
     scenario: >-
       The new version is stored. Ten million devices are online, and three of
       them hold this folder.
+    prompt: >-
+      Say how the three devices learn of the change without asking every few
+      seconds. Then say what they do next, and what happens if that news gets
+      lost.
     points:
       - id: open-line
         required: true

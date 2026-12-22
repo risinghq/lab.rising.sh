@@ -42,6 +42,10 @@ lesson: order-matching
 steps:
   - kind: functional
     minutes: 3
+    prompt: >-
+      Say what the exchange must do, in three to five short sentences. Cover
+      what a trader sends, what can happen to the order, what they can do while
+      it waits, and what they hear about each trade.
     points:
       - id: place
         required: true
@@ -64,6 +68,11 @@ steps:
         answer: Anyone can follow a stock and get its best buy and sell prices, and the shares at each, as they change.
   - kind: non-functional
     minutes: 3
+    prompt: >-
+      Say how well the engine must work, with a number where you can. Cover who
+      trades first when two orders offer the same price, the load on the busiest
+      stock and the time for one order, and what a confirmation promises after a
+      crash.
     points:
       - id: price-time
         required: true
@@ -87,6 +96,10 @@ steps:
         answer: Played again from the same orders, the engine makes the same trades. That is how a copy and an audit can trust it.
   - kind: entities
     minutes: 2
+    prompt: >-
+      Name each thing the engine must remember, and what it holds. Cover one
+      order, the orders that wait on a stock and how they are sorted, and what
+      is left when two orders meet.
     points:
       - id: order
         required: true
@@ -110,6 +123,9 @@ steps:
         concept: capacity-arithmetic
   - kind: api
     minutes: 3
+    prompt: >-
+      Give the calls to place an order and to cancel one, with what goes in and
+      what comes back. Say what a cancel answers when the order has just traded.
     points:
       - id: place-call
         required: true
@@ -133,6 +149,10 @@ steps:
     scenario: >-
       At 9:30 the busiest stock gets 100,000 orders a second. Every order may
       change the same best price, and every one must see the orders before it.
+    prompt: >-
+      Say how many threads may change one stock's book, and why. Say what more
+      threads on that book would do. The exchange has 9,000 stocks and a server
+      with 24 cores. Say how you use them.
     points:
       - id: one-thread
         required: true
@@ -160,6 +180,10 @@ steps:
     scenario: >-
       The computer that runs the engine loses power mid-morning. Traders hold
       confirmations for orders it took a moment ago.
+    prompt: >-
+      Say what must have happened before a trader is told that the order is
+      taken. Then say how trading goes on within a second, and what saves an
+      order when the first computer's disk is gone too.
     points:
       - id: log-first
         required: true
@@ -188,6 +212,10 @@ steps:
     scenario: >-
       The copy replays the morning's log and ends with a trade the first engine
       never made. The code on both is the same.
+    prompt: >-
+      Find what the code can read that differs between the two computers. Some
+      orders end at a set time, so think of those. Then say how you make both
+      decide the same.
     points:
       - id: clock
         required: true

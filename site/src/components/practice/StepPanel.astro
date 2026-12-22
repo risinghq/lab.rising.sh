@@ -1,5 +1,5 @@
 ---
-import { phaseOf, stepPrompt, stepQuestions, stepTitle, type Step } from "../../../shared/steps.ts";
+import { phaseOf, stepQuestions, stepTitle, type Step } from "../../../shared/steps.ts";
 import Eyebrow from "../ui/Eyebrow.astro";
 import Paragraphs from "../ui/Paragraphs.astro";
 import AnswerField from "./AnswerField.astro";
@@ -17,7 +17,6 @@ interface Props {
   conceptTitles: Record<string, string>;
 }
 const { step, index, conceptTitles } = Astro.props;
-const prompt = stepPrompt(step);
 const required = step.points.filter((point) => point.required).length;
 ---
 
@@ -30,11 +29,9 @@ const required = step.points.filter((point) => point.required).length;
       <h1 tabindex="-1">{stepTitle(step)}</h1>
     </div>
     {step.scenario && <p class="scenario">{step.scenario}</p>}
-    {prompt && (
-      <div class="prompt">
-        <Paragraphs text={prompt} />
-      </div>
-    )}
+    <div class="prompt">
+      <Paragraphs text={step.prompt} />
+    </div>
     <HowToSay kind={step.kind} />
     <InterviewerQuestions index={index} questions={stepQuestions(step)} />
     <AnswerField index={index} />

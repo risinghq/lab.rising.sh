@@ -1,5 +1,5 @@
 import type { PracticeQuestion } from "../../shared/question.ts";
-import { phaseOf, stepPrompt, stepTitle, type Point, type Step } from "../../shared/steps.ts";
+import { phaseOf, stepTitle, type Point, type Step } from "../../shared/steps.ts";
 import type { Attempt } from "./store.ts";
 
 // Text for the reader's own AI assistant, which knows nothing of this site.
@@ -23,10 +23,7 @@ export function interviewPrompt(
     `Interview me on one step of the system design question "${question.title}". My first answer is below. Follow the rules, and start with your first question.`,
     question.interviewer.trim().replace(/^# /, "## "),
     ...problem(question, phaseOf(step) !== "Requirements"),
-    section(
-      "The step",
-      [stepTitle(step), stepPrompt(step), step.scenario].filter(Boolean).join("\n\n"),
-    ),
+    section("The step", [stepTitle(step), step.prompt, step.scenario].filter(Boolean).join("\n\n")),
     section("The checklist, for you only", checklist(step)),
     ...(earlier.length > 0 ? [section("My diagram from earlier steps", earlier.join("\n"))] : []),
     section("My first answer", answer(attempt, index)),

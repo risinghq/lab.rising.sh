@@ -17,7 +17,7 @@ export interface Step {
   kind: Kind;
   title?: string;
   minutes: number;
-  prompt?: string;
+  prompt: string;
   scenario?: string;
   points: Point[];
 }
@@ -36,24 +36,8 @@ const TITLES: Partial<Record<Kind, string>> = {
   api: "API",
 };
 
-const PROMPTS: Partial<Record<Kind, string>> = {
-  functional:
-    "Say what the system must do, in three to five short sentences. Name who asks for each thing. Keep the core, and say what you leave out.",
-  "non-functional":
-    "Give each quality a number: the latency the system adds at a percentile, peak scale, what must stay consistent, and what users see when a dependency fails.",
-  entities:
-    "Name each thing the system must remember, what it holds and who may change it. Include the settings, not only what every request touches.",
-  api: "For each endpoint give the method, the path, the inputs and what it returns, with status codes. Say where the caller's identity comes from.",
-  design:
-    "Follow this situation through your system, from the first request to the answer. Add only the parts it needs.",
-};
-
 export function stepTitle(step: Step): string {
   return step.title ?? TITLES[step.kind] ?? step.kind;
-}
-
-export function stepPrompt(step: Step): string {
-  return step.prompt ?? PROMPTS[step.kind] ?? "";
 }
 
 export function phaseOf(step: Step): string {

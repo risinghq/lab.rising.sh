@@ -12,6 +12,7 @@ const point = (id: string, required = true) => ({
 const step: Step = {
   kind: "design",
   minutes: 5,
+  prompt: "",
   points: [point("first"), point("extra", false), point("second")],
 };
 const turn = (name: string, level: Turn["level"], reply = "words"): Turn => ({

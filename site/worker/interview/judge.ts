@@ -10,7 +10,7 @@ import {
   type InterviewRequest,
 } from "../../shared/interview.ts";
 import type { PracticeQuestion } from "../../shared/question.ts";
-import { phaseOf, stepPrompt, stepTitle, type Step } from "../../shared/steps.ts";
+import { phaseOf, stepTitle, type Step } from "../../shared/steps.ts";
 import { MODEL, type Message } from "../claude.ts";
 import { isQuoted, tag } from "../words.ts";
 
@@ -103,7 +103,7 @@ function system(question: PracticeQuestion, step: Step): string {
     PROTOCOL,
     `## The question: ${question.title}\n\n${question.brief}\n\n${list(question.scale.map((each) => `${each.figure} ${each.label}`))}`,
     ...requirements,
-    `## The step: ${stepTitle(step)}\n\n${[step.scenario, stepPrompt(step)].filter(Boolean).join("\n\n")}`,
+    `## The step: ${stepTitle(step)}\n\n${[step.scenario, step.prompt].filter(Boolean).join("\n\n")}`,
     `## Every point of the step\n\n${points.join("\n")}`,
   ].join("\n\n");
 }

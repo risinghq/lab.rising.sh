@@ -37,6 +37,10 @@ lesson: paste-service
 steps:
   - kind: functional
     minutes: 3
+    prompt: >-
+      Say what the service must do, in two to four short sentences. Cover what a
+      person gets back for a text, what they choose besides the text, and who
+      can read it.
     points:
       - id: create-and-link
         required: true
@@ -50,6 +54,10 @@ steps:
         answer: How long it lives, from an hour to never. They can also delete it before then.
   - kind: non-functional
     minutes: 4
+    prompt: >-
+      Give each quality a number where you can. Work out how much text arrives
+      in a year. Say what must be true of a link, and how soon an ended paste
+      must be gone.
     points:
       - id: size
         required: true
@@ -72,6 +80,9 @@ steps:
         answer: None. The owner chose the time, so the read must respect it, whenever a cleaning job runs.
   - kind: entities
     minutes: 3
+    prompt: >-
+      Name what you store about one paste, field by field. Then say where the
+      text itself goes, and why.
     points:
       - id: paste-row
         required: true
@@ -86,6 +97,9 @@ steps:
         concept: large-files
   - kind: api
     minutes: 2
+    prompt: >-
+      Give the calls the service needs, with the method, the path, what goes in
+      and what comes back. Say how each one knows if the caller is allowed.
     points:
       - id: calls
         required: true
@@ -101,6 +115,10 @@ steps:
     scenario: >-
       Each paste is one row in Postgres: the id, the owner, the dates, and the
       text in a column next to them.
+    prompt: >-
+      Say what grows with every paste, and what still works well. Look beyond
+      the queries, at what you do with the database each night. Work it out for
+      one day and for a year.
     points:
       - id: queries-unharmed
         required: false
@@ -128,6 +146,10 @@ steps:
       The text goes to object storage under the paste's id, and the row keeps
       the dates and the size. A read finds the row, checks it, and serves the
       text through a CDN.
+    prompt: >-
+      Say what the database holds now, and what that buys you. Then follow a
+      read of one paste that is shared everywhere, and say how much of it
+      reaches your servers.
     points:
       - id: small-database
         required: true
