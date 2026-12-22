@@ -77,6 +77,25 @@
     display: none;
   }
 
+  /* On a phone a reply takes the whole screen. Looking back brings the rest. */
+  @media (max-width: 1099.98px) {
+    .sheet {
+      display: flex;
+      flex-direction: column;
+    }
+
+    practice-workspace:has(:global(step-panel:not([data-recalled]) [data-replying])) {
+      --foot-height: 0px;
+
+      padding-bottom: calc(var(--space-3) + env(safe-area-inset-bottom));
+
+      .foot,
+      .canvas {
+        display: none;
+      }
+    }
+  }
+
   @media (min-width: 1100px) {
     practice-workspace {
       --foot-height: 0px;
