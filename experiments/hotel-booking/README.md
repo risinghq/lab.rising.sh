@@ -3,6 +3,7 @@ title: Hotel booking
 summary: Guests racing for the last rooms of a kind across several nights, searches moved to a streaming copy, and a real city hotel's bookings replayed to see what overbooking gains and costs.
 source: https://lab.rising.sh/practice/hotel-booking/
 started: 2026-12-16
+question: hotel-booking
 status: done
 lesson: "Only a check in the database stops a double sale, nights taken in date order cannot deadlock, and searches belong on a copy a few milliseconds behind."
 ---

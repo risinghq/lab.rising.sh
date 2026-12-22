@@ -2,7 +2,8 @@
 
 An experiment is a Bun workspace in [`experiments/ID/`](../experiments). Its
 `README.md` is the page at `/experiments/ID/`, and an optional `agent-design.md`
-is the page at `/experiments/ID/design/`.
+is the page at `/experiments/ID/design/`. `question` in the frontmatter names the
+question the experiment tests, which links it from that lesson.
 
 Each experiment takes a design problem through the same five stages:
 

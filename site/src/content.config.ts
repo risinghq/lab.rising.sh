@@ -16,6 +16,8 @@ const experiments = defineCollection({
     source: z.url().optional(),
     started: z.coerce.date(),
     status: z.enum(["designing", "building", "measured", "graded", "done"]),
+    // The question it builds an answer to.
+    question: reference("questions"),
     lesson: z.string().optional(),
   }),
 });
@@ -30,7 +32,7 @@ const concepts = defineCollection({
   schema: z.object({
     title: z.string(),
     // The group on /learn/ that lists it.
-    family: z.enum(["reads", "counting", "writes", "load", "writers", "interfaces"]),
+    family: z.enum(["reads", "counting", "writes", "load", "writers", "storage", "interfaces"]),
     summary: z.string(),
   }),
 });

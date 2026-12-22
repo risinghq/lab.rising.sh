@@ -3,6 +3,7 @@ title: Design a chat
 summary: Messages stored and numbered first, then passed from server to server, with the numbers showing what got lost on the way.
 source: https://lab.rising.sh/practice/chat/
 started: 2026-12-14
+question: chat
 status: done
 lesson: A number shows a hole only when something comes after it, so whoever lost the line must ask for the newest number.
 ---

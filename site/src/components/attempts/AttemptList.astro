@@ -120,7 +120,8 @@ const rubric: Scorable[] = steps.map((step) => ({
     white-space: nowrap;
   }
 
-  a[href]:hover [data-name] {
+  a[href] [data-name] {
+    color: var(--blue-ink);
     text-decoration: underline;
   }
 

@@ -3,6 +3,7 @@ title: Paste service
 summary: Two million pastes of real code and docs, with the text in the database row or in object storage, a bot that counts through the links, pastes that end, and a deleted paste in a CDN.
 source: https://lab.rising.sh/practice/paste-service/
 started: 2026-12-16
+question: paste-service
 status: done
 lesson: "Keep the text out of the database row. The queries were no slower with it, but the database grew 23 times larger and its backup took ten minutes instead of twelve seconds. Give each link 22 random characters, check the end date on every read, and purge the CDN when a paste is deleted."
 ---

@@ -3,6 +3,7 @@ title: Design a URL shortener
 summary: Send visitors on from a short code, through a viral link, a lost cache and a stopped database.
 source: https://lab.rising.sh/practice/url-shortener/
 started: 2026-12-12
+question: url-shortener
 status: done
 lesson: Keep the answer "expired" in the cache. Dropping a link when it expires sends its visitors to the database.
 ---

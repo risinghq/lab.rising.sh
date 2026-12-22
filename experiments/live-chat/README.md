@@ -3,6 +3,7 @@ title: Live stream chat
 summary: The chat of one live stream, with servers that share every change through Redis and send each viewer a bundle each half second. It measures each line sent alone against bundles, a sample against every line, removals, and three ways to treat a viewer who takes nothing.
 source: https://lab.rising.sh/practice/live-chat/
 started: 2026-12-16
+question: live-chat
 status: done
 lesson: "One frame each half second, encoded once, keeps the cost of a busy chat flat, and a viewer who reads nothing must be skipped or closed, or their lines pile up in the server."
 ---

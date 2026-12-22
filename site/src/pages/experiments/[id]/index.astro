@@ -2,6 +2,9 @@
 import { getCollection, getEntry, render } from "astro:content";
 import Facts from "../../../components/experiment/Facts.astro";
 import Lesson from "../../../components/experiment/Lesson.astro";
+import Group from "../../../components/ui/Group.astro";
+import Row from "../../../components/ui/Row.astro";
+import RowList from "../../../components/ui/RowList.astro";
 import Article from "../../../layouts/Article.astro";
 
 export async function getStaticPaths() {
@@ -11,14 +14,38 @@ export async function getStaticPaths() {
 
 const { entry } = Astro.props;
 const { title, summary, status, source, lesson } = entry.data;
-const { Content } = await render(entry);
+const { Content, headings } = await render(entry);
+const sections = headings.filter((heading) => heading.depth === 2);
+const question = await getEntry(entry.data.question);
 const design = await getEntry("designs", entry.id);
 ---
 
-<Article title={title} deck={summary} back={{ href: "/experiments/", label: "Experiments" }}>
+<Article
+  title={title}
+  tabTitle={`Experiment: ${title}`}
+  deck={summary}
+  back={{ href: "/experiments/", label: "Experiments" }}
+  sections={sections}
+>
   <Fragment slot="meta">
     <Facts id={entry.id} status={status} source={source} hasDesign={design !== undefined} />
     {lesson && <Lesson>{lesson}</Lesson>}
   </Fragment>
   <Content />
+  <Group slot="after" title="The design it tests">
+    <RowList>
+      <Row
+        href={`/learn/${question.data.lesson}/`}
+        title="Read the worked lesson"
+        summary="The whole design, with the reason for each decision."
+        compact
+      />
+      <Row
+        href={`/practice/${question.id}/`}
+        title="Practise the question"
+        summary="Answer it yourself, step by step, against the clock."
+        compact
+      />
+    </RowList>
+  </Group>
 </Article>

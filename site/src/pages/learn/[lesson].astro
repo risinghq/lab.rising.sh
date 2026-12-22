@@ -1,8 +1,9 @@
 ---
 import { getCollection, getEntry, render } from "astro:content";
 import LessonArt from "../../components/lesson/LessonArt.astro";
-import LessonBody from "../../components/lesson/LessonBody.astro";
 import LessonIntro from "../../components/lesson/LessonIntro.astro";
+import "../../components/lesson/steps.css";
+import WithContents from "../../components/prose/WithContents.astro";
 import Actions from "../../components/ui/Actions.astro";
 import BackLink from "../../components/ui/BackLink.astro";
 import Button from "../../components/ui/Button.astro";
@@ -31,7 +32,9 @@ const { lesson: entry, question, level, introduces, buildsOn } = stop;
 const { Content, headings } = await render(entry);
 const steps = headings.filter((heading) => heading.depth === 2);
 const quiz = await getEntry("quizzes", entry.id);
-const experiment = (await getCollection("experiments")).find((e) => e.data.lesson === entry.id);
+const experiment = (await getCollection("experiments")).find(
+  (each) => each.data.question.id === question.id,
+);
 
 const conceptNotes = [
   { label: "New here", concepts: introduces },
@@ -76,9 +79,9 @@ const neighbours = [
     <LessonArt slot="art" lesson={entry.id} />
   </LessonIntro>
 
-  <LessonBody steps={steps}>
+  <WithContents label="Steps" sections={steps} wide>
     <Content />
-  </LessonBody>
+  </WithContents>
 
   <Group title="Now answer it yourself">
     <Stack>

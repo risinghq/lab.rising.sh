@@ -1,6 +1,6 @@
 ---
 title: Feeds and fan-out
-family: writes
+family: reads
 summary: Copy a post to every follower, or gather the posts when someone opens the feed. One account with millions of followers decides it.
 ---
 

@@ -3,6 +3,7 @@ title: A front page for a million users
 summary: How many people one server can carry, and which change to the design decides it.
 source: https://github.com/arjaythedev/million-users-challenge
 started: 2026-12-12
+question: front-page
 status: done
 lesson: Test with the data of a popular day, and decide what may be a second old. Faster compression carried almost nobody extra.
 ---

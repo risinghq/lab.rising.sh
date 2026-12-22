@@ -1,4 +1,11 @@
-<div>
+---
+interface Props {
+  align?: "start" | "center";
+}
+const { align = "start" } = Astro.props;
+---
+
+<div class={align}>
   <slot />
 </div>
 
@@ -8,5 +15,9 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-3) var(--space-5);
+  }
+
+  .center {
+    justify-content: center;
   }
 </style>

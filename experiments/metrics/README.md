@@ -3,6 +3,7 @@ title: Metrics and alarms
 summary: Alibaba's public machine readings packed into Gorilla blocks, a year drawn from points and from hourly values, the p99 of each service merged three ways, and one database's reach through a real call graph.
 source: https://lab.rising.sh/practice/metrics/
 started: 2026-12-16
+question: metrics
 status: done
 lesson: "Pack each series in blocks of gaps and changed bits, keep hourly lowest, highest, sum and count, merge histograms for a p99, and page on what users feel. Real readings took 2.6 bytes a point, and the average of p99s was within 10% for only one service in five."
 ---

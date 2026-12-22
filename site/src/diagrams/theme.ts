@@ -13,6 +13,8 @@ export function mermaidTheme() {
   const blue = token("--blue");
   return {
     theme: "base" as const,
+    // ELK, the default, adds 440 kB to every page with a drawing.
+    layout: "dagre",
     flowchart: { useMaxWidth: false },
     sequence: { useMaxWidth: false },
     er: { useMaxWidth: false },

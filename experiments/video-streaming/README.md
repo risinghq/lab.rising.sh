@@ -3,6 +3,7 @@ title: Video streaming
 summary: A real film uploaded over a link that drops, converted whole and in pieces, played over real 3G trips with four rules for picking each piece, and the views of one popular video counted three ways.
 source: https://lab.rising.sh/practice/video/
 started: 2026-12-16
+question: video
 status: done
 lesson: "Send an upload in parts, so a drop costs one part. On a link that dropped every 30 seconds, parts of 8 MB sent the 557 MB film in 56 s at most, and one request took up to 295 s."
 ---

@@ -23,7 +23,7 @@
     text-align: left;
   }
 
-  /* Natural size, down to the width of the box. */
+  /* Natural size, down to the width of the box or the least width draw.ts sets. */
   .prose pre.mermaid svg {
     width: auto;
     max-width: 100%;

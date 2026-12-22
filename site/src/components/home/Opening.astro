@@ -17,6 +17,9 @@ const { id, next } = Astro.props;
   <p>
     <slot />
   </p>
+  <div class="actions">
+    <slot name="actions" />
+  </div>
   <a href={next}>
     See how it works <span aria-hidden="true">↓</span>
   </a>
@@ -55,8 +58,12 @@ const { id, next } = Astro.props;
     text-wrap: balance;
   }
 
+  .actions {
+    margin-top: var(--space-6);
+  }
+
   a {
-    margin-top: var(--space-5);
+    margin-top: var(--space-4);
     padding: var(--space-3);
     font-size: var(--text-sm);
     font-weight: 530;

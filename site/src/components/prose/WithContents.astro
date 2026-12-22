@@ -1,0 +1,55 @@
+---
+import Contents from "./Contents.astro";
+import Prose from "./Prose.astro";
+
+/** Rendered Markdown with the list of its sections beside it. */
+interface Props {
+  label: string;
+  sections: { slug: string; text: string }[];
+  /** The text column takes the whole width, for a body that sets its own columns. */
+  wide?: boolean;
+}
+const { label, sections, wide = false } = Astro.props;
+---
+
+<div class="columns">
+  <div class="nav">
+    <Contents label={label} sections={sections} />
+  </div>
+  <article class:list={{ wide }}>
+    <Prose>
+      <slot />
+    </Prose>
+  </article>
+</div>
+
+<style>
+  .columns {
+    display: grid;
+    gap: var(--space-6);
+    margin-top: var(--space-7);
+  }
+
+  article {
+    min-width: 0;
+  }
+
+  article:not(.wide) {
+    max-width: 680px;
+  }
+
+  @media (min-width: 1000px) {
+    .columns {
+      grid-template-columns: 12rem minmax(0, 1fr);
+      gap: var(--space-7);
+    }
+
+    .nav {
+      position: sticky;
+      top: var(--space-5);
+      align-self: start;
+      max-height: calc(100dvh - 2 * var(--space-5));
+      overflow-y: auto;
+    }
+  }
+</style>

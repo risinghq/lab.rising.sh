@@ -1,16 +1,42 @@
 ---
 import { getEntry, render } from "astro:content";
+import Group from "../../components/ui/Group.astro";
+import Row from "../../components/ui/Row.astro";
+import RowList from "../../components/ui/RowList.astro";
 import Article from "../../layouts/Article.astro";
+import { learningPath } from "../../path.ts";
 
 const entry = await getEntry("method", "system-design");
 if (!entry) throw new Error("skills/system-design/SKILL.md is missing");
-const { Content } = await render(entry);
+const { Content, headings } = await render(entry);
+const sections = headings
+  .filter((heading) => heading.depth === 2)
+  // The list numbers its entries, and the steps carry their own number.
+  .map(({ slug, text }) => ({ slug, text: text.replace(/^\d+\. /, "") }));
+const [first] = await learningPath();
 ---
 
 <Article
   title="The method"
   deck="The order a senior design answer is built in, and what each section must hold. An agent that installs the system-design skill reads this same page."
   back={{ href: "/learn/", label: "Learn" }}
+  sections={sections}
 >
   <Content />
+  <Group slot="after" title="Use it on a design">
+    <RowList>
+      <Row
+        href={`/learn/${first.lesson.id}/`}
+        title={first.lesson.data.title}
+        summary="The first lesson works every section on one design."
+        compact
+      />
+      <Row
+        href={`/practice/${first.question.id}/`}
+        title="Practise the same question"
+        summary="Answer it section by section, against the clock."
+        compact
+      />
+    </RowList>
+  </Group>
 </Article>

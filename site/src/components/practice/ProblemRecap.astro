@@ -18,7 +18,7 @@ const { question } = Astro.props;
 const lastAsking = question.steps.findIndex((step) => step.kind === "non-functional");
 ---
 
-<problem-recap data-last-asking={lastAsking}>
+<problem-recap role="region" aria-label="The problem" data-last-asking={lastAsking}>
   <details>
     <summary>The problem and its numbers</summary>
     <div class="body">
@@ -47,7 +47,11 @@ const lastAsking = question.steps.findIndex((step) => step.kind === "non-functio
       const open = () => {
         const { view, question } = session;
         if (view === "results") return;
-        details.open = isWide.matches ? !drawsEdges(question.steps[view]!) : view === 0;
+        const isBeside = isWide.matches && !drawsEdges(question.steps[view]!);
+        details.open = isBeside || (!isWide.matches && view === 0);
+        // Beside the question the brief has its own scroll, which a keyboard must reach.
+        if (isBeside) this.tabIndex = 0;
+        else this.removeAttribute("tabindex");
       };
       isWide.addEventListener("change", open);
       let shown: View | undefined;

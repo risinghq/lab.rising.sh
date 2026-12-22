@@ -3,6 +3,7 @@ title: Search suggestions
 summary: A day of English Wikipedia views as searches, with five suggestions for each beginning sorted live or made the night before, the requests a typist sends, and the searches that rise in the last hour.
 source: https://lab.rising.sh/practice/autocomplete/
 started: 2026-12-16
+question: autocomplete
 status: done
 lesson: "Make the five best for every beginning once a night and read one row per key. Sorting the matches live took 8 to 33 ms and answered 49 times fewer requests. Count the last hour apart, and the news shows after one letter."
 ---

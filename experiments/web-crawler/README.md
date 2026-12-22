@@ -3,6 +3,7 @@ title: Web crawler
 summary: A crawler for a billion pages a month, tested against three monthly crawls of Common Crawl and a made-up web. It measures pages in progress against pages a second, the pause for each site, the memory of the seen list, a trap site and how often pages change.
 source: https://lab.rising.sh/practice/web-crawler/
 started: 2026-12-16
+question: web-crawler
 status: done
 lesson: "Keep about 800 pages in progress, one at a time for each site, and remember addresses in a Bloom filter. One process held 3,000 pages a second with no impolite request, the filter held a billion addresses in 1.25 GB, and a page that had changed changed again 98% of the time against 14% for one that had not."
 ---
