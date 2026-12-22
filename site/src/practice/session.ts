@@ -5,6 +5,7 @@ import { mergeAttempts } from "../account/records.ts";
 import type { Places } from "./layout.ts";
 import {
   attemptsFor,
+  isBlank,
   isCurrent,
   loadAttempts,
   newAttempt,
@@ -25,6 +26,8 @@ class Session {
   readonly question: PracticeQuestion;
   readonly attempt: Attempt;
   view: View;
+  /** A run with no answer yet opens on the problem alone, where the screen has room for one thing. */
+  readingBrief: boolean;
   #listeners: (() => void)[] = [];
   #deleted = false;
 
@@ -32,6 +35,8 @@ class Session {
     this.question = question;
     this.attempt = attempt;
     this.view = attempt.finishedAt ? "results" : attempt.current;
+    this.readingBrief =
+      this.view === 0 && attempt.steps.every((step) => isBlank(step) && !step.asked);
     onAttemptsChange(() => this.#takeIn());
   }
 
@@ -42,6 +47,7 @@ class Session {
   }
 
   update(index: number, change: Partial<StepWork>): void {
+    this.readingBrief = false;
     const step = this.attempt.steps[index]!;
     Object.assign(step, change, { changedAt: stamp(step.changedAt) });
     this.#commit();
@@ -55,6 +61,7 @@ class Session {
 
   go(view: View): void {
     this.view = view;
+    this.readingBrief = false;
     if (typeof view === "number") this.attempt.current = view;
     this.#commit();
   }

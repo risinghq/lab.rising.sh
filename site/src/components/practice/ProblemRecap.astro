@@ -7,9 +7,8 @@ import Paragraphs from "../ui/Paragraphs.astro";
 /**
  * The brief, at hand through the run. The requirements join it after the steps
  * that ask for them. A wide screen keeps it open beside every step without a
- * diagram. Elsewhere it opens on the first step only: a reader must know the
- * situation before the first question, and needs the room for the answer after
- * it.
+ * diagram. Elsewhere a new run opens on it alone, since a reader must know the
+ * situation before the first question. After that it waits folded.
  */
 interface Props {
   question: PracticeQuestion;
@@ -22,7 +21,7 @@ const lastAsking = question.steps.findIndex((step) => step.kind === "non-functio
   <details>
     <summary>The problem and its numbers</summary>
     <div class="body">
-      <p class="title">{question.title}</p>
+      <h2>{question.title}</h2>
       <Paragraphs text={question.brief} />
       <ScaleFigures figures={question.scale} compact />
       <div class="requirements" data-requirements hidden>
@@ -48,20 +47,22 @@ const lastAsking = question.steps.findIndex((step) => step.kind === "non-functio
         const { view, question } = session;
         if (view === "results") return;
         const isBeside = isWide.matches && !drawsEdges(question.steps[view]!);
-        details.open = isBeside || (!isWide.matches && view === 0);
+        details.open = isBeside || (!isWide.matches && session.readingBrief);
         // Beside the question the brief has its own scroll, which a keyboard must reach.
         if (isBeside) this.tabIndex = 0;
         else this.removeAttribute("tabindex");
       };
       isWide.addEventListener("change", open);
       let shown: View | undefined;
+      let reading = false;
       session.subscribe(() => {
-        const { view } = session;
+        const { view, readingBrief } = session;
         this.hidden = view === "results";
         if (view === "results") return;
         requirements.hidden = view <= lastAsking;
-        if (view !== shown) open();
+        if (view !== shown || readingBrief !== reading) open();
         shown = view;
+        reading = readingBrief;
       });
     }
   }
@@ -86,10 +87,12 @@ const lastAsking = question.steps.findIndex((step) => step.kind === "non-functio
     padding: 0 clamp(20px, 2.4vw, 28px) var(--space-4);
   }
 
-  .title {
+  h2 {
     margin-bottom: var(--space-2);
+    font-family: inherit;
     font-size: var(--text-lead);
     font-weight: 600;
+    letter-spacing: 0;
   }
 
   .requirements {
@@ -98,6 +101,27 @@ const lastAsking = question.steps.findIndex((step) => step.kind === "non-functio
 
   /* Once the answer is sent, the brief waits under it until the reader looks back. */
   @media (max-width: 1099.98px) {
+    :global([data-brief-first]) {
+      problem-recap {
+        border-bottom: 0;
+      }
+
+      summary {
+        display: none;
+      }
+
+      .body {
+        padding-block: var(--space-5);
+      }
+
+      h2 {
+        margin-bottom: var(--space-4);
+        font-family: var(--font-display);
+        font-size: var(--text-title);
+        font-weight: 400;
+      }
+    }
+
     :global([data-sheet]:has(> step-panel:not([hidden], [data-answer="open"]))) problem-recap {
       order: 1;
       border-top: 1px solid var(--canvas-border);

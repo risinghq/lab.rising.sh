@@ -64,11 +64,12 @@ interface Props {
       });
     }
 
-    /** Where the reader is, in words, for a screen with no room for the names. */
+    /** Where the reader is, for a phone. The step prints its own name right below. */
     here(buttons: HTMLButtonElement[]): string {
-      const { view } = session;
+      const { view, question, readingBrief } = session;
+      if (readingBrief) return "First, the problem";
       if (view === "results") return "Your results. Tap a step to go back to it.";
-      return `Step ${view + 1} of ${buttons.length}: ${buttons[view]!.dataset.title}`;
+      return `Step ${view + 1} of ${buttons.length} · about ${question.steps[view]!.minutes} min`;
     }
 
     opened(index: number): boolean {

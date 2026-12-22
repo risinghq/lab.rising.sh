@@ -20,4 +20,5 @@ days:
 ---
 
 Fewer days? Take the problems in this order and stop when your time runs out.
-Speak your answers aloud, as you will in the interview.
+Only ten minutes one day? Take that problem's drill instead. Speak your answers
+aloud, as you will in the interview.

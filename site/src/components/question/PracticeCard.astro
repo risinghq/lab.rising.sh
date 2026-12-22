@@ -13,8 +13,7 @@ interface Props {
 }
 const { question, steps } = Astro.props;
 const facts = [
-  "The clock starts when the run opens",
-  `${steps.length} steps in about ${totalMinutes(steps)} minutes`,
+  `${steps.length} steps in about ${totalMinutes(steps)} minutes. The clock starts when the run opens`,
   "A live diagram, drawn from what you type",
   "An interviewer's questions on each answer, then a checklist",
 ];
@@ -35,10 +34,11 @@ const facts = [
       <li>{fact}</li>
     ))}
   </ul>
-  <AttemptList question={question} steps={steps} />
-  <p>
-    <OnlyHere />
-  </p>
+  <AttemptList question={question} steps={steps}>
+    <p>
+      <OnlyHere />
+    </p>
+  </AttemptList>
 </Card>
 
 <script>

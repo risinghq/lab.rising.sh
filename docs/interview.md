@@ -5,7 +5,9 @@ Once the interview starts, the prompt and the answer fold behind one button. On
 a phone the brief, the diagram and the button for the checklist fold behind it
 too, so the screen holds only the question and the reply.
 
-1. **Answer.** The reader writes with the prompt and the brief in view.
+1. **Answer.** The reader writes with the prompt and the brief in view. On a
+   phone a new run opens on the brief alone. Each step then shows its prompt and
+   the answer box, with the brief folded above them.
 2. **Interview.** An AI interviewer reads the answer and asks about one open
    required point at a time: first a question, then a hint. After that the
    point is missed. A question must not contain its own answer. The page shows

@@ -30,7 +30,7 @@ const { question, title, minutes } = Astro.props;
 
 <style>
   @media (max-width: 1099.98px) {
-    :global(body:has(step-panel:not([data-recalled]) [data-replying])) .finish {
+    :global(body:has([data-brief-first], step-panel:not([data-recalled]) [data-replying])) .finish {
       display: none;
     }
   }

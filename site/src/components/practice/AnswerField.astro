@@ -98,7 +98,7 @@ interface Props {
     resize: none;
   }
 
-  /* The answer stays in reach at the bottom while the reader reads the step. */
+  /* On a wide screen the answer stays in reach while the reader reads the step. */
   [data-docked] {
     position: sticky;
     bottom: var(--foot-height);
@@ -122,25 +122,17 @@ interface Props {
     height: 13rem;
   }
 
+  /* On a phone a docked bar would cover the task, so the answer follows it. The
+     Stop button of a recording stays in reach. */
   @media (max-width: 1099.98px) {
-    [data-docked] :global(textarea) {
-      max-height: 6.6rem;
-    }
-
-    [data-docked] :global(textarea:focus),
-    [data-docked]:has(:global([data-state="recording"])) :global(textarea) {
-      max-height: 30svh;
-    }
-
-    /* An open brief pushes the task down, where a docked bar would cover it.
-       The Stop button of a recording stays in reach. */
-    :global([data-sheet]:has(> problem-recap > details[open]))
-      [data-docked]:not(:has(:global([data-state="recording"]))) {
+    [data-docked]:not(:has(:global([data-state="recording"]))) {
       position: static;
+    }
 
-      :global(textarea) {
-        scroll-margin-bottom: calc(var(--foot-height) + var(--space-3));
-      }
+    [data-docked] :global(textarea) {
+      min-height: 4.75rem;
+      max-height: 30svh;
+      scroll-margin-bottom: calc(var(--foot-height) + var(--space-3));
     }
   }
 </style>
