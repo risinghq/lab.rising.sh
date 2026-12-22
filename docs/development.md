@@ -29,7 +29,8 @@ file.
 rising.sh sites share the GitHub OAuth app `rising.sh`, which lists the callback
 of each site, `https://lab.rising.sh/api/account/github/callback` for the lab. It
 has no callback for the local Worker, so try a login there with a test app of
-your own.
+your own. "Continue with GitLab" works the same way, with `GITLAB_CLIENT_ID`,
+`GITLAB_CLIENT_SECRET` and a GitLab app `rising.sh` that asks for `openid`.
 
 ## Reading the page counts
 
@@ -59,4 +60,5 @@ A pull request runs the check and the build. A push to `master` runs the check
 again and deploys the Worker, with the built pages as its assets.
 [`wrangler.jsonc`](../site/wrangler.jsonc) declares the Worker's bindings. The
 keys are the Worker secrets `ANTHROPIC_API_KEY`, `ELEVENLABS_API_KEY`,
-`GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`.
+`GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `GITLAB_CLIENT_ID` and
+`GITLAB_CLIENT_SECRET`.

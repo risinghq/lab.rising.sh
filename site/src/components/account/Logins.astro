@@ -1,5 +1,5 @@
 ---
-import { OFFERED, PROVIDERS } from "../../../shared/account.ts";
+import { PROVIDER_IDS, PROVIDERS } from "../../../shared/account.ts";
 import Group from "../ui/Group.astro";
 import Note from "../ui/Note.astro";
 import Stack from "../ui/Stack.astro";
@@ -14,7 +14,7 @@ import Rows from "./Rows.astro";
     <Stack>
       <Note>Use one on a device that cannot use your passkey.</Note>
       <Rows>
-        {OFFERED.map((provider) => (
+        {PROVIDER_IDS.map((provider) => (
           <li data-provider={provider} data-name={PROVIDERS[provider]}>
             <span data-label>{PROVIDERS[provider]}</span>
             <button type="button" data-connect aria-label={`Connect ${PROVIDERS[provider]}`}>

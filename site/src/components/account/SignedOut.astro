@@ -1,5 +1,5 @@
 ---
-import { OFFERED, PROVIDERS } from "../../../shared/account.ts";
+import { PROVIDER_IDS, PROVIDERS } from "../../../shared/account.ts";
 import Actions from "../ui/Actions.astro";
 import Button from "../ui/Button.astro";
 import Card from "../ui/Card.astro";
@@ -13,10 +13,10 @@ import Message from "./Message.astro";
   <Card title="Keep your answers">
     <p>
       Start a run on your laptop and finish it on your phone. The lab keeps no name, no email and no
-      password. From GitHub it keeps only your user number.
+      password. From GitHub or GitLab it keeps only your user number.
     </p>
     <Actions>
-      {OFFERED.map((provider) => (
+      {PROVIDER_IDS.map((provider) => (
         <Button data-login={provider}>Continue with {PROVIDERS[provider]}</Button>
       ))}
     </Actions>

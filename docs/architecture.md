@@ -98,7 +98,7 @@ saved.
 ## Accounts
 
 An account keeps the reader's runs and drills on all their devices. It is opened
-by a passkey or by a login at GitHub, so the lab stores no email, no name and no
+by a passkey or by a login at GitHub or GitLab, so the lab stores no email, no name and no
 password. Of a login it keeps the provider and the number of the user there.
 
 Each account is one Durable Object,
@@ -136,7 +136,7 @@ one row for each visitor of that day.
   therefore take the day slightly past its budget.
 
 **A ticket** is one object: the challenge of a passkey prompt, a login on its way
-to GitHub and back, or a link for another device. Its id is the secret.
+to GitHub or GitLab and back, or a link for another device. Its id is the secret.
 
 - `issued` becomes `taken` when it is read, which also deletes it, or `expired`
   when its alarm rings.
