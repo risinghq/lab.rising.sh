@@ -2,7 +2,7 @@
 import { LIMITS } from "../../../shared/interview.ts";
 import Note from "../ui/Note.astro";
 import TextField from "../ui/TextField.astro";
-import Dictation from "./Dictation.astro";
+import SpokenPoints from "./SpokenPoints.astro";
 
 interface Props {
   index: number;
@@ -18,11 +18,7 @@ interface Props {
       placeholder="Speak, as you would in the interview, or type here."
     />
     <div class="speech" data-speech>
-      <Dictation label="Speak your answer" />
-      <p class="points" role="status" data-points></p>
-      <button type="button" data-exact hidden>
-        Keep my exact words
-      </button>
+      <SpokenPoints label="Speak your answer" />
     </div>
   </div>
   <div class="notice" data-notice>
@@ -36,7 +32,6 @@ interface Props {
 
 <script>
   import { isInterviewing } from "../../practice/interviewer.ts";
-  import { writePoints, type Spoken } from "../../practice/points.ts";
   import { session } from "../../practice/session.ts";
   import { stageOf } from "../../practice/store.ts";
 
@@ -48,7 +43,7 @@ interface Props {
       const bar = this.querySelector<HTMLElement>("[data-bar]")!;
       const notice = this.querySelector<HTMLElement>("[data-notice]")!;
       const speech = this.querySelector<HTMLElement>("[data-speech]")!;
-      const dictation = this.querySelector("speech-input")!;
+      const spoken = this.querySelector("spoken-points")!;
       field.addEventListener("input", () => session.update(index, { text: field.value }));
       session.subscribe(() => {
         // The same text again would move the caret to its end.
@@ -59,45 +54,8 @@ interface Props {
         field.readOnly = isInterviewing(index);
         speech.hidden = field.readOnly || work.checked;
         bar.toggleAttribute("data-docked", !speech.hidden);
-        dictation.toggleAttribute("disabled", speech.hidden || session.view !== index);
-        if (field.readOnly) this.#say("");
+        spoken.toggleAttribute("disabled", speech.hidden || session.view !== index);
       });
-
-      field.addEventListener("input", () => this.#say(""));
-      dictation.addEventListener("spoken", (event) => {
-        event.preventDefault();
-        void this.#writePoints((event as CustomEvent<Spoken>).detail);
-      });
-      this.#exact.addEventListener("click", () => {
-        this.#say("");
-        session.update(index, { text: this.#raw });
-        field.focus();
-      });
-    }
-
-    /** Replaces the words that were just spoken, unless the reader has moved on. */
-    async #writePoints(spoken: Spoken) {
-      const index = Number(this.dataset.index);
-      const field = this.querySelector("textarea")!;
-      const raw = (this.#raw = field.value);
-      this.#say("Turning it into points…");
-      const text = await writePoints(spoken);
-      const { state = "idle" } = this.querySelector<HTMLElement>("speech-input")!.dataset;
-      if (field.value !== raw || state !== "idle" || isInterviewing(index)) return;
-      if (text === undefined || text === raw) return this.#say("Check the words before you go on.");
-      session.update(index, { text });
-      this.#say("Check the points before you go on.", true);
-    }
-
-    #raw = "";
-
-    get #exact() {
-      return this.querySelector<HTMLElement>("[data-exact]")!;
-    }
-
-    #say(status: string, canRestore = false) {
-      this.querySelector("[data-points]")!.textContent = status;
-      this.#exact.hidden = !canRestore;
     }
   }
   customElements.define("answer-field", AnswerField);
@@ -118,26 +76,6 @@ interface Props {
     flex-wrap: wrap;
     align-items: center;
     gap: 0 var(--space-3);
-  }
-
-  .points {
-    color: var(--fg-muted);
-    font-size: var(--text-sm);
-  }
-
-  .points:empty {
-    display: none;
-  }
-
-  [data-exact] {
-    min-height: 2.75rem;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--fg-muted);
-    font-size: var(--text-sm);
-    text-decoration: underline;
-    cursor: pointer;
   }
 
   /* The reader judges their own words, so the words stay above the checklist. */

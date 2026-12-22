@@ -133,4 +133,12 @@ export const CASES: PointsCase[] = [
     lacks: ["bueno", "because"],
     lines: 2,
   },
+  {
+    name: "a real reply, with misheard words and a slip",
+    speech:
+      "Uh, if every request counts as one, nothing stops it, so I charge my cost. A forecast takes one token from the keys bucket, and a history download takes a few hundred, say 300. A key with 600 tokens a minute can then make 600 forecasts or two downloads, so the load on the API stays about the same. Uh, it also give downloads their own smaller limit per key, for example, one a minute. That way downloads can't use up all the t- tokens the key needs for forecasts. But only it has to pass both limits. Uh, I check them together in one atomic step in Redis and take from both or from neither. If neither one refuses, the caller gets a 429 with a retry after header.",
+    has: ["by cost", "300", "one a minute", "atomic.*redis", "neither.*refuses.*429"],
+    lacks: ["\\buh\\b", "my cost", "t- tokens", "it also give"],
+    lines: 10,
+  },
 ];
