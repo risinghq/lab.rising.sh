@@ -3,8 +3,8 @@ import type { Scorable } from "../../practice/score.ts";
 import type { Step } from "../../../shared/steps.ts";
 
 /**
- * This browser's runs of one question, newest first. Hidden while there are
- * none.
+ * This browser's runs of one question, newest first, with the slot under them.
+ * Hidden while there are none.
  */
 interface Props {
   question: string;
@@ -32,6 +32,7 @@ const rubric: Scorable[] = steps.map((step) => ({
       )}
     </li>
   </template>
+  <slot />
 </attempt-list>
 
 <script>

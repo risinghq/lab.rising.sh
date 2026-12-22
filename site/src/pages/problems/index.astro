@@ -10,12 +10,11 @@ import Note from "../../components/ui/Note.astro";
 import Row from "../../components/ui/Row.astro";
 import RowList from "../../components/ui/RowList.astro";
 import Stack from "../../components/ui/Stack.astro";
+import TextLink from "../../components/ui/TextLink.astro";
 import Base from "../../layouts/Base.astro";
 import { learningLevels } from "../../path.ts";
-import { fiveDays } from "../../plan.ts";
 import { sortedQuestions } from "../../questions.ts";
 
-const { plan } = await fiveDays();
 const levels = await learningLevels();
 const questions = await sortedQuestions();
 ---
@@ -28,41 +27,25 @@ const questions = await sortedQuestions();
   <IndexHeader title="Problems">
     New to system design? Start with{" "}
     <a href={problemPage(levels[0].stops[0].question.id, "lesson")}>the first lesson</a>. Each
-    lesson ends with a link to the next. If you know it, pick any problem below. It opens on the
-    question, with its lesson, its drill and our measured build in tabs beside it.
+    lesson leads to the next. If you know it, pick any problem.
   </IndexHeader>
   <OpenRun questions={questions} />
-
-  <Group title="Interview in a few days?">
-    <RowList>
-      <Row href={FIVE_DAYS} title={plan.data.title} summary={plan.data.summary} />
-    </RowList>
-  </Group>
-
-  <Group title="For every problem">
-    <RowList>
-      <Row
-        href={METHOD}
-        title="The method"
-        summary="The seven parts of a design answer, in order, with the minutes each one gets."
-      />
-    </RowList>
-  </Group>
+  <p>
+    <TextLink href={FIVE_DAYS}>Interview in a few days? Follow the five-day plan</TextLink>
+  </p>
 
   {levels.map((level) => (
     <Group title={level.label}>
       <Stack>
         <Note>{level.blurb}</Note>
         <RowList>
-          {level.stops.map(({ question, introduces }) => (
+          {level.stops.map(({ question }) => (
             <Row
               href={problemPage(question.id)}
               title={question.data.title}
               summary={question.data.summary}
             >
               <Meta>
-                {introduces.length > 0 &&
-                  `New here: ${introduces.map((concept) => concept.data.title).join(", ")} · `}
                 Practice takes about {totalMinutes(question.data.steps)} min
                 <Progress question={question.id} />
               </Meta>
@@ -73,8 +56,13 @@ const questions = await sortedQuestions();
     </Group>
   ))}
 
-  <Group title="When you know a few">
+  <Group title="For every problem">
     <RowList>
+      <Row
+        href={METHOD}
+        title="The method"
+        summary="The seven parts of a design answer, in order, with the minutes each one gets."
+      />
       <Row
         href={ACROSS}
         title="Across several problems"
@@ -83,3 +71,9 @@ const questions = await sortedQuestions();
     </RowList>
   </Group>
 </Base>
+
+<style>
+  p {
+    margin-top: var(--space-5);
+  }
+</style>

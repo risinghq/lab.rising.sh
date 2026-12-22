@@ -175,6 +175,11 @@ const { step, index, conceptTitles } = Astro.props;
   }
 
   @media (max-width: 1099.98px) {
+    /* The line under the ticks says how long the step takes. */
+    .phase {
+      display: none;
+    }
+
     step-panel:not([data-answer="open"], [data-recalled]) .scenario,
     [data-recalled]:not([data-answer="open"]) :global(rubric-check) {
       display: none;

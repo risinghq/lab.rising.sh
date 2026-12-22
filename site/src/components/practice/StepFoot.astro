@@ -3,6 +3,9 @@ import Button from "../ui/Button.astro";
 ---
 
 <step-foot>
+  <div class="begin">
+    <Button data-begin>Go to step 1</Button>
+  </div>
   <Button variant="plain" data-back>
     Back
   </Button>
@@ -32,6 +35,7 @@ import Button from "../ui/Button.astro";
       const label = primary.querySelector("[data-label]")!;
       const last = session.question.steps.length - 1;
 
+      this.querySelector("[data-begin]")!.addEventListener("click", () => this.begin());
       back.addEventListener("click", () => this.move(-1));
       skip.addEventListener("click", () => this.move(1));
       end.addEventListener("click", () => openChecklist(session.view as number));
@@ -69,6 +73,16 @@ import Button from "../ui/Button.astro";
       onSpeaking(draw);
     }
 
+    /** Leaves the problem for the first step. */
+    begin() {
+      session.go(0);
+      const workspace = this.closest("practice-workspace")!;
+      workspace.scrollTop = 0;
+      workspace
+        .querySelector<HTMLElement>("step-panel:not([hidden]) h1")!
+        .focus({ preventScroll: true });
+    }
+
     move(by: number) {
       session.go((session.view as number) + by);
     }
@@ -83,5 +97,23 @@ import Button from "../ui/Button.astro";
     align-items: center;
     justify-content: space-between;
     gap: var(--space-3);
+  }
+
+  .begin {
+    display: none;
+  }
+
+  @media (max-width: 1099.98px) {
+    :global([data-brief-first]) step-foot {
+      justify-content: flex-end;
+
+      > :global(*) {
+        display: none;
+      }
+
+      > .begin {
+        display: flex;
+      }
+    }
   }
 </style>

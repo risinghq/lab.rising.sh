@@ -1,7 +1,8 @@
 ---
 // The frame of the open step: a sheet with a foot, and the diagram beside it
 // when the step draws one. Below 1100px the diagram follows the sheet, and the
-// foot stays at the bottom of the screen.
+// foot stays at the bottom of the screen. There a new run shows the problem alone
+// first, and the step after it.
 ---
 
 <practice-workspace data-layout="sheet">
@@ -31,6 +32,7 @@
       let shown = session.view;
       session.subscribe(() => {
         this.dataset.layout = this.hasDiagram() ? "split" : "sheet";
+        this.toggleAttribute("data-brief-first", session.readingBrief);
         if (session.view === shown) return;
         shown = session.view;
         // Which of the two scrolls depends on the width of the screen.
@@ -61,7 +63,8 @@
     overflow-y: auto;
   }
 
-  practice-workspace:has(:global(step-panel:not([hidden]) [data-docked])) {
+  /* A phone docks the answer only while it records. */
+  practice-workspace:has(:global(step-panel:not([hidden]) [data-docked] [data-state="recording"])) {
     --docked-answer: 15rem;
   }
 
@@ -101,6 +104,10 @@
       flex-direction: column;
     }
 
+    [data-brief-first] :global(step-panel) {
+      display: none;
+    }
+
     practice-workspace:has(:global(step-panel:not([data-recalled]) [data-replying])) {
       --foot-height: 0px;
 
@@ -114,6 +121,10 @@
   }
 
   @media (min-width: 1100px) {
+    practice-workspace:has(:global(step-panel:not([hidden]) [data-docked])) {
+      --docked-answer: 15rem;
+    }
+
     practice-workspace {
       --foot-height: 0px;
 

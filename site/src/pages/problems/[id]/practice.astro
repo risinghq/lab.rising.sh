@@ -50,7 +50,7 @@ const phases = PHASES.map(({ name }) => ({
     {steps.map((step, index) => (
       <StepPanel step={step} index={index} conceptTitles={conceptTitles} />
     ))}
-    <Results />
+    <Results question={entry.id} />
     <DiagramCanvas
       slot="canvas"
       empty="Write your answer, then let its sentences draw the diagram. Or say what to add, such as “The client calls the API”."

@@ -1,8 +1,14 @@
 ---
+import { problemPage } from "../../../shared/addresses.ts";
 import Eyebrow from "../ui/Eyebrow.astro";
+import CopyPrompt from "./CopyPrompt.astro";
 import SheetBody from "./SheetBody.astro";
 
-// How the run went: the verdict, each step, and what to study next.
+/** How the run went: the verdict, what to study next, each step, and what else to do with the run. */
+interface Props {
+  question: string;
+}
+const { question } = Astro.props;
 ---
 
 <run-results hidden>
@@ -13,10 +19,6 @@ import SheetBody from "./SheetBody.astro";
       </Eyebrow>
       <h1 data-verdict tabindex="-1"></h1>
       <p class="detail" data-detail></p>
-      <p class="detail" data-only-here hidden>
-        This run is only in this browser. <a href="/account/">Sign in</a> to have it on all your
-        devices.
-      </p>
     </div>
     <section data-gaps-section>
       <h2>Work on</h2>
@@ -45,6 +47,19 @@ import SheetBody from "./SheetBody.astro";
         </li>
       </template>
     </section>
+    <section>
+      <h2>Keep going with this run</h2>
+      <p class="more">
+        <a href={problemPage(question, "practice")} data-from>
+          Try again with this diagram
+        </a>
+        <CopyPrompt>Copy for an AI review</CopyPrompt>
+      </p>
+      <p class="detail" data-only-here hidden>
+        This run is only in this browser. <a href="/account/">Sign in</a> to have it on all your
+        devices.
+      </p>
+    </section>
   </SheetBody>
 </run-results>
 
@@ -62,6 +77,7 @@ import SheetBody from "./SheetBody.astro";
 
   class RunResults extends HTMLElement {
     connectedCallback() {
+      this.querySelector<HTMLAnchorElement>("[data-from]")!.search = `from=${session.attempt.id}`;
       let mounted = false;
       session.subscribe(() => {
         const opened = this.hidden && session.view === "results";
@@ -145,6 +161,14 @@ import SheetBody from "./SheetBody.astro";
   .detail {
     margin-top: var(--space-2);
     color: var(--fg-muted);
+  }
+
+  .more {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--space-5);
+    font-size: var(--text-sm);
   }
 
   h2 {

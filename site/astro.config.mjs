@@ -4,6 +4,7 @@ import sitemap from "@astrojs/sitemap";
 import { satteri } from "@astrojs/markdown-satteri";
 import { fonts } from "./src/fonts.ts";
 import { diagrams } from "./src/markdown/diagrams.ts";
+import { guide } from "./src/markdown/guide.ts";
 import { links } from "./src/markdown/links.ts";
 import { steps } from "./src/markdown/steps.ts";
 import { tables } from "./src/markdown/tables.ts";
@@ -19,7 +20,7 @@ export default defineConfig({
   markdown: {
     processor: satteri({
       mdastPlugins: [diagrams],
-      hastPlugins: [title, links, tables, steps],
+      hastPlugins: [title, guide, links, tables, steps],
     }),
     shikiConfig: {
       themes: { light: "github-light-high-contrast", dark: "github-dark-high-contrast" },

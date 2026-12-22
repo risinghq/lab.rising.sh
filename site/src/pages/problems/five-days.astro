@@ -10,7 +10,6 @@ import Note from "../../components/ui/Note.astro";
 import Row from "../../components/ui/Row.astro";
 import RowList from "../../components/ui/RowList.astro";
 import Stack from "../../components/ui/Stack.astro";
-import TextLink from "../../components/ui/TextLink.astro";
 import Base from "../../layouts/Base.astro";
 import { fiveDays } from "../../plan.ts";
 import { readingMinutes } from "../../reading-time.ts";
@@ -71,11 +70,6 @@ const hours = Math.round(route.reduce((sum, day) => sum + day.minutes, 0) / 30) 
             </Row>
           ))}
         </RowList>
-        <div>
-          <TextLink href={problemPage(id, "drill")}>
-            Only ten minutes today? Take the drill
-          </TextLink>
-        </div>
       </Stack>
     </Group>
   ))}

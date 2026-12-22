@@ -51,9 +51,7 @@ const scenes = [
         <Button href={problemPage("url-shortener", "lesson")} size="lg">
           Start learning
         </Button>
-        <Button href={problemPage("url-shortener")} size="lg" variant="secondary">
-          Read the first question
-        </Button>
+        <TextLink href={problemPage("url-shortener")}>Read the first question</TextLink>
       </Actions>
       <OpenRun slot="actions" questions={questions} />
     </Opening>

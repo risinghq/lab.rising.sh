@@ -1,26 +1,18 @@
 ---
 import { problemPage } from "../../../shared/addresses.ts";
 import Button from "../ui/Button.astro";
-import CopyPrompt from "./CopyPrompt.astro";
 
 interface Props {
   question: string;
 }
 const { question } = Astro.props;
-const run = problemPage(question, "practice");
 ---
 
 <results-foot hidden>
   <Button href={`${problemPage(question)}#example`}>See the example design</Button>
-  <Button href={`${run}?new`} variant="plain">
+  <Button href={`${problemPage(question, "practice")}?new`} variant="plain">
     Try again
   </Button>
-  <p>
-    <a href={run} data-from>
-      Try again with this diagram
-    </a>
-    <CopyPrompt>Copy for an AI review</CopyPrompt>
-  </p>
 </results-foot>
 
 <script>
@@ -28,7 +20,6 @@ const run = problemPage(question, "practice");
 
   class ResultsFoot extends HTMLElement {
     connectedCallback() {
-      this.querySelector<HTMLAnchorElement>("[data-from]")!.search = `from=${session.attempt.id}`;
       session.subscribe(() => (this.hidden = session.view !== "results"));
     }
   }
@@ -41,21 +32,5 @@ const run = problemPage(question, "practice");
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-2) var(--space-3);
-  }
-
-  p {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0 var(--space-5);
-    flex-basis: 100%;
-  }
-
-  a {
-    padding: var(--space-2) 0;
-    color: var(--blue-ink);
-    font-size: var(--text-sm);
-    text-decoration: underline;
-    text-underline-offset: 4px;
   }
 </style>

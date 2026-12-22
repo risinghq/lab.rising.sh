@@ -45,7 +45,7 @@ const level = LEVELS.find((l) => l.id === q.level)!;
       <Deck>{q.summary}</Deck>
     </Fragment>
 
-    <Group title="The problem">
+    <Group slot="lead" title="The problem">
       <Paragraphs text={q.brief} />
       <ScaleFigures figures={q.scale} />
     </Group>
@@ -56,17 +56,6 @@ const level = LEVELS.find((l) => l.id === q.level)!;
           <Row href={conceptPage(c.id)} title={c.data.title} summary={c.data.summary} compact />
         ))}
       </RowList>
-    </Group>
-
-    <Group title="What to build">
-      <TryFirst
-        question={entry.id}
-        reason="Finding the requirements is the first step of a run, so they open when you finish one."
-      >
-        <Requirements title="Functional" items={q.functional} />
-        <Requirements title="How well it must work" items={q.nonFunctional} />
-        <Requirements title="Out of scope" items={q.outOfScope} muted />
-      </TryFirst>
     </Group>
 
     <Group title="What the rubric checks">
@@ -80,8 +69,13 @@ const level = LEVELS.find((l) => l.id === q.level)!;
     <Group title="Example design" id="example">
       <TryFirst
         question={entry.id}
-        reason="Try it first. The example opens when you finish a practice run. Reading it first makes the run a memory test."
+        reason="Try it first. The requirements and the design open when you finish a practice run. Reading them first makes the run a memory test."
       >
+        <div class="requirements">
+          <Requirements title="Functional" items={q.functional} />
+          <Requirements title="How well it must work" items={q.nonFunctional} />
+          <Requirements title="Out of scope" items={q.outOfScope} muted />
+        </div>
         <Prose>
           <Content />
         </Prose>
@@ -101,3 +95,9 @@ const level = LEVELS.find((l) => l.id === q.level)!;
     <PracticeCard slot="aside" question={entry.id} steps={q.steps} />
   </WithAside>
 </Base>
+
+<style>
+  .requirements {
+    margin-bottom: var(--space-6);
+  }
+</style>

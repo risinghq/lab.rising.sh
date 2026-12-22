@@ -1,12 +1,15 @@
 ---
 // A column of content with a card that stays in view beside it. On a narrow
-// screen the card sits under the header, since it holds the page's action.
+// screen the card follows the slot `lead`: what to read before the card's action.
 ---
 
 <div class="columns">
   <header>
     <slot name="header" />
   </header>
+  <div class="lead">
+    <slot name="lead" />
+  </div>
   <aside>
     <slot name="aside" />
   </aside>
@@ -29,12 +32,12 @@
     .columns {
       grid-template-columns: minmax(0, 680px) minmax(280px, 380px);
       justify-content: space-between;
-      grid-template-rows: auto 1fr;
+      grid-template-rows: auto auto 1fr;
       column-gap: 72px;
     }
 
     aside {
-      grid-area: 1 / 2 / span 2;
+      grid-area: 1 / 2 / span 3;
       position: sticky;
       top: var(--space-5);
       align-self: start;
