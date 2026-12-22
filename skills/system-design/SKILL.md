@@ -259,16 +259,16 @@ The concepts behind the deep dives, each with diagrams and worked numbers:
   every follower or gather it on read, and the author with millions of them.
 - [Sharding](references/concepts/sharding.md): the four steps before it, the
   key that decides which queries stay cheap, and how to add a shard.
-- [Queues and retries](references/concepts/queues-and-retries.md): workers that
-  die, jobs that run twice and jobs that always fail.
-- [Replication](references/concepts/replication.md): copies of a database, what
-  a late copy shows, and what a failover can lose.
+- [Queues, retries and work done twice](references/concepts/queues-and-retries.md):
+  workers that die, jobs that run twice and jobs that always fail.
+- [Replicas, regions and failover](references/concepts/replication.md): copies of
+  a database, what a late copy shows, and what a failover can lose.
 - [Large files](references/concepts/large-files.md): uploads in parts, object
   storage and delivery through a CDN.
 - [Live delivery](references/concepts/live-delivery.md): get a message to a
   person who is connected to one of many servers, or to none.
-- [Safe rollouts](references/concepts/safe-rollouts.md): how a change reaches a
-  few machines first, and five outages that show why.
+- [Changes that cannot take everything down](references/concepts/safe-rollouts.md):
+  how a change reaches a few machines first, and five outages that show why.
 
 ## Interviews, drills and reviews
 

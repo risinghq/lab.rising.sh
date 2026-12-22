@@ -21,7 +21,10 @@ const firstTaught = (await learningPath()).find((stop) =>
   stop.introduces.some((c) => c.id === entry.id),
 )?.lesson;
 const questions = (await sortedQuestions()).filter((q) => q.data.concepts.includes(entry.id));
-const drills = (await sortedDrills()).filter((d) => d.concepts.some((c) => c.id === entry.id));
+// A problem listed above leads to its own drill.
+const drills = (await sortedDrills()).filter(
+  (d) => d.concepts.some((c) => c.id === entry.id) && !questions.some((q) => q.id === d.id),
+);
 ---
 
 <Article

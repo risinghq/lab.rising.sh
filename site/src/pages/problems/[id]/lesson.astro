@@ -4,10 +4,8 @@ import LessonArt from "../../../components/lesson/LessonArt.astro";
 import LessonIntro from "../../../components/lesson/LessonIntro.astro";
 import "../../../components/lesson/steps.css";
 import WithContents from "../../../components/prose/WithContents.astro";
-import Actions from "../../../components/ui/Actions.astro";
 import NextProblem from "../../../components/problem/NextProblem.astro";
 import ProblemTabs from "../../../components/problem/ProblemTabs.astro";
-import Button from "../../../components/ui/Button.astro";
 import Deck from "../../../components/ui/Deck.astro";
 import Eyebrow from "../../../components/ui/Eyebrow.astro";
 import Note from "../../../components/ui/Note.astro";
@@ -58,13 +56,8 @@ const conceptNotes = [
       ))}
       <Note>
         About {readingMinutes(entry.body ?? "")} min to read. The lesson gives the answer away, so
-        if you know the topic, try the question first.
+        if you know the topic, <a href={problemPage(question.id)}>try the question</a> first.
       </Note>
-      <Actions>
-        <Button href={problemPage(question.id)} variant="secondary">
-          Practise this question
-        </Button>
-      </Actions>
     </Stack>
     <LessonArt slot="art" lesson={entry.id} />
   </LessonIntro>

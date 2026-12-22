@@ -14,9 +14,8 @@ const MUTED = "#5d635b";
 const TERRACOTTA = "#c45832";
 
 const SECTIONS: Record<string, { name: string; crayon: string }> = {
-  problems: { name: "Practise", crayon: TERRACOTTA },
+  problems: { name: "Problems", crayon: TERRACOTTA },
   concepts: { name: "Concepts", crayon: "#35689e" },
-  method: { name: "The method", crayon: "#35689e" },
   lesson: { name: "Lesson", crayon: "#35689e" },
   further: { name: "Lesson", crayon: "#35689e" },
   drill: { name: "Drill", crayon: "#3f7560" },

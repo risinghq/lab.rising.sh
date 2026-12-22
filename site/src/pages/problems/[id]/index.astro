@@ -6,6 +6,7 @@ import Requirements from "../../../components/question/Requirements.astro";
 import RubricOutline from "../../../components/question/RubricOutline.astro";
 import ScaleFigures from "../../../components/question/ScaleFigures.astro";
 import TryFirst from "../../../components/question/TryFirst.astro";
+import NextProblem from "../../../components/problem/NextProblem.astro";
 import ProblemTabs from "../../../components/problem/ProblemTabs.astro";
 import Deck from "../../../components/ui/Deck.astro";
 import Eyebrow from "../../../components/ui/Eyebrow.astro";
@@ -14,7 +15,6 @@ import Note from "../../../components/ui/Note.astro";
 import Paragraphs from "../../../components/ui/Paragraphs.astro";
 import Row from "../../../components/ui/Row.astro";
 import RowList from "../../../components/ui/RowList.astro";
-import Stack from "../../../components/ui/Stack.astro";
 import WithAside from "../../../components/ui/WithAside.astro";
 import { conceptPage, problemPage } from "../../../../shared/addresses.ts";
 import { KINDS } from "../../../kinds.ts";
@@ -50,18 +50,12 @@ const level = LEVELS.find((l) => l.id === q.level)!;
       <ScaleFigures figures={q.scale} />
     </Group>
 
-    <Group title="If the topic is new to you">
-      <Stack>
-        <Note>
-          Read <a href={problemPage(entry.id, "lesson")}>the lesson</a> first, then come back. It
-          gives the answer away, so if you know the topic, practise first. These concepts come up:
-        </Note>
-        <RowList>
-          {q.concepts.map(concept).map((c) => (
-            <Row href={conceptPage(c.id)} title={c.data.title} summary={c.data.summary} compact />
-          ))}
-        </RowList>
-      </Stack>
+    <Group title="Concepts that come up">
+      <RowList>
+        {q.concepts.map(concept).map((c) => (
+          <Row href={conceptPage(c.id)} title={c.data.title} summary={c.data.summary} compact />
+        ))}
+      </RowList>
     </Group>
 
     <Group title="What to build">
@@ -101,6 +95,8 @@ const level = LEVELS.find((l) => l.id === q.level)!;
         </RowList>
       </TryFirst>
     </Group>
+
+    <NextProblem problem={entry.id} />
 
     <PracticeCard slot="aside" question={entry.id} steps={q.steps} />
   </WithAside>

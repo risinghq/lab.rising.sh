@@ -39,7 +39,7 @@ the skill reads what the site shows.
 | `references/reviews/ID.md` | `/problems/QUESTION/review/`, a design with faults to find |
 | `experiments/ID/README.md` | `/problems/ID/experiment/` |
 | `references/concepts/ID.md` | `/concepts/ID/` |
-| `SKILL.md` | `/method/` |
+| `SKILL.md` | `/problems/method/`, the first entry of the list of problems |
 
 One id names one problem everywhere: `url-shortener` is a lesson, a question, a
 quiz, a drill and an experiment. A quiz takes its title from the lesson with its

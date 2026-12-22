@@ -17,7 +17,7 @@ const next = path[path.findIndex((stop) => stop.question.id === problem) + 1]?.q
 <Group title="Next">
   <RowList>
     <Row
-      href={problemPage(problem)}
+      href={problemPage(problem, "practice")}
       title="Practise this question"
       summary="Design it yourself against the clock, with an interviewer who asks back."
       compact

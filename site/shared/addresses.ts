@@ -12,7 +12,8 @@ export type Part =
 
 export const PROBLEMS = "/problems/";
 export const CONCEPTS = "/concepts/";
-export const METHOD = "/method/";
+/** The first thing to read in the list of problems. No problem can take this id. */
+export const METHOD = `${PROBLEMS}method/`;
 export const ACCOUNT = "/account/";
 
 export const problemPage = (id: string, part?: Part) =>
