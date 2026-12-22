@@ -2,7 +2,6 @@
 import { render } from "astro:content";
 import Prose from "../../../components/prose/Prose.astro";
 import PracticeCard from "../../../components/question/PracticeCard.astro";
-import Problem from "../../../components/question/Problem.astro";
 import Requirements from "../../../components/question/Requirements.astro";
 import RubricOutline from "../../../components/question/RubricOutline.astro";
 import ScaleFigures from "../../../components/question/ScaleFigures.astro";
@@ -12,6 +11,7 @@ import Deck from "../../../components/ui/Deck.astro";
 import Eyebrow from "../../../components/ui/Eyebrow.astro";
 import Group from "../../../components/ui/Group.astro";
 import Note from "../../../components/ui/Note.astro";
+import Paragraphs from "../../../components/ui/Paragraphs.astro";
 import Row from "../../../components/ui/Row.astro";
 import RowList from "../../../components/ui/RowList.astro";
 import WithAside from "../../../components/ui/WithAside.astro";
@@ -38,12 +38,11 @@ const level = LEVELS.find((l) => l.id === q.level)!;
       <Eyebrow>{level.label}</Eyebrow>
       <h1>{q.title}</h1>
       <Deck>{q.summary}</Deck>
+      <Group title="The problem">
+        <Paragraphs text={q.brief} />
+        <ScaleFigures figures={q.scale} />
+      </Group>
     </Fragment>
-
-    <Group title="The problem">
-      <Problem>{q.brief}</Problem>
-      <ScaleFigures figures={q.scale} />
-    </Group>
 
     <Group title="What to build">
       <TryFirst
@@ -57,7 +56,10 @@ const level = LEVELS.find((l) => l.id === q.level)!;
     </Group>
 
     <Group title="What the rubric checks">
-      <Note>A run meets the bar when every required point is met.</Note>
+      <Note>
+        A run meets the bar when every required point is met. Each design step follows one situation
+        through your system, and each deep dive gives you one hard problem. You see them in the run.
+      </Note>
       <RubricOutline steps={q.steps} />
     </Group>
 

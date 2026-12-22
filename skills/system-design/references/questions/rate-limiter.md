@@ -3,11 +3,25 @@ title: API rate limiter
 level: foundation
 summary: Stop one customer's runaway script from using the whole API, with 30 servers that must agree on the count.
 brief: >-
-  A company sells weather data through an API. Each customer has a key, and each
-  plan allows a number of requests a minute. Last week one customer's script got
-  stuck in a loop and slowed the API for everyone. A download of old weather
-  costs far more than a forecast, and anyone may try the forecast without a key.
-  Design the part that holds every caller to a limit.
+  You work at a company that sells weather data through an API. Customers' apps
+  call it for two things: a forecast, which is cheap, and a download of old
+  weather, which costs the API as much as hundreds of forecasts.
+
+
+  Each customer has a key and sends it with every request. The customer's plan
+  says how many requests a minute the key may make, and support sometimes agrees
+  a different number with one customer. Anyone may also try the forecast without
+  a key.
+
+
+  Today 30 servers answer the requests. A load balancer in front of them sends
+  each request to any server. Nothing counts the requests, so the plans are only
+  a promise. Last week one customer's script got stuck in a loop and slowed the
+  API for everyone.
+
+
+  Design the rate limiter: the part that decides, for each request, whether the
+  API answers it or refuses it.
 scale:
   - figure: 50K
     label: requests a second on a busy day
@@ -44,6 +58,10 @@ lesson: rate-limiter
 steps:
   - kind: functional
     minutes: 4
+    prompt: >-
+      Say what the limiter must do, in three to five short sentences. Cover a
+      customer with a key, a costly download, a caller without a key, what a
+      refused caller is told, and who sets the limits.
     points:
       - id: hold-to-limit
         required: true
@@ -77,6 +95,10 @@ steps:
         answer: A client sees its limit and what is left with each answer.
   - kind: non-functional
     minutes: 3
+    prompt: >-
+      Say how well the limiter must work, with a number where you can. Cover the
+      time it adds to a request, how exact the count is across 30 servers, the
+      load it must carry, and what callers see when the limiter itself breaks.
     points:
       - id: cost-of-check
         required: true
@@ -102,6 +124,9 @@ steps:
         concept: dependency-failure
   - kind: entities
     minutes: 2
+    prompt: >-
+      Name each thing the limiter must remember. For each one, say what it holds,
+      who changes it, and how long you keep it.
     points:
       - id: customer-key
         required: true
@@ -121,6 +146,11 @@ steps:
         concept: token-bucket
   - kind: api
     minutes: 6
+    prompt: >-
+      Two parties talk to the limiter: an API server, before it answers a
+      request, and support, to change a limit. Give both calls, with what goes in
+      and what comes back. Then show the refusal the caller gets, and say how you
+      know who the caller is, with a key and without one.
     points:
       - id: check-call
         required: true
@@ -232,9 +262,16 @@ steps:
     title: 100 tokens, 140 requests
     minutes: 5
     prompt: >-
+      Suppose the limiter keeps a bucket of tokens for each key in Redis, a store
+      all servers share. A request takes one token, the bucket refills over the
+      minute, and an empty bucket means a refusal. For each request, a server
+      reads the number of tokens, compares it, and writes the new number.
+
+
       A test sends 200 requests with one key in 20 ms, spread over all servers.
-      The limit is 100, and 140 pass. The code reads the tokens, compares, and
-      writes the new number. Explain the 40 extra requests and remove them.
+      The limit is 100, and 140 pass. Show what two servers read and write, in
+      order, to let an extra request through. Then fix it, and say why no other
+      request can get in between.
     points:
       - id: old-number
         required: true
@@ -252,11 +289,15 @@ steps:
     title: Ten downloads, and no forecast
     minutes: 5
     prompt: >-
-      A key may make 100 requests a minute, and 10 of them may be downloads. Its
-      script asks for 100 downloads in half a second, and 10 pass. Then the
-      customer's app asks for one forecast and is refused. The code takes a token
-      for the key, and then one for the download. Explain the refusal and remove
-      it.
+      Suppose each key has two buckets of tokens in Redis: 100 a minute for all
+      its requests, and 10 a minute for downloads. A download needs a token from
+      both. The code takes the token for the key first, and then the one for the
+      download.
+
+
+      A script asks for 100 downloads in half a second, and 10 pass. Then the
+      customer's app asks for one forecast and is refused. Explain the refusal, and
+      change the code so that it does not happen.
     points:
       - id: lost-tokens
         required: true
@@ -278,9 +319,10 @@ steps:
     title: The limiter takes the API down
     minutes: 5
     prompt: >-
-      Redis hangs for ten minutes. Each request waits two seconds for it, and the
-      whole API stops, for customers who used almost nothing too. What should have
-      happened?
+      Suppose every server asks Redis for the count before it answers a request.
+      Now Redis hangs for ten minutes. Each request waits two seconds for it, and
+      the whole API stops, even for customers who used almost nothing. What should
+      a server do while Redis does not answer, and what does your choice cost?
     points:
       - id: short-wait
         required: true
@@ -303,7 +345,8 @@ steps:
     title: The storm brings a million a second
     minutes: 5
     prompt: >-
-      A storm crosses the country, and every weather app asks at once. The API
+      Suppose one Redis node holds the counts of all keys. A storm crosses the
+      country, and every weather app asks at once. The API
       now gets 1,000,000 requests a second on 600 servers. One Redis node runs
       about 50,000 checks a second before they queue. What do you change, and
       what stays the same?

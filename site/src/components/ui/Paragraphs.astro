@@ -1,0 +1,22 @@
+---
+/** Text from a question file. Each line of it is a paragraph. */
+interface Props {
+  text: string;
+}
+const paragraphs = Astro.props.text.split("\n").filter((line) => line.trim() !== "");
+---
+
+{paragraphs.map((paragraph) => (
+  <p>{paragraph}</p>
+))}
+
+<style>
+  p {
+    font-size: var(--text-body);
+    line-height: 1.7;
+  }
+
+  p + p {
+    margin-top: var(--space-3);
+  }
+</style>

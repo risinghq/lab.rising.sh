@@ -1,13 +1,14 @@
 ---
 import type { PracticeQuestion } from "../../../shared/question.ts";
-import Problem from "../question/Problem.astro";
 import Requirements from "../question/Requirements.astro";
 import ScaleFigures from "../question/ScaleFigures.astro";
+import Paragraphs from "../ui/Paragraphs.astro";
 
 /**
  * The brief, at hand through the run. It is open on the two steps that ask for
  * the requirements, and the requirements join it after them. A small screen
- * keeps it closed, so that the answer is on the first screen.
+ * opens it on the first step only: a reader must know the situation before the
+ * first question, and needs the room for the answer after it.
  */
 interface Props {
   question: PracticeQuestion;
@@ -20,7 +21,8 @@ const lastOpen = question.steps.findIndex((step) => step.kind === "non-functiona
   <details>
     <summary>The problem and its numbers</summary>
     <div class="body">
-      <Problem>{question.brief}</Problem>
+      <p class="title">{question.title}</p>
+      <Paragraphs text={question.brief} />
       <ScaleFigures figures={question.scale} compact />
       <div class="requirements" data-requirements hidden>
         <Requirements title="Functional" items={question.functional} />
@@ -46,7 +48,7 @@ const lastOpen = question.steps.findIndex((step) => step.kind === "non-functiona
         this.hidden = view === "results";
         if (view === "results") return;
         requirements.hidden = view <= lastOpen;
-        if (view !== shown) details.open = isWide.matches && view <= lastOpen;
+        if (view !== shown) details.open = view <= (isWide.matches ? lastOpen : 0);
         shown = view;
       });
     }
@@ -70,6 +72,12 @@ const lastOpen = question.steps.findIndex((step) => step.kind === "non-functiona
 
   .body {
     padding: 0 clamp(20px, 2.4vw, 28px) var(--space-4);
+  }
+
+  .title {
+    margin-bottom: var(--space-2);
+    font-size: var(--text-lead);
+    font-weight: 600;
   }
 
   .requirements {
