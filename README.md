@@ -25,6 +25,7 @@ The site has these sections:
 - **Drills.** Five questions on each design. Some also have a small system
   to size, break and repair in the browser.
 - **Experiments.** Design problems built and measured.
-- **Account.** Optional. A passkey keeps the attempts and drills on every device.
+- **Account.** Optional. GitHub or a passkey keeps the attempts and drills on every
+  device.
 
 The [manual](docs/README.md) covers the code, the commands and the file formats.

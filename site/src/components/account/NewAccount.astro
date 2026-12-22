@@ -1,0 +1,44 @@
+---
+import Actions from "../ui/Actions.astro";
+import Button from "../ui/Button.astro";
+import Card from "../ui/Card.astro";
+import Message from "./Message.astro";
+
+// Asks before a login makes an account, because a reader who has one with a
+// passkey would end up with two.
+---
+
+<new-account>
+  <Card title="Create an account?">
+    <p>
+      No account uses this login yet. If you already have an account, do not create another. Open
+      this page on a device where you are signed in, and connect the login there.
+    </p>
+    <Actions>
+      <Button data-create>Create an account</Button>
+      <Button data-ignore variant="plain">
+        Not now
+      </Button>
+    </Actions>
+    <Message />
+  </Card>
+</new-account>
+
+<script>
+  import { onPress } from "../../account/action.ts";
+  import { call } from "../../account/api.ts";
+  import { clearFragment } from "../../account/fragment.ts";
+  import { join } from "../../account/sync.ts";
+
+  class NewAccount extends HTMLElement {
+    connectedCallback() {
+      onPress(this, "create", async () => {
+        await call("login/create");
+        await join();
+        clearFragment();
+      });
+      onPress(this, "ignore", async () => clearFragment());
+    }
+  }
+  customElements.define("new-account", NewAccount);
+</script>

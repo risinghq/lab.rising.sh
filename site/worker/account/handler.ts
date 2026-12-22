@@ -1,8 +1,9 @@
 import type { AuthenticationResponseJSON, RegistrationResponseJSON } from "@simplewebauthn/server";
-import { LINK_MINUTES } from "../../shared/account.ts";
+import { isProvider, LINK_MINUTES } from "../../shared/account.ts";
 import { isSyncRecord, LIMITS, type SyncRequest } from "../../shared/records.ts";
 import { refuse, type Env } from "../env.ts";
 import { issueTicket, takeTicket } from "../ticket.ts";
+import { acceptOffer, finishLogin, startLogin } from "./login.ts";
 import {
   accountIdIn,
   newPasskeyOptions,
@@ -26,6 +27,7 @@ interface Challenge {
 }
 
 interface Visit {
+  request: Request;
   env: Env;
   site: Site;
   body: Body;
@@ -35,6 +37,7 @@ const done = (cookie?: string) =>
   Response.json({}, { headers: cookie ? { "set-cookie": cookie } : {} });
 
 const expired = () => refuse(400, "This prompt has expired. Start again.");
+const unknownLogin = () => refuse(400, "This login does not exist.");
 
 async function prompt(env: Env, options: { challenge: string }, account?: string) {
   const value: Challenge = { challenge: options.challenge, account };
@@ -81,6 +84,12 @@ const DOORS: Record<string, (visit: Visit) => Promise<Response>> = {
     const token = await accountOf(env, ticket.link).startSession();
     return done(sessionCookie(ticket.link, token));
   },
+
+  async "login/start"({ env, site, body }) {
+    return isProvider(body.provider) ? startLogin(env, site, body.provider) : unknownLogin();
+  },
+
+  "login/create": ({ request, env }) => acceptOffer(request, env),
 };
 
 /** Routes of a signed-in browser. Undefined when the account does not know its token. */
@@ -113,6 +122,16 @@ const ROOMS: Record<string, (visit: Visit, session: Session) => Promise<Response
     return (await account.removePasskey(token, String(body.id))) && done();
   },
 
+  async "login/connect"({ env, site, body }, { account, token, id }) {
+    if (!isProvider(body.provider)) return unknownLogin();
+    return (await account.summary(token)) && startLogin(env, site, body.provider, id);
+  },
+
+  async "login/disconnect"({ body }, { account, token }) {
+    if (!isProvider(body.provider)) return unknownLogin();
+    return (await account.removeLogin(token, body.provider)) && done();
+  },
+
   async link({ env }, { account, token, id }) {
     if (!(await account.summary(token))) return undefined;
     return Response.json({ ticket: await issueTicket(env, { link: id }, LINK_MINUTES * 60) });
@@ -143,6 +162,10 @@ function isSyncRequest(body: Body): body is Body & SyncRequest {
 
 export async function account(request: Request, env: Env, route: string): Promise<Response> {
   const site = new URL(request.url);
+  const [provider, page] = route.split("/");
+  if (request.method === "GET" && page === "callback" && isProvider(provider)) {
+    return finishLogin(request, env, provider);
+  }
   if (request.method !== "POST") return refuse(405, "Use POST");
   if (request.headers.get("origin") !== site.origin) {
     return refuse(403, "Other sites cannot call this");
@@ -154,7 +177,7 @@ export async function account(request: Request, env: Env, route: string): Promis
   if (Number(request.headers.get("content-length")) > MAX_BYTES) return refuse(413, "Too large");
   const body = await request.json<Body>().catch(() => undefined);
   if (!body || typeof body !== "object") return refuse(400, "Send JSON");
-  const visit: Visit = { env, site, body };
+  const visit: Visit = { request, env, site, body };
 
   try {
     if (door) {

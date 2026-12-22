@@ -25,6 +25,12 @@ Put `ANTHROPIC_API_KEY=...` in `site/.dev.vars` to turn the interviewer on, and
 `ELEVENLABS_API_KEY=...` to see words appear while you speak. Git ignores that
 file.
 
+"Continue with GitHub" needs `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`. All
+rising.sh sites share the GitHub OAuth app `rising.sh`, which lists the callback
+of each site, `https://lab.rising.sh/api/account/github/callback` for the lab. It
+has no callback for the local Worker, so try a login there with a test app of
+your own.
+
 ## Reading the page counts
 
 The counts are in the Analytics Engine dataset `lab_views`, which keeps three
@@ -52,4 +58,5 @@ Browsers that a script drives and known robots are not counted.
 A pull request runs the check and the build. A push to `master` runs the check
 again and deploys the Worker, with the built pages as its assets.
 [`wrangler.jsonc`](../site/wrangler.jsonc) declares the Worker's bindings. The
-keys are the Worker secrets `ANTHROPIC_API_KEY` and `ELEVENLABS_API_KEY`.
+keys are the Worker secrets `ANTHROPIC_API_KEY`, `ELEVENLABS_API_KEY`,
+`GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`.

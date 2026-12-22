@@ -27,7 +27,8 @@ import Message from "./Message.astro";
 <script>
   import { onPress } from "../../account/action.ts";
   import { call } from "../../account/api.ts";
-  import { forgetLink, linkTicket } from "../../account/link.ts";
+  import { clearFragment } from "../../account/fragment.ts";
+  import { linkTicket } from "../../account/link.ts";
   import { join } from "../../account/sync.ts";
 
   class OpenLink extends HTMLElement {
@@ -35,9 +36,9 @@ import Message from "./Message.astro";
       onPress(this, "open", async () => {
         await call("link/open", { ticket: linkTicket() });
         await join();
-        forgetLink();
+        clearFragment();
       });
-      onPress(this, "ignore", async () => forgetLink());
+      onPress(this, "ignore", async () => clearFragment());
     }
   }
   customElements.define("open-link", OpenLink);

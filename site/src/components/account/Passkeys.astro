@@ -6,15 +6,16 @@ import Group from "../ui/Group.astro";
 import Note from "../ui/Note.astro";
 import Stack from "../ui/Stack.astro";
 import Message from "./Message.astro";
+import Rows from "./Rows.astro";
 
-// The passkeys that open this account. The last one cannot be removed.
+// The passkeys that open this account. The last way to sign in cannot be removed.
 ---
 
 <account-passkeys data-max={MAX_PASSKEYS}>
   <Group title="Passkeys">
     <Stack>
       <Note>Add one on a second device, so you can still get in if you lose this one.</Note>
-      <ul></ul>
+      <Rows />
       <template>
         <li>
           <span data-dates></span>
@@ -34,7 +35,7 @@ import Message from "./Message.astro";
 </account-passkeys>
 
 <script>
-  import type { AccountSummary, PasskeyInfo } from "../../../shared/account.ts";
+  import { hasSpareWayIn, type AccountSummary, type PasskeyInfo } from "../../../shared/account.ts";
   import { act, onPress } from "../../account/action.ts";
   import { call } from "../../account/api.ts";
   import { addPasskey, supported } from "../../account/passkeys.ts";
@@ -51,10 +52,11 @@ import Message from "./Message.astro";
       onSummary((summary) => this.#render(summary));
     }
 
-    #render({ passkeys }: AccountSummary) {
+    #render(summary: AccountSummary) {
+      const { passkeys } = summary;
       const full = passkeys.length >= Number(this.dataset.max);
       this.querySelector<HTMLElement>("[data-add]")!.hidden = full || !supported();
-      const removable = passkeys.length > 1;
+      const removable = hasSpareWayIn(summary);
       this.querySelector("ul")!.replaceChildren(
         ...passkeys.map((passkey) => this.#row(passkey, removable)),
       );
@@ -79,32 +81,3 @@ import Message from "./Message.astro";
   }
   customElements.define("account-passkeys", AccountPasskeys);
 </script>
-
-<style>
-  ul {
-    border-bottom: 1px solid var(--border);
-  }
-
-  li {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-4);
-    min-height: 52px;
-    border-top: 1px solid var(--border);
-    font-size: var(--text-sm);
-    font-variant-numeric: tabular-nums;
-  }
-
-  li button {
-    min-height: 44px;
-    padding-inline: var(--space-1);
-    border: 0;
-    background: none;
-    color: var(--terracotta-ink);
-    font-size: var(--text-xs);
-    text-decoration: underline;
-    text-underline-offset: 4px;
-    cursor: pointer;
-  }
-</style>

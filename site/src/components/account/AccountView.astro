@@ -1,6 +1,7 @@
 ---
-// Shows the one part that fits this browser: its account, a link to open, or
-// the way in. The parts are in the slots `in`, `link` and `out`.
+// Shows the one part that fits this browser: its account, a link to open, a
+// login that has no account yet, or the way in. The parts are in the slots
+// `in`, `link`, `new` and `out`.
 ---
 
 <account-view>
@@ -10,6 +11,9 @@
   <div data-view="link" hidden>
     <slot name="link" />
   </div>
+  <div data-view="new" hidden>
+    <slot name="new" />
+  </div>
   <div data-view="in" hidden>
     <slot name="in" />
   </div>
@@ -17,19 +21,32 @@
 <noscript>An account needs JavaScript in this browser.</noscript>
 
 <script>
-  import { forgetLink, linkTicket } from "../../account/link.ts";
+  import { clearFragment } from "../../account/fragment.ts";
+  import { linkTicket } from "../../account/link.ts";
+  import { loginReturn } from "../../account/logins.ts";
   import { onStateChange, readState } from "../../account/state.ts";
+  import { join } from "../../account/sync.ts";
 
   class AccountView extends HTMLElement {
     connectedCallback() {
       onStateChange(() => this.#render());
       window.addEventListener("hashchange", () => this.#render());
-      if (readState() && linkTicket()) forgetLink();
+      if (loginReturn()?.result === "in") {
+        clearFragment();
+        void join();
+      }
+      if (readState() && linkTicket()) clearFragment();
       this.#render();
     }
 
+    #view() {
+      if (readState()) return "in";
+      if (linkTicket()) return "link";
+      return loginReturn()?.result === "new" ? "new" : "out";
+    }
+
     #render() {
-      const view = readState() ? "in" : linkTicket() ? "link" : "out";
+      const view = this.#view();
       for (const part of this.querySelectorAll<HTMLElement>("[data-view]")) {
         part.hidden = part.dataset.view !== view;
       }

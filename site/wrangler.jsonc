@@ -22,11 +22,13 @@
       { "name": "METER", "class_name": "Meter" },
       { "name": "ACCOUNT", "class_name": "Account" },
       { "name": "TICKET", "class_name": "Ticket" },
+      { "name": "CLAIM", "class_name": "Claim" },
     ],
   },
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["Meter"] },
     { "tag": "v2", "new_sqlite_classes": ["Account", "Ticket"] },
+    { "tag": "v3", "new_sqlite_classes": ["Claim"] },
   ],
   "observability": { "enabled": true },
   "routes": [{ "pattern": "lab.rising.sh", "custom_domain": true }],
