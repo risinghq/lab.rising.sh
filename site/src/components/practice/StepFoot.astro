@@ -20,6 +20,7 @@ import Button from "../ui/Button.astro";
 <script>
   import { isInterviewing, openChecklist, startInterview } from "../../practice/interviewer.ts";
   import { session } from "../../practice/session.ts";
+  import { isSpeaking, onSpeaking } from "../../practice/speaking.ts";
   import { stageOf } from "../../practice/store.ts";
 
   class StepFoot extends HTMLElement {
@@ -27,7 +28,7 @@ import Button from "../ui/Button.astro";
       const back = this.querySelector<HTMLElement>("[data-back]")!;
       const skip = this.querySelector<HTMLElement>("[data-skip]")!;
       const end = this.querySelector<HTMLElement>("[data-end]")!;
-      const primary = this.querySelector<HTMLElement>("[data-primary]")!;
+      const primary = this.querySelector<HTMLButtonElement>("[data-primary]")!;
       const label = primary.querySelector("[data-label]")!;
       const last = session.question.steps.length - 1;
 
@@ -43,7 +44,7 @@ import Button from "../ui/Button.astro";
         else this.move(1);
       });
 
-      session.subscribe(() => {
+      const draw = () => {
         this.hidden = session.view === "results";
         if (session.view === "results") return;
         const work = session.attempt.steps[session.view]!;
@@ -53,12 +54,15 @@ import Button from "../ui/Button.astro";
         // During an interview the main action is to send the reply.
         end.hidden = !isInterviewing(session.view);
         primary.hidden = !end.hidden;
+        primary.disabled = stage === "answer" && isSpeaking();
         label.textContent = {
           answer: work.text.trim() ? "Ask me about it" : "Give me a hint",
           questions: "Show the checklist",
           check: session.view === last ? "See the results" : "Next step",
         }[stage];
-      });
+      };
+      session.subscribe(draw);
+      onSpeaking(draw);
     }
 
     move(by: number) {

@@ -44,6 +44,7 @@ interface Props {
   import type { Turn } from "../../../shared/interview.ts";
   import { callOf, isInterviewing, passPoint, sendReply } from "../../practice/interviewer.ts";
   import { session } from "../../practice/session.ts";
+  import { isSpeaking, onSpeaking } from "../../practice/speaking.ts";
   import { reveal } from "./reveal.ts";
 
   class InterviewChat extends HTMLElement {
@@ -62,12 +63,17 @@ interface Props {
       form.addEventListener("submit", (event) => {
         event.preventDefault();
         const reply = field.value.trim();
-        if (reply) void sendReply(this.#index, reply);
+        if (reply && !isSpeaking(this)) void sendReply(this.#index, reply);
       });
       field.addEventListener("keydown", (event) => {
         if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) form.requestSubmit();
       });
       pass.addEventListener("click", () => passPoint(this.#index));
+
+      const drawSend = () => {
+        send.disabled = callOf(this.#index) === "waiting" || isSpeaking(this);
+      };
+      onSpeaking(drawSend);
 
       let asked = work.interview?.next;
       let mounted = false;
@@ -82,7 +88,8 @@ interface Props {
 
         const { interview } = work;
         form.hidden = !interview;
-        send.disabled = pass.disabled = field.readOnly = waiting;
+        pass.disabled = field.readOnly = waiting;
+        drawSend();
         this.drawTurns(interview?.turns ?? []);
         const line = interview?.next?.say ?? "Reading your answer…";
         if (say.textContent !== line) say.textContent = line;
