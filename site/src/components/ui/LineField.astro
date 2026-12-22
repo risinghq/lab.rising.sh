@@ -6,12 +6,12 @@ type Props = {
   label: string;
 } & Omit<HTMLAttributes<"input">, "class" | "class:list" | "style">;
 
-const { label, ...rest } = Astro.props;
+const { label, type = "text", ...rest } = Astro.props;
 ---
 
 <label>
   <strong data-label>{label}</strong>
-  <input type="text" autocomplete="off" {...rest} />
+  <input type={type} autocomplete="off" {...rest} />
 </label>
 
 <style>

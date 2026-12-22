@@ -18,19 +18,6 @@ import SheetBody from "./SheetBody.astro";
         devices.
       </p>
     </div>
-    <section>
-      <h2>Step by step</h2>
-      <ol data-steps></ol>
-      <template data-step-row>
-        <li>
-          <button type="button">
-            <span class="mark" data-mark aria-hidden="true"></span>
-            <span data-title></span>
-            <small data-step-time></small>
-          </button>
-        </li>
-      </template>
-    </section>
     <section data-gaps-section>
       <h2>Work on</h2>
       <div data-gaps></div>
@@ -42,6 +29,19 @@ import SheetBody from "./SheetBody.astro";
         <li>
           <span data-gap-point></span>
           <a data-gap-concept></a>
+        </li>
+      </template>
+    </section>
+    <section>
+      <h2>Step by step</h2>
+      <ol data-steps></ol>
+      <template data-step-row>
+        <li>
+          <button type="button">
+            <span class="mark" data-mark aria-hidden="true"></span>
+            <span data-title></span>
+            <small data-step-time></small>
+          </button>
         </li>
       </template>
     </section>

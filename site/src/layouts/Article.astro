@@ -34,7 +34,9 @@ const { title, tabTitle = title, deck, back, sections } = Astro.props;
       </Prose>
     </div>
   )}
-  <slot name="after" />
+  <div data-pagefind-ignore>
+    <slot name="after" />
+  </div>
 </Base>
 
 <style>

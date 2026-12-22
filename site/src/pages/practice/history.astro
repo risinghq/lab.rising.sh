@@ -1,4 +1,5 @@
 ---
+import OnlyHere from "../../components/account/OnlyHere.astro";
 import AttemptHistory from "../../components/attempts/AttemptHistory.astro";
 import IndexHeader from "../../components/ui/IndexHeader.astro";
 import Base from "../../layouts/Base.astro";
@@ -13,8 +14,7 @@ const questions = (await sortedQuestions()).map((q) => ({
 
 <Base title="History" description="Your practice attempts." measure="index">
   <IndexHeader title="History">
-    Every practice run you started. An <a href="/account/">account</a> keeps them on all your
-    devices.
+    Every practice run you started. <OnlyHere />
   </IndexHeader>
   <AttemptHistory questions={questions} />
 </Base>

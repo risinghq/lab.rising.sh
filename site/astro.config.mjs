@@ -8,6 +8,7 @@ import { links } from "./src/markdown/links.ts";
 import { steps } from "./src/markdown/steps.ts";
 import { tables } from "./src/markdown/tables.ts";
 import { title } from "./src/markdown/title.ts";
+import { searchIndex } from "./src/search/index.ts";
 import { shareImages } from "./src/share/images.ts";
 import { isShared } from "./src/share/pages.ts";
 
@@ -30,5 +31,6 @@ export default defineConfig({
     mdx(),
     sitemap({ filter: (page) => isShared(new URL(page).pathname) }),
     shareImages(),
+    searchIndex(),
   ],
 });
