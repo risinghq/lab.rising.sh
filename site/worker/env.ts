@@ -11,6 +11,7 @@ export interface Env {
   AI: Ai;
   VIEWS: AnalyticsEngineDataset;
   ANTHROPIC_API_KEY?: string;
+  ELEVENLABS_API_KEY?: string;
 }
 
 export const refuse = (status: number, reason: string) => Response.json({ reason }, { status });
