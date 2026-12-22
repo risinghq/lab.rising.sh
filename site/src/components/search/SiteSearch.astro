@@ -74,7 +74,7 @@ import LineField from "../ui/LineField.astro";
         const matched = this.#matched(asked, pages);
         this.#results = matched ? found.results : [];
         this.#list.replaceChildren();
-        this.#append(matched ? pages : []);
+        this.#append(matched ? this.#namedFirst(words, pages) : []);
         this.#say(words && this.#count(words));
       } catch {
         this.#say("The search did not load. Check your connection and try again.");
@@ -86,6 +86,13 @@ import LineField from "../ui/LineField.astro";
         [...page.excerpt.matchAll(/<mark>(.*?)<\/mark>/g)].map((mark) => mark[1]!),
       );
       return asked.some((word) => marked.some((found) => isMatch(word, found)));
+    }
+
+    /** Pagefind weighs a word in a longer title the same, so "chat" finds "Live stream chat" first. */
+    #namedFirst(words: string, pages: Page[]): Page[] {
+      const name = words.toLowerCase();
+      const isNamed = (page: Page) => page.meta.title.toLowerCase() === name;
+      return pages.toSorted((a, b) => Number(isNamed(b)) - Number(isNamed(a)));
     }
 
     async #showMore() {
