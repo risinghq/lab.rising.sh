@@ -5,19 +5,20 @@ import ScaleFigures from "../question/ScaleFigures.astro";
 import Paragraphs from "../ui/Paragraphs.astro";
 
 /**
- * The brief, at hand through the run. It is open on the two steps that ask for
- * the requirements, and the requirements join it after them. A small screen
- * opens it on the first step only: a reader must know the situation before the
- * first question, and needs the room for the answer after it.
+ * The brief, at hand through the run. The requirements join it after the steps
+ * that ask for them. A wide screen keeps it open beside every step without a
+ * diagram. Elsewhere it opens on the first step only: a reader must know the
+ * situation before the first question, and needs the room for the answer after
+ * it.
  */
 interface Props {
   question: PracticeQuestion;
 }
 const { question } = Astro.props;
-const lastOpen = question.steps.findIndex((step) => step.kind === "non-functional");
+const lastAsking = question.steps.findIndex((step) => step.kind === "non-functional");
 ---
 
-<problem-recap data-last-open={lastOpen}>
+<problem-recap data-last-asking={lastAsking}>
   <details>
     <summary>The problem and its numbers</summary>
     <div class="body">
@@ -34,21 +35,28 @@ const lastOpen = question.steps.findIndex((step) => step.kind === "non-functiona
 </problem-recap>
 
 <script>
+  import { drawsEdges } from "../../../shared/steps.ts";
   import { session, type View } from "../../practice/session.ts";
 
   class ProblemRecap extends HTMLElement {
     connectedCallback() {
       const details = this.querySelector("details")!;
       const requirements = this.querySelector<HTMLElement>("[data-requirements]")!;
-      const lastOpen = Number(this.dataset.lastOpen);
+      const lastAsking = Number(this.dataset.lastAsking);
       const isWide = matchMedia("(min-width: 1100px)");
+      const open = () => {
+        const { view, question } = session;
+        if (view === "results") return;
+        details.open = isWide.matches ? !drawsEdges(question.steps[view]!) : view === 0;
+      };
+      isWide.addEventListener("change", open);
       let shown: View | undefined;
       session.subscribe(() => {
         const { view } = session;
         this.hidden = view === "results";
         if (view === "results") return;
-        requirements.hidden = view <= lastOpen;
-        if (view !== shown) details.open = view <= (isWide.matches ? lastOpen : 0);
+        requirements.hidden = view <= lastAsking;
+        if (view !== shown) open();
         shown = view;
       });
     }
@@ -82,5 +90,22 @@ const lastOpen = question.steps.findIndex((step) => step.kind === "non-functiona
 
   .requirements {
     margin-top: var(--space-6);
+  }
+
+  @media (min-width: 1100px) {
+    /* A column that stays open needs no control to fold it. */
+    :global([data-layout="sheet"]) summary {
+      display: none;
+    }
+
+    :global([data-layout="sheet"]) problem-recap {
+      border-right: 1px solid var(--canvas-border);
+      border-bottom: 0;
+      font-size: var(--text-sm);
+    }
+
+    :global([data-layout="sheet"]) .body {
+      padding-top: var(--space-5);
+    }
   }
 </style>

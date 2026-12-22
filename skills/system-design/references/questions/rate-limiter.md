@@ -9,9 +9,9 @@ brief: >-
 
 
   Each customer has a key and sends it with every request. The customer's plan
-  says how many requests a minute the key may make, and support sometimes agrees
-  a different number with one customer. Anyone may also try the forecast without
-  a key.
+  says how many requests a minute the key may make. Support sometimes agrees a
+  different number with one customer for a week or two. Anyone may also try the
+  forecast without a key.
 
 
   Today 30 servers answer the requests. A load balancer in front of them sends
@@ -126,7 +126,8 @@ steps:
     minutes: 2
     prompt: >-
       Name each thing the limiter must remember. For each one, say what it holds,
-      who changes it, and how long you keep it.
+      who changes it, and what happens if you lose it. Say also how a customer
+      gets a different number for a week, and the plan's number after it.
     points:
       - id: customer-key
         required: true
@@ -148,8 +149,8 @@ steps:
     minutes: 6
     prompt: >-
       Two parties talk to the limiter: an API server, before it answers a
-      request, and support, to change a limit. Give both calls, with what goes in
-      and what comes back. Then show the refusal the caller gets, and say how you
+      request, and support, to change a customer's limit and later to end that
+      change. Give the calls, with what goes in and what comes back. Then show the refusal the caller gets, and say how you
       know who the caller is, with a key and without one.
     points:
       - id: check-call
@@ -189,6 +190,10 @@ steps:
       A farm's app asks for the rain of the next hour. Its key allows 100
       requests a minute, and its last five requests went to five different
       servers.
+    prompt: >-
+      Follow this request from the app to the answer. Say where it is checked, how
+      its server knows about the other five, what you store to count them, and
+      when that way of counting is wrong.
     points:
       - id: before-the-work
         required: true
@@ -217,6 +222,10 @@ steps:
     scenario: >-
       The farm's app has a bug. It asks 5,000 times a second, and every refusal
       makes it ask again at once.
+    prompt: >-
+      Follow the first refused request. Say how far it gets, what the app is told,
+      and how you work out the time it must wait. Then say what the other
+      thousands cost you.
     points:
       - id: clear-refusal
         required: true
@@ -240,6 +249,10 @@ steps:
     scenario: >-
       A storm is coming, and a newspaper calls support. Its key must go from 1,000
       requests a minute to 4,000 now, and back again next week.
+    prompt: >-
+      Follow the new number from support to the 30 servers. Say where it is
+      written, where a server reads it on every request, and how long a server may
+      go on using the old one.
     points:
       - id: durable-limits
         required: true
@@ -348,8 +361,9 @@ steps:
       Suppose one Redis node holds the counts of all keys. A storm crosses the
       country, and every weather app asks at once. The API
       now gets 1,000,000 requests a second on 600 servers. One Redis node runs
-      about 50,000 checks a second before they queue. What do you change, and
-      what stays the same?
+      about 50,000 checks a second before they queue. How many nodes do you need,
+      and how does a server know which one to ask? What happens to a single key
+      that sends 30,000 requests a second?
     points:
       - id: spread-keys
         required: true
