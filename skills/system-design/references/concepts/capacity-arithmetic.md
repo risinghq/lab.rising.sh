@@ -27,6 +27,11 @@ A million people a _day_ is a much smaller load. If each opens 20 pages, that is
 20 million pages over 86,400 seconds, about 230 a second on average. Say which
 million you mean, then allow for a peak several times the average.
 
+## Items to memory and disk
+
+Multiply the number of items by the size of one. 10 million items of 200 bytes are
+2 GB of memory. 500 new items a second of 1 kB are about 43 GB a day, 16 TB a year.
+
 ## Requests to cores
 
 Divide the CPU you have by the requests you must serve. The result is a budget:

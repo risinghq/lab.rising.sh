@@ -13,8 +13,9 @@ the URL service make codes at once. Two copies must never make the same code.
 
 Base62 gives 62^7, about 3.5 trillion codes. Random picks collide sooner than
 that number suggests. By the birthday rule, the first collision is likely near
-the square root of the space: about 1.9 million codes. A billion links would
-collide constantly, so every random code needs a lookup and a retry.
+the square root of the space: about 1.9 million codes. At a billion links, about
+1 new code in 3,500 meets an old one. That design still works: the primary key
+refuses the copy, and the service tries another code. A counter avoids the retry.
 
 ## A counter, written in base62
 
@@ -52,6 +53,10 @@ codes it is too long, and it leaks creation time.
 Sequential codes let anyone walk every link. When that matters, run the number
 through a reversible shuffle (a keyed permutation such as a Feistel network)
 before encoding. The codes stay unique and stop being in order.
+
+This hides the order, not the links. With a billion links, 1 guess in 3,500 still
+finds one. When the link itself is the lock, use 22 random characters of base62,
+about 2^131 values.
 
 ## User-chosen aliases
 

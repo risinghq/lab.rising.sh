@@ -38,7 +38,7 @@ the old name is back. Three ways to prevent it:
 | | The leader answers | When the leader is lost |
 | --- | --- | --- |
 | Asynchronous | at once | writes that were not yet sent are lost |
-| Synchronous | after a follower has the change | nothing is lost |
+| Synchronous | after a follower has the change | nothing, if that follower becomes the leader; writes wait while it is down |
 
 Waiting costs the way to the follower and back. In one city that is about a
 millisecond. Between Virginia and Frankfurt it is about 90 ms, for every write.
@@ -82,7 +82,7 @@ one home region.
 
 ## A copy is not a backup
 
-Followers repeat every change within a second, and that includes the `DELETE`
+Followers repeat every change, usually within a second, and that includes the `DELETE`
 without a `WHERE`. A backup lets you return to a moment before the mistake.
 Restore one regularly, because a backup that was never restored is a guess.
 

@@ -61,8 +61,17 @@ attempts, may fail closed instead. Say which, and why.
 
 Fail fast and fail open keep the API up during an outage. A replica or
 standby that takes over when the primary stays down makes the outage itself
-shorter. Interview graders and incident reviews both look for this third
-part, and it is the one most often left out.
+shorter. It is easy to forget this third part.
+
+## Keep one failure from spreading
+
+Give each dependency its own small pool of open calls. This is called a bulkhead.
+When mail is slow, its pool fills and mail calls fail at once. Text messages and
+push keep their own pools and go on.
+
+A lost cache needs a limit too. Every read then goes to the database at once, so
+let only a few requests rebuild an entry, and let the others wait or get an older
+answer.
 
 ## Alert
 

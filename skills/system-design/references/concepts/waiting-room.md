@@ -38,7 +38,8 @@ flowchart LR
 - Two numbers control the door: how many fans enter each second, and how many can
   be inside at once. Measure the hold path to choose both.
 - The room signs a pass for each fan it lets in. The booking service checks the
-  signature on every hold and payment, so the room needs no shared state with it.
+  signature on every hold and payment, so it does not ask the room each time. It only
+  tells the room when an order ends.
 - Everyone else polls a position and a wait estimate from the room. On a normal
   day the room lets everyone straight through.
 
@@ -52,12 +53,7 @@ A cap on fans inside only works if fans leave. A pass ends when:
 Free the slot at each of those points. A pass released only on the happy path
 leaks a slot per abandoned fan, and the room slowly stops admitting anyone.
 
-## Measure the queue, not the crowd
-
-A simulation of the burst must count as queued only the fans who have arrived
-and are not yet admitted. Counting fans scheduled to arrive later inflates the
-queue and hides what the room actually does. Report the peak queue, the
-admission rate and the wait each fan saw, at p50 and at the maximum.
+Watch the longest queue, the rate of admission and the longest wait.
 
 ## What it costs
 

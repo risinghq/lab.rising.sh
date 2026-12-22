@@ -6,10 +6,16 @@ summary: A cache on every server does its work once per server. Freshness needs 
 
 # Per-node caches and invalidation
 
-Reading a key's limit from the database on every request would add a
-database round trip to each of 50,000 requests a second. So each server
-caches the limit in memory. That raises two questions: how a change reaches
+A service on 30 servers reads a small value on every request, such as the rate limit
+of a customer. Reading it from the database each time would add a round trip to each
+of 50,000 requests a second. So each server keeps a copy in its memory. That raises two questions: how a change reaches
 every copy, and what the cache's effect really is across the fleet.
+
+## One shared cache, or a copy in each server
+
+Use one shared cache when the values do not fit in the memory of a server, or when
+all servers must see a change at once. Keep a copy in each server when the values
+are few, are read often and may be some seconds old.
 
 ## Freshness: push and TTL together
 

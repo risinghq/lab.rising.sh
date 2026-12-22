@@ -13,7 +13,9 @@ see most of them.
 ## The read path
 
 The service asks the cache first. On a miss, it reads the database and writes
-the answer into the cache with a time to live (TTL).
+the answer into the cache with a time to live (TTL). Its exact name is
+cache-aside, because the service does the loading. In a strict read-through cache,
+the cache itself loads the row, and the reader sees the same result.
 
 ```mermaid
 sequenceDiagram
@@ -61,7 +63,8 @@ on how long an entry lives. This model has 1 billion links, and the link at rank
 ## When one key is hot
 
 A link shared by a celebrity can draw 50,000 opens a second. Redis spreads keys
-across nodes, but one key lives on one node, and that node saturates.
+across nodes, but one key lives on one node, so more nodes do not help. Measure what one
+node can answer before you design for this.
 
 ```mermaid
 flowchart LR

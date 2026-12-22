@@ -31,8 +31,9 @@ stop a service just as well as code can, and they often skip the checks.
 
 - The previous version must be one command away, and that command must be used
   often enough to be trusted.
-- A change of the database comes in two parts. First add the new column, and let
-  old and new code run side by side. Remove the old column days later. Without
+- A change of the database comes in parts. Add the new column. Let the new code
+  write both columns. Copy the old rows. Then read the new column, and remove the
+  old one days later. Without
   this, the old code cannot run again.
 
 ## Limit what one command can do
@@ -44,9 +45,14 @@ and stops at a minimum.
 
 ## Know that the repair works
 
-- Restore a backup every week, on a schedule, and raise an alarm when it fails.
+- Restore the newest backup on a schedule, every day if you can, and raise an alarm when it fails.
 - Restart each system in full from time to time, and measure how long it takes.
 - Keep a way in that does not need the thing you may have to repair.
+
+## What it costs
+
+A slow rollout also makes a fix slow to reach everybody. Two versions must work
+together for hours. A small service learns little from 1 percent of its few users.
 
 ## When everything comes back at once
 

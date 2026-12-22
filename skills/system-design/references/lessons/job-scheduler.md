@@ -117,8 +117,8 @@ The batch decides how fast this is:
 | 100                     | 22,700                            |
 | 1,000                   | 37,400                            |
 
-A transaction waits once for the disk, however many jobs are in it. See
-[atomic check and set](../concepts/atomic-check-and-set.md).
+A transaction waits once for the disk, however many jobs are in it.
+[Hot counters](../concepts/hot-counters.md) uses the same trick for likes.
 
 Two schedulers on one Postgres started 62,300 jobs a second. We killed them 26
 times in the middle of their work, and they never started a job twice or forgot

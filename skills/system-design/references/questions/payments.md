@@ -223,7 +223,7 @@ steps:
       - id: two-sides
         required: false
         text: Each movement is written on two accounts.
-        answer: The card company now owes us 40 more: +40 on its account and -40 on the account of the order. If a movement does not sum to zero, the transaction is refused.
+        answer: The card company now owes us 40 more. That is +40 on its account and -40 on the account of the order. If a movement does not sum to zero, the transaction is refused.
   - kind: deep-dive
     title: Thirty seconds of silence
     minutes: 6
