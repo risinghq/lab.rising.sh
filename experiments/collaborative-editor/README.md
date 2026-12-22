@@ -339,7 +339,7 @@ it when
 people work offline for long, or far from each other, or when you do not want a
 server in the middle. Either way, an edit is safe only once it is stored.
 
-## Lesson
+## What we learned
 
 1. Measure the server and its disk apart. The server was fast enough for two and a
    half times the edits we need. The disk stopped it at a third of that in one run of

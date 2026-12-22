@@ -172,7 +172,7 @@ does, and it costs one column.
 The table of runs replaced the queue that we had planned beside it. It is as
 fast, and it removes the sweep.
 
-## Lesson
+## What we learned
 
 Let the database hold the plan and the queue, and start due jobs in large
 batches. Midnight is then decided by the number of workers, and by which jobs go

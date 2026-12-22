@@ -167,7 +167,7 @@ were guesses about Redis that were wrong by a factor of four to seven. The third
 border for famous people, rested on an argument that a better order of work
 removes. The texts now use the measured figures.
 
-## Lesson
+## What we learned
 
 Before you choose a limit, find out what it protects. Our border for famous
 people protected the other posts from waiting, and taking turns did that for

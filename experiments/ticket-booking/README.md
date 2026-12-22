@@ -205,7 +205,7 @@ Reading the code found four bugs that a review of the design could not show:
 - a charge was sent before its key was recorded;
 - a fan's pass was released while another of their orders was open.
 
-## Lesson
+## What we learned
 
 A hold, a payment in flight and a waiting-room pass are all grants: one party
 gets something scarce until an event ends it. Every defect the review found

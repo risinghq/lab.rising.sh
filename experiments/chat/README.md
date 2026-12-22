@@ -165,7 +165,7 @@ seconds to protect servers that did not need it. The last fault was in the
 counting: we had counted the receipts on the wire and forgotten that each one is
 also a write.
 
-## Lesson
+## What we learned
 
 A number shows a hole only when something comes after it. When a line was
 broken, whoever lost it must ask for the newest number, even if nothing looks

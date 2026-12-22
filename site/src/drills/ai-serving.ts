@@ -78,7 +78,7 @@ export const aiServing: Sim<"gpus" | "extra" | "places" | "queue"> = {
     },
   ],
   facts: [
-    "An answer has 400 tokens, as in the quiz. A token is a word or a part of one.",
+    "An answer has 400 tokens, as in the questions. A token is a word or a part of one.",
     "We assume how a GPU slows down: 80 tokens a second for each of 8 answers, 50 for 32, 33 for 64 and 11 for 256. In total that is 640, 1,600, 2,133 and 2,844.",
     "We assume that a person leaves after 30 seconds without a word, and that 15 tokens a second read well.",
     "A finished answer makes room for a new one at once. The model counts people as a steady flow, so it leaves out the small waves of a real day.",

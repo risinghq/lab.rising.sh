@@ -1,18 +1,25 @@
 ---
+import TextLink from "../ui/TextLink.astro";
+
 // Shows the one part that fits this browser: its account, a link to open, a
 // login that has no account yet, or the way in. The parts are in the slots
-// `in`, `link`, `new` and `out`.
+// `in`, `link`, `new` and `out`. The page's own content is between them: a link
+// or a new login waits for an answer, so it comes first.
 ---
 
 <account-view>
-  <div data-view="out" hidden>
-    <slot name="out" />
-  </div>
   <div data-view="link" hidden>
     <slot name="link" />
   </div>
   <div data-view="new" hidden>
     <slot name="new" />
+  </div>
+  <p data-view="out" hidden>
+    <TextLink href="#sign-in">Sign in or create an account</TextLink>
+  </p>
+  <slot />
+  <div data-view="out" id="sign-in" hidden>
+    <slot name="out" />
   </div>
   <div data-view="in" hidden>
     <slot name="in" />
@@ -60,5 +67,11 @@
     display: block;
     max-width: 720px;
     margin-top: var(--space-6);
+  }
+
+  #sign-in,
+  [data-view="in"] {
+    margin-top: var(--space-7);
+    scroll-margin-top: var(--space-5);
   }
 </style>

@@ -36,10 +36,8 @@ import Message from "./Message.astro";
 
 <script>
   import { act, onPress } from "../../account/action.ts";
-  import { clearFragment } from "../../account/fragment.ts";
-  import { describeReturn, goTo, loginReturn } from "../../account/logins.ts";
+  import { goTo } from "../../account/logins.ts";
   import { createAccount, signIn, supported } from "../../account/passkeys.ts";
-  import { readState } from "../../account/state.ts";
   import { join } from "../../account/sync.ts";
 
   class SignedOut extends HTMLElement {
@@ -52,26 +50,13 @@ import Message from "./Message.astro";
       onPress(this, "create", () => createAccount().then(join));
       onPress(this, "sign-in", () => signIn().then(join));
       if (!supported()) this.#closePasskeys();
-      this.#tellReturn();
-    }
-
-    #tell(message: string) {
-      this.querySelector("[data-message]")!.textContent = message;
     }
 
     #closePasskeys() {
       for (const name of ["create", "sign-in"]) {
         this.querySelector<HTMLButtonElement>(`[data-${name}]`)!.disabled = true;
       }
-      this.#tell("This browser cannot use passkeys.");
-    }
-
-    #tellReturn() {
-      const back = readState() ? undefined : loginReturn();
-      const message = back && describeReturn(back);
-      if (!message) return;
-      this.#tell(message);
-      clearFragment();
+      this.querySelector("[data-message]")!.textContent = "This browser cannot use passkeys.";
     }
   }
   customElements.define("signed-out", SignedOut);

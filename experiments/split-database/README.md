@@ -210,7 +210,7 @@ were wrong. The pause is milliseconds, not a second, and needs no compare step.
 Splitting the large company is not free for the others: when its lists ask every
 shard, every shard does the work. The texts now say both.
 
-## Lesson
+## What we learned
 
 Split by the key that most requests carry, and move whole parts. A ninth shard
 then moves a ninth of the data, and a move loses nothing if writes pause until

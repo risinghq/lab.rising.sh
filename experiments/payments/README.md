@@ -179,7 +179,7 @@ fault came from a sentence that was true for one request and not for two.
 large" all failed when two arrived together. The texts now say which statement
 in the database holds each rule.
 
-## Lesson
+## What we learned
 
 Protect the effect, not the message. The same result can arrive under another
 name, so the statement that changes the books must itself check that they have

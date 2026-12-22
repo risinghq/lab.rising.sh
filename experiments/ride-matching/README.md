@@ -176,7 +176,7 @@ where nothing breaks loudly. It set the driver free after an offer and left the
 rider waiting. It sent the reader to plan rides together in the one case where a
 plan cannot help. The texts now say what we measured.
 
-## Lesson
+## What we learned
 
 When work passes from one owner to the next, store who must continue it and
 when. A lock that ends by itself frees the thing that was held. It does not

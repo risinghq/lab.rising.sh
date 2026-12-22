@@ -169,7 +169,7 @@ enough: wait longer each time, and add a random part. The random part did help.
 Without it the messages were not through after two minutes. But 40,000 messages
 waited, and spread out they were still more than the company could take.
 
-## Lesson
+## What we learned
 
 Waiting longer does not make the waiting work smaller. When something comes back
 after an outage, protect it with a limit that everybody shares.
