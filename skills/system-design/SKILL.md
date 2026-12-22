@@ -270,26 +270,10 @@ The concepts behind the deep dives, each with diagrams and worked numbers:
 - [Changes that cannot take everything down](references/concepts/safe-rollouts.md):
   how a change reaches a few machines first, and five outages that show why.
 
-## Interviews, drills and reviews
+## Practise
 
-To interview a person, take a question from
-[references/questions/](references/questions) and follow the
-[rules for the interviewer](references/interview/rules.md). Show them only the
-`brief` and the `scale`, then one step at a time. The rest of the file gives the
-answers away: the requirements, each step's points and the example design.
+To practise alone, answer a question against the clock, take a drill or find the
+faults in a design at [lab.rising.sh/problems](https://lab.rising.sh/problems/).
 
-To drill the decisions of one design in ten minutes, take a file from
-[references/quizzes/](references/quizzes). There is one for each lesson, and
-more for designs without a lesson. Ask one question at a time and show only its
-options. After a wrong choice, give that
-option's `why` and let the person choose again. A question counts when the first
-choice is right.
-
-To practise a design review, take a file from
-[references/reviews/](references/reviews). Show the `brief`, the `scale`, every
-statement's `text` and the number of faults. Keep `fault`, `fix` and `fine` to
-yourself until the person has named as many statements as there are faults. Then
-go through all statements and say why each one fails or holds.
-
-To practise alone, work the steps against the clock at
-[lab.rising.sh/problems](https://lab.rising.sh/problems/).
+To interview, drill or review another person, follow
+[how to run a session](references/interview/sessions.md).
