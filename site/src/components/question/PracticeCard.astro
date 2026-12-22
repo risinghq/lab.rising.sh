@@ -13,7 +13,8 @@ interface Props {
 }
 const { question, steps } = Astro.props;
 const facts = [
-  `${steps.length} steps in about ${totalMinutes(steps)} minutes. The clock starts when the run opens`,
+  `${steps.length} steps in about ${totalMinutes(steps)} minutes. Start at any step, and skip what you know`,
+  "The clock runs only while the run is open. Leave, and go on later",
   "A live diagram, drawn from what you type",
   "An interviewer's questions on each answer, then a checklist",
 ];

@@ -32,14 +32,15 @@ export function isCutFrom(phrase: string, passage: string): boolean {
 }
 
 /**
- * True when the reader wrote the quote. It starts at a word and can end inside
- * one, so "worker" is in "two workers". Separate passages are joined with
- * "...". That stops evidence that the model made up.
+ * True when the reader wrote every sentence of the quote. A passage starts at a
+ * word and can end inside one, so "worker" is in "two workers". The model joins
+ * passages with "...", and sometimes leaves a sentence out without saying so.
+ * That stops evidence that the model made up.
  */
 export function isQuoted(quote: string, words: string): boolean {
   const said = ` ${plain(words)}`;
   const parts = quote
-    .split(/\.\.\.|…/)
+    .split(/\.\.\.|…|(?<=[.!?])\s/)
     .map(plain)
     .filter(Boolean);
   return parts.length > 0 && parts.every((part) => said.includes(` ${part}`));

@@ -1,7 +1,9 @@
 ---
 title: Replicas, regions and failover
 family: storage
-summary: Keep the data in more than one place, and decide what a reader may see and what a crash may lose.
+summary:
+  Keep the data in more than one place, and decide what a reader may see and
+  what a crash may lose.
 ---
 
 # Replicas, regions and failover
@@ -24,9 +26,10 @@ flowchart LR
   F2 --> R2[Reads]
 ```
 
-A follower is a little behind, usually by milliseconds and sometimes by
-minutes. A person changes their name, the next page reads from a follower, and
-the old name is back. Three ways to prevent it:
+A follower is a little behind, usually by milliseconds and sometimes by minutes.
+A person changes their name, the next page reads from a follower, and the old
+name is back. This is eventual consistency: when the writes stop, all copies end
+the same, and until then a read may be old. Three ways to prevent it:
 
 - Send a person's reads to the leader for some seconds after they write.
 - Remember the position of their last write, and read only from a follower that
@@ -35,10 +38,10 @@ the old name is back. Three ways to prevent it:
 
 ## Wait for the copy, or not
 
-| | The leader answers | When the leader is lost |
-| --- | --- | --- |
-| Asynchronous | at once | writes that were not yet sent are lost |
-| Synchronous | after a follower has the change | nothing, if that follower becomes the leader; writes wait while it is down |
+|              | The leader answers              | When the leader is lost                                                    |
+| ------------ | ------------------------------- | -------------------------------------------------------------------------- |
+| Asynchronous | at once                         | writes that were not yet sent are lost                                     |
+| Synchronous  | after a follower has the change | nothing, if that follower becomes the leader; writes wait while it is down |
 
 Waiting costs the way to the follower and back. In one city that is about a
 millisecond. Between Virginia and Frankfurt it is about 90 ms, for every write.
@@ -56,8 +59,9 @@ The leader stops answering. Is it dead, or is the network between you broken? A
 follower cannot tell. If it takes over while the old leader still accepts
 writes, two leaders collect different data. This is called split brain.
 
-- **Ask a majority.** With three places, a new leader needs the votes of two. An
-  old leader that cannot reach a second place must stop accepting writes.
+- **Ask a majority.** This is leader election. With three places, a new leader
+  needs the votes of two, which is called a quorum. An old leader that cannot
+  reach a second place must stop accepting writes.
 - **Number the leaders.** Each new leader gets a higher number, and storage
   refuses writes with an older one.
 
@@ -77,14 +81,17 @@ Readers in Tokyo want a fast write too. There are three answers:
 - **Ask a majority of regions for each write.** Two changes can never conflict,
   and each write waits for the distance.
 
-Decide for each kind of data. A shop can merge carts and still sell stock from
-one home region.
+The CAP theorem is about this choice. When the link between two regions breaks,
+a region can refuse the write, or accept it and disagree with the other. It
+cannot do both. Decide for each kind of data. A shop can merge carts and still
+sell stock from one home region.
 
 ## A copy is not a backup
 
-Followers repeat every change, usually within a second, and that includes the `DELETE`
-without a `WHERE`. A backup lets you return to a moment before the mistake.
-Restore one regularly, because a backup that was never restored is a guess.
+Followers repeat every change, usually within a second, and that includes the
+`DELETE` without a `WHERE`. A backup lets you return to a moment before the
+mistake. Restore one regularly, because a backup that was never restored is a
+guess.
 
 ## In the interview
 

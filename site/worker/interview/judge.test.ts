@@ -15,18 +15,28 @@ const request: InterviewRequest = {
   turns: [],
 };
 
-function read(quote: string, stop_reason = "end_turn", state = "met", lacks = "") {
+function read(
+  quote: string,
+  stop_reason = "end_turn",
+  state = "met",
+  lacks = "",
+  answer = request.answer,
+) {
   const judgement = {
     points: [{ id: "cache", quote, state, lacks }],
     correction: "",
     asks_about: "index",
     say: "How do you find a link?",
   };
-  return readJudgement(step, request, {
-    stop_reason,
-    content: [{ type: "text", text: JSON.stringify(judgement) }],
-    usage: { input_tokens: 0, output_tokens: 0 },
-  });
+  return readJudgement(
+    step,
+    { ...request, answer },
+    {
+      stop_reason,
+      content: [{ type: "text", text: JSON.stringify(judgement) }],
+      usage: { input_tokens: 0, output_tokens: 0 },
+    },
+  );
 }
 
 test("a point is met by the reader's own words, whatever their case and punctuation", () => {
@@ -36,6 +46,13 @@ test("a point is met by the reader's own words, whatever their case and punctuat
     correction: "",
     next: { point: "index", level: "question", say: "How do you find a link?" },
   });
+});
+
+test("a quote may leave out a sentence between two that the reader wrote", () => {
+  const answer = "I store the row. The second press finds it. Then I call the company.";
+  const met = (quote: string) => read(quote, "end_turn", "met", "", answer)?.met.length;
+  expect(met("I store the row. Then I call the company.")).toBe(1);
+  expect(met("I store the row. Then I tell the shop.")).toBe(0);
 });
 
 test("a quote the reader never wrote leaves the point open, with its written question", () => {

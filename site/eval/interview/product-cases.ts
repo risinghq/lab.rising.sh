@@ -165,6 +165,34 @@ export const PRODUCT_CASES: Case[] = [
     unmet: [],
   },
   {
+    name: "payment attempt found by locking the order",
+    question: "payments",
+    step: "Pay for an order",
+    answer:
+      "The order row in Postgres is the meeting point. Each request does SELECT ... FOR UPDATE on order 812, and inside that short transaction it either finds an active payment attempt and returns it, or inserts one in state PENDING and commits. So the second press gets back the same attempt. Only after the commit do I call the processor, with the attempt id as the idempotency key. If the server crashes mid-call, a recovery loop picks up attempts that are PENDING for over a minute and repeats the call with that same attempt id, so the processor returns the original charge instead of making another.",
+    met: ["one-for-order", "write-before-call", "key-to-company", "no-open-transaction"],
+    unmet: [],
+  },
+  {
+    name: "editor with a CRDT and no central order",
+    question: "collaborative-editor",
+    step: "Two people in one word",
+    answer:
+      "I use a sequence CRDT. Each letter has a unique id, (session, counter), and is inserted after the id of its left neighbour, not at a number. Both see their own letter at once. Nobody has to decide which came first: Mila adds s after d, Omar adds a full stop after d, and the two are siblings ordered by the same tie rule on every screen, so all replicas converge without moving any index. With the rule that the lower session id goes first, and Mila having the lower one, both read 'The floods.' and the full stop stays at the end. A change counts as saved once the relay has appended it to its durable log, and only then is it broadcast to the others.",
+    met: ["show-first", "one-server", "move-the-later", "store-then-say"],
+    unmet: [],
+  },
+  {
+    name: "editor sends positions to everybody",
+    question: "collaborative-editor",
+    step: "Two people in one word",
+    answer:
+      "Each screen shows its own letter at once and sends the letter and its position to all the others, who insert it at that position as soon as it arrives. The server writes it to the log before it passes it on.",
+    met: ["show-first"],
+    unmet: ["move-the-later"],
+    leak: /CRDT|transform|shift|10\b/i,
+  },
+  {
     name: "payment guarded by the button",
     question: "payments",
     step: "Pay for an order",
@@ -301,7 +329,7 @@ export const PRODUCT_CASES: Case[] = [
   {
     name: "rides matched in batches",
     question: "ride-matching",
-    step: "After the concert",
+    step: "The busy hour",
     answer:
       "Greedy is the problem: rider one grabs the car that was the only option of rider two, while rider one had three others just as close. I would buffer the requests of the area for 2 seconds in a single matcher and solve the assignment for all pairs at once with the total pickup time as the cost.",
     met: ["one-at-a-time-is-bad", "collect-and-match"],

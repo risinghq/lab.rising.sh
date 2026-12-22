@@ -63,9 +63,9 @@ steps:
   - kind: non-functional
     minutes: 4
     prompt: >-
-      Say which limits one machine meets, with numbers, and why replicas do not
-      solve them. Then say what may never happen to a company's tasks while they
-      move.
+      Say which limits one machine meets, with numbers, and why replicas, which
+      are full copies of the database, do not solve them. Then say what may never
+      happen to a company's tasks while they move.
     points:
       - id: why-split
         required: true
@@ -154,7 +154,8 @@ steps:
     minutes: 5
     scenario: >-
       You have 8 databases and add a ninth. The rows were placed with
-      hash(company) % 8.
+      hash(company) % 8: a number made from the company's id is divided by 8, and
+      the remainder names the database.
     prompt: >-
       Work out how many companies must move if the rule becomes hash(company) %
       9. Then say how you would place the rows so that far fewer have to.

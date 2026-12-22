@@ -152,7 +152,7 @@ steps:
     scenario: >-
       The text goes to object storage under the paste's id, and the row keeps
       the dates and the size. A read finds the row, checks it, and serves the
-      text through a CDN.
+      text through a CDN, a network of servers that keep copies near the readers.
     prompt: >-
       Say what the database holds now, and what that buys you. Then follow a
       read of one paste that is shared everywhere, and say how much of it
