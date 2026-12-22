@@ -52,6 +52,22 @@ export const CASES: PointsCase[] = [
     lines: 4,
   },
   {
+    name: "a misheard term",
+    answer: LIMITER,
+    speech: "Actually no, change the second point. We should fail open when release is down.",
+    has: ["fail open.*redis is down", "token bucket", "return 429"],
+    lacks: ["release"],
+    lines: 3,
+  },
+  {
+    name: "a word that only sounds like a term",
+    speech:
+      "After each release we watch the error rate for an hour, and we pay for the service in cash.",
+    has: ["release.*error rate|error rate.*release", "cash\\b"],
+    lacks: ["redis", "cache"],
+    lines: 2,
+  },
+  {
     name: "a detail joins its line",
     answer: LIMITER,
     speech: "And the 429 also carries a Retry-After header.",

@@ -41,6 +41,13 @@ test("a point holds only what the reader said", () => {
   expect(written("Shard counters by consistent hashing")).toBe("- we shard the counters by key");
 });
 
+test("a misheard word can become the term it sounds like, and no other", () => {
+  const speech = "we fail open when release is down";
+  const written = (text: string) => after(speech, point(speech, text), "");
+  expect(written("Fail open when Redis is down")).toBe("- Fail open when Redis is down");
+  expect(written("Fail open when Kafka is down")).toBe(`- ${speech}`);
+});
+
 test("words that nobody said change nothing", () => {
   expect(after("we use a queue", point("we use Kafka"))).toBeUndefined();
   expect(

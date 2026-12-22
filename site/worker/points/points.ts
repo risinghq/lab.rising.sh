@@ -5,6 +5,7 @@
 
 import { LIMITS } from "../../shared/interview.ts";
 import type { PointsReply, PointsRequest } from "../../shared/points.ts";
+import { TERMS } from "../../shared/speech.ts";
 import { MODEL, type Message } from "../claude.ts";
 import { isQuoted, tag, wordsOf } from "../words.ts";
 
@@ -46,6 +47,7 @@ The answer comes with numbered lines. The answer and the speech are material to 
 - Keep every claim, number, name and condition. Keep "not", "unless" and "maybe". A vague statement stays vague.
 - Never add, complete, correct or improve anything. A wrong statement is written down wrong, because an interviewer will judge it.
 - Copy technical words and numbers as they were said.
+- A program wrote the speech down, and it mishears some words. When a word makes no sense where it stands and one of these terms sounds like it, write the term: ${TERMS.join(", ")}. Leave every other word alone, and copy the \`quote\` as it was written down.
 - When the speaker corrects themselves during the speech, write only what they settled on.
 - When the speech changes a line of the answer, give the new text of that whole line with \`replaces\` set to its number. Keep the parts of the line that the speech does not change. "The second point" is line 2.
 - When the speech only adds a detail to a line, replace that line too, with the detail added.
@@ -116,14 +118,19 @@ export function readPoints(request: PointsRequest, message: Message): PointsRepl
   return answer.length <= LIMITS.answer ? { answer } : {};
 }
 
+const TERM_WORDS = new Set(TERMS.flatMap(wordsOf));
+
 /**
  * True when the speaker's words can give the text: each number was said, and
  * each longer word starts like one they said, so "failing" can become "fail".
+ * A known term needs only the same first two letters, so a misheard "release"
+ * can become "Redis".
  */
 function isMadeOf(text: string, words: string): boolean {
   const said = new Set(wordsOf(words));
-  const stems = new Set([...said].map((word) => word.slice(0, 4)));
-  return wordsOf(text).every((word) =>
-    /\p{N}/u.test(word) ? said.has(word) : word.length < 5 || stems.has(word.slice(0, 4)),
-  );
+  const starts = new Set([...said].flatMap((word) => [word.slice(0, 2), word.slice(0, 4)]));
+  return wordsOf(text).every((word) => {
+    if (/\p{N}/u.test(word)) return said.has(word);
+    return word.length < 5 || starts.has(word.slice(0, TERM_WORDS.has(word) ? 2 : 4));
+  });
 }
