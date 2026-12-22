@@ -77,3 +77,9 @@ answer.
 
 An open breaker is an incident even when users notice nothing. Alert on it,
 or the fallback quietly becomes the system.
+
+## In the interview
+
+Say what users get while the dependency is down, and how you find out. "If Redis
+does not answer in 5 ms, the server uses a local limit. After repeated failures
+the breaker opens and we stop asking. An open breaker sends an alert."

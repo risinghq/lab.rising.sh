@@ -239,9 +239,10 @@ its requests by project.
 - **A ring of points instead of a table.** Consistent hashing also moves only a
   share of the keys, with no table to keep. Moving one company away from a
   large one is harder.
-- **A database that splits for you.** Citus, Vitess, CockroachDB or Spanner
-  place and move the parts. You still choose the key, and the large company is
-  still yours to handle.
+- **A database that splits for you.** Citus and Vitess move the parts when you
+  tell them to. CockroachDB and Spanner do it alone, and also split a part that
+  gets busy. You still choose the key: a large company spreads over servers only
+  if the key goes on after the company's id.
 - **One database per large customer.** Simple to reason about, and costly to
   run when there are thousands of them.
 

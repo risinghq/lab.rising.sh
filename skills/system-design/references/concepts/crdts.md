@@ -153,3 +153,9 @@ There is a middle way. [Eg-walker](https://arxiv.org/abs/2409.14252), by Joseph 
 and Martin Kleppmann, stores plain positions and which edits each one had seen. It
 builds the names only while it merges edits made at the same time, then drops
 them. We have not built that one.
+
+## In the interview
+
+Say who puts the edits in order. Most products have a server that can. "All edits
+pass through my server, so it orders them and I need no CRDT. I would take one if
+people edit offline for days, or if several regions accept writes."

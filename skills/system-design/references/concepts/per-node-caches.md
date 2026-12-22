@@ -55,3 +55,9 @@ xychart-beta
 Without the cache the key made 5,000 calls a second, so the cache still
 removed 99% of the load. The design was sound and the claim was wrong. Before stating any per-node mechanism's effect (a cache, a
 counter, a breaker, a local fallback), multiply it by the node count.
+
+## In the interview
+
+Multiply by the number of servers before you give a number. "Each of my 30 servers
+keeps its own copy, so the store sees up to 30 reads each time the key expires,
+not one. Changes arrive as messages, and the TTL covers a message that gets lost."

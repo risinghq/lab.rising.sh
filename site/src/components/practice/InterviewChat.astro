@@ -17,12 +17,13 @@ interface Props {
   <h2 class="visually-hidden" tabindex="-1">
     The interviewer asks
   </h2>
-  <p class="status" data-progress role="status"></p>
+  <p class="status" data-progress></p>
   <div class="before" data-before hidden>
     <p data-asked></p>
     <p class="reply" data-reply></p>
   </div>
-  <p class="say" data-say aria-live="polite"></p>
+  <p class="say" data-say></p>
+  <div class="visually-hidden" data-aloud aria-live="polite"></div>
   <form>
     <TextField
       label="Your reply"
@@ -31,7 +32,6 @@ interface Props {
       rows={3}
       maxlength={LIMITS.reply}
       placeholder="Speak, or type here."
-      required
     />
     <p class="status" data-reading role="status"></p>
     <div class="actions">
@@ -49,6 +49,7 @@ interface Props {
   import { callOf, isInterviewing, passPoint, sendReply } from "../../practice/interviewer.ts";
   import { session } from "../../practice/session.ts";
   import { isSpeaking, onSpeaking } from "../../practice/speaking.ts";
+  import { announcer } from "./announce.ts";
   import { reveal } from "./reveal.ts";
 
   class InterviewChat extends HTMLElement {
@@ -61,6 +62,7 @@ interface Props {
       const send = this.querySelector<HTMLButtonElement>("[type=submit]")!;
       const pass = this.querySelector<HTMLButtonElement>("[data-pass]")!;
       const say = this.find("[data-say]");
+      const announce = announcer(this.find("[data-aloud]"));
       const status = this.find("[data-reading]");
       const spoken = this.querySelector("spoken-points")!;
       const work = session.attempt.steps[this.#index]!;
@@ -100,7 +102,12 @@ interface Props {
         drawSend();
         if (interview && interview !== this.#drawn) this.draw(interview);
         const line = interview?.next?.say ?? "Reading your answer…";
-        if (say.textContent !== line) say.textContent = line;
+        // The next question can have the same words. It is still an answer to the reply.
+        if (say.textContent !== line || interview?.next !== asked) {
+          say.textContent = line;
+          const progress = interview ? this.find("[data-progress]").textContent + ". " : "";
+          if (mounted && !away) announce(progress + line);
+        }
         status.textContent = {
           idle: "",
           waiting: "Reading your reply…",

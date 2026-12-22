@@ -78,23 +78,22 @@ score. The fast way asks Redis.
 
 | Place | Postgres | Entries read | Redis |
 | --- | --- | --- | --- |
-| 10th | 0.133 ms | 9 | 0.0296 ms |
-| 1,000th | 0.295 ms | 999 | 0.0295 ms |
-| Top 1% | 32.9 ms | 249,999 | 0.0292 ms |
-| Middle | 1,580 ms | 12,499,999 | 0.0298 ms |
-| Last | 948 ms | 24,999,999 | 0.0293 ms |
+| 10th | 0.128 ms | 9 | 0.0276 ms |
+| 1,000th | 0.287 ms | 999 | 0.0274 ms |
+| Top 1% | 33.7 ms | 249,999 | 0.0295 ms |
+| Middle | 1,580 ms | 12,499,999 | 0.0277 ms |
+| Last | 945 ms | 24,999,999 | 0.0318 ms |
 
 ![The time to find one player's place in Postgres and in Redis](charts/count.svg)
 
 The index keeps the scores in order, but it does not know how many are above
 each one, so Postgres reads them all. For the last player, Postgres read the
-whole table instead of the index, which was faster than the middle.
+whole table instead of the index, which was faster than the middle. The second
+time, the 10th place took 0.175 ms in Postgres.
 
-Eight connections counting the middle player at once got about two answers a
-second, with all seven hardware threads of Postgres busy. (`results.json` says
-2.2 answers and 8.3 threads. That run divided by 10 seconds, but the last counts
-ended after that.) At 2,000 matches a second, ten players each want
-their place: 20,000 a second.
+Eight connections counting the middle player at once got 1.8 answers a second,
+with all seven hardware threads of Postgres busy. At 2,000 matches a second, ten
+players each want their place: 20,000 a second.
 
 ### Sorting everything instead
 

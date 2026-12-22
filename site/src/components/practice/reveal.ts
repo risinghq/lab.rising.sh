@@ -4,10 +4,13 @@
  */
 export function reveal(block: HTMLElement, focus: HTMLElement, lead?: HTMLElement): void {
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  // A focus that scrolls would cancel the smooth scroll.
-  focus.focus({ preventScroll: true });
-  const top = lead && fits(lead, block) ? lead : block;
-  top.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" });
+  // The step may still hide the block. Every component has drawn after this turn.
+  queueMicrotask(() => {
+    // A focus that scrolls would cancel the smooth scroll.
+    focus.focus({ preventScroll: true });
+    const top = lead && fits(lead, block) ? lead : block;
+    top.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" });
+  });
 }
 
 function fits(lead: HTMLElement, block: HTMLElement): boolean {

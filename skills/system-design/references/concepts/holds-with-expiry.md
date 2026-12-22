@@ -102,3 +102,10 @@ and were refunded. With `paying`, none were.
 Every hold is a write transaction. Different seats are different rows, so the limit
 is what the whole database can write, not one row. During an on-sale a [waiting room](waiting-room.md)
 admits fans at the rate that path sustains.
+
+## In the interview
+
+Say what ends a hold when the buyer leaves, and what happens to a late payment.
+"One conditional update takes the seat. A hold past its time counts as free, so no
+job has to run on time. Before the charge, the seat moves to `paying`, and nobody
+else can take it."

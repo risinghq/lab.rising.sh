@@ -94,3 +94,10 @@ your own that holds the cells). Ours answered 45,000 a second on the same places
 and the same CPUs. Postgres can send out each change it commits. A worker follows
 that stream and copies the changes to the index, so a new place appears within
 seconds.
+
+## In the interview
+
+Name the two steps, and then the number that decides between databases. "The index
+gives me the cells that the circle touches, and I check the true distance of each
+place in them. I start with PostGIS and its replicas. If the peak needs more, I
+search an index in memory."

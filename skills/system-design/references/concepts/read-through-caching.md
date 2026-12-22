@@ -89,8 +89,8 @@ Fixes, in order of reach:
    found" should look once more: the value may have been written after that fetch
    began.
 
-## Interview numbers
+## In the interview
 
-Say the hit rate you expect and what reaches the database. At 1,200 reads a
-second and a 75% hit rate, Postgres serves 300 a second, which one primary
-handles easily. Name the TTL behind the hit rate, because one gives the other.
+Say the hit rate you expect, the TTL behind it, and what reaches the database. "I
+keep each link for a day, so I expect 75% of reads to hit the cache. Of 1,200 reads
+a second, Postgres gets 300, and one primary handles that easily."

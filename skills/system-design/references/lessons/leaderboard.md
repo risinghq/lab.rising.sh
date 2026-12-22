@@ -95,14 +95,14 @@ five of them:
 | Place   | Time     | Entries read |
 | ------- | -------- | ------------ |
 | 10th    | 0.13 ms  | 9            |
-| 1,000th | 0.30 ms  | 999          |
-| Top 1%  | 33 ms    | 249,999      |
+| 1,000th | 0.29 ms  | 999          |
+| Top 1%  | 34 ms    | 249,999      |
 | Middle  | 1,580 ms | 12,499,999   |
-| Last    | 948 ms   | 24,999,999   |
+| Last    | 945 ms   | 24,999,999   |
 
 For the last player, Postgres read the table from end to end instead of the
 index, which was faster than the middle. Eight connections asking for the
-middle player at once got about two answers a second. The question needs 20,000.
+middle player at once got 1.8 answers a second. The question needs 20,000.
 
 Another way is to rank everyone now and then and store the places. Postgres
 took 43 to 49 s to rank 25 million rows, and the same sort in memory took
@@ -128,9 +128,9 @@ the way down, not a walk over every member. `ZADD` records a score,
 
 | Place  | Postgres | Redis    |
 | ------ | -------- | -------- |
-| 10th   | 0.13 ms  | 0.030 ms |
-| Middle | 1,580 ms | 0.030 ms |
-| Last   | 948 ms   | 0.029 ms |
+| 10th   | 0.13 ms  | 0.028 ms |
+| Middle | 1,580 ms | 0.028 ms |
+| Last   | 945 ms   | 0.032 ms |
 
 The time is the same at every place, and most of it is the round trip from the
 client.

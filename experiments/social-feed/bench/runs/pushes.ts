@@ -1,12 +1,18 @@
 import { cpuTimeUs } from "@lab/bench-kit/usage";
 import { Ids } from "../../src/ids";
-import { LENGTH, Lists, listOf } from "../../src/lists";
+import { Lists, listOf } from "../../src/lists";
+import { fillLists, fillSortedSets } from "../fill-lists";
 import { FAMOUS, type Lab, PEOPLE } from "../lab";
 import { rounded, startWorkers, untilSpread } from "../processes";
 
 const BATCH = 200;
 const BATCHES = 3000;
 const POSTS = 10_000;
+
+interface Way {
+  fill(lab: Lab): Promise<void>;
+  push(people: number[]): Promise<unknown>;
+}
 
 /** The cost of adding a post to one list, and how many a worker adds in a second. */
 export async function pushes(lab: Lab) {
@@ -15,21 +21,24 @@ export async function pushes(lab: Lab) {
   const someone = () => FAMOUS + 1 + Math.floor(Math.random() * (PEOPLE - FAMOUS));
 
   await lab.clear();
-  const ways: Record<string, (person: number[]) => Promise<unknown>> = {
-    sortedSet: (people) => {
-      const id = String(ids.next());
-      return Promise.all(
-        people.flatMap((person) => [
-          lab.redis.send("ZADD", [listOf(person), id, id]),
-          lab.redis.send("ZREMRANGEBYRANK", [listOf(person), "0", "-801"]),
-        ]),
-      );
+  const ways: Record<string, Way> = {
+    sortedSet: {
+      fill: fillSortedSets,
+      push: (people) => {
+        const id = String(ids.next());
+        return Promise.all(
+          people.flatMap((person) => [
+            lab.redis.send("ZADD", [listOf(person), id, id]),
+            lab.redis.send("ZREMRANGEBYRANK", [listOf(person), "0", "-801"]),
+          ]),
+        );
+      },
     },
-    list: (people) => lists.push(ids.next(), people),
+    list: { fill: fillLists, push: (people) => lists.push(ids.next(), people) },
   };
   const redis: Record<string, object> = {};
-  for (const [name, push] of Object.entries(ways)) {
-    await fill(lab, name === "list" ? LENGTH : 800, name === "list");
+  for (const [name, { fill, push }] of Object.entries(ways)) {
+    await fill(lab);
     const [cpu, began] = [cpuTimeUs([lab.redisServer.pid]), performance.now()];
     for (let i = 0; i < BATCHES; i++) await push(Array.from({ length: BATCH }, someone));
     const seconds = (performance.now() - began) / 1000;
@@ -67,16 +76,4 @@ async function backlog(lab: Lab, ids: Ids): Promise<number> {
   const [{ adds }] = await lab.sql`
     SELECT count(*)::int AS adds FROM fan_out JOIN follows USING (author)`;
   return adds + POSTS;
-}
-
-/** Gives everybody a full list, without asking Postgres. */
-async function fill(lab: Lab, length: number, list: boolean): Promise<void> {
-  const ids = Array.from({ length }, (_, i) => String(1e15 - i));
-  const values = list ? ids : ids.flatMap((id) => [id, id]);
-  for (let person = FAMOUS + 1; person <= PEOPLE; person += 100)
-    await Promise.all(
-      Array.from({ length: 100 }, (_, i) =>
-        lab.redis.send(list ? "RPUSH" : "ZADD", [listOf(person + i), ...values]),
-      ),
-    );
 }

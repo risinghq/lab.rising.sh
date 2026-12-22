@@ -67,3 +67,10 @@ A generated code can also meet an alias that someone chose earlier. The same
 primary key catches it. The service takes the next number from its block and
 inserts again. Nobody checks first: a lookup before the insert leaves a gap in
 which another server can take the code.
+
+## In the interview
+
+Say how servers avoid the same code without asking each other. "Each server takes
+a block of 1,000 numbers and turns them into codes of seven characters. A crash
+loses the rest of a block, which is fine with 3.5 trillion codes. If the link is
+the only lock, I use a long random code instead."

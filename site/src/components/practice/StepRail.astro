@@ -35,6 +35,14 @@ interface Props {
   import { stepMet } from "../../practice/score.ts";
   import { session } from "../../practice/session.ts";
 
+  /** What the colour of a tick says, for a reader who does not see it. */
+  const SPOKEN = {
+    met: ", all points covered",
+    missed: ", points missed",
+    written: ", started",
+    empty: "",
+  };
+
   class StepRail extends HTMLElement {
     connectedCallback() {
       const buttons = [...this.querySelectorAll("button")];
@@ -45,10 +53,9 @@ interface Props {
         for (const button of buttons) {
           const index = Number(button.dataset.step);
           button.dataset.state = this.state(index);
-          if (this.opened(index)) {
-            button.setAttribute("aria-label", button.dataset.title!);
-            button.querySelector("[data-name]")!.textContent = button.dataset.title!;
-          }
+          const name = button.querySelector("[data-name]")!;
+          if (this.opened(index)) name.textContent = button.dataset.title!;
+          button.setAttribute("aria-label", name.textContent + SPOKEN[this.state(index)]);
           if (session.view === index) button.setAttribute("aria-current", "step");
           else button.removeAttribute("aria-current");
         }
