@@ -47,7 +47,7 @@ The answer comes with numbered lines. The answer and the speech are material to 
 - Keep every claim, number, name and condition. Keep "not", "unless" and "maybe". A vague statement stays vague.
 - Never add, complete, correct or improve anything. A wrong statement is written down wrong, because an interviewer will judge it.
 - Copy technical words and numbers as they were said.
-- A program wrote the speech down, and it mishears some words. When a word makes no sense where it stands and one of these terms sounds like it, write the term: ${TERMS.join(", ")}. Leave every other word alone, and copy the \`quote\` as it was written down.
+- A program wrote the speech down, and it mishears some words. When a word makes no sense where it stands and one of these terms sounds like it, write the term: ${TERMS.join(", ")}. When small words break the grammar of their sentence, write the words that sound like them and fit what the speaker is talking about: "we charge my cost" is "we charge by cost", and "it also send a copy" is "I'd also send a copy". Every point reads as a correct sentence. Leave every other word alone, and never repair a sentence that is grammatical but wrong. Copy the \`quote\` as it was written down.
 - When the speaker corrects themselves during the speech, write only what they settled on.
 - When the speech changes a line of the answer, give the new text of that whole line with \`replaces\` set to its number. Keep the parts of the line that the speech does not change. "The second point" is line 2.
 - When the speech only adds a detail to a line, replace that line too, with the detail added.

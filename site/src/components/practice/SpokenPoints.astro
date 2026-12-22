@@ -1,0 +1,117 @@
+---
+import Dictation from "./Dictation.astro";
+
+/**
+ * Takes speech for the nearest text area and turns it into short points there.
+ * The reader can take their exact words back. The parent lays out the two parts
+ * and sets `disabled` when the text area does not take words.
+ */
+interface Props {
+  /** The button before a recording. */
+  label?: string;
+}
+---
+
+<spoken-points>
+  <div class="note" data-note hidden>
+    <p role="status" data-points></p>
+    <button type="button" data-exact hidden>
+      Keep my exact words
+    </button>
+  </div>
+  <Dictation label={Astro.props.label} />
+</spoken-points>
+
+<script>
+  import { writePoints, type Spoken } from "../../practice/points.ts";
+
+  class SpokenPoints extends HTMLElement {
+    static observedAttributes = ["disabled"];
+
+    #raw = "";
+
+    connectedCallback() {
+      this.#field.addEventListener("input", () => this.#say(""));
+      this.#dictation.addEventListener("spoken", (event) => {
+        event.preventDefault();
+        void this.#writePoints((event as CustomEvent<Spoken>).detail);
+      });
+      this.#exact.addEventListener("click", () => {
+        this.#write(this.#raw);
+        this.#field.focus();
+      });
+    }
+
+    attributeChangedCallback() {
+      const disabled = this.hasAttribute("disabled");
+      this.#dictation.toggleAttribute("disabled", disabled);
+      if (disabled) this.#say("");
+    }
+
+    /** Replaces the words that were just spoken, unless the reader has moved on. */
+    async #writePoints(spoken: Spoken) {
+      const field = this.#field;
+      const raw = (this.#raw = field.value);
+      this.#say("Turning it into points…");
+      const text = await writePoints(spoken);
+      const { state = "idle" } = this.#dictation.dataset;
+      if (field.value !== raw || state !== "idle" || field.readOnly) return;
+      if (text === undefined || text === raw || text.length > field.maxLength) {
+        return this.#say("Check the words before you go on.");
+      }
+      this.#write(text);
+      this.#say("Check the points before you go on.", true);
+    }
+
+    #write(text: string) {
+      this.#field.value = text;
+      this.#field.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+
+    #say(status: string, canRestore = false) {
+      this.querySelector("[data-points]")!.textContent = status;
+      this.querySelector<HTMLElement>("[data-note]")!.hidden = !status;
+      this.#exact.hidden = !canRestore;
+    }
+
+    get #field(): HTMLTextAreaElement {
+      return this.closest(":has(textarea)")!.querySelector("textarea")!;
+    }
+
+    get #dictation() {
+      return this.querySelector<HTMLElement>("speech-input")!;
+    }
+
+    get #exact() {
+      return this.querySelector<HTMLElement>("[data-exact]")!;
+    }
+  }
+  customElements.define("spoken-points", SpokenPoints);
+</script>
+
+<style>
+  spoken-points {
+    display: contents;
+  }
+
+  .note:not([hidden]) {
+    display: flex;
+    flex: 1 0 100%;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--space-3);
+    color: var(--fg-muted);
+    font-size: var(--text-sm);
+  }
+
+  button {
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-size: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+</style>

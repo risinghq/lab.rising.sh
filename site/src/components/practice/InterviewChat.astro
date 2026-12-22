@@ -2,7 +2,7 @@
 import { LIMITS } from "../../../shared/interview.ts";
 import Button from "../ui/Button.astro";
 import TextField from "../ui/TextField.astro";
-import Dictation from "./Dictation.astro";
+import SpokenPoints from "./SpokenPoints.astro";
 
 /** The interview on one step: what was said so far, the open question and the reply to it. */
 interface Props {
@@ -31,7 +31,7 @@ interface Props {
     />
     <p class="status" data-reading role="status"></p>
     <div class="actions">
-      <Dictation />
+      <SpokenPoints />
       <Button variant="plain" data-pass>
         Pass
       </Button>
@@ -56,7 +56,7 @@ interface Props {
       const pass = this.querySelector<HTMLButtonElement>("[data-pass]")!;
       const say = this.querySelector<HTMLElement>("[data-say]")!;
       const status = this.querySelector<HTMLElement>("[data-reading]")!;
-      const dictation = this.querySelector("speech-input")!;
+      const spoken = this.querySelector("spoken-points")!;
       const work = session.attempt.steps[this.#index]!;
 
       form.addEventListener("submit", (event) => {
@@ -77,7 +77,7 @@ interface Props {
         const call = callOf(this.#index);
         const waiting = call === "waiting";
         const away = this.hidden || session.view !== this.#index;
-        dictation.toggleAttribute("disabled", away || waiting);
+        spoken.toggleAttribute("disabled", away || waiting);
         if (this.hidden) return;
 
         const { interview } = work;

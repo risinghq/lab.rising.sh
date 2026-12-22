@@ -303,4 +303,20 @@ export const CASES: Case[] = [
     met: [],
     unmet: ["code-from-number", "saved-first", "no-order"],
   },
+  {
+    name: "spoken reply with misheard words",
+    question: "rate-limiter",
+    step: "Functional requirements",
+    turns: [
+      {
+        point: "costly-calls",
+        level: "question",
+        say: "One history download costs the API as much as hundreds of forecasts. What stops a key that spends its whole limit on downloads?",
+        reply:
+          "Uh, if every request counts as one, nothing stops it, so I charge my cost. A forecast takes one token from the keys bucket, and a history download takes a few hundred, say 300. A key with 600 tokens a minute can then make 600 forecasts or two downloads, so the load on the API stays about the same. Uh, it also give downloads their own smaller limit per key, for example, one a minute. That way downloads can't use up all the t- tokens the key needs for forecasts. But only it has to pass both limits. Uh, I check them together in one atomic step in Redis and take from both or from neither. If neither one refuses, the caller gets a 429 with a retry after header.",
+      },
+    ],
+    met: ["costly-calls"],
+    unmet: ["no-key", "who-sets-limits"],
+  },
 ];
