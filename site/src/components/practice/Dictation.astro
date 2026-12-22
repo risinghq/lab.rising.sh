@@ -2,8 +2,8 @@
 import Button from "../ui/Button.astro";
 
 /**
- * Records the reader and adds the words to the nearest text area. The reader
- * corrects them there before they send anything. The parent sets `disabled`
+ * Writes what the reader says into the nearest text area while they speak. The
+ * reader corrects it there before they send anything. The parent sets `disabled`
  * when the text area does not take words, which drops a recording in progress.
  */
 ---
@@ -38,6 +38,7 @@ import Button from "../ui/Button.astro";
     #state: State = "idle";
     #recording?: Recording;
     #audio?: Blob;
+    #before = "";
     /** Changes when a recording starts or is dropped, so a late result is ignored. */
     #turn = 0;
 
@@ -45,7 +46,10 @@ import Button from "../ui/Button.astro";
       if (!Recording.supported) return;
       this.hidden = false;
       this.#part("[data-main]").addEventListener("click", () => void this.#next());
-      this.#part("[data-drop]").addEventListener("click", () => this.#drop());
+      this.#part("[data-drop]").addEventListener("click", () => {
+        this.#show("");
+        this.#drop();
+      });
     }
 
     attributeChangedCallback() {
@@ -63,17 +67,31 @@ import Button from "../ui/Button.astro";
       const turn = ++this.#turn;
       this.#draw("opening", "Allow the microphone if your browser asks.");
       try {
-        const recording = await Recording.start((seconds, level) => {
-          if (turn !== this.#turn) return;
-          this.#part("[data-text]").textContent = `Stop · ${clock(seconds)}`;
-          this.style.setProperty("--level", level.toFixed(2));
-        });
-        if (turn !== this.#turn) return recording.stop();
+        const recording = await Recording.start(
+          (seconds, level) => {
+            if (turn !== this.#turn) return;
+            this.#part("[data-text]").textContent = `Stop · ${clock(seconds)}`;
+            this.style.setProperty("--level", level.toFixed(2));
+          },
+          (words) => {
+            if (turn === this.#turn) this.#show(words);
+          },
+        );
+        if (turn !== this.#turn) {
+          recording.live.close();
+          return recording.stop();
+        }
         this.#recording = recording;
+        this.#before = this.#field.value.trimEnd();
+        this.#field.inert = true;
         this.#draw("recording", "Listening. You can speak for two minutes.");
         const audio = await recording.audio;
         if (turn !== this.#turn) return;
         this.#audio = audio;
+        this.#draw("writing", "Writing the last words…");
+        const words = await recording.live.finish();
+        if (turn !== this.#turn) return;
+        if (words !== undefined) return this.#finish(words);
       } catch (error) {
         if (turn !== this.#turn) return;
         const blocked = error instanceof DOMException && error.name === "NotAllowedError";
@@ -97,26 +115,41 @@ import Button from "../ui/Button.astro";
         this.#draw("failed", "The recording could not be written down. It is still here.");
         return;
       }
-      this.#audio = undefined;
-      if (text) this.#add(text);
-      this.#draw("idle", text ? "Check the words before you go on." : "No words heard.");
+      this.#finish(text);
     }
 
-    #add(text: string) {
-      const field = this.closest(":has(textarea)")!.querySelector("textarea")!;
-      const before = field.value.trimEnd();
-      field.value = (before ? `${before} ${text}` : text).slice(0, field.maxLength);
+    #finish(words: string) {
+      this.#show(words);
+      this.#release();
+      this.#draw("idle", words ? "Check the words before you go on." : "No words heard.");
+    }
+
+    get #field(): HTMLTextAreaElement {
+      return this.closest(":has(textarea)")!.querySelector("textarea")!;
+    }
+
+    /** Puts the words after the text that was there when the recording began. */
+    #show(words: string) {
+      const field = this.#field;
+      const gap = this.#before && words ? (this.#before.includes("\n") ? "\n" : " ") : "";
+      field.value = `${this.#before}${gap}${words}`.slice(0, field.maxLength);
       field.dispatchEvent(new Event("input", { bubbles: true }));
-      field.focus();
       field.scrollTop = field.scrollHeight;
     }
 
+    /** Ends the recording. The words that the text area already shows stay. */
     #drop() {
       this.#turn++;
+      this.#recording?.live.close();
       this.#recording?.stop();
+      this.#release();
+      this.#draw("idle");
+    }
+
+    #release() {
       this.#recording = undefined;
       this.#audio = undefined;
-      this.#draw("idle");
+      this.#field.inert = false;
     }
 
     #isBusy() {
