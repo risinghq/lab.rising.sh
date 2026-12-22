@@ -1,5 +1,6 @@
 ---
 import DiagramCanvas from "../../../components/practice/DiagramCanvas.astro";
+import DiagramCommand from "../../../components/practice/DiagramCommand.astro";
 import DiagramFromAnswer from "../../../components/practice/DiagramFromAnswer.astro";
 import PracticeHeader from "../../../components/practice/PracticeHeader.astro";
 import ProblemRecap from "../../../components/practice/ProblemRecap.astro";
@@ -49,9 +50,10 @@ const phases = PHASES.map(({ name }) => ({
     <Results />
     <DiagramCanvas
       slot="canvas"
-      empty="Write your answer, then let its sentences draw the diagram. Or add your first component below, such as the client, and drag its dot to the next one."
+      empty="Write your answer, then let its sentences draw the diagram. Or say what to add, such as “The client calls the API”."
     >
       <DiagramFromAnswer />
+      <DiagramCommand />
     </DiagramCanvas>
     <Fragment slot="foot">
       <StepFoot />

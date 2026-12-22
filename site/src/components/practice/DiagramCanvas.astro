@@ -72,7 +72,21 @@ const { empty, canReset } = Astro.props;
 
   /* The reader chooses their arrows before they go on by hand. */
   .tools[hidden],
-  .tools:has(:global([data-preview]:not([hidden]))) .by-hand {
+  .tools:has(:global([data-preview]:not([hidden]))) .by-hand,
+  .tools:has(:global([data-preview]:not([hidden]))) :global(diagram-command) {
+    display: none;
+  }
+
+  /* A command adds components too, so the form for one returns only when commands fail. */
+  .tools:has(:global(diagram-command:not([hidden], [data-failed])))
+    .by-hand
+    :global([data-panel="none"]) {
+    display: none;
+  }
+
+  /* What is selected has its own tools. A recording keeps its button. */
+  .tools:has(:global([data-panel]:not([data-panel="none"], [hidden])))
+    :global(diagram-command:not(:has([data-state="recording"]))) {
     display: none;
   }
 </style>
