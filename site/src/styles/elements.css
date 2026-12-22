@@ -65,3 +65,13 @@
     border-radius: 3px;
   }
 }
+
+/* Words for a screen reader, where the layout already says them. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

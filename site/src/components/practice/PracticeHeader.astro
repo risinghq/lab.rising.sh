@@ -13,7 +13,7 @@ const { question, title, minutes } = Astro.props;
 
 <CanvasHeader question={question} title={title}>
   <RunClock minutes={minutes} />
-  <span>
+  <span class="finish">
     <Button variant="plain" data-finish>
       Finish
     </Button>
@@ -27,3 +27,11 @@ const { question, title, minutes } = Astro.props;
   finish.addEventListener("click", () => session.finish());
   session.subscribe(() => (finish.hidden = session.view === "results"));
 </script>
+
+<style>
+  @media (max-width: 1099.98px) {
+    :global(body:has(step-panel:not([data-recalled]) [data-replying])) .finish {
+      display: none;
+    }
+  }
+</style>

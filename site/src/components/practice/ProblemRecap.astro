@@ -92,6 +92,20 @@ const lastAsking = question.steps.findIndex((step) => step.kind === "non-functio
     margin-top: var(--space-6);
   }
 
+  /* Once the answer is sent, the brief waits under it until the reader looks back. */
+  @media (max-width: 1099.98px) {
+    :global([data-sheet]:has(> step-panel:not([hidden], [data-answer="open"]))) problem-recap {
+      order: 1;
+      border-top: 1px solid var(--canvas-border);
+      border-bottom: 0;
+    }
+
+    :global([data-sheet]:has(> step-panel:not([hidden], [data-answer="open"], [data-recalled])))
+      problem-recap {
+      display: none;
+    }
+  }
+
   @media (min-width: 1100px) {
     /* A column that stays open needs no control to fold it. */
     :global([data-layout="sheet"]) summary {

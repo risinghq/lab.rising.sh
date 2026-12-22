@@ -4,6 +4,8 @@ import type { HTMLAttributes } from "astro/types";
 /** A labelled text area. Other attributes go to the control. */
 type Props = {
   label: string;
+  /** For a field that stands under the question it answers. */
+  hideLabel?: boolean;
   /** How to fill it in, beside the label. */
   hint?: string;
   /** A keyboard shortcut, beside the label. A touch screen does not show it. */
@@ -11,11 +13,11 @@ type Props = {
   mono?: boolean;
 } & Omit<HTMLAttributes<"textarea">, "class" | "class:list" | "style">;
 
-const { label, hint, keys, mono = false, ...rest } = Astro.props;
+const { label, hideLabel = false, hint, keys, mono = false, ...rest } = Astro.props;
 ---
 
 <label>
-  <span>
+  <span class:list={{ "visually-hidden": hideLabel }}>
     <strong>{label}</strong>
     {hint && <small>{hint}</small>}
     {keys && <small class="keys">{keys}</small>}

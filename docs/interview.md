@@ -1,15 +1,16 @@
 # The interview
 
-Each step of a practice run has three stages. The page shows one at a time, and
-the prompt and the answer fold behind a button once the interview starts. The
-brief stays in reach.
+Each step of a practice run has three stages, and the page shows one at a time.
+Once the interview starts, the prompt and the answer fold behind one button. On
+a phone the brief, the diagram and the button for the checklist fold behind it
+too, so the screen holds only the question and the reply.
 
 1. **Answer.** The reader writes with the prompt and the brief in view.
 2. **Interview.** An AI interviewer reads the answer and asks about one open
    required point at a time: first a question, then a hint. After that the
    point is missed. A question must not contain its own answer. The page shows
-   the open question and how many points are covered. A hint also shows the
-   question and the reply it builds on.
+   the open question and how many points are covered. A hint makes sense alone,
+   and the same button shows the question and the reply it builds on.
 3. **Check.** The required points the reader missed come first, and the model
    answer of the first one is open. The points the interviewer heard are ticked,
    each with the reader's own words as evidence. A point that the words only

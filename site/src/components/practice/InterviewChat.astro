@@ -4,17 +4,20 @@ import Button from "../ui/Button.astro";
 import TextField from "../ui/TextField.astro";
 import SpokenPoints from "./SpokenPoints.astro";
 
-/** The interview on one step: the open question, the try it builds on and the reply to it. */
+/**
+ * The interview on one step: the open question and the reply to it. What came
+ * before a hint shows when the reader looks back.
+ */
 interface Props {
   index: number;
 }
 ---
 
 <interview-chat data-index={Astro.props.index} hidden>
-  <div class="head">
-    <h2 tabindex="-1">The interviewer asks</h2>
-    <p class="status" data-progress role="status"></p>
-  </div>
+  <h2 class="visually-hidden" tabindex="-1">
+    The interviewer asks
+  </h2>
+  <p class="status" data-progress role="status"></p>
   <div class="before" data-before hidden>
     <p data-asked></p>
     <p class="reply" data-reply></p>
@@ -23,6 +26,7 @@ interface Props {
   <form>
     <TextField
       label="Your reply"
+      hideLabel
       keys="Ctrl + Enter sends it"
       rows={3}
       maxlength={LIMITS.reply}
@@ -86,6 +90,8 @@ interface Props {
         const waiting = call === "waiting";
         const away = this.hidden || session.view !== this.#index;
         spoken.toggleAttribute("disabled", away || waiting);
+        // After a failed call the reader needs the button for the checklist.
+        this.toggleAttribute("data-replying", !away && !!work.interview && call !== "failed");
         if (this.hidden) return;
 
         const { interview } = work;
@@ -140,20 +146,11 @@ interface Props {
     scroll-margin-top: var(--space-4);
   }
 
-  .head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0 var(--space-4);
+  .before {
+    display: none;
   }
 
-  h2 {
-    font-size: var(--text-subtitle);
-    outline: none;
-  }
-
-  .before:not([hidden]) {
+  :global([data-recalled]) .before:not([hidden]) {
     display: grid;
     gap: var(--space-2);
     color: var(--fg-muted);
@@ -169,7 +166,9 @@ interface Props {
 
   .say {
     max-width: 66ch;
+    font-size: var(--text-lead);
     font-weight: 500;
+    line-height: 1.45;
   }
 
   form {
@@ -220,6 +219,22 @@ interface Props {
       padding: var(--space-3) var(--space-4);
       border-top: 1px solid var(--canvas-border);
       background: inherit;
+    }
+
+    /* Alone on the screen, the question needs no box of its own. */
+    :global(step-panel:not([data-recalled])) interview-chat[data-replying] {
+      padding: 0;
+      background: var(--canvas-sheet);
+
+      form {
+        margin: 0;
+        padding: var(--space-4) 0 0;
+      }
+    }
+
+    /* Looking back takes the screen. A draft stays in the field. */
+    :global([data-recalled]) form {
+      display: none;
     }
 
     form :global(textarea) {

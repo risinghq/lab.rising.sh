@@ -11,7 +11,8 @@ import SheetBody from "./SheetBody.astro";
 
 /**
  * One step of the run. It shows one stage at a time: the answer, the questions
- * about it, or its rubric. What an earlier stage held folds behind one button.
+ * about it, or its rubric. One button looks back at what an earlier stage held.
+ * On a phone that view takes the place of the stage, and holds the brief too.
  */
 interface Props {
   step: Step;
@@ -23,12 +24,14 @@ const { step, index, conceptTitles } = Astro.props;
 
 <step-panel data-index={index} data-stage="answer" hidden>
   <SheetBody>
-    <div>
-      <Eyebrow>
-        {phaseOf(step)} · about {step.minutes} min
-      </Eyebrow>
+    <div class="head">
+      <div class="phase">
+        <Eyebrow>
+          {phaseOf(step)} · about {step.minutes} min
+        </Eyebrow>
+      </div>
       <h1 tabindex="-1">{stepTitle(step)}</h1>
-      <button type="button" class="recall" data-recall aria-expanded="false"></button>
+      <button type="button" class="recall" data-recall></button>
     </div>
     {step.scenario && <p class="scenario">{step.scenario}</p>}
     <div class="prompt">
@@ -47,18 +50,22 @@ const { step, index, conceptTitles } = Astro.props;
 <script>
   import { isInterviewing } from "../../practice/interviewer.ts";
   import { session } from "../../practice/session.ts";
+  import { isSpeaking, onSpeaking } from "../../practice/speaking.ts";
   import { stageOf } from "../../practice/store.ts";
 
   class StepPanel extends HTMLElement {
     connectedCallback() {
       const index = Number(this.dataset.index);
       const work = session.attempt.steps[index]!;
-      const recall = this.querySelector<HTMLElement>("[data-recall]")!;
+      const recall = this.querySelector<HTMLButtonElement>("[data-recall]")!;
       const setRecalled = (recalled: boolean) => {
         this.toggleAttribute("data-recalled", recalled);
-        recall.setAttribute("aria-expanded", String(recalled));
+        const held = this.dataset.answer === "folded" ? "Your answer" : "The question";
+        recall.textContent = recalled ? "Close" : held;
       };
       recall.addEventListener("click", () => setRecalled(!this.hasAttribute("data-recalled")));
+      // Looking back on a phone would hide the button that stops the recording.
+      onSpeaking(() => (recall.disabled = isSpeaking(this)));
 
       let mounted = false;
       session.subscribe(() => {
@@ -66,13 +73,13 @@ const { step, index, conceptTitles } = Astro.props;
         this.hidden = session.view !== index;
 
         const stage = stageOf(work);
-        if (opened || stage !== this.dataset.stage) setRecalled(false);
+        const moved = opened || stage !== this.dataset.stage;
         this.dataset.stage = stage;
         // Without an interview the reader works on the answer to the end.
         const folded = isInterviewing(index) || (work.checked && !!work.interview);
         const written = work.text.trim() !== "";
         this.dataset.answer = !folded ? "open" : written ? "folded" : "none";
-        recall.textContent = folded && written ? "The question and your answer" : "The question";
+        setRecalled(!moved && this.hasAttribute("data-recalled"));
 
         // A reader on a screen reader hears the new step; the first load keeps
         // focus at the top of the page.
@@ -103,35 +110,47 @@ const { step, index, conceptTitles } = Astro.props;
     outline: none;
   }
 
+  /* Past the answer the step is known, so its name steps back. */
+  step-panel:not([data-stage="answer"]) {
+    .head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+      margin-block: calc(-1 * var(--space-2));
+    }
+
+    .phase {
+      display: none;
+    }
+
+    h1 {
+      color: var(--fg-muted);
+      font-family: inherit;
+      font-size: var(--text-body);
+      font-weight: 600;
+      line-height: 1.35;
+      letter-spacing: 0;
+    }
+  }
+
   .recall {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    margin-top: var(--space-1);
-    padding: var(--space-1) 0;
+    flex: none;
+    min-height: 44px;
+    padding: 0;
     border: 0;
     background: none;
     color: var(--blue-ink);
     font-size: var(--text-sm);
     font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 4px;
     cursor: pointer;
   }
 
-  .recall::before {
-    content: "";
-    border-block: 0.3em solid transparent;
-    border-left: 0.5em solid;
-  }
-
-  .recall[aria-expanded="true"]::before {
-    rotate: 90deg;
-  }
-
-  @media (pointer: coarse) {
-    .recall {
-      min-height: 44px;
-      margin-bottom: calc(-1 * var(--space-3));
-    }
+  .recall:disabled {
+    opacity: 0.55;
+    cursor: default;
   }
 
   .prompt {
@@ -153,5 +172,20 @@ const { step, index, conceptTitles } = Astro.props;
   [data-answer="folded"]:not([data-recalled]) :global(answer-field),
   [data-answer="none"] :global(answer-field) {
     display: none;
+  }
+
+  @media (max-width: 1099.98px) {
+    step-panel:not([data-answer="open"], [data-recalled]) .scenario,
+    [data-recalled]:not([data-answer="open"]) :global(rubric-check) {
+      display: none;
+    }
+
+    /* The way out of a long look back stays in reach. */
+    [data-recalled]:not([data-answer="open"]) .head {
+      position: sticky;
+      top: 0;
+      z-index: var(--z-sticky);
+      background: var(--canvas-sheet);
+    }
   }
 </style>
