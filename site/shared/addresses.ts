@@ -16,13 +16,15 @@ export const CONCEPTS = "/concepts/";
 export const METHOD = `${PROBLEMS}method/`;
 /** The short route for an interview that is near. No problem can take this id either. */
 export const FIVE_DAYS = `${PROBLEMS}five-days/`;
+/** The exercises on several problems at once. No problem can take this id either. */
+export const ACROSS = `${PROBLEMS}across/`;
 export const ACCOUNT = "/account/";
 
 export const problemPage = (id: string, part?: Part) =>
   part ? `${PROBLEMS}${id}/${part}/` : `${PROBLEMS}${id}/`;
 
 /** An exercise that belongs to no single problem. */
-export const acrossPage = (id: string) => `${PROBLEMS}across/${id}/`;
+export const acrossPage = (id: string) => `${ACROSS}${id}/`;
 
 export const conceptPage = (id: string) => `${CONCEPTS}${id}/`;
 

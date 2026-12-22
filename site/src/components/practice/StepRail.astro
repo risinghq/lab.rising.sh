@@ -29,6 +29,7 @@ interface Props {
       </ol>
     ))}
   </nav>
+  <p data-here></p>
 </step-rail>
 
 <script>
@@ -59,7 +60,15 @@ interface Props {
           if (session.view === index) button.setAttribute("aria-current", "step");
           else button.removeAttribute("aria-current");
         }
+        this.querySelector("[data-here]")!.textContent = this.here(buttons);
       });
+    }
+
+    /** Where the reader is, in words, for a screen with no room for the names. */
+    here(buttons: HTMLButtonElement[]): string {
+      const { view } = session;
+      if (view === "results") return "Your results. Tap a step to go back to it.";
+      return `Step ${view + 1} of ${buttons.length}: ${buttons[view]!.dataset.title}`;
     }
 
     opened(index: number): boolean {
@@ -143,7 +152,20 @@ interface Props {
     display: none;
   }
 
+  p {
+    padding: 0 var(--space-4) var(--space-2);
+    overflow: hidden;
+    color: var(--fg-muted);
+    font-size: var(--text-xs);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   @media (min-width: 1100px) {
+    p {
+      display: none;
+    }
+
     nav,
     ol {
       flex-direction: column;

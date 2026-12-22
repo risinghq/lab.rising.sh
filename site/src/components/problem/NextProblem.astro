@@ -1,5 +1,5 @@
 ---
-import { FIVE_DAYS, problemPage } from "../../../shared/addresses.ts";
+import { ACROSS, FIVE_DAYS, problemPage } from "../../../shared/addresses.ts";
 import { learningPath } from "../../path.ts";
 import { fiveDays } from "../../plan.ts";
 import Group from "../ui/Group.astro";
@@ -31,11 +31,18 @@ const tomorrow = days[day + 1]?.problem.question.data.title;
       compact
     />
     <slot />
-    {following && (
+    {following ? (
       <Row
         href={problemPage(next.question.id, lesson ? "lesson" : undefined)}
         title={`Next ${lesson ? "lesson" : "problem"}: ${following.title}`}
         summary={following.summary}
+        compact
+      />
+    ) : (
+      <Row
+        href={ACROSS}
+        title="Next: across several problems"
+        summary={`This is the last ${lesson ? "lesson" : "problem"}. These exercises use several at once.`}
         compact
       />
     )}

@@ -14,7 +14,7 @@ import Row from "../ui/Row.astro";
 import RowList from "../ui/RowList.astro";
 import Stack from "../ui/Stack.astro";
 import Base from "../../layouts/Base.astro";
-import { conceptPage, problemPage, PROBLEMS } from "../../../shared/addresses.ts";
+import { ACROSS, conceptPage, problemPage } from "../../../shared/addresses.ts";
 import ProblemTabs from "../problem/ProblemTabs.astro";
 import { furtherReading, problemOf, reviewStars } from "../../drills/reviews.ts";
 
@@ -32,7 +32,11 @@ const { Content } = await render(review);
 ---
 
 <Base title={title} kind="review" description={summary} measure="index">
-  {problem ? <ProblemTabs problem={problem} /> : <BackLink href={PROBLEMS}>Problems</BackLink>}
+  {problem ? (
+    <ProblemTabs problem={problem} />
+  ) : (
+    <BackLink href={ACROSS}>Across several problems</BackLink>
+  )}
   <LessonIntro>
     <Eyebrow>Design review</Eyebrow>
     <h1>{title}</h1>

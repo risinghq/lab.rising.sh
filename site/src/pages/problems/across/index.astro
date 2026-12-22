@@ -1,0 +1,44 @@
+---
+import { PROBLEMS } from "../../../../shared/addresses.ts";
+import BackLink from "../../../components/ui/BackLink.astro";
+import Group from "../../../components/ui/Group.astro";
+import IndexHeader from "../../../components/ui/IndexHeader.astro";
+import Meta from "../../../components/ui/Meta.astro";
+import Note from "../../../components/ui/Note.astro";
+import Row from "../../../components/ui/Row.astro";
+import RowList from "../../../components/ui/RowList.astro";
+import Stack from "../../../components/ui/Stack.astro";
+import Base from "../../../layouts/Base.astro";
+import { sortedExercises } from "../../../drills/exercises.ts";
+
+const exercises = (await sortedExercises()).filter(({ across }) => across);
+---
+
+<Base
+  title="Across several problems"
+  description="System design drills and reviews that use ideas from several problems at once."
+  measure="index"
+>
+  <BackLink href={PROBLEMS}>Problems</BackLink>
+  <IndexHeader title="Across several problems">
+    Each of these uses ideas from several problems at once. Try them when you know a few of the
+    problems.
+  </IndexHeader>
+  <Group title="Drills and reviews">
+    <Stack>
+      <RowList>
+        {exercises.map(({ title, summary, href, kind, size }) => (
+          <Row href={href} title={title} summary={summary}>
+            <Meta>
+              {kind} · {size}
+            </Meta>
+          </Row>
+        ))}
+      </RowList>
+      <Note>
+        The drills follow the format of{" "}
+        <a href="https://www.devmaxx.dev/advent">Advent of System Design</a> by Arjay McCandless.
+      </Note>
+    </Stack>
+  </Group>
+</Base>

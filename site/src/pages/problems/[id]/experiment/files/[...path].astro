@@ -1,4 +1,5 @@
 ---
+import { getEntry } from "astro:content";
 import FileList from "../../../../../components/experiment/FileList.astro";
 import FilePath from "../../../../../components/experiment/FilePath.astro";
 import FileView from "../../../../../components/experiment/FileView.astro";
@@ -15,6 +16,8 @@ export function getStaticPaths() {
 }
 
 const { entry } = Astro.props as { entry: RepoEntry };
+const experiment = await getEntry("experiments", entry.experiment);
+if (!experiment) throw new Error(`experiments/${entry.experiment} has no README.md`);
 const root = problemPage(entry.experiment, "experiment/files");
 const here = entry.path ? `${root}${entry.path}/` : root;
 const files = entry.children.map((name) => ({
@@ -33,7 +36,9 @@ function parentHref(): string {
   title={`${entry.experiment}/${entry.path}`}
   measure={entry.text === null ? "article" : "index"}
 >
-  <BackLink href={parentHref()}>{entry.path ? "Up one folder" : "The experiment"}</BackLink>
+  <BackLink href={parentHref()}>
+    {entry.path ? "Up one folder" : `${experiment.data.title}: the experiment`}
+  </BackLink>
   <FilePath path={`experiments/${entry.experiment}/${entry.path}`} />
   {entry.text === null ? <FileList files={files} /> : <FileView text={entry.text} />}
 </Base>

@@ -1,5 +1,5 @@
 ---
-import { acrossPage, FIVE_DAYS, METHOD, problemPage } from "../../../shared/addresses.ts";
+import { ACROSS, FIVE_DAYS, METHOD, problemPage } from "../../../shared/addresses.ts";
 import { totalMinutes } from "../../../shared/steps.ts";
 import OpenRun from "../../components/attempts/OpenRun.astro";
 import Progress from "../../components/question/Progress.astro";
@@ -11,8 +11,6 @@ import Row from "../../components/ui/Row.astro";
 import RowList from "../../components/ui/RowList.astro";
 import Stack from "../../components/ui/Stack.astro";
 import Base from "../../layouts/Base.astro";
-import { sortedDrills } from "../../drills/catalog.ts";
-import { problemOf, reviewStars, sortedReviews } from "../../drills/reviews.ts";
 import { learningLevels } from "../../path.ts";
 import { fiveDays } from "../../plan.ts";
 import { sortedQuestions } from "../../questions.ts";
@@ -20,24 +18,6 @@ import { sortedQuestions } from "../../questions.ts";
 const { plan } = await fiveDays();
 const levels = await learningLevels();
 const questions = await sortedQuestions();
-const across = [
-  ...(await sortedDrills())
-    .filter((drill) => !drill.problem)
-    .map(({ id, title, summary, questions }) => ({
-      id,
-      title,
-      summary,
-      size: `Drill · ${questions.length} questions`,
-    })),
-  ...(await sortedReviews())
-    .filter((review) => !problemOf(review))
-    .map((review) => ({
-      id: review.id,
-      title: review.data.title,
-      summary: review.data.summary,
-      size: `Design review · ${reviewStars(review).questions.length} faults to find`,
-    })),
-];
 ---
 
 <Base
@@ -93,19 +73,13 @@ const across = [
     </Group>
   ))}
 
-  <Group title="Across several problems">
-    <Stack>
-      <RowList>
-        {across.map(({ id, title, summary, size }) => (
-          <Row href={acrossPage(id)} title={title} summary={summary}>
-            <Meta>{size}</Meta>
-          </Row>
-        ))}
-      </RowList>
-      <Note>
-        The drills follow the format of{" "}
-        <a href="https://www.devmaxx.dev/advent">Advent of System Design</a> by Arjay McCandless.
-      </Note>
-    </Stack>
+  <Group title="When you know a few">
+    <RowList>
+      <Row
+        href={ACROSS}
+        title="Across several problems"
+        summary="Drills and a design review that use ideas from several problems at once."
+      />
+    </RowList>
   </Group>
 </Base>
