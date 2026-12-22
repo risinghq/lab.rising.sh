@@ -13,16 +13,17 @@ interface Props {
 }
 const { question, steps } = Astro.props;
 const facts = [
+  "The clock starts when the run opens",
   `${steps.length} steps in about ${totalMinutes(steps)} minutes`,
   "A live diagram, drawn from what you type",
   "An interviewer's questions on each answer, then a checklist",
 ];
 ---
 
-<Card title="Practise it">
+<Card title="Against the clock">
   <practice-start data-question={question} data-rubric={rubricOf(steps)}>
     <Button href={problemPage(question, "practice")} full>
-      Start practice
+      Practise this question
     </Button>
   </practice-start>
   <p>
@@ -52,7 +53,9 @@ const facts = [
     render() {
       const { question, rubric } = this.dataset;
       const open = attemptsFor(question!).some((a) => !a.finishedAt && a.rubric === rubric);
-      this.querySelector("[data-label]")!.textContent = open ? "Resume practice" : "Start practice";
+      this.querySelector("[data-label]")!.textContent = open
+        ? "Continue your run"
+        : "Practise this question";
     }
   }
   customElements.define("practice-start", PracticeStart);

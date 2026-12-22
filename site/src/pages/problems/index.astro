@@ -46,10 +46,10 @@ const across = [
   measure="index"
 >
   <IndexHeader title="Problems">
-    Each problem has a question to practise, a lesson, a drill and an experiment: our own build,
-    measured. New to system design? Start with{" "}
-    <a href={problemPage(levels[0].stops[0].question.id, "lesson")}>the first lesson</a> and take
-    them in order. If you know it, start with any question.
+    New to system design? Start with{" "}
+    <a href={problemPage(levels[0].stops[0].question.id, "lesson")}>the first lesson</a>. Each
+    lesson ends with a link to the next. If you know it, pick any problem below. It opens on the
+    question, with its lesson, its drill and our measured build in tabs beside it.
   </IndexHeader>
   <OpenRun questions={questions} />
 

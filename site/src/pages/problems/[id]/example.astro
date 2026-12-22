@@ -1,7 +1,10 @@
 ---
 import CanvasHeader from "../../../components/practice/CanvasHeader.astro";
 import DiagramCanvas from "../../../components/practice/DiagramCanvas.astro";
+import Actions from "../../../components/ui/Actions.astro";
 import JsonData from "../../../components/ui/JsonData.astro";
+import TextLink from "../../../components/ui/TextLink.astro";
+import { problemPage } from "../../../../shared/addresses.ts";
 import { exampleDiagram } from "../../../diagrams/example.ts";
 import Practice from "../../../layouts/Practice.astro";
 import { sortedQuestions } from "../../../questions.ts";
@@ -25,6 +28,10 @@ const { title } = entry.data;
     <div class="about">
       <h1>{title}: example design</h1>
       <p>Take a part away or add one, and ask what breaks. Nothing here is saved.</p>
+      <Actions>
+        <TextLink href={problemPage(entry.id, "lesson")}>Read the lesson</TextLink>
+        <TextLink href={problemPage(entry.id, "practice")}>Practise this question</TextLink>
+      </Actions>
     </div>
     <DiagramCanvas
       empty="The diagram is empty. Reset brings the example back, or add your first component below."
