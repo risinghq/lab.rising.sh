@@ -67,7 +67,7 @@ const rubric: Scorable[] = steps.map((step) => ({
 
     row(attempt: Attempt, number: number): Node {
       const row = this.querySelector("template")!.content.cloneNode(true) as DocumentFragment;
-      const name = `Attempt ${number}`;
+      const name = `Run ${number}`;
       if (isCurrent(attempt, this.rubric)) {
         row.querySelector<HTMLAnchorElement>("[data-open]")!.href =
           `${problemPage(attempt.question, "practice")}?attempt=${attempt.id}`;

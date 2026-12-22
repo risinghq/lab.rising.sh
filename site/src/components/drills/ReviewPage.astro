@@ -61,7 +61,7 @@ const { Content } = await render(review);
     <RowList>
       {questions.map((question) => (
         <Row
-          href={problemPage(question.id)}
+          href={problemPage(question.id, "practice")}
           title={`Practise: ${question.data.title}`}
           summary={question.data.summary}
           compact

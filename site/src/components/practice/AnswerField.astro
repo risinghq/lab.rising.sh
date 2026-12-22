@@ -131,5 +131,16 @@ interface Props {
     [data-docked]:has(:global([data-state="recording"])) :global(textarea) {
       max-height: 30svh;
     }
+
+    /* An open brief pushes the task down, where a docked bar would cover it.
+       The Stop button of a recording stays in reach. */
+    :global([data-sheet]:has(> problem-recap > details[open]))
+      [data-docked]:not(:has(:global([data-state="recording"]))) {
+      position: static;
+
+      :global(textarea) {
+        scroll-margin-bottom: calc(var(--foot-height) + var(--space-3));
+      }
+    }
   }
 </style>

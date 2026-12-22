@@ -1,12 +1,12 @@
 ---
 import { getEntry, render } from "astro:content";
-import { problemPage, PROBLEMS } from "../../shared/addresses.ts";
-import MethodList from "../components/learn/MethodList.astro";
-import Group from "../components/ui/Group.astro";
-import Row from "../components/ui/Row.astro";
-import RowList from "../components/ui/RowList.astro";
-import Article from "../layouts/Article.astro";
-import { learningPath } from "../path.ts";
+import { problemPage, PROBLEMS } from "../../../shared/addresses.ts";
+import MethodList from "../../components/learn/MethodList.astro";
+import Group from "../../components/ui/Group.astro";
+import Row from "../../components/ui/Row.astro";
+import RowList from "../../components/ui/RowList.astro";
+import Article from "../../layouts/Article.astro";
+import { learningPath } from "../../path.ts";
 
 const entry = await getEntry("method", "system-design");
 if (!entry) throw new Error("skills/system-design/SKILL.md is missing");
@@ -37,7 +37,7 @@ const [first] = await learningPath();
         compact
       />
       <Row
-        href={problemPage(first.question.id)}
+        href={problemPage(first.question.id, "practice")}
         title="Practise the same question"
         summary="Answer it section by section, against the clock."
         compact

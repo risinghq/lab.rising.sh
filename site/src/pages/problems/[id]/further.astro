@@ -45,7 +45,7 @@ const steps = headings.filter((heading) => heading.depth === 2);
 
   <Group title="Now answer it yourself">
     <Actions>
-      <Button href={problemPage(lesson.id)}>Practise this question</Button>
+      <Button href={problemPage(lesson.id, "practice")}>Practise this question</Button>
       <Button href={problemPage(lesson.id, "lesson")} variant="secondary">
         Read the lesson again
       </Button>

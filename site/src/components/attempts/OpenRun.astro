@@ -33,7 +33,7 @@ const titles = Object.fromEntries(Astro.props.questions.map((q) => [q.id, q.data
         .sort((a, b) => (b.changedAt ?? b.startedAt) - (a.changedAt ?? a.startedAt))[0];
       this.hidden = !latest;
       if (!latest) return;
-      this.querySelector("a")!.href = problemPage(latest.question);
+      this.querySelector("a")!.href = problemPage(latest.question, "practice");
       this.querySelector("[data-title]")!.textContent = titles[latest.question]!;
     }
   }
