@@ -40,6 +40,9 @@ Keep this minute's and last minute's counts and weight the previous one by
 how much of it still overlaps the window. Two integers per key, close to
 exact. A good default when the limit is stated per window.
 
+Say there were 80 requests last minute and 30 in this one, and 15 seconds have
+passed. Three quarters of the last minute still count: 30 + 80 × 0.75 = 90.
+
 ## Token bucket
 
 Picture a bucket of tokens for each key. It holds at most `capacity` tokens, and
@@ -80,5 +83,6 @@ xychart-beta
 | Token bucket | 2 numbers | capacity, by design | exact |
 
 Pick the fixed window when simplicity wins and a 2× burst at the edge harms
-nothing. Pick the token bucket when the backend must be protected from bursts,
-or when plans need a burst size separate from their rate.
+nothing. Pick the token bucket when you want to choose the size of the burst. To
+protect a weak backend, set the capacity well below the limit of a minute. It also
+fits when plans need a burst size separate from their rate.

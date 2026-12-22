@@ -50,7 +50,7 @@ A common shortcut always reads nine cells: the one with the person in it, and
 the ring around it. Nine cells cover the whole circle only when each cell is at
 least as wide and as tall as the radius. The table gives sizes at the equator. Cells keep their height but
 get narrower towards the poles: a length-5 cell is 4.9 km wide in Singapore,
-4.0 km in Tokyo and 2.5 km in Helsinki.
+4.0 km in Tokyo and 2.4 km in Helsinki.
 
 We measured the share of places that nine cells miss, with 90 million real
 places. The numbers come from the

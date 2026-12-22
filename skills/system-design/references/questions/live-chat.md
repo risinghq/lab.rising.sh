@@ -76,7 +76,7 @@ steps:
         required: true
         text: Works out the servers.
         ask: How many servers hold the connections?
-        answer: Open connections set the count, more than processor time. At about 5,000 viewers a server, that is 40 servers. Measured, 8 server processes held 20,000 viewers and sent them 200 lines a second in bundles on 0.83 cores.
+        answer: Open connections set the count, more than processor time. At 50,000 connections a server, as in the chat question, that is 4 servers, and one more so that one can fail. Measured, 8 server processes held 20,000 viewers and sent them 200 lines a second in bundles on 0.83 cores.
         concept: capacity-arithmetic
       - id: bytes
         required: false
@@ -235,5 +235,5 @@ connection is full, or closes it, and removals always go through.
 ## Trade-offs
 
 - A bundle each half second costs half a second of lag for far less work.
-- A sample shows each viewer a different chat.
+- A sample shows viewers on two servers a different chat.
 - Closing a slow viewer frees the server, and the viewer must reconnect.

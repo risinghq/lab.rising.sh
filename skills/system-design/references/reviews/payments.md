@@ -118,6 +118,6 @@ sections:
           mistake, and some mistakes need a person.
 ---
 
-A design that stops all five says the same thing five times: look and write in
+Three of the five have one cure: look and write in
 one step. Where the two are apart, another request, another worker or a crash
 fits in between.

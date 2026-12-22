@@ -57,6 +57,7 @@ questions:
         why: >-
           With an index on the end date that costs almost nothing, but a paste can still be read
           for up to a second after it ended. Only a check in the read makes that zero.
+          A CDN copy skips the check, so it must stop at the end of the paste too.
   - id: cached
     ask: >-
       A CDN keeps popular pastes for a day. An owner deletes a paste that contains a password.

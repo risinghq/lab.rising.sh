@@ -112,7 +112,7 @@ table in batches and added them to a new set.
 ### The traffic of a busy evening
 
 A match has ten players. Each records a new score and asks their place, and
-one match in ten asks for the top ten. 2,000 matches a second is 42,000
+one player in ten asks for the top ten. 2,000 matches a second is 42,000
 requests a second.
 
 | Load | Requests a second | Middle | Slowest 1% | Redis threads |

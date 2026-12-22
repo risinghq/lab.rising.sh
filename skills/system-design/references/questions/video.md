@@ -86,11 +86,11 @@ steps:
         required: true
         text: A count that is late but right.
         ask: How exact must the count be, and how fresh?
-        answer: No view is lost or counted twice. The number on the page may be a minute old.
+        answer: No view is lost. A view sent again after a lost answer may count twice. The number on the page may be a minute old.
       - id: storage
         required: false
         text: The storage a day.
-        answer: 50,000 videos of 10 minutes at about 3 Mbit for all sizes together is about 11 TB a day, 4 PB a year.
+        answer: 50,000 videos of 10 minutes at about 12 Mbit for all six sizes together is about 46 TB a day, 17 PB a year.
         concept: capacity-arithmetic
   - kind: entities
     minutes: 2
@@ -197,7 +197,7 @@ steps:
         required: true
         text: Pieces help only across machines.
         ask: Does cutting the film help on one machine?
-        answer: No. The encoder already uses every core of one machine, so pieces on that machine take as long as the whole film. The gain comes from more machines.
+        answer: A little. One encode kept only half the processors busy, so pieces took 44 s and the whole film 65 s. The large gain comes from more machines.
       - id: piece-size
         required: false
         text: Short pieces cost a little size.
@@ -225,9 +225,9 @@ steps:
         answer: The player. It knows how full its buffer is and how fast the last pieces came. The server only sends files.
       - id: buffer-rule
         required: true
-        text: The buffer comes first.
+        text: A low buffer means a smaller piece.
         ask: The last pieces came fast, but the buffer holds 3 seconds. What does the player take?
-        answer: A small piece. A buffer near empty means a pause is close, so the player plays it safe until the buffer fills again.
+        answer: A small piece. A buffer near empty means a pause is close, so the player plays it safe until the buffer fills again. Otherwise the measured speed picks the size.
       - id: cdn
         required: false
         text: The pieces come from near the viewer.
@@ -244,7 +244,7 @@ steps:
         required: true
         text: One row is one line to wait in.
         ask: What happens when every view adds one to the video's row?
-        answer: Every view waits for the one before it on that row. One row takes some thousands of updates a second, not 20,000.
+        answer: Every view waits for the one before it on that row. One row took 729 updates a second in our build, not 20,000.
         concept: hot-counters
       - id: log-and-roll
         required: true
@@ -254,7 +254,7 @@ steps:
         concept: hot-counters
       - id: recount
         required: false
-        text: The log can be checked.
+        text: The log can be checked before it is added.
         answer: The log keeps who watched and when, so false views can be taken out before they are added.
 ---
 

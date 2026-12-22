@@ -33,7 +33,7 @@ Four questions change the design. Ask them, then state the answer you assume:
 
 ## Non-functional requirements
 
-- The first page takes under 300 ms at p99, measured at our servers.
+- 99 of 100 first pages take under 300 ms (the p99), measured at our servers.
 - A post reaches the feeds of its followers within a few seconds, also when a
   famous account posts.
 - A post that was accepted is never lost.
@@ -145,10 +145,13 @@ slower to fill.
 | One reader's list                   | Sorted set | Plain list |
 | ----------------------------------- | ---------- | ---------- |
 | 200 ids                             | 11.4 KB    | 2.1 KB     |
-| Ids that one Redis adds in a second | 160,000    | 460,000    |
+| Ids that one Redis adds in a second | 160,000    | 480,000    |
 
 A plain list may hold an id twice, when a worker died in the middle and another
 one did its job again. The server sorts the ids and drops the double when it reads.
+
+The worker skips a follower who has been away for a month. Their list is built when
+they return.
 
 Keep 200 ids, about five days of posts. They take 105 GB for 50 million readers.
 Whoever scrolls further gets the older posts gathered from Postgres, as in the
@@ -177,14 +180,16 @@ call to a cache. See [read-through caching](../concepts/read-through-caching.md)
   one. No list changes.
 - **An account that the reader no longer follows** still has ids in the list. The
   server filters them, and they leave the list with time.
+- **A newly followed account** has no ids in the list yet. Drop the list, and the
+  next visit builds it again.
 
 ## Deep dive: one post for 20 million people
 
 A singer with 20 million followers posts. The workers add about 500,000 ids a
 second to the lists, so the last follower gets the post after 40 seconds.
 
-More workers do not help for long. One worker added 430,000 ids a second, and
-eight added 580,000. Redis is the limit.
+More workers do not help for long. One worker added 410,000 ids a second, and
+eight added 590,000. Redis is the limit.
 
 ```mermaid
 flowchart LR
@@ -203,15 +208,11 @@ flowchart LR
   posts of the famous accounts and renews them every second. A page merges the
   ones that its reader follows.
 - **Cost:** every page does more work. With 20 famous accounts, the middle page
-  took 1.07 ms instead of 0.69, and 50% more work in our servers.
+  took 0.96 ms instead of 0.62, and 50% more work in our servers.
 
 Choose the border with the time you promised. At 500,000 ids a second, 1 million
 followers take two seconds. So copy the posts of accounts below 1 million. With
 four Redis machines the same border takes half a second.
-
-A border of 100,000 followers would be far too low. It assumes Redis adds only
-100,000 ids a second, and that everybody else's posts wait while one post is
-copied. The next step shows that they need not.
 
 ## Deep dive: let small posts pass a big one
 
@@ -276,7 +277,8 @@ flowchart LR
 - **What the limit buys:** we deleted every list while 5,000 people a second opened
   their feed, and did it twice. Without the limit, 99 of 100 waited up to five or six
   seconds, and in the first run more than half got nothing at the worst moment. With
-  it, they had an answer within 0.3 seconds. The feeds were also fast again sooner:
+  it, they had an answer within 0.3 seconds, and for many that answer was "try
+  again". The feeds were also fast again sooner:
   after 44 seconds and not 60, and after 6 and not 18.
 - **No list is not an empty list.** A new reader who follows nobody has a list with
   only an end marker. Without that marker, the server would build it on every visit.
@@ -297,8 +299,6 @@ the same thing happens when you change the format of the lists. See
 - **Lists in a database on disk.** A store such as Cassandra keeps the lists without
   105 GB of memory, and a restart loses none. Each page waits for a disk now and
   then.
-- **Lists only for people who come.** Do not copy to someone who has been away for a
-  month. Build their list when they return.
 
 ## Say it in a minute
 

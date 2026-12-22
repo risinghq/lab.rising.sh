@@ -48,8 +48,9 @@ Each target is paired with the decision that meets it:
 Arithmetic: 2 million open documents with 2 or 3 people each is about 5 million
 connections. At 50,000 connections a server, that is 100 servers. If one person in
 ten types five keys a second, each server takes 25,000 edits a second. In our build
-one process held 48,000 people and took 64,000 edits a second from them, while its
-log did not pause.
+one process held 48,000 people and took 64,000 edits a second from them. In a second
+run the log paused and it took 21,668, below the 25,000 we need, so plan for fewer
+people a server.
 
 A document with 100 steady typists makes 500 edits a second. Sent one by one to
 the other 99 people, that is 49,500 messages a second.
@@ -118,7 +119,9 @@ flowchart LR
 
 The document service reads the latest snapshot, applies the edits after it, and
 returns the text with its version. The snapshot store is object storage. The
-edit log is a database split by document id.
+edit log is a database split by document id. At the peak it takes 2.5 million edits
+a second, about 290 MB. One Postgres took 64,000 a second in our build, so it is
+about 40 databases, or one that is written in larger groups.
 
 ## Design: one server orders the edits
 
@@ -132,7 +135,9 @@ flowchart LR
 ```
 
 The router hashes the document id, so everyone in a document reaches one server.
-That server gives each edit the next version number.
+That server gives each edit the next version number. The router checks each server
+every second. After three misses it sends that server's documents to the others, so
+people wait a few seconds.
 
 Version 41 reads "The flood", nine characters. Mila adds an "s" at the end while
 Omar adds a full stop in the same place:
@@ -254,9 +259,9 @@ sequenceDiagram
 - **Fix:** store first, then acknowledge, then send to others. The log keeps
   copies on several machines and answers when most have it. An editor joins before
   it sends anything again, and finds its own session in the replay if the edit
-  was stored. The log refuses a second edit with the same document and version,
-  so an old server that wakes up cannot write over the new one. It stops and
-  drops its sockets.
+  was stored. The log refuses a second edit with the same document and version.
+  A new server first writes a takeover entry with the next version, so an old
+  server that wakes up is the one refused. It stops and drops its sockets.
 - **What the log cannot do:** an old server learns that it lost a document only
   when it writes. If nobody there types, its readers keep a copy that no longer
   changes, and nothing tells them. So a server must also close the documents that

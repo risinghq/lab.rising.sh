@@ -52,6 +52,10 @@ parts it already has.
 
 ## Name a part by its content
 
+This is a second design. Join the parts when files are uploaded once and read
+whole, such as video. Keep them apart when files change or are shared, such as a
+synced folder.
+
 Take the SHA-256 of a part as its name. Then:
 
 - The same part has the same name, so it is stored once, however many people

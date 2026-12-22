@@ -230,7 +230,7 @@ steps:
       - id: price-of-copies
         required: false
         text: Says what the copies cost.
-        answer: A link that we remove for abuse may work for 5 seconds more.
+        answer: A changed link may show its old address for 5 seconds more. A link removed for abuse needs a list of blocked codes that every server checks.
   - kind: deep-dive
     title: Two posters, one code
     minutes: 5
@@ -243,7 +243,7 @@ steps:
         required: true
         text: Explains why it came so early.
         ask: There are 3.5 trillion possible codes and only two million links. Why did two of them match so soon?
-        answer: Every new code can match any older one, so the chance grows with the square of the number of links. At two million links, one match is likely.
+        answer: Every new code can match any older one, so the chance grows with the square of the number of links. At two million links, one match is about as likely as not.
         concept: unique-ids
       - id: cannot-repeat
         required: true

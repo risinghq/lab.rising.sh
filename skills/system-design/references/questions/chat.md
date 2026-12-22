@@ -202,7 +202,7 @@ steps:
     title: Keep a billion messages a day
     minutes: 4
     scenario: >-
-      A message takes about 200 bytes. After a year there are some 73 TB of
+      A message takes about 350 bytes with its index. After a year there are some 128 TB of
       them. People almost always read the newest messages of one conversation.
     prompt: >-
       Say how you split the messages over many machines, and what one opened

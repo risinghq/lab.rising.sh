@@ -290,7 +290,7 @@ steps:
         required: true
         text: Many events become one message.
         ask: What would the customer like to read after these ten minutes?
-        answer: One push that says "Ana and 299 others liked your photo".
+        answer: Two or three pushes in place of 300, for example "Ana and 119 others liked your photo".
       - id: wait-and-count
         required: true
         text: What happens to the second like.
@@ -332,13 +332,13 @@ worker dies, the job comes back and another worker sends the same id.
 One call creates a campaign. A worker goes through the customers in parts of a
 thousand and makes a job for each. It notes how far it got in the same
 transaction as the jobs, so a crash neither skips a part nor sends it twice. The
-mails leave at almost 1,000 a second and take about an hour. Codes and orders
+mails leave at about 820 a second and take about an hour. Codes and orders
 take from the same limit first, and the newsletter uses what is left.
 
 ## Many small events
 
-The first like is sent at once. The next ones are collected under one job for
-the same photo, which is due after some minutes and says how many there were.
+The first like makes a job that is due after some minutes. The next ones for the
+same photo find that job and only raise its count.
 The job is closed when a worker takes it. A like that arrives later starts a new
 job, so it is not lost.
 

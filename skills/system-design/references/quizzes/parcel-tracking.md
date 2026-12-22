@@ -37,14 +37,14 @@ questions:
         why: When the request is lost, all 200 scans are lost.
   - id: readers
     ask: >-
-      Before the holidays, people look at their parcel 30 times a day. There are 20 million
+      Before the holidays, people look at their parcel 10 times a day. There are 20 million
       parcels on the way. Which number should worry you?
     options:
       - text: The scans. 20 million parcels bring 240 million scans a day.
-        why: They take several days for their 12 scans. It is less than 1,000 a second.
+        why: They take several days for their 12 scans. It is about 1,400 a second, far fewer than the reads.
       - text: The storage of the scans for a year.
-        why: A scan is some 200 bytes. A year of them fits on a few disks.
-      - text: The reads, about 7,000 a second on average. A state that is a minute old is fine.
+        why: A scan is some 145 bytes. A year of them fits on a few disks.
+      - text: The reads, about 2,300 a second and 7,000 at the peak. A state that is a minute old is fine.
         right: true
         why: >-
           20 million × 30 ÷ 86,400. Nearly all show the same state as before, so keep the finished
@@ -57,7 +57,7 @@ questions:
       - text: The service that stores the scan sends the push message before it answers the scanner.
         why: When the push provider is slow, the drivers stand in front of doors and wait.
       - text: >-
-          The stored scan puts an event on a queue. The service for messages reads it and decides.
+          The scan and a message row are saved in one transaction. A relay reads the rows and sends the messages.
         right: true
         why: >-
           The scanner gets its answer at once. Billing and statistics can read the same events,

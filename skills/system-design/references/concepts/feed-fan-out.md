@@ -49,7 +49,7 @@ average.
 | Lookups for the feeds | 300 billion | 1 billion |
 | Writes for the posts | 20 million | 6 billion |
 
-Copying does 7 billion operations where gathering does 300 billion. Reads win
+Copying does 7 billion operations where gathering does 300 billion. Copying wins
 because people read far more often than they write.
 
 ## One author with 30 million followers

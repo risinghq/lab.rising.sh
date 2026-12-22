@@ -159,7 +159,7 @@ steps:
         required: true
         text: The like count is read, not counted.
         ask: The newest post has 50,000 likes. How many rows does the database read to show that number?
-        answer: Each post carries a running total, so the page does not count 50,000 likes for each post.
+        answer: One, the row of the post, which carries a running total. The page does not count 50,000 likes.
         concept: hot-counters
   - kind: design
     title: Like a post, once per person
@@ -229,7 +229,7 @@ steps:
         required: true
         text: Keeps the finished page for a short time.
         ask: What exactly do you keep, and where? Which work is left for the next request?
-        answer: Each process keeps the compressed page for 1 second. The query, the writing and the compression run once a second instead of 20,000 times.
+        answer: Each process keeps the compressed page for 1 second. With eight processes the query, the writing and the compression run 8 times a second instead of 20,000.
         concept: read-through-caching
       - id: one-refill
         required: true
@@ -295,7 +295,7 @@ caller gets its `204`.
 
 1 million people at one page every 25 seconds, and one like per 15 pages, make
 about 42,700 requests a second. Eight cores allow 187 µs for each. A fresh
-page costs the server about 150 µs and Postgres about 200. A kept one costs 24 and 5.
+page costs the server about 190 µs and Postgres about 200. A kept one costs 24 and 5.
 Likes add 230 million rows a day if the peak never ends, about 14 GB.
 
 ## Trade-offs

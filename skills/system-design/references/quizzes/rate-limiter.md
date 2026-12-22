@@ -11,7 +11,8 @@ questions:
         right: true
         why: >-
           The counter went back to zero between them, so 200 requests pass in two
-          seconds. A token bucket has no such edge. It refills a little all the time.
+          seconds. A token bucket has no such edge. It allows 100 at once,
+          and 100 more only over the next minute.
       - text: Half of the second hundred is refused.
         why: >-
           That is close to what a sliding window does, because it still weighs the last

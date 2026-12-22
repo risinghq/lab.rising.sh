@@ -35,7 +35,8 @@ times, with 160 million views between them.
 
 ## Functional requirements
 
-- Show the five most searched beginnings of what was typed, after each letter.
+- After each letter, show the five most frequent searches that begin with what was
+  typed.
 - Rank suggestions by how often people searched for them.
 - Show a search that rises in the news within minutes.
 
@@ -82,7 +83,8 @@ erDiagram
 ## API
 
 - `GET /suggestions?q=ca` returns five strings. The same beginning gives the
-  same answer for minutes, so the browser and the server may both keep it.
+  same answer for minutes, so the server may keep it. The browser keeps it for
+  some seconds only, because a removed suggestion must go.
 
 ## Design: sort the matches on each key
 
@@ -123,7 +125,8 @@ Each night a job makes the five best for every beginning up to 20 letters and
 stores them, one row per beginning. A key reads one row.
 
 The build does not sort every range again. The five best under "ca" are among
-the five best under each "ca?" one letter longer. So it builds the 20-letter
+the five best under each "ca?" one letter longer, plus the search "ca" itself. So
+it builds the 20-letter
 lists first, then each shorter level from the one below it.
 
 |                                  | Sorted live    | Stored list         |
@@ -152,9 +155,11 @@ the next key lands first.
 
 - **What breaks:** nothing at our rate. The wasted requests grow with every
   user, and each one costs a server.
-- **Fix:** wait until the typing pauses before asking. Keep past answers in the
-  browser, so a deleted letter needs no request.
-- **Cost:** every answer arrives later by the length of the wait.
+- **Fix:** keep the last answers in the browser, so a deleted letter needs no
+  request. If the servers cannot carry the rest, wait until the typing pauses
+  before asking.
+- **Cost:** every answer arrives later by the length of the wait. At our rate we
+  send on every key.
 
 We drew 200,000 searches from the day, as often as people made them, and typed
 each one with pauses spread around a mean:
@@ -165,8 +170,8 @@ each one with pauses spread around a mean:
 | Usual, 240 ms      | 7.3     | 6.9    | 4.4    | 2.5    |
 | Slow, 360 ms       | 7.3     | 7.2    | 6.2    | 4.4    |
 
-A wait shorter than the person's own pause saves little. A quick typist needed a
-wait of 200 ms to drop from 7.3 requests to 1.6.
+A wait well under the person's own pause saves little. For the usual typist
+100 ms saved 5% of the requests and 200 ms saved 40%.
 
 The first letters help least. Only 1.9% of searches showed by the second
 letter, and 9.5% by the third. 40% showed by the fifth, and half by the sixth.
@@ -184,8 +189,9 @@ typing it.
   nightly five.
 - **Cost:** a second count to keep, and a merge on every answer.
 
-At 14:00 of the next day, the hour held 1.6 million searches. Counting the
-risers took 1.4 s, and 613 rose:
+At 14:00 of the next day, the hour held 7.4 million searches of 1.6 million
+different texts, already counted. Finding the risers among them took 1.4 s, and
+613 rose:
 
 | Search             | Last hour | The day before | Shown after, nightly | Shown after, mixed |
 | ------------------ | --------- | -------------- | -------------------- | ------------------ |

@@ -210,7 +210,7 @@ steps:
         required: true
         text: A way to count, and its weak point.
         ask: What do you store for this key, and what changes in it with each request? When does your way let too many through?
-        answer: A bucket holds up to 100 tokens and gets one back every 0.6 seconds. Each request takes one. A counter for each minute is simpler, but lets 200 through around the change of the minute.
+        answer: A bucket holds up to 100 tokens and gets one back every 0.6 seconds. Each request takes one. After a quiet minute it passes about 200 in one minute, 100 at once and 100 as they return. A counter for each minute is simpler, but lets 200 through in two seconds around the change of the minute.
         concept: token-bucket
       - id: forgets-quiet-keys
         required: false

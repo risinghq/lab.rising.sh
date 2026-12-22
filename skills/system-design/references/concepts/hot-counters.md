@@ -73,7 +73,7 @@ tune. A quiet server sends each like at once, and a busy one sends larger
 batches.
 
 We measured the three ways with a thousand people liking at once. The numbers
-are likes a second:
+are likes a second, in the first run / the second run:
 
 | Method | One post | Twenty posts |
 | --- | --- | --- |

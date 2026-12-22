@@ -155,13 +155,14 @@ steps:
     minutes: 6
     prompt: >-
       Orders arrive at 1,000 a second. Virginia goes dark. A copy takes over.
-      Which orders that shoppers saw confirmed are missing afterwards?
+      Which orders that shoppers saw confirmed are missing afterwards? What would
+      you change so that none are, and what does it cost?
     points:
       - id: async-loses
         required: true
         text: Knows a copy that lags loses the orders on the way.
         ask: Virginia did not wait for the copy. What is missing when the copy takes over?
-        answer: The orders Virginia had confirmed and not yet sent. Measured, Iowa lost 17 confirmed orders and Tokyo, further away, lost 85.
+        answer: The orders Virginia had confirmed that had not yet reached the copy. Measured, Iowa lost 17 confirmed orders and Tokyo, further away, lost 85.
         concept: replication
       - id: sync-keeps
         required: true
@@ -176,9 +177,10 @@ steps:
     title: The network splits
     minutes: 7
     prompt: >-
-      The link between Virginia and Iowa breaks. Both regions are healthy and
+      Virginia loses its links to every other region. All regions are healthy and
       their shoppers keep buying. Iowa no longer hears Virginia and takes over.
-      Some items have one unit left.
+      Some items have one unit left. Say what goes wrong, how you make sure only
+      one region sells, and what each sale must wait for.
     points:
       - id: split-brain
         required: true
@@ -225,21 +227,22 @@ after an order, that shopper's pages come from Virginia, so they see it.
 
 ## Writing
 
-Virginia owns the stock and takes every order. Each commit waits until Iowa has
-it. That adds the 29 ms round trip to each order and means a confirmed order
+Virginia owns the stock and takes every order. Each commit waits until Iowa or
+Tokyo has it. Iowa is nearer and nearly always answers first. That adds its 29 ms
+round trip to each order and means a confirmed order
 survives the loss of Virginia.
 
 ## Losing a region
 
-Iowa has every confirmed order, so it takes over with nothing missing. Tokyo
-does not hold up commits, and is a few hundred milliseconds behind.
+The copy that is furthest ahead has every confirmed order, so it takes over with
+nothing missing. That is nearly always Iowa. Tokyo is about 85 ms behind.
 
 ## Splits
 
-Virginia sells only while the witness backs it. When the link breaks, Virginia
+Virginia sells only while the witness backs it. When its links break, Virginia
 cannot renew, and stops selling when its lease runs out. Iowa asks for the lease
 only then, so the two never sell at once, and because every sale waited for
-Iowa, Iowa starts from the true stock.
+a copy, the new region starts from the true stock.
 
 ## Trade-offs
 

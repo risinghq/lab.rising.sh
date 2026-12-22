@@ -54,11 +54,12 @@ machine goes silent, all its jobs are free again.
 ## A table can be the queue
 
 A queue in a second store can disagree with the database. The server writes the
-order, dies, and never queues the mail. If a sweep queues everything that nobody
-has taken, it queues a job again each time the workers are behind.
+order, dies, and never queues the mail. You could add a sweep, a job that looks for
+forgotten orders and queues them. But it cannot tell a forgotten job from one that
+waits, so it queues jobs again each time the workers are behind.
 
 So keep the jobs in a table of the same database when its speed is enough. The
-order and its job are one transaction. A worker takes jobs with
+order and its job are one transaction. This table is called an outbox. A worker takes jobs with
 `SELECT … FOR UPDATE SKIP LOCKED`, which skips the rows that another worker is
 taking. An index that holds only the free jobs stays small.
 

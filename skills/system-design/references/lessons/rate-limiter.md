@@ -89,7 +89,8 @@ sequenceDiagram
 - Without a key: count the address that our load balancer saw. It adds that
   address at the end of `X-Forwarded-For`. The client can write the entries
   before it. A server that trusts the first one lets a script pick a new address
-  for each request.
+  for each request. For IPv6 count the first 64 bits, because one customer has all
+  the addresses below them.
 - Middleware: `check(caller, call) -> {allowed, limit, remaining, retryAfter}`.
 - Every response: `RateLimit-Policy: "key";q=100;w=60` gives the quota and its
   window in seconds. `RateLimit: "key";a=37;w=22` gives the requests available
@@ -123,7 +124,11 @@ Redis shard that owns the key. The script refills the bucket from Redis
 Why a token bucket: a fixed one-minute window lets 200 requests through in two
 seconds across a minute boundary. A sliding log is exact but stores one entry
 per request, so the runaway key costs the most. The bucket stores two numbers
-and gives the retry time directly: `(1 - tokens) / rate`. See
+and gives the retry time directly: `(1 - tokens) / rate`.
+
+The bucket has its price too. After a quiet minute a key can send 100 at once and
+100 more as they return, so about 200 in that minute. For a hard 100, use a
+smaller bucket and a slower refill. See
 [token bucket and window counters](../concepts/token-bucket.md).
 
 A million buckets left forever would fill Redis with keys nobody uses. The
@@ -273,8 +278,9 @@ flowchart LR
   We ran one to four shards at 25,000 checks a second each. The busiest Redis
   used 46% to 61% of its core, so the load does split.
 - **Cost:** there are 40 machines to run, each with a replica. When you add one,
-  some callers move to it and start with a full bucket. That gives them one extra
-  burst.
+  nearly all callers move if the shard is `hash % N`. With consistent hashing or
+  fixed slots about one in 41 does. Each caller that moves starts with a full
+  bucket, which gives it one extra burst.
 
 More shards do not help with one busy key. Its limit is counted in one place, so
 all its checks go to one shard. Two things keep that load small:
@@ -368,16 +374,15 @@ per retry period. That still cuts the runaway key's load on Redis by 99%.
 
 ## A simpler answer
 
-A simpler design also meets the requirements:
+A simpler design gives up two requirements. Ask if you may:
 
 - A fixed one-minute counter per key, with a two-minute expiry.
 - Limits refreshed from Postgres every minute, with no push.
 - Fail open with no local fallback.
 
 It states its costs. A burst at the window edge can pass twice the limit. A
-change takes up to a minute. Limits stop applying while Redis is down. Both
-designs meet the requirements. Pick the simpler one unless a requirement
-needs the extra mechanism.
+change takes up to a minute, not a few seconds. Nothing limits while Redis is
+down. Pick it if the interviewer accepts both.
 
 ## Other designs that work
 

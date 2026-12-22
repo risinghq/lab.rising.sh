@@ -70,7 +70,9 @@ questions:
         why: It makes the case rarer. The first message can still arrive while its answer is lost.
       - text: An id that the app gives the message before the first try.
         right: true
-        why: The server finds the id on the second try, stores nothing and answers with the first message.
+        why: >-
+          The server finds the id, stores nothing and answers with the first number. It also
+          passes the message on again, because the first server may have died before it did.
       - text: A check for the same text within one minute.
         why: People do write "ok" twice. The text does not say whether it is the same message.
 ---

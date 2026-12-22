@@ -37,6 +37,11 @@ Move the decision into the store, as one operation it runs alone:
 - A counter: `INCR` returns the new count atomically; compare it after.
 - A token bucket: a Lua script that reads, refills, takes and writes. Redis
   runs one script at a time, so no two requests see the same token.
+- A row in SQL: put the condition in the write, as in
+  `UPDATE rides SET driver = 7 WHERE id = 1 AND driver IS NULL`. One row changed
+  means you won. Zero means someone was first.
+- A unique index, when only one row may exist.
+- `SELECT … FOR UPDATE`, when the decision needs several reads.
 
 ```mermaid
 sequenceDiagram

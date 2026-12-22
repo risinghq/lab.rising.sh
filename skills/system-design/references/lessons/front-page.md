@@ -17,7 +17,7 @@ read it and like it. The like count shows on both pages.
 Four questions change the design. Ask them, then state the answer you assume:
 
 - **A million people a day, or at the same moment?** At the same moment. A
-  million a day would be a few hundred requests a second.
+  million a day, at 20 pages each, would be about 230 requests a second.
 - **Does everyone see the same front page?** Yes. One copy of it can serve all
   of them.
 - **How old may a like count be?** One second. A like itself must not be lost.
@@ -107,7 +107,9 @@ flowchart LR
 2. It writes the page, compresses it and sends it.
 
 One process of a JavaScript server uses one core, so eight of them share the
-port. Each keeps a few Postgres connections open.
+port. Each keeps a few Postgres connections open. Measure the count: while every
+page came from Postgres, four processes carried 931,000 to 973,000 people and
+eight carried 783,000.
 
 Compression is not optional. gzip cuts the front page from 6.0 KB to 2.2 KB.
 Over both pages that saves about 100 MB a second for a million people.
@@ -173,8 +175,8 @@ sequenceDiagram
 ```
 
 - **What breaks:** each like holds the post's row until its commit is on disk.
-  One post took about 700 likes a second in our test, which is not enough. The
-  likes that wait also hold database connections, so pages wait too. Near 19,000
+  One post took about 700 likes a second in our test. Long before that, the likes
+  that wait hold the database connections, so pages wait too. Near 19,000
   requests a second p99 was under 10 ms, and 4% more load made it 3 seconds.
 - **Fix:** each process sends one transaction at a time. The likes that arrive
   meanwhile wait, and go together in the next one. The row is locked once for
@@ -239,9 +241,9 @@ We opened a million connections and sent the traffic of a million people for fiv
 minutes. The p99 was under 60 ms, about the same as with a thousand connections, and
 the server used 2 of its 8 cores. No request failed.
 
-Check the limits before the launch, with real connections. Our own test machine
-stopped at 262,144 connections because its firewall table was full. Nothing in
-the server's log said so.
+Check the limits before the launch, with real connections. The
+firewall table of a Linux machine has a limit too, often 262,144 connections.
+When it is full, nothing in the server's log says so.
 
 ## Deep dive: run two servers
 

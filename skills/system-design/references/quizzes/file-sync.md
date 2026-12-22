@@ -8,7 +8,7 @@ questions:
     options:
       - text: The whole file, because files are stored as a whole.
         why: Each save then costs 800 MB. On a home connection that is several minutes.
-      - text: The one part of some megabytes that changed, and a new list of parts.
+      - text: The one part of about 64 KB that changed, and a new list of parts.
         right: true
         why: >-
           The file is cut into parts that are named by their content. All other parts keep their
@@ -53,7 +53,7 @@ questions:
       - text: Each keeps a line open. The server says "something changed", and the computer then asks what.
         right: true
         why: >-
-          The note is tiny and may be lost. The computer asks for all changes after the last
+          The note is tiny and may be lost, so it also asks every few minutes. The computer asks for all changes after the last
           one it knows, so it also catches up after a flight.
       - text: The server sends the changed file through the open line.
         why: >-

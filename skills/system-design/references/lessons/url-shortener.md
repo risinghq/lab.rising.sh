@@ -33,7 +33,8 @@ Four questions change the design. Ask them, then state the answer you assume:
 
 ## Non-functional requirements
 
-- A redirect takes under 100 ms at p99, measured at our servers.
+- 99 of 100 redirects take under 100 ms, measured at our servers. That time is
+  called the p99.
 - Every code leads to exactly one link.
 - A link works as soon as its creator receives it, and is not lost afterwards.
 - One link can draw 50,000 opens a second without slowing the others.
@@ -209,12 +210,12 @@ flowchart LR
 ```
 
 - **What breaks:** Redis spreads codes over many nodes, but one code lives on
-  one node. Adding nodes does not help it.
+  one node. Adding nodes does not help it. We plan for about 100,000 simple reads
+  a second on a node, so this link takes half of it and slows its neighbours.
 - **Fix:** each server keeps the hottest links in its own memory for 5 seconds.
   Twenty servers then ask Redis for this code 4 times a second in total. When
   many requests miss at once, one fetches and the others wait for its answer.
-- **Cost:** a link we take down for abuse can still redirect for up to 5
-  seconds. Expiry is not affected, because each open checks the time.
+- **Cost:** a changed link can show its old address for up to 5 seconds. Expiry is not affected, because each open checks the time.
 
 At 50,000 opens a second, each server handles 2,500. One server of ours did that
 over HTTP with a p99 of 3 ms. Redis saw the 4 reads a second this design

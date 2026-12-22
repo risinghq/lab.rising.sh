@@ -14,7 +14,7 @@ page of a video shows how many times it was watched.
 - Scale: 50,000 uploads a day, 10 minutes long on average and up to 6 GB each.
   400,000 people watch at once at the evening peak. Full HD needs 5 Mbit a
   second, and a weak phone link carries under 0.5. The most popular video of
-  the day gets 20,000 views a second.
+  the day gets short bursts of 20,000 views a second.
 - Out of scope: recommendations, comments, search, live broadcasts, ads and
   copy protection.
 
@@ -26,8 +26,8 @@ Four questions change the design. Ask them, then state the answer you assume:
   every size.
 - **Which is worse, a pause or a blurry picture?** A pause. The picture may get
   less sharp for a while.
-- **How fresh is the count?** A minute old is fine. No view is lost or counted
-  twice.
+- **How fresh is the count?** A minute old is fine. No view is lost. A view
+  sent again after a lost answer may count twice.
 
 ## Functional requirements
 
@@ -39,8 +39,7 @@ Four questions change the design. Ask them, then state the answer you assume:
 
 ## Non-functional requirements
 
-- Playback starts within 2 seconds and does not pause when the link gets
-  worse.
+- Playback starts within 2 seconds and pauses as little as the link allows.
 - Each viewer gets the picture from a place near them.
 - No view is lost. The count may be a minute old.
 - A failed conversion is done again, and an upload is never lost.
@@ -49,8 +48,10 @@ Four questions change the design. Ask them, then state the answer you assume:
 
 - Out at the peak: 400,000 viewers at up to 5 Mbit is up to 2 Tbit a second.
   No one place sends that, so the pieces come from a CDN near the viewers.
-- Stored: 50,000 videos of 10 minutes, at about 3 Mbit for all sizes
-  together, is about 11 TB a day and 4 PB a year.
+- Stored: 50,000 videos of 10 minutes, at about 12 Mbit for all six sizes
+  together, is about 46 TB a day and 17 PB a year.
+- Converted: that is 347 minutes of film each minute, so about 350 machines if
+  one converts at playing speed.
 - In: 50,000 uploads of a few hundred megabytes each is tens of terabytes a
   day, sent over home and school links that break.
 
@@ -297,7 +298,8 @@ is enough, since a count a minute old is fine.
   pieces that start on a full picture, which the source may not have.
 - **Several rows for one counter.** Each view adds one to one of 16 rows, and
   the page adds them up. It spreads the wait without a job, and the count is
-  always fresh.
+  always fresh. Sixteen rows took 5,798 views a second in our build, so 20,000
+  needs a log or many more rows.
 - **Fewer sizes for videos nobody watches.** Most uploads get few views.
   Convert two sizes first and the rest only when a video gets watched.
 
@@ -307,7 +309,7 @@ is enough, since a count a minute old is fine.
 hash. A drop costs the part in flight, and the app asks which parts arrived
 before it goes on. The finished upload is cut into pieces of some seconds. A
 queue of pieces feeds many converters, so the slowest piece sets the time, and
-a dead converter costs one piece. On one machine pieces do not help. Each video
+a dead converter costs one piece. On one machine pieces help only a little. Each video
 is kept in six sizes cut at the same seconds. The player picks each next piece
 from how fast the last ones came, so a weak link makes the picture smaller
 rather than pausing. The CDN keeps the popular pieces near the viewers. Each view is

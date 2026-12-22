@@ -91,14 +91,21 @@ erDiagram
 
 The crawler is internal. Its parts ask each other:
 
-- `next()`: the fetcher asks the frontier for an address whose site may be
-  asked now.
+- `next()`: the fetcher asks the frontier, the list of addresses still to
+  fetch, for one whose site may be asked now.
 - `done(address, result, links)`: the fetcher reports a page and its links.
 - `seen(links)`: the frontier asks which links are new.
 - `add(addresses)` and `block(site)`: an operator adds starting pages or stops
   a site.
 
 ## Design: fetching politely
+
+Before the first page of a site, the crawler fetches its robots.txt, keeps it
+for a day, and drops the addresses it forbids.
+
+The queues are saved on disk, and the seen list is copied there every few
+minutes. After a crash the crawler loads both and fetches a few minutes of
+pages again.
 
 The frontier keeps one queue for each site. A site has at most one page in
 progress, and its next page waits a pause after the last one ended. A heap
@@ -139,7 +146,7 @@ within its pause in 127,500 requests.
 
 The process spent 0.27 to 0.41 ms of processor on a page, so 3,000 pages a
 second took less than one core. The crawler waits; it barely computes. Finding
-the links in a real page took a median of 0.3 ms, a fifth of a core at
+the links in a real page took 0.52 ms on average, a fifth of a core at
 386 pages a second.
 
 The real web has enough sites for this. In a slice of Common Crawl's index the
@@ -167,12 +174,15 @@ certainly new. When all are set, it is probably seen.
 
 ![Bytes to remember a billion addresses](../../../../experiments/web-crawler/charts/memory.svg)
 
-A billion addresses fit in 1.25 GB. The filter wrongly said seen for 0.82% of
+A billion addresses fit in 1.25 GB. The crawl finds more addresses than it
+fetches, so size the filter by those: 10 billion need 12.5 GB. Past its planned
+size its mistakes rise fast. The filter wrongly said seen for 0.82% of
 real new addresses, as the formula predicts. It never says new for an address
 it holds, so no page is fetched twice because of it.
 
-The cost of the mistake is one page in 120 skipped. A later crawl, or another
-link to it found when the filter is rebuilt, brings most of them back.
+The cost of the mistake is one page in 120 skipped. Start each crawl
+with an empty filter and other hash functions, so a different 1 in 120 is
+skipped.
 
 > **Common mistake:** letting the database answer the checks alone. Postgres
 > with 32 connections answered 95,000 a second in one sitting and 3,300 in the
@@ -183,8 +193,10 @@ link to it found when the filter is rebuilt, brings most of them back.
 
 A calendar site links each month to the next, for ever. Every month has a new
 address, so the seen list does not help. Two limits end it, and neither needs
-to recognise a calendar: a site stops at 500 pages, and a link more than 16
-steps from its starting page is dropped.
+to recognise a calendar. A new site stops at 500 pages, and the limit rises with
+the number of other sites that link to it. A link more than 16 steps from its
+starting page is dropped. The cost: pages of a good, large site that few link
+to are missed.
 
 Our made-up web had one such calendar. In the four 30-second runs it gave 0,
 0, 1 and 5 pages. Neither limit was reached on it. At 6,400 pages in progress,
@@ -199,7 +211,8 @@ one page every 3 seconds. The limit still matters. Over a month that pace gives
 
 A news page changes every hour, and a manual from 2009 never does. Give each
 page its own wait. When a fetch finds the same content, double the wait. When
-it finds new content, halve it. Ask with `If-Modified-Since` or the ETag of the
+it finds new content, halve it. Keep the wait between an hour and some months,
+and give refetches a fixed share of the 386 a second. Ask with `If-Modified-Since` or the ETag of the
 copy, so an unchanged page answers 304 with no body.
 
 This bets that the past predicts the future. We took the pages that appear in

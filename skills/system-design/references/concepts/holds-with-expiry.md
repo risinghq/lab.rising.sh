@@ -99,6 +99,6 @@ and were refunded. With `paying`, none were.
 
 ## What it costs
 
-Every hold is a write transaction on a hot row, so the hold path's throughput
-is bounded by the store. During an on-sale a [waiting room](waiting-room.md)
+Every hold is a write transaction. Different seats are different rows, so the limit
+is what the whole database can write, not one row. During an on-sale a [waiting room](waiting-room.md)
 admits fans at the rate that path sustains.

@@ -268,7 +268,7 @@ steps:
         required: true
         text: People enter at a rate you chose.
         ask: How many buyers can choose seats at once? Where are the others, and what do they see?
-        answer: A waiting room lets buyers in as fast as the hold path can work, and limits how many are inside at once.
+        answer: A waiting room lets buyers in as fast as the hold path can work, and limits how many are inside at once. For example, 50,000 free seats at two a buyer are 25,000 orders. With 50,000 people inside, about half can get seats.
         concept: waiting-room
       - id: pass-checked
         required: true

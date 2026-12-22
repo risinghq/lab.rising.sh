@@ -5,7 +5,7 @@ questions:
     ask: 50 million jobs wait for their time. Each second you need those that are due. How do you find them?
     options:
       - text: Look at every job each second.
-        why: It reads 50 million rows to find a few hundred.
+        why: It reads 50 million rows to find about 2,000.
       - text: An index on the time they are due, and ask for everything before now.
         right: true
         why: >-

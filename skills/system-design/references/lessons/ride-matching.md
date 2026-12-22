@@ -50,7 +50,7 @@ erDiagram
   DRIVER ||--o| POSITION : "was last seen at"
   RIDE {
     bigint id PK
-    string state "searching, accepted, done"
+    string state "searching, accepted, riding, done, cancelled"
     bigint driver "empty while searching"
     timestamp look_at "who looks again, and when"
     int turn
@@ -98,6 +98,8 @@ flowchart LR
 2. A new position replaces the old one. If the driver left the cell, they move to the
    list of another.
 3. A position older than 15 seconds does not count. The phone is off.
+4. A table says which connection server holds which phone. Offers go to that server, and
+   so does the position of the accepted driver for the rider.
 
 We put the same positions into three stores:
 
@@ -120,10 +122,10 @@ two free drivers in a square kilometre, and the centre has a hundred.
 ```mermaid
 flowchart LR
   A["Cell of the rider"] --> B["Ring 1: 8 cells around"]
-  B --> C{"20 drivers, and no nearer one possible?"}
+  B --> C{"10 drivers, and no nearer one possible?"}
   C -->|no| D[Next ring]
   D --> C
-  C -->|yes| E[Nearest 20]
+  C -->|yes| E[Nearest 10]
   classDef new fill:#dbeafe,stroke:#2563eb
   class C,D new
 ```
@@ -175,8 +177,8 @@ killed the servers.
 
 ## Deep dive: the server dies between two drivers
 
-A server offers ride 81 to Sefa and will ask the next driver after 14 seconds. Then
-the server dies.
+A server offers ride 81 to Sefa and will ask the next driver after 14 seconds. The
+phone shows 12, so a yes at the last moment still arrives. Then the server dies.
 
 ```mermaid
 sequenceDiagram
@@ -204,10 +206,10 @@ number no longer works.
 > **Common mistake:** storing the end of the offer with the driver only. The driver is
 > free again, and the rider waits forever.
 
-## Deep dive: after the concert
+## Deep dive: the busy hour
 
-A concert ends. 700 people ask for a car within a few minutes. Each request takes its
-nearest driver at once, and the next rider finds that driver gone.
+The drivers can just serve everyone who asks. Each request takes its nearest driver at
+once, and the next rider finds that driver gone.
 
 - **What breaks:** the best choice for each rider is not the best for all. The first
   one had three cars just as near.
@@ -216,21 +218,23 @@ nearest driver at once, and the next rider finds that driver gone.
 - **Cost:** two seconds more for everybody, so do it only where riders want the same
   drivers.
 
-We simulated an hour with about as many drivers as riders:
+We simulated an hour with 704 riders, and 150 drivers who could just serve them:
 
-| How drivers are given out            | Mean wait |
-| ------------------------------------ | --------- |
-| Each rider takes the nearest at once | 630 s     |
-| Every 2 s, least waiting in total    | 329 s     |
-| Every 2 s, the longest waiting first | 609 s     |
+| How drivers are given out            | Mean wait | Served, of 704 |
+| ------------------------------------ | --------- | -------------- |
+| Each rider takes the nearest at once | 630 s     | 558            |
+| Every 2 s, least waiting in total    | 329 s     | 674            |
+| Every 2 s, the longest waiting first | 609 s     | 564            |
+
+The wait ends when the car arrives. Riders who got no car are not in the mean.
 
 The shortest wait in total has a loser. A rider at the edge is passed over again and
 again. To serve the longest wait first is fair, and then nearly all of the gain is
 lost. So keep the plan with the least waiting, and limit how often one rider is
 passed over. We did not build that limit.
 
-And it only helps when there are enough cars. With 2,000 riders and few drivers, each
-way served about 177. Those people need an honest line. See
+And it only helps when there are enough cars. After a concert, with 2,000 riders in five
+minutes, the wait was 781 s one by one and 773 s together, and each way served about 177. Those people need an honest line. See
 [waiting room](../concepts/waiting-room.md).
 
 ## Deep dive: the map is empty
@@ -263,8 +267,9 @@ seconds. So positions live in memory, in a grid, and drivers and rides live in
 Postgres. I read rings of cells until I have the nearest ten free drivers, and ask the
 road map for their minutes. The offer is one write that only works while the driver is
 free. The end of the offer is stored with the driver and with the ride, so any server
-can go on when one dies. A late yes is refused. After a concert I collect two seconds
-of requests and plan them together, which helps as long as there are enough cars."
+can go on when one dies. A late yes is refused. In a busy hour, when the drivers can
+just serve everyone, I collect two seconds of requests and plan them together. After a
+concert there are too few cars, and that does not help."
 
 Now say it yourself in [the practice question](https://lab.rising.sh/practice/ride-matching/).
 

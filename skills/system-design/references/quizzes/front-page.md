@@ -52,8 +52,8 @@ questions:
       - text: Keep the finished, compressed page for one second.
         right: true
         why: >-
-          The page is read, written and compressed once a second, and not once for each
-          reader. In our build the server's time for a request fell from about 190 µs to 24.
+          Each process reads, writes and compresses the page once a second, and not once for
+          each reader. In our build the server's time for a request fell from about 190 µs to 24.
       - text: Rewrite the server in a faster language, and keep the design.
         why: It makes the same work cheaper. Doing the work once removes nearly all of it.
       - text: Turn off compression.

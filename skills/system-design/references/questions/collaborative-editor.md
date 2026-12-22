@@ -278,7 +278,7 @@ steps:
         required: true
         text: Her ending is there once.
         ask: The signal drops again while she sends. Is the ending there once, twice or not at all?
-        answer: After a break she joins before she sends. If one of the changes she receives is her own, it was stored, and she does not send it again.
+        answer: After a break she joins before she sends. If one of the changes she receives is her own, it was stored, and she does not send it again. The session id is stored with the waiting changes, so a reopened browser still finds its own.
         concept: real-time-collaboration
   - kind: deep-dive
     title: The old server wakes up
@@ -286,7 +286,8 @@ steps:
     prompt: >-
       The server of an article stops answering, and another one takes over. After
       twenty seconds the first one wakes up. It does not know that it was
-      replaced, and it still has Omar's connection. What can go wrong now?
+      replaced, and it still has Omar's connection. What can go wrong
+      now, and what stops it?
     points:
       - id: two-in-charge
         required: true
@@ -298,7 +299,7 @@ steps:
         required: true
         text: Lets the log decide.
         ask: The old server does not know that it was replaced. What stops it, at the latest?
-        answer: The log accepts one change for each article and version. The old server's write is refused, so it stops and closes its connections.
+        answer: The log accepts one change for each article and version, and the new server wrote a takeover entry first. The old server's write is refused, so it stops and closes its connections.
         concept: real-time-collaboration
       - id: silent-readers
         required: false
@@ -318,7 +319,7 @@ steps:
         required: true
         text: Follows one letter, and adds up its way.
         ask: One of them types a letter. Which way does it go until the other one sees it, and how long does that take?
-        answer: It goes to Virginia, waits for the log and for the 50 ms group, and comes back. That is about 200 ms, and more if the change before it is still on its way.
+        answer: It goes to Virginia, waits for the log and for the 50 ms group, and comes back. That is about 200 ms at best. Measured, half took over 300 ms, because the change before it was still on its way.
       - id: move-the-log-too
         required: true
         text: Moves the log, and not only the server.
@@ -389,8 +390,9 @@ steps:
 
 Each open article has one **article server**. It puts the changes in order,
 stores them, and sends them to everyone there. This way of merging is called
-operational transformation. A CRDT is as good an answer, and the trade-offs
-compare the two.
+operational transformation. A CRDT is as good in practice, but this question
+follows the server that orders the changes. If you chose a CRDT, skip the points
+about ordering. The trade-offs compare the two.
 
 ```mermaid
 flowchart LR

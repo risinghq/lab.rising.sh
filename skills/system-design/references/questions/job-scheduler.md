@@ -279,7 +279,7 @@ steps:
         required: true
         text: Says how long the pile lasts.
         ask: How long do you need for the midnight jobs? What happens to the jobs that come after them?
-        answer: 160 seconds, and longer while new jobs arrive. Everything that is due in that time stands behind them, in front of the workers.
+        answer: At 2,500 starts a second, 160 seconds if nothing else came. The usual 2,000 a second leave only 500 for the pile, so about 13 minutes. Everything that is due in that time stands behind them, in front of the workers.
         concept: capacity-arithmetic
       - id: spread-them
         required: true
@@ -338,7 +338,8 @@ watches how late the oldest due job is.
 ## Trade-offs
 
 - A job may run twice. Its author has to think of that, and the keys help.
-- One Postgres is enough for ten times our 2,000 starts a second. Above that we
-  would split the jobs by id, with two schedulers for each part.
+- One Postgres is enough for about four times our 2,000 starts a second, because
+  workers take at most 8,600 to 10,100 runs a second from it. Above that we would
+  split the jobs by id, with two schedulers for each part.
 - A limit of 60 seconds finds a dead worker in a minute. A shorter one takes jobs
   from workers that were only slow.

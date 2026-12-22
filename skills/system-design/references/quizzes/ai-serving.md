@@ -8,8 +8,8 @@ concepts: [capacity-arithmetic, waiting-room, dependency-failure]
 questions:
   - id: how-many
     ask: >-
-      15 people a second ask a question. An answer has 400 tokens on average. One GPU writes
-      2,000 tokens a second when it works on many answers at once. How many GPUs do you need at
+      15 people a second ask a question. An answer has 400 tokens on average. A token is a piece
+      of a word, about four letters in English. Say that one GPU writes 2,000 tokens a second when it works on many answers at once. How many GPUs do you need at
       least?
     options:
       - text: "1"
@@ -18,7 +18,8 @@ questions:
         right: true
         why: >-
           15 × 400 is 6,000 tokens a second, and 6,000 ÷ 2,000 is 3. Count tokens, because the
-          number of requests says little about the work.
+          number of requests says little about the work. The real speed depends on the model and
+          the GPU, so measure it.
       - text: "15, one for each question"
         why: A GPU that works on one answer is mostly idle. It can write many side by side.
   - id: batch

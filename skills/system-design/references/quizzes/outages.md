@@ -25,8 +25,9 @@ questions:
     options:
       - text: A second replica of the database.
         why: >-
-          It is good to have. The replica they had was being rebuilt that night, and a replica
-          repeats a mistaken delete anyway.
+          It is good to have, and a healthy one could have taken over: files deleted on one server
+          stay on the other. But theirs was empty that night, and a replica does repeat a wrong
+          `DELETE`.
       - text: A job that restores the newest backup every day, and an alarm when it cannot.
         right: true
         why: >-

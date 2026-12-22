@@ -71,8 +71,8 @@ questions:
       - text: In Redis and in the memory of every server.
         right: true
         why: >-
-          Blocking must reach both. Replace the copy in Redis at once. The copies in the
-          servers end by themselves after a few seconds, which is why that time is short.
+          Do not hunt for the copies. Put the code on a list of blocked codes that every server
+          fetches every 2 seconds and checks before it redirects. Then no old copy counts.
       - text: Only in Redis.
         why: Delete it there, and each server still answers from its own memory for a while.
       - text: Nowhere. Postgres needs a few seconds to update the row.

@@ -75,7 +75,9 @@ erDiagram
 ```
 
 - **Part**: a piece of a file, named by the SHA-256 of its bytes. It never
-  changes, so it is stored once for every version and every file that has it.
+  changes, so it is stored once in an account, for every version and file that has it.
+- **Member**: a person, a folder, and whether they may read or write. Each call
+  checks it.
 - **Version**: a path's list of part names, or a mark that the file was
   deleted. A new save is a new list.
 - **Change**: one line of a folder's log. A device keeps the last number it
@@ -114,7 +116,7 @@ byte after it moves. Every part then holds new bytes and gets a new name, so
 the whole file goes up again.
 
 Cut where the content says instead. The device keeps a rolling hash of the
-last 32 bytes and ends a part where the hash falls below a threshold. A cut
+last 32 bytes, a number that is cheap to update as each byte comes in, and ends a part where the hash falls below a threshold. A cut
 depends only on the bytes just before it, so the cuts after an edit move with
 the text and keep their names.
 
@@ -152,8 +154,9 @@ Each update changed 432 to 694 files, out of about 4,500.
 | Content cuts, 64 KB average   | 149 MB                        |
 
 On a folder of source code, sending only the changed files did most of the
-saving. Content cuts saved a quarter more. They matter for the large file that
-gets edited, such as a database or a disk image.
+saving. Content cuts saved a quarter more. They matter for a large file
+where bytes are added or removed in the middle. For a database or a disk image,
+which is overwritten in place, fixed parts do nearly as well.
 
 > **Common mistake:** crediting the cuts with the saving. Say first that only
 > changed files go up, then where the cuts help.
@@ -164,8 +167,9 @@ Each device keeps a connection open to a notify server. When a folder changes,
 the server sends a short note: "ask now". The device then asks for the changes
 after the last number it knows, and fetches the parts it lacks.
 
-The note may be lost, and nothing breaks. The device asks on the next note, or
-when it reconnects after a flight. A phone may fetch only the names and load a
+The note may be lost. So the device asks on the next note, when it reconnects
+after a flight, and also every few minutes. A lost note then delays a change and
+never hides it. A phone may fetch only the names and load a
 file when it is opened.
 
 ## Deep dive: two people change one file apart
@@ -215,9 +219,11 @@ We tried five average sizes over the eight updates:
 | 4 MB         | 196 MB                  | 174 KB              |
 
 On these files, 16 KB sent half of what 4 MB sent, and the list only doubled.
+The server pays more: an exabyte in 64 KB parts is 15 trillion rows, against
+240 billion with 4 MB.
 Small files make the list short whatever the size, because each is one part.
 
-Dropbox cuts files into 4 MB blocks. rsync picks about the square root of the
+[Dropbox](https://docs.dropboxapi.com/dropbox-api/docs/technical-reference/content-hash) cuts files into 4 MB blocks. rsync picks about the square root of the
 file size, between 700 bytes and 128 KB. Pick the size from the files you
 hold, and measure it.
 
@@ -239,11 +245,8 @@ million requests a second. So each device keeps a line open, gets a note that
 its folder changed, and asks for the log after the last number it knows. A
 file is a list of parts named by their hash. The device cuts where a rolling
 hash says, so five bytes added to a 95 MB file sent 35 KB, where 4 MB blocks
-sent 51 MB. On source code most files are one small part, so sending only the
-changed files did most of the work, and 16 KB parts halved what 4 MB parts
-sent. Two edits from the same version are both kept, the second as a
-conflicted copy. A delete is a version, so nine releases of CPython took
-243 MB against 866 MB of full copies."
+sent 51 MB. Two edits from the same version are both kept, the second as a
+conflicted copy. A delete is a version, so the file can come back."
 
 Now say it yourself in [the practice question](https://lab.rising.sh/practice/file-sync/).
 

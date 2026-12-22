@@ -6,6 +6,10 @@ summary: A retry must return the first charge, a repeated webhook must change no
 
 # Idempotent payments and webhooks
 
+An operation is idempotent when doing it twice has the same effect as doing it
+once. A webhook is a request that the processor sends to your server to report a
+result.
+
 A call to an outside processor has a side effect you cannot see until it
 answers, and sometimes it never answers. The client retries, the service
 retries, and the processor redelivers its webhook. Each repeat must land on the
@@ -47,14 +51,18 @@ sequenceDiagram
 - **Send your own id as a reference too.** If the first answer was lost, you do
   not have the processor's id for the charge. Put your payment id in a field that
   you can search later, such as Stripe's
-  [metadata](https://docs.stripe.com/search).
+  [metadata](https://docs.stripe.com/search). A new charge can take a minute to
+  appear in the search, so "not found" is not yet "not charged". Send the same key
+  again, or wait and search again.
 - **Answer while it is out.** A slow processor gets `202 paying`, and the
   client polls the order instead of retrying the charge.
 
 ## A webhook can arrive twice, late or first
 
 The processor confirms by response or by webhook, and retries the webhook until
-you answer 200. Do all the work of a yes in one transaction: take the seats that
+you answer with a 2xx code, but only for a limited time:
+[three days at Stripe](https://docs.stripe.com/webhooks). After that, only your own
+check finds the payment. Do all the work of a yes in one transaction: take the seats that
 are in `paying` for this order, mark them `sold`, and write a ticket for each. A
 repeat finds no seat in `paying`, so it changes nothing and returns the same
 tickets.
