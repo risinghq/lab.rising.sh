@@ -190,6 +190,24 @@ const reviews = defineCollection({
   }),
 });
 
+// A route through some of the problems, a day at a time.
+const plans = defineCollection({
+  loader: glob({ base: "../skills/system-design/references/plans", pattern: "*.md" }),
+  schema: z.object({
+    title: z.string(),
+    summary: z.string(),
+    days: z
+      .array(
+        z.object({
+          problem: reference("questions"),
+          first: z.enum(["lesson", "practice"]),
+          why: z.string(),
+        }),
+      )
+      .min(1),
+  }),
+});
+
 export const collections = {
   experiments,
   concepts,
@@ -200,4 +218,5 @@ export const collections = {
   quizzes,
   reviews,
   method,
+  plans,
 };

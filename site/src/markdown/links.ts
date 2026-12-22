@@ -1,5 +1,5 @@
 import { defineHastPlugin, type PluginFactoryContext } from "satteri";
-import { conceptPage, METHOD, problemPage } from "../../shared/addresses.ts";
+import { conceptPage, FIVE_DAYS, METHOD, problemPage } from "../../shared/addresses.ts";
 
 const REPO = "https://github.com/risinghq/lab.rising.sh/blob/master";
 const PAGES: [RegExp, string][] = [
@@ -7,6 +7,7 @@ const PAGES: [RegExp, string][] = [
   [/^skills\/system-design\/references\/questions\/([\w-]+)\.md$/, problemPage("$1")],
   [/^skills\/system-design\/references\/lessons\/([\w-]+)\.md$/, problemPage("$1", "lesson")],
   [/^skills\/system-design\/references\/further\/([\w-]+)\.md$/, problemPage("$1", "further")],
+  [/^skills\/system-design\/references\/plans\/five-days\.md$/, FIVE_DAYS],
   [/^skills\/system-design\/SKILL\.md$/, METHOD],
   [/^experiments\/([\w-]+)\/README\.mdx?$/, problemPage("$1", "experiment")],
   [/^experiments\/([\w-]+)\/agent-design\.md$/, problemPage("$1", "experiment/design")],
