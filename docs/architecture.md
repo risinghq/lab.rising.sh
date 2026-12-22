@@ -46,13 +46,14 @@ One id names one problem everywhere: `url-shortener` is a lesson, a question, a
 quiz, a drill and an experiment. A quiz takes its title from the lesson with its
 id. A quiz without a lesson has a `topic` block with its own title. A drill
 without a problem, and a review of several questions, are at
-`/problems/across/ID/`.
+`/problems/across/ID/`, and `/problems/across/` lists them.
 
 A reader comes with a problem, so everything about one problem is under its
 address, and `/problems/` is the only list of problems.
 [`ProblemTabs.astro`](../site/src/components/problem/ProblemTabs.astro) puts the
-same tabs on each page of a problem. A concept serves many problems, so it has
-its own section. [`shared/addresses.ts`](../site/shared/addresses.ts) owns every
+same tabs on each page of a problem. A page without the tabs starts with a link
+to the page above it, named after that page. A concept serves many problems, so
+it has its own section. [`shared/addresses.ts`](../site/shared/addresses.ts) owns every
 address: the pages, the links in Markdown and the Worker take them from there.
 
 The lesson list in [`SKILL.md`](../skills/system-design/SKILL.md) is the

@@ -18,7 +18,7 @@ const { Content } = await render(entry);
 <Article
   title={`Agent design: ${title}`}
   deck={`What an agent wrote for "${title}" before it read any reference answer.`}
-  back={{ href: problemPage(entry.id, "experiment"), label: title }}
+  back={{ href: problemPage(entry.id, "experiment"), label: `${title}: the experiment` }}
 >
   <Content />
 </Article>

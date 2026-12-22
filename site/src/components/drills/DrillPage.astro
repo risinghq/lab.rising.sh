@@ -15,7 +15,7 @@ import Row from "../ui/Row.astro";
 import RowList from "../ui/RowList.astro";
 import Stack from "../ui/Stack.astro";
 import Base from "../../layouts/Base.astro";
-import { conceptPage, problemPage, PROBLEMS } from "../../../shared/addresses.ts";
+import { ACROSS, conceptPage, problemPage } from "../../../shared/addresses.ts";
 import type { Drill } from "../../drills/catalog.ts";
 import { problemOf, sortedReviews } from "../../drills/reviews.ts";
 
@@ -29,7 +29,11 @@ const review = (await sortedReviews()).find((each) => problemOf(each) === id);
 ---
 
 <Base title={title} kind="drill" description={summary} measure="index">
-  {problem ? <ProblemTabs problem={id} /> : <BackLink href={PROBLEMS}>Problems</BackLink>}
+  {problem ? (
+    <ProblemTabs problem={id} />
+  ) : (
+    <BackLink href={ACROSS}>Across several problems</BackLink>
+  )}
   <LessonIntro>
     <Eyebrow>Drill</Eyebrow>
     <h1>{title}</h1>

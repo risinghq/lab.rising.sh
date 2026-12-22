@@ -1,0 +1,82 @@
+---
+import type { Exercise } from "../../drills/exercises.ts";
+import Note from "../ui/Note.astro";
+import StarRow from "./StarRow.astro";
+
+/** Every drill and design review that the reader has answered in, with its stars. */
+interface Props {
+  exercises: Exercise[];
+}
+---
+
+<drill-history>
+  <ul>
+    {Astro.props.exercises.map(({ title, href, kind, stars }) => (
+      <li data-record={stars.id} hidden>
+        <span>
+          <a href={href}>{title}</a> <small>{kind}</small>
+        </span>
+        <StarRow drill={stars} />
+      </li>
+    ))}
+  </ul>
+  <div data-empty hidden>
+    <Note>No drills yet. Every problem has one, in its Drill tab.</Note>
+  </div>
+</drill-history>
+
+<script>
+  import { loadDrills, onDrillChange } from "../../drills/store.ts";
+
+  class DrillHistory extends HTMLElement {
+    connectedCallback() {
+      onDrillChange(() => this.update());
+      this.update();
+    }
+
+    update() {
+      const records = loadDrills();
+      const rows = [...this.querySelectorAll<HTMLElement>("[data-record]")];
+      for (const row of rows) row.hidden = !(row.dataset.record! in records);
+      const empty = rows.every((row) => row.hidden);
+      this.querySelector<HTMLElement>("ul")!.hidden = empty;
+      this.querySelector<HTMLElement>("[data-empty]")!.hidden = !empty;
+    }
+  }
+  customElements.define("drill-history", DrillHistory);
+</script>
+
+<style>
+  drill-history {
+    display: block;
+    max-width: 720px;
+  }
+
+  ul {
+    border-bottom: 1px solid var(--border);
+  }
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 var(--space-4);
+    padding-block: var(--space-2);
+    border-top: 1px solid var(--border);
+    font-size: var(--text-sm);
+  }
+
+  a {
+    display: inline-block;
+    padding-block: var(--space-2);
+    color: var(--blue-ink);
+    font-weight: 530;
+    text-underline-offset: 4px;
+  }
+
+  small {
+    color: var(--fg-muted);
+    font-size: var(--text-xs);
+  }
+</style>

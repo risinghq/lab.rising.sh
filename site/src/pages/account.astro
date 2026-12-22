@@ -10,8 +10,10 @@ import OpenLink from "../components/account/OpenLink.astro";
 import Passkeys from "../components/account/Passkeys.astro";
 import SignedOut from "../components/account/SignedOut.astro";
 import AttemptHistory from "../components/attempts/AttemptHistory.astro";
+import DrillHistory from "../components/drills/DrillHistory.astro";
 import Group from "../components/ui/Group.astro";
 import IndexHeader from "../components/ui/IndexHeader.astro";
+import { sortedExercises } from "../drills/exercises.ts";
 import Base from "../layouts/Base.astro";
 import { sortedQuestions } from "../questions.ts";
 
@@ -36,6 +38,9 @@ const questions = (await sortedQuestions()).map(({ id, data }) => ({
     <LoginResult />
     <Group title="Your practice runs">
       <AttemptHistory questions={questions} />
+    </Group>
+    <Group title="Your drills">
+      <DrillHistory exercises={await sortedExercises()} />
     </Group>
     <SignedOut slot="out" />
     <Fragment slot="in">
