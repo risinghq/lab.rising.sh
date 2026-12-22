@@ -21,8 +21,9 @@ bun run build
 cd site && bunx wrangler dev
 ```
 
-Put `ANTHROPIC_API_KEY=...` in `site/.dev.vars` to turn the interviewer on. Git
-ignores that file.
+Put `ANTHROPIC_API_KEY=...` in `site/.dev.vars` to turn the interviewer on, and
+`ELEVENLABS_API_KEY=...` to see words appear while you speak. Git ignores that
+file.
 
 ## Reading the page counts
 
@@ -51,4 +52,4 @@ Browsers that a script drives and known robots are not counted.
 A pull request runs the check and the build. A push to `master` runs the check
 again and deploys the Worker, with the built pages as its assets.
 [`wrangler.jsonc`](../site/wrangler.jsonc) declares the Worker's bindings. The
-key is the Worker secret `ANTHROPIC_API_KEY`.
+keys are the Worker secrets `ANTHROPIC_API_KEY` and `ELEVENLABS_API_KEY`.
