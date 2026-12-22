@@ -69,7 +69,7 @@ the text of the canvas. The build fails on anything else than these forms:
 | `level` | `foundation`, `intermediate` or `advanced`. The question list groups by it. |
 | `lesson` | Id of the worked lesson that runs this question end to end. |
 | `summary` | One line for the question list. |
-| `brief` | The problem as an interviewer states it. |
+| `brief` | The problem as an interviewer states it: who the reader is, what exists today, who calls it, what went wrong and what to design. Every fact a step relies on is here or in the step. A blank line starts a paragraph. |
 | `scale` | Headline figures, each a `figure` and a `label`. |
 | `functional`, `nonFunctional` | The requirements, listed on the question page. |
 | `outOfScope` | What the design leaves out, listed below them. |
@@ -91,7 +91,9 @@ by phase:
 A step may set `title`, `prompt` and `scenario`. Without them,
 [`site/shared/steps.ts`](../site/shared/steps.ts) supplies a title
 and a prompt per kind. Give a `design` step the requirement it walks as its
-`title`, and a `deep-dive` step its scenario with numbers as its `prompt`. The
+`title`, and a `deep-dive` step its scenario with numbers as its `prompt`. A step that
+assumes one design opens with "Suppose" and describes it, because the reader may
+have drawn another. The
 rail shows a neutral name for both until the reader opens the step, because the
 title gives the requirement away.
 

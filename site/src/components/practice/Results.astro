@@ -29,10 +29,13 @@ import SheetBody from "./SheetBody.astro";
     </section>
     <section data-gaps-section>
       <h2>Work on</h2>
-      <ul data-gaps></ul>
+      <div data-gaps></div>
+      <template data-gap-group>
+        <h3 data-gap-step></h3>
+        <ul></ul>
+      </template>
       <template data-gap-row>
         <li>
-          <strong data-gap-step></strong>
           <span data-gap-point></span>
           <a data-gap-concept></a>
         </li>
@@ -42,7 +45,7 @@ import SheetBody from "./SheetBody.astro";
 </run-results>
 
 <script>
-  import { results, type Gap, type StepResult } from "../../practice/results.ts";
+  import { results, type Gap, type StepGaps, type StepResult } from "../../practice/results.ts";
   import { session } from "../../practice/session.ts";
   import { formatClock } from "../../practice/store.ts";
 
@@ -72,7 +75,7 @@ import SheetBody from "./SheetBody.astro";
       this.slotted("[data-steps]").replaceChildren(
         ...steps.map((step, i) => this.stepRow(step, i)),
       );
-      this.slotted("[data-gaps]").replaceChildren(...gaps.map((gap) => this.gapRow(gap)));
+      this.slotted("[data-gaps]").replaceChildren(...gaps.map((group) => this.gapGroup(group)));
       this.slotted("[data-gaps-section]").hidden = gaps.length === 0;
     }
 
@@ -91,10 +94,16 @@ import SheetBody from "./SheetBody.astro";
       return row;
     }
 
+    gapGroup({ step, gaps }: StepGaps): Node {
+      const group = this.clone("[data-gap-group]");
+      group.querySelector("[data-gap-step]")!.textContent = step;
+      group.querySelector("ul")!.append(...gaps.map((gap) => this.gapRow(gap)));
+      return group;
+    }
+
     gapRow(gap: Gap): Node {
       const row = this.clone("[data-gap-row]");
       const concept = row.querySelector<HTMLAnchorElement>("[data-gap-concept]")!;
-      row.querySelector("[data-gap-step]")!.textContent = gap.step;
       row.querySelector("[data-gap-point]")!.textContent = gap.point;
       if (gap.concept) {
         concept.href = gap.concept.href;
@@ -135,6 +144,12 @@ import SheetBody from "./SheetBody.astro";
   h2 {
     margin-bottom: var(--space-2);
     font-size: var(--text-subtitle);
+  }
+
+  h3 {
+    margin-block: var(--space-4) var(--space-2);
+    font-size: var(--text-sm);
+    font-weight: 700;
   }
 
   li {

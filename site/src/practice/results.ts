@@ -12,30 +12,34 @@ export interface StepResult {
 }
 
 export interface Gap {
-  step: string;
   point: string;
   concept?: { href: string; title: string } | undefined;
+}
+
+export interface StepGaps {
+  step: string;
+  gaps: Gap[];
 }
 
 export interface Results {
   verdict: string;
   detail: string;
   steps: StepResult[];
-  gaps: Gap[];
+  gaps: StepGaps[];
 }
 
 export function results(question: PracticeQuestion, attempt: Attempt): Results {
   const { required, requiredMet, points, pointsMet } = score(question.steps, attempt);
   const open = required - requiredMet;
-  const gaps: Gap[] = [];
+  const gaps: StepGaps[] = [];
 
   const steps = question.steps.map((step, index): StepResult => {
     const work = attempt.steps[index]!;
     const title = stepTitle(step);
+    const missed: Gap[] = [];
     for (const point of work.checked ? step.points : []) {
       if (!point.required || work.ticked.includes(point.id)) continue;
-      gaps.push({
-        step: title,
+      missed.push({
         point: point.text,
         concept: point.concept
           ? {
@@ -45,6 +49,7 @@ export function results(question: PracticeQuestion, attempt: Attempt): Results {
           : undefined,
       });
     }
+    if (missed.length) gaps.push({ step: title, gaps: missed });
     return {
       title,
       state: !work.checked ? "unchecked" : stepMet(step, work.ticked) ? "met" : "missed",

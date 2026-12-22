@@ -1,6 +1,7 @@
 ---
 import { phaseOf, stepPrompt, stepQuestions, stepTitle, type Step } from "../../../shared/steps.ts";
 import Eyebrow from "../ui/Eyebrow.astro";
+import Paragraphs from "../ui/Paragraphs.astro";
 import AnswerField from "./AnswerField.astro";
 import HowToSay from "./HowToSay.astro";
 import InterviewChat from "./InterviewChat.astro";
@@ -17,18 +18,23 @@ interface Props {
 }
 const { step, index, conceptTitles } = Astro.props;
 const prompt = stepPrompt(step);
+const required = step.points.filter((point) => point.required).length;
 ---
 
 <step-panel data-index={index} hidden>
   <SheetBody>
     <div>
       <Eyebrow>
-        {phaseOf(step)} · about {step.minutes} min
+        {phaseOf(step)} · about {step.minutes} min · {required} points to make
       </Eyebrow>
       <h1 tabindex="-1">{stepTitle(step)}</h1>
     </div>
-    {prompt && <p class="prompt">{prompt}</p>}
     {step.scenario && <p class="scenario">{step.scenario}</p>}
+    {prompt && (
+      <div class="prompt">
+        <Paragraphs text={prompt} />
+      </div>
+    )}
     <HowToSay kind={step.kind} />
     <InterviewerQuestions index={index} questions={stepQuestions(step)} />
     <AnswerField index={index} />
@@ -73,7 +79,6 @@ const prompt = stepPrompt(step);
 
   .prompt {
     max-width: 66ch;
-    font-size: var(--text-body);
     font-weight: 500;
   }
 

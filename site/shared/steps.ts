@@ -38,14 +38,14 @@ const TITLES: Partial<Record<Kind, string>> = {
 
 const PROMPTS: Partial<Record<Kind, string>> = {
   functional:
-    'List what a user can do, as three to five sentences of the form "a <who> can <action>". Keep the core, and name what is out of scope.',
+    "Say what the system must do, in three to five short sentences. Name who asks for each thing. Keep the core, and say what you leave out.",
   "non-functional":
     "Give each quality a number: the latency the system adds at a percentile, peak scale, what must stay consistent, and what users see when a dependency fails.",
   entities:
-    "Name every thing the system stores or passes around, and who owns it. Include the configuration entities, not only the hot-path ones.",
+    "Name each thing the system must remember, what it holds and who may change it. Include the settings, not only what every request touches.",
   api: "For each endpoint give the method, the path, the inputs and what it returns, with status codes. Say where the caller's identity comes from.",
   design:
-    "Walk this requirement as one request through the system. Add only the components it needs.",
+    "Follow this situation through your system, from the first request to the answer. Add only the parts it needs.",
 };
 
 export function stepTitle(step: Step): string {
