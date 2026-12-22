@@ -1,0 +1,83 @@
+---
+import type { Kind } from "../../../shared/steps.ts";
+
+/**
+ * A way to start the answer, and one answer said aloud. The examples are about a
+ * library, which no question asks for, and they must not give away a rubric point.
+ */
+interface Props {
+  kind: Kind;
+}
+
+const PHRASES: Record<Kind, { start: string; example: string }> = {
+  functional: {
+    start: "A [user] can [do something]. I leave out [what can wait].",
+    example:
+      "A member can reserve a book that is out. A librarian can record a return. I leave out fines.",
+  },
+  "non-functional": {
+    start:
+      "[An action] takes under [time], at [number] a second. If [a part] fails, users see [what].",
+    example:
+      "A search answers within 300 ms for 95% of requests, at 50 a second. If search fails, members can still see their loans.",
+  },
+  entities: {
+    start: "I store a [thing]. It belongs to [owner] and holds [fields].",
+    example:
+      "I store a loan. It belongs to one member and one copy of a book, and holds the due date.",
+  },
+  api: {
+    start:
+      "To [do something], the client sends [method] to [path]. It gets back [status and data].",
+    example:
+      "To renew a loan, the client sends POST to /loans/{id}/renewals. It gets back 201 and the new due date.",
+  },
+  design: {
+    start:
+      "When a user [acts], [one part] calls [another], which [does its work]. Then [what follows].",
+    example:
+      "When a librarian scans a returned book, the app calls the loan service, which closes the loan in the database. Then the screen shows which shelf the book goes to.",
+  },
+  "deep-dive": {
+    start:
+      "The problem is [what breaks]. I would [change], because [reason]. The cost is [what you give up].",
+    example:
+      "The problem is that the desk loses its connection for an hour. I would print a paper slip for each loan, because the queue must keep moving. The cost is that someone types the slips in later.",
+  },
+};
+const { start, example } = PHRASES[Astro.props.kind];
+---
+
+<details>
+  <summary>How to say it</summary>
+  <p class="start">{start}</p>
+  <p class="example">
+    For a library: <q>{example}</q>
+  </p>
+</details>
+
+<style>
+  details {
+    max-width: 66ch;
+    font-size: var(--text-sm);
+  }
+
+  summary {
+    padding-block: var(--space-1);
+    color: var(--blue-ink);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  p {
+    margin-top: var(--space-2);
+  }
+
+  .start {
+    font-weight: 500;
+  }
+
+  .example {
+    color: var(--fg-muted);
+  }
+</style>

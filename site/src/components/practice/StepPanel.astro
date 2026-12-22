@@ -2,6 +2,7 @@
 import { phaseOf, stepPrompt, stepQuestions, stepTitle, type Step } from "../../../shared/steps.ts";
 import Eyebrow from "../ui/Eyebrow.astro";
 import AnswerField from "./AnswerField.astro";
+import HowToSay from "./HowToSay.astro";
 import InterviewChat from "./InterviewChat.astro";
 import InterviewMarks from "./InterviewMarks.astro";
 import InterviewerQuestions from "./InterviewerQuestions.astro";
@@ -28,6 +29,7 @@ const prompt = stepPrompt(step);
     </div>
     {prompt && <p class="prompt">{prompt}</p>}
     {step.scenario && <p class="scenario">{step.scenario}</p>}
+    <HowToSay kind={step.kind} />
     <InterviewerQuestions index={index} questions={stepQuestions(step)} />
     <AnswerField index={index} />
     <InterviewMarks index={index} />
