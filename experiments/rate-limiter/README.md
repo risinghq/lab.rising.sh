@@ -197,7 +197,7 @@ A reviewer also marked our design. It had left out three things:
 The code now reads the key from `Authorization` and expires idle buckets. The
 replica is in the design only.
 
-## Lesson
+## What we learned
 
 A cache, counter or breaker on each of N servers does its work N times, and a
 limit divided by N holds only for traffic that is spread over all N. State the

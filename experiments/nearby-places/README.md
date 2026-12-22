@@ -228,7 +228,7 @@ Start with PostGIS and the `<->` order. One machine carried 2,181 searches a sec
 which is 188 million a day at a steady rate. Build the index when the peak passes what
 a few replicas can do.
 
-## Lesson
+## What we learned
 
 1. Measure one machine before you count machines. The lesson guessed 2,000
    searches a second, and the index does 36,400. Ten machines became one, and the

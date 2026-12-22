@@ -3,6 +3,7 @@ import AccountView from "../components/account/AccountView.astro";
 import AddDevice from "../components/account/AddDevice.astro";
 import Kept from "../components/account/Kept.astro";
 import Leave from "../components/account/Leave.astro";
+import LoginResult from "../components/account/LoginResult.astro";
 import Logins from "../components/account/Logins.astro";
 import NewAccount from "../components/account/NewAccount.astro";
 import OpenLink from "../components/account/OpenLink.astro";
@@ -30,9 +31,13 @@ const questions = (await sortedQuestions()).map(({ id, data }) => ({
     Your practice runs and drills, on all your devices. You can use the whole lab without one.
   </IndexHeader>
   <AccountView>
-    <SignedOut slot="out" />
     <OpenLink slot="link" />
     <NewAccount slot="new" />
+    <LoginResult />
+    <Group title="Your practice runs">
+      <AttemptHistory questions={questions} />
+    </Group>
+    <SignedOut slot="out" />
     <Fragment slot="in">
       <Kept />
       <AddDevice />
@@ -41,7 +46,4 @@ const questions = (await sortedQuestions()).map(({ id, data }) => ({
       <Leave />
     </Fragment>
   </AccountView>
-  <Group title="Your practice runs">
-    <AttemptHistory questions={questions} />
-  </Group>
 </Base>

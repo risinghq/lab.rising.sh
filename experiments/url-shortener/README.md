@@ -167,7 +167,7 @@ visitor arrives and joins the first lookup, which answers "not found" for a link
 that exists. The service now repeats the lookup once when a joined one finds
 nothing.
 
-## Lesson
+## What we learned
 
 A cache can keep an answer past the moment it changes, when the entry holds
 enough to work out the new one. A link's expiry is known from the start, so one

@@ -41,7 +41,7 @@ const review = (await sortedReviews()).find((each) => problemOf(each) === id);
     {problem && <LessonArt slot="art" lesson={id} />}
   </LessonIntro>
 
-  <Group title="The quiz" note={`${drill.questions.length} questions`}>
+  <Group title="The questions" note={`${drill.questions.length} in all`}>
     <Quiz drill={drill} />
   </Group>
 

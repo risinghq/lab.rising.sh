@@ -28,10 +28,11 @@ export function loginReturn(): LoginReturn | undefined {
   return isProvider(provider) && result ? { provider, result } : undefined;
 }
 
-/** What to tell the reader about a trip that leaves them where they were. */
+/** What to tell the reader about a trip. The page itself shows the other results. */
 export function describeReturn({ provider, result }: LoginReturn): string | undefined {
   const name = PROVIDERS[provider];
   if (result === "failed") return `${name} did not sign you in. Try again.`;
+  if (result === "connected") return `${name} now opens this account too.`;
   if (result !== "taken") return undefined;
   return `This ${name} login opens another account. Sign in to that one and disconnect ${name} there first.`;
 }

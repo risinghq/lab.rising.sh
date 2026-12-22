@@ -1,0 +1,26 @@
+---
+import Message from "./Message.astro";
+
+// Says at the top of the page how a trip to a provider went. The buttons that
+// start one are far below, under the reader's runs.
+---
+
+<login-result>
+  <Message />
+</login-result>
+
+<script>
+  import { clearFragment } from "../../account/fragment.ts";
+  import { describeReturn, loginReturn } from "../../account/logins.ts";
+
+  class LoginResult extends HTMLElement {
+    connectedCallback() {
+      const back = loginReturn();
+      const message = back && describeReturn(back);
+      if (!message) return;
+      this.querySelector("[data-message]")!.textContent = message;
+      clearFragment();
+    }
+  }
+  customElements.define("login-result", LoginResult);
+</script>

@@ -247,7 +247,7 @@ The comparison goes no further than that. The machines differ, our Postgres
 shared the server's machine, and the challenge forbids kept pages for a good
 reason. With them, the entries would hardly touch the database.
 
-## Lesson
+## What we learned
 
 1. Test with popular data. Our first version passed 50 times more requests on
    new posts than on posts with 50,000 likes.

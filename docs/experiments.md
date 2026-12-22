@@ -13,7 +13,7 @@ Each experiment takes a design problem through the same five stages:
    brief describes.
 4. **Comparison.** The reference design, where it differs, and which choice the
    measurements support.
-5. **Lesson.** One or two sentences that change how we build.
+5. **What we learned.** One or two sentences that change how we build.
 
 The scripts in each `package.json` run its measurements. Run them from the
 experiment's folder, such as `bun run simulate` in `experiments/rate-limiter`.
