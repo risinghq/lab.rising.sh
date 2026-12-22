@@ -1,6 +1,11 @@
 import type { AuthenticationResponseJSON, WebAuthnCredential } from "@simplewebauthn/server";
 import { DurableObject } from "cloudflare:workers";
-import { MAX_PASSKEYS, type AccountSummary } from "../../shared/account.ts";
+import {
+  MAX_PASSKEYS,
+  type AccountSummary,
+  type Identity,
+  type Provider,
+} from "../../shared/account.ts";
 import {
   LIMITS,
   mergeRecords,
@@ -28,6 +33,10 @@ const SCHEMA = `
   CREATE INDEX record_seq ON record (seq);
 `;
 
+const LOGINS =
+  "CREATE TABLE IF NOT EXISTS identity (provider TEXT PRIMARY KEY, user TEXT, added_at INTEGER)";
+
+type IdentityRow = { provider: Provider; user: string; added_at: number };
 type PasskeyRow = {
   id: string;
   public_key: ArrayBuffer;
@@ -57,8 +66,8 @@ const recordOf = (row: RecordRow): SyncRecord => ({
 });
 
 /**
- * One reader's account: its passkeys, the browsers signed in, and the records
- * they share. It holds no name, email or address.
+ * One reader's account: its passkeys and logins, the browsers signed in, and the
+ * records they share. It holds no name, email or address.
  *
  * Every method that takes a `token` answers undefined when the token is not a
  * session of this account.
@@ -66,14 +75,50 @@ const recordOf = (row: RecordRow): SyncRecord => ({
 export class Account extends DurableObject<Env> {
   #sql = this.ctx.storage.sql;
 
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env);
+    // An account made before logins existed has no table for them.
+    if (this.#exists) this.#sql.exec(LOGINS);
+  }
+
   /** Opens the account with its first passkey and signs the browser in. */
   async open(credential: WebAuthnCredential): Promise<string> {
-    this.ctx.storage.transactionSync(() => {
-      this.#sql.exec(SCHEMA);
-      this.#sql.exec("INSERT INTO account VALUES (?, 0)", Date.now());
-      this.#keep(credential);
-    });
-    return this.startSession();
+    return this.#create(() => this.#keep(credential));
+  }
+
+  /** Opens the account with a login in place of a passkey. */
+  async openWith(identity: Identity): Promise<string> {
+    return this.#create(() => this.#add(identity));
+  }
+
+  /** Signs in with a login. Undefined when it is not connected to this account. */
+  async enter(identity: Identity): Promise<string | undefined> {
+    return this.#lists(identity) ? this.startSession() : undefined;
+  }
+
+  async lists(identity: Identity): Promise<boolean> {
+    return this.#lists(identity);
+  }
+
+  /** False when another user of that provider is connected already. */
+  async addLogin(token: string, identity: Identity): Promise<boolean | undefined> {
+    if (!(await this.#admits(token))) return undefined;
+    if (this.#lists(identity)) return true;
+    if (this.#identities().some(({ provider }) => provider === identity.provider)) return false;
+    this.#add(identity);
+    return true;
+  }
+
+  async removeLogin(token: string, provider: Provider): Promise<true | undefined> {
+    if (!(await this.#admits(token))) return undefined;
+    if (this.#hasSpareWayIn) this.#sql.exec("DELETE FROM identity WHERE provider = ?", provider);
+    return true;
+  }
+
+  /** Undoes a connection that another account turned out to hold. */
+  async forget({ provider, user }: Identity): Promise<void> {
+    if (!this.#exists) return;
+    this.#sql.exec("DELETE FROM identity WHERE provider = ? AND user = ?", provider, user);
   }
 
   /** Undefined when this account has no such passkey. Throws when the signature is wrong. */
@@ -94,7 +139,7 @@ export class Account extends DurableObject<Env> {
     return this.startSession();
   }
 
-  /** For a browser that proved who it is, with a passkey or with a link. */
+  /** For a browser that proved who it is, with a passkey, a login or a link. */
   async startSession(): Promise<string> {
     const token = crypto.randomUUID() + crypto.randomUUID();
     const hash = await hashOf(token);
@@ -122,6 +167,10 @@ export class Account extends DurableObject<Env> {
         addedAt: row.added_at,
         usedAt: row.used_at,
       })),
+      logins: this.#identities().map((row) => ({
+        provider: row.provider,
+        addedAt: row.added_at,
+      })),
     };
   }
 
@@ -135,10 +184,9 @@ export class Account extends DurableObject<Env> {
     return true;
   }
 
-  /** The last passkey stays: without one, nobody could sign in again. */
   async removePasskey(token: string, id: string): Promise<true | undefined> {
     if (!(await this.#admits(token))) return undefined;
-    if (this.#passkeys().length > 1) this.#sql.exec("DELETE FROM passkey WHERE id = ?", id);
+    if (this.#hasSpareWayIn) this.#sql.exec("DELETE FROM passkey WHERE id = ?", id);
     return true;
   }
 
@@ -220,6 +268,34 @@ export class Account extends DurableObject<Env> {
       now,
       now,
     );
+  }
+
+  #create(addWayIn: () => void): Promise<string> {
+    this.ctx.storage.transactionSync(() => {
+      this.#sql.exec(SCHEMA);
+      this.#sql.exec(LOGINS);
+      this.#sql.exec("INSERT INTO account VALUES (?, 0)", Date.now());
+      addWayIn();
+    });
+    return this.startSession();
+  }
+
+  #add({ provider, user }: Identity): void {
+    this.#sql.exec("INSERT INTO identity VALUES (?, ?, ?)", provider, user, Date.now());
+  }
+
+  #identities(): IdentityRow[] {
+    if (!this.#exists) return [];
+    return this.#sql.exec<IdentityRow>("SELECT * FROM identity ORDER BY added_at").toArray();
+  }
+
+  #lists({ provider, user }: Identity): boolean {
+    return this.#identities().some((row) => row.provider === provider && row.user === user);
+  }
+
+  /** The last passkey or login stays: without one, nobody could sign in again. */
+  get #hasSpareWayIn(): boolean {
+    return this.#passkeys().length + this.#identities().length > 1;
   }
 
   #passkeys(): PasskeyRow[] {

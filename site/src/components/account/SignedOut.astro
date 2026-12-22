@@ -1,43 +1,77 @@
 ---
+import { OFFERED, PROVIDERS } from "../../../shared/account.ts";
 import Actions from "../ui/Actions.astro";
 import Button from "../ui/Button.astro";
 import Card from "../ui/Card.astro";
 import Note from "../ui/Note.astro";
 import Message from "./Message.astro";
 
-// The doors to an account: a new one, or the passkey of one the reader has.
+// The doors to an account. A login makes one or opens it. A passkey has a button for each.
 ---
 
 <signed-out>
   <Card title="Keep your answers">
     <p>
-      Start a run on your laptop and finish it on your phone. There is no email and no password. You
-      sign in with your fingerprint, your face or your PIN.
+      Start a run on your laptop and finish it on your phone. The lab keeps no name, no email and no
+      password. From GitHub it keeps only your user number.
     </p>
     <Actions>
-      <Button data-create>Create an account</Button>
+      {OFFERED.map((provider) => (
+        <Button data-login={provider}>Continue with {PROVIDERS[provider]}</Button>
+      ))}
+    </Actions>
+    <p>Or use a passkey: your fingerprint, your face or your PIN.</p>
+    <Actions>
       <Button data-sign-in variant="secondary">
-        Sign in
+        Sign in with a passkey
+      </Button>
+      <Button data-create variant="plain">
+        Create an account with a passkey
       </Button>
     </Actions>
     <Message />
-    <Note>We cannot recover a lost account, so sign in on a second device too.</Note>
+    <Note>We cannot recover a lost account, so add a second way to sign in.</Note>
   </Card>
 </signed-out>
 
 <script>
-  import { onPress } from "../../account/action.ts";
+  import { act, onPress } from "../../account/action.ts";
+  import { clearFragment } from "../../account/fragment.ts";
+  import { describeReturn, goTo, loginReturn } from "../../account/logins.ts";
   import { createAccount, signIn, supported } from "../../account/passkeys.ts";
+  import { readState } from "../../account/state.ts";
   import { join } from "../../account/sync.ts";
 
   class SignedOut extends HTMLElement {
     connectedCallback() {
+      for (const button of this.querySelectorAll<HTMLButtonElement>("[data-login]")) {
+        button.addEventListener("click", () => {
+          void act(this, button, () => goTo("start", button.dataset.login!));
+        });
+      }
       onPress(this, "create", () => createAccount().then(join));
       onPress(this, "sign-in", () => signIn().then(join));
-      if (supported()) return;
-      for (const button of this.querySelectorAll("button")) button.disabled = true;
-      this.querySelector("[data-message]")!.textContent =
-        "You cannot sign in from this browser. If you have an account, make a link on your other device and open it here.";
+      if (!supported()) this.#closePasskeys();
+      this.#tellReturn();
+    }
+
+    #tell(message: string) {
+      this.querySelector("[data-message]")!.textContent = message;
+    }
+
+    #closePasskeys() {
+      for (const name of ["create", "sign-in"]) {
+        this.querySelector<HTMLButtonElement>(`[data-${name}]`)!.disabled = true;
+      }
+      this.#tell("This browser cannot use passkeys.");
+    }
+
+    #tellReturn() {
+      const back = readState() ? undefined : loginReturn();
+      const message = back && describeReturn(back);
+      if (!message) return;
+      this.#tell(message);
+      clearFragment();
     }
   }
   customElements.define("signed-out", SignedOut);

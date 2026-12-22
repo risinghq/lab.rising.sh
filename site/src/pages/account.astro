@@ -3,6 +3,8 @@ import AccountView from "../components/account/AccountView.astro";
 import AddDevice from "../components/account/AddDevice.astro";
 import Kept from "../components/account/Kept.astro";
 import Leave from "../components/account/Leave.astro";
+import Logins from "../components/account/Logins.astro";
+import NewAccount from "../components/account/NewAccount.astro";
 import OpenLink from "../components/account/OpenLink.astro";
 import Passkeys from "../components/account/Passkeys.astro";
 import SignedOut from "../components/account/SignedOut.astro";
@@ -21,10 +23,12 @@ import Base from "../layouts/Base.astro";
   <AccountView>
     <SignedOut slot="out" />
     <OpenLink slot="link" />
+    <NewAccount slot="new" />
     <Fragment slot="in">
       <Kept />
       <AddDevice />
       <Passkeys />
+      <Logins />
       <Leave />
     </Fragment>
   </AccountView>

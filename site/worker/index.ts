@@ -9,6 +9,7 @@ import { speechToken } from "./transcribe/token.ts";
 import { view } from "./view.ts";
 
 export { Account } from "./account/account.ts";
+export { Claim } from "./account/claim.ts";
 export { Meter } from "./meter.ts";
 export { Ticket } from "./ticket.ts";
 

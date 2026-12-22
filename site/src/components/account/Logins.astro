@@ -1,0 +1,96 @@
+---
+import { OFFERED, PROVIDERS } from "../../../shared/account.ts";
+import Group from "../ui/Group.astro";
+import Note from "../ui/Note.astro";
+import Stack from "../ui/Stack.astro";
+import Message from "./Message.astro";
+import Rows from "./Rows.astro";
+
+// The sites that open this account in place of a passkey.
+---
+
+<account-logins>
+  <Group title="Other ways to sign in">
+    <Stack>
+      <Note>Use one on a device that cannot use your passkey.</Note>
+      <Rows>
+        {OFFERED.map((provider) => (
+          <li data-provider={provider} data-name={PROVIDERS[provider]}>
+            <span data-label>{PROVIDERS[provider]}</span>
+            <button type="button" data-connect aria-label={`Connect ${PROVIDERS[provider]}`}>
+              Connect
+            </button>
+            <button
+              type="button"
+              data-disconnect
+              hidden
+              aria-label={`Disconnect ${PROVIDERS[provider]}`}
+            >
+              Disconnect
+            </button>
+          </li>
+        ))}
+      </Rows>
+      <Message />
+    </Stack>
+  </Group>
+</account-logins>
+
+<script>
+  import { hasSpareWayIn, type AccountSummary } from "../../../shared/account.ts";
+  import { act } from "../../account/action.ts";
+  import { call } from "../../account/api.ts";
+  import { clearFragment } from "../../account/fragment.ts";
+  import { describeReturn, goTo, loginReturn } from "../../account/logins.ts";
+  import { readState } from "../../account/state.ts";
+  import { onSummary, refreshSummary } from "../../account/summary.ts";
+  import { formatDate } from "../../practice/store.ts";
+
+  class AccountLogins extends HTMLElement {
+    #rows = this.querySelectorAll<HTMLElement>("[data-provider]");
+
+    connectedCallback() {
+      for (const row of this.#rows) this.#wire(row);
+      onSummary((summary) => this.#render(summary));
+      this.#tellReturn();
+    }
+
+    #wire(row: HTMLElement) {
+      const { provider = "", name } = row.dataset;
+      const connect = row.querySelector<HTMLButtonElement>("[data-connect]")!;
+      const disconnect = row.querySelector<HTMLButtonElement>("[data-disconnect]")!;
+      connect.addEventListener("click", () => {
+        void act(this, connect, () => goTo("connect", provider));
+      });
+      disconnect.addEventListener("click", () => {
+        if (!confirm(`Disconnect ${name}? You can no longer sign in with it.`)) return;
+        void act(this, disconnect, async () => {
+          await call("login/disconnect", { provider });
+          await refreshSummary();
+        });
+      });
+    }
+
+    #tellReturn() {
+      const back = readState() && loginReturn();
+      if (!back) return;
+      this.querySelector("[data-message]")!.textContent = describeReturn(back) ?? "";
+      clearFragment();
+      this.scrollIntoView({ block: "center" });
+    }
+
+    #render(summary: AccountSummary) {
+      for (const row of this.#rows) {
+        const { provider, name } = row.dataset;
+        const login = summary.logins.find((known) => known.provider === provider);
+        row.querySelector("[data-label]")!.textContent = login
+          ? `${name}, connected ${formatDate(login.addedAt)}`
+          : name!;
+        row.querySelector<HTMLElement>("[data-connect]")!.hidden = !!login;
+        row.querySelector<HTMLElement>("[data-disconnect]")!.hidden =
+          !login || !hasSpareWayIn(summary);
+      }
+    }
+  }
+  customElements.define("account-logins", AccountLogins);
+</script>

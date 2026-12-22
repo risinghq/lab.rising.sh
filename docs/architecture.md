@@ -98,14 +98,22 @@ saved.
 ## Accounts
 
 An account keeps the reader's runs and drills on all their devices. It is opened
-by a passkey, so the lab stores no email, no name and no password.
+by a passkey or by a login at GitHub, so the lab stores no email, no name and no
+password. Of a login it keeps the provider and the number of the user there.
 
 Each account is one Durable Object,
 [`account/account.ts`](../site/worker/account/account.ts), with its own SQLite
-database. It holds the passkeys, a hash of each signed-in browser's token, and
+database. It holds the passkeys, the logins, a hash of each signed-in browser's token, and
 the records. [`account/handler.ts`](../site/worker/account/handler.ts) has the
 routes: the ones that sign a browser in are paced for each address, and the rest
 need the cookie.
+
+[`account/login.ts`](../site/worker/account/login.ts) runs a login. The browser
+leaves with a cookie that holds a ticket, and only that browser can finish. A
+login that opens no account yet makes one only after the reader accepts, so a
+reader with a passkey account can connect the login to it instead. A `Claim`
+object for each user of a provider names the account that the login opens. The
+account has the last word: when it no longer lists the login, the claim is free.
 
 [`account/sync.ts`](../site/src/account/sync.ts) exchanges changes with the
 account after the reader stops writing. `mergeRecords` in
@@ -127,17 +135,18 @@ one row for each visitor of that day.
 - The cost is added after the reply. Calls admitted at the same moment can
   therefore take the day slightly past its budget.
 
-**A ticket** is one object: the challenge of a passkey prompt, or a link for
-another device. Its id is the secret.
+**A ticket** is one object: the challenge of a passkey prompt, a login on its way
+to GitHub and back, or a link for another device. Its id is the secret.
 
 - `issued` becomes `taken` when it is read, which also deletes it, or `expired`
   when its alarm rings.
 - A taken, expired or invented ticket gives the same answer: nothing.
 
-**An account** is `absent`, then `open` from its first passkey, then `removed`,
+**An account** is `absent`, then `open` from its first passkey or login, then `removed`,
 which is the same as absent.
 
-- The last passkey cannot be removed while the account is open.
+- The last way in, a passkey or a login, cannot be removed while the account is
+  open.
 - A session ends when the reader signs it out, when it is not used for 180 days,
   or when 20 newer ones exist.
 - Each changed record takes the next number of the account. A browser asks for

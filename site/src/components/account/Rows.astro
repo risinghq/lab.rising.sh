@@ -1,0 +1,41 @@
+---
+// A list of ways to sign in, each with its button.
+---
+
+<ul>
+  <slot />
+</ul>
+
+<style>
+  ul {
+    border-bottom: 1px solid var(--border);
+  }
+
+  ul :global(li) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    min-height: 52px;
+    border-top: 1px solid var(--border);
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+  }
+
+  ul :global(li button) {
+    min-height: 44px;
+    padding-inline: var(--space-1);
+    border: 0;
+    background: none;
+    color: var(--blue-ink);
+    font-size: var(--text-xs);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    cursor: pointer;
+  }
+
+  ul :global(li [data-remove]),
+  ul :global(li [data-disconnect]) {
+    color: var(--terracotta-ink);
+  }
+</style>
