@@ -1,7 +1,6 @@
 ---
 title: Search suggestions
 summary: A day of English Wikipedia views as searches, with suggestions sorted live or made the night before, and the searches that rise in the last hour.
-source: https://lab.rising.sh/practice/autocomplete/
 started: 2026-12-16
 question: autocomplete
 status: done

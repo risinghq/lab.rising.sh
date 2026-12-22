@@ -2,7 +2,6 @@
 topic:
   title: Serving an AI model
   summary: Every answer takes seconds on a machine that costs a fortune. Keep the first word quick and the bill small.
-  group: scale
   order: 7
 concepts: [capacity-arithmetic, waiting-room, dependency-failure]
 questions:

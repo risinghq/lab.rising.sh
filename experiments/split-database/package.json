@@ -1,5 +1,5 @@
 {
-  "name": "@lab/sharding",
+  "name": "@lab/split-database",
   "private": true,
   "type": "module",
   "scripts": {

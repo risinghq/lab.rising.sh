@@ -1,5 +1,5 @@
 ---
-title: Book hotel rooms for a range of nights
+title: Hotel booking
 summary: Sell each kind of room once for each night, take the whole stay or nothing, keep searches off the database that sells, and overbook on purpose.
 ---
 

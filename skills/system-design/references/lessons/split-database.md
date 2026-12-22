@@ -264,4 +264,4 @@ Now say it yourself in [the practice question](https://lab.rising.sh/practice/sp
 
 We built the split on real Postgres shards and moved parts while clients wrote
 to them. The code, the results and the guesses the numbers proved wrong are in
-the [sharding experiment](../../../../experiments/sharding/).
+the [split database experiment](../../../../experiments/split-database/).

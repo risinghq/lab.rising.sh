@@ -1,18 +1,16 @@
 ---
-import { getCollection } from "astro:content";
 import Group from "../../components/ui/Group.astro";
 import IndexHeader from "../../components/ui/IndexHeader.astro";
 import Row from "../../components/ui/Row.astro";
 import RowList from "../../components/ui/RowList.astro";
 import Base from "../../layouts/Base.astro";
+import { learningLevels } from "../../path.ts";
 
-const experiments = (await getCollection("experiments")).sort(
-  (a, b) => b.data.started.valueOf() - a.data.started.valueOf(),
-);
+const levels = await learningLevels();
 ---
 
 <Base
-  title="Experiments"
+  title="System design experiments"
   description="System designs built and measured, with the code, the numbers and what the design got wrong."
   measure="index"
 >
@@ -20,15 +18,17 @@ const experiments = (await getCollection("experiments")).sort(
     A worked design is a guess until it runs. Each of these was built, loaded and broken on purpose.
     The page says what we measured and what we got wrong.
   </IndexHeader>
-  <Group title="Built and measured" note={`${experiments.length}`}>
-    <RowList>
-      {experiments.map((experiment) => (
-        <Row
-          href={`/experiments/${experiment.id}/`}
-          title={experiment.data.title}
-          summary={experiment.data.summary}
-        />
-      ))}
-    </RowList>
-  </Group>
+  {levels.map((level) => (
+    <Group title={level.label}>
+      <RowList>
+        {level.stops.map(({ experiment }) => (
+          <Row
+            href={`/experiments/${experiment.id}/`}
+            title={experiment.data.title}
+            summary={experiment.data.summary}
+          />
+        ))}
+      </RowList>
+    </Group>
+  ))}
 </Base>

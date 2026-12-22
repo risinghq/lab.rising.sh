@@ -30,7 +30,7 @@ export const shareImages = (): AstroIntegration => ({
       for (const path of paths) {
         const html = await readFile(new URL(`.${path}index.html`, dir), "utf8");
         const card = await drawCard({
-          section: path.split("/")[1]!,
+          section: path.startsWith("/practice/drills/") ? "drills" : path.split("/")[1]!,
           title: property(html, "title", path),
           description: property(html, "description", path),
         });

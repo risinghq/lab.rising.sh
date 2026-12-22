@@ -1,0 +1,59 @@
+---
+/** The index pages of a section. Each of them links to the others. */
+const SECTIONS = {
+  Learn: [
+    { href: "/learn/", text: "Lessons" },
+    { href: "/learn/concepts/", text: "Concepts" },
+  ],
+  Practise: [
+    { href: "/practice/", text: "Questions" },
+    { href: "/practice/drills/", text: "Drills" },
+    { href: "/practice/history/", text: "History" },
+  ],
+};
+
+export type Section = keyof typeof SECTIONS;
+
+interface Props {
+  section: Section;
+}
+const { section } = Astro.props;
+---
+
+<nav aria-label={section}>
+  {SECTIONS[section].map(({ href, text }) => (
+    <a href={href} aria-current={Astro.url.pathname === href ? "page" : undefined}>
+      {text}
+    </a>
+  ))}
+</nav>
+
+<style>
+  nav {
+    display: flex;
+    gap: var(--space-5);
+    margin-bottom: clamp(28px, 3vw, 40px);
+    border-bottom: 1px solid var(--border);
+    font-size: var(--text-sm);
+  }
+
+  a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    margin-bottom: -1px;
+    border-bottom: 2px solid transparent;
+    color: var(--fg-muted);
+    text-decoration: none;
+  }
+
+  a:hover {
+    color: var(--fg);
+  }
+
+  [aria-current] {
+    border-color: var(--blue);
+    color: var(--fg);
+    font-weight: 530;
+  }
+</style>

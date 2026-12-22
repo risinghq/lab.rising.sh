@@ -1,7 +1,6 @@
 ---
-title: Design a ticket booking system
+title: Ticket booking
 summary: Let fans pick exact seats, hold them while they pay, and never sell one seat twice.
-source: https://lab.rising.sh/practice/ticket-booking/
 started: 2026-12-11
 question: ticket-booking
 status: done

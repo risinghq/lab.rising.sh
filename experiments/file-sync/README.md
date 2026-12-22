@@ -1,7 +1,6 @@
 ---
 title: File sync
 summary: Nine real releases of CPython's source sent in parts of a fixed size and in parts cut by content, and the cost of keeping every version.
-source: https://lab.rising.sh/practice/file-sync/
 started: 2026-12-16
 question: file-sync
 status: done

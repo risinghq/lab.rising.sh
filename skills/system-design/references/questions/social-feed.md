@@ -1,5 +1,5 @@
 ---
-title: Social news feed
+title: Social feed
 level: intermediate
 summary: Show each person the newest posts of the accounts they follow, when some accounts have millions of followers.
 brief: >-

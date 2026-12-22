@@ -1,5 +1,5 @@
 ---
-title: Search for places near a person
+title: Nearby places
 summary: List the cafés within 1 km among 200 million places, with cells that cover the circle, crowded city centres, and an index that never misses an edit.
 ---
 

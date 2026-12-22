@@ -1,5 +1,5 @@
 ---
-title: Design a collaborative editor
+title: Collaborative editor
 summary: A hundred people type in one document, some of them offline. Every copy ends the same, and an acknowledged edit survives a crash.
 ---
 

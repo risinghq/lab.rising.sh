@@ -1,5 +1,5 @@
 ---
-title: Design a job scheduler
+title: Job scheduler
 summary: Millions of planned jobs that start on time, finish when a machine dies, and all want midnight.
 ---
 

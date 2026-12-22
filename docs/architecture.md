@@ -35,22 +35,30 @@ the skill reads what the site shows.
 | `references/lessons/ID.md` and `references/concepts/ID.md` | `/learn/ID/` |
 | `references/further/ID.md`, more deep dives for a lesson | `/learn/ID/further/` |
 | `references/questions/ID.md` | `/practice/ID/`, `/practice/ID/run/` for the timed run, and `/practice/ID/example/` for the example's diagram, open to changes |
-| `references/quizzes/ID.md` | `/drills/ID/`, the quiz before the drill |
-| `references/reviews/ID.md` | `/drills/review/ID/`, a design with faults to find |
+| `references/quizzes/ID.md` | `/practice/drills/ID/`, the quiz before the drill |
+| `references/reviews/ID.md` | `/practice/drills/review/ID/`, a design with faults to find |
 | `experiments/ID/README.md` | `/experiments/ID/` |
 
 One id names one problem everywhere: `url-shortener` is a lesson, a question, a
 quiz, a drill and an experiment, and the pages link to each other by it. Lessons
 and concepts share one address space, so an id that both use fails the build. A
 quiz takes its title from the lesson with its id. A quiz without a lesson has a
-`topic` block with its own title and group.
+`topic` block with its own title.
+
+The first part of an address names the section that the header marks: Learn,
+Practise or Experiments. [`SectionTabs.astro`](../site/src/components/site/SectionTabs.astro)
+lists the index pages of a section, and
+[`ProblemLinks.astro`](../site/src/components/ui/ProblemLinks.astro) lists the
+pages of a problem in one order on each of them.
 
 The lesson list in [`SKILL.md`](../skills/system-design/SKILL.md) is the
 learning path. [`path.ts`](../site/src/path.ts) reads its order, takes each
 lesson's level from its question, and marks a concept as new in the first
-lesson whose question names it. The build fails when the list misses or repeats
-a lesson, names one that does not exist, or puts a lesson after a harder one.
-Lessons, questions and drills all follow that order.
+lesson whose question names it. The list also names each problem. The build fails
+when the list misses or repeats a problem, when a problem has no lesson,
+question, quiz or experiment, when one of them has another title, or when a
+lesson comes after a harder one. Lessons, questions, drills and experiments all
+follow that order.
 
 The drills are TypeScript, in [`src/drills/`](../site/src/drills), one file for
 each system. `sims.test.ts` tries every setup of every system: the first one

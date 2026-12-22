@@ -7,7 +7,7 @@ import { ninth } from "./runs/ninth";
 import { scatter } from "./runs/scatter";
 import { writes } from "./runs/writes";
 
-const lab = Lab.open(`${Bun.env.BENCH_DIR ?? "/var/tmp"}/sharding-bench`);
+const lab = Lab.open(`${Bun.env.BENCH_DIR ?? "/var/tmp"}/split-database-bench`);
 await measure({
   lab,
   runs: { ninth, writes, scatter, giant, move },

@@ -8,7 +8,7 @@ interface Props {
 }
 const { id, status, source, hasDesign } = Astro.props;
 const links = [
-  ...(source ? [{ href: source, label: "Question" }] : []),
+  ...(source ? [{ href: source, label: "Original challenge" }] : []),
   ...(hasDesign ? [{ href: `/experiments/${id}/design/`, label: "Agent design" }] : []),
   { href: `/experiments/${id}/files/`, label: "Files" },
 ];

@@ -1,7 +1,6 @@
 ---
-title: Send notifications
+title: Notifications
 summary: Codes that must arrive in seconds, next to a newsletter for millions, through providers that are slow, refuse and go away.
-source: https://lab.rising.sh/practice/notifications/
 started: 2026-12-14
 question: notifications
 status: done

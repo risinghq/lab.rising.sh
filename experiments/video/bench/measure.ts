@@ -7,7 +7,7 @@ import { upload } from "./runs/upload";
 import { views } from "./runs/views";
 import { BUFFER_SECONDS, DROP_SECONDS, FILM_SECONDS, LADDER, LINK_MBIT, RTT_MS, SEGMENT_SECONDS } from "./settings";
 
-const lab = await Lab.open(`${Bun.env.BENCH_DIR ?? "/var/tmp"}/video-streaming-bench`);
+const lab = await Lab.open(`${Bun.env.BENCH_DIR ?? "/var/tmp"}/video-bench`);
 try {
   await measure({
     lab,

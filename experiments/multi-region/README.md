@@ -1,7 +1,6 @@
 ---
 title: A shop in several regions
 summary: A shop's database in Virginia with copies in Iowa and Tokyo, a lost region and a split network, to see what each choice costs and loses.
-source: https://lab.rising.sh/practice/multi-region/
 started: 2026-12-16
 question: multi-region
 status: done

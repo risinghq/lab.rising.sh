@@ -4,16 +4,20 @@ import Footer from "../components/site/Footer.astro";
 import Head from "../components/site/Head.astro";
 import Header from "../components/site/Header.astro";
 import SkipLink from "../components/site/SkipLink.astro";
+import { KINDS, type Kind } from "../kinds.ts";
 import { isSearched } from "../share/pages.ts";
 
 /** The paper sheet every reading page sits on. */
 interface Props {
   title: string;
+  /** What the page is, for the tab and the search results. */
+  kind?: Kind;
   description?: string;
   /** How wide the content column grows. */
   measure?: "article" | "index" | "full";
 }
-const { title, description, measure = "article" } = Astro.props;
+const { title, kind, description, measure = "article" } = Astro.props;
+const tab = kind ? `${title}: ${KINDS[kind].tab}` : title;
 // Pagefind reads the attribute's presence, whatever its value.
 const searched = isSearched(Astro.url.pathname) ? { "data-pagefind-body": "" } : {};
 ---
@@ -21,14 +25,19 @@ const searched = isSearched(Astro.url.pathname) ? { "data-pagefind-body": "" } :
 <!doctype html>
 <html lang="en">
   <head>
-    <Head title={title} description={description} />
+    <Head title={tab} description={description} />
   </head>
   <body>
     <CrayonFilters />
     <SkipLink />
     <div class="sheet">
       <Header />
-      <main id="main" class={measure} {...searched}>
+      <main
+        id="main"
+        class={measure}
+        data-pagefind-meta={kind && `kind:${KINDS[kind].name}`}
+        {...searched}
+      >
         <slot />
       </main>
       <Footer />

@@ -1,7 +1,6 @@
 ---
 title: Order matching
 summary: One real Nasdaq day replayed through a matching engine on one thread, against more threads, a database, a flushed log and a copy that takes over.
-source: https://lab.rising.sh/practice/order-matching/
 started: 2026-12-16
 question: order-matching
 status: done

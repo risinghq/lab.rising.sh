@@ -1,5 +1,5 @@
 ---
-title: Design a front page for a million users
+title: Front page
 summary: One server, a million people online, and the like button that stops it long before the traffic does.
 ---
 

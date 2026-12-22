@@ -1,5 +1,5 @@
 ---
-title: Sell numbered seats for a concert
+title: Ticket booking
 summary: Forty people want each seat, and a bank can take minutes to answer. Keep a seat for one buyer, charge once, and let the crowd in at a safe speed.
 ---
 

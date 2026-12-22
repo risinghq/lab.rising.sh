@@ -1,7 +1,6 @@
 ---
 title: Live stream chat
 summary: The chat of one live stream, with each line sent alone and in bundles, a sample against every line, and three ways to treat a viewer who stalls.
-source: https://lab.rising.sh/practice/live-chat/
 started: 2026-12-16
 question: live-chat
 status: done

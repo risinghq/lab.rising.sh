@@ -1,7 +1,6 @@
 ---
-title: Design a job scheduler
+title: Job scheduler
 summary: Millions of planned jobs in one Postgres, started on time by two schedulers and run to the end by workers that may die.
-source: https://lab.rising.sh/practice/job-scheduler/
 started: 2026-12-14
 question: job-scheduler
 status: done

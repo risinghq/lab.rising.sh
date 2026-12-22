@@ -12,14 +12,12 @@ interface Props {
   stars: ComponentProps<typeof StarRow>["drill"];
 }
 const { href, title, summary, size, stars } = Astro.props;
+// A lesson without a drawing leaves the slot empty.
+const art = (await Astro.slots.render("default"))?.trim();
 ---
 
 <li>
-  {Astro.slots.has("default") && (
-    <div class="art">
-      <slot />
-    </div>
-  )}
+  {art && <div class="art" set:html={art} />}
   <h3>
     <a href={href}>{title}</a>
   </h3>

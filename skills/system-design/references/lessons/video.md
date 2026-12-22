@@ -1,5 +1,5 @@
 ---
-title: Upload, convert and play video on any link
+title: Video streaming
 summary: Take an upload in parts, convert pieces on many machines at once, let the player pick each piece by the speed it just saw, and count the views.
 ---
 
@@ -116,7 +116,7 @@ We uploaded the 557 MB source of a film over a link of
 | Parts of 8 MB  | 5 of 5   | 55.13 s     | 55.73 s  | 2 MB                   |
 | Parts of 64 MB | 5 of 5   | 50.76 s     | 55.06 s  | 25 MB                  |
 
-![Parts keep what arrived](../../../../experiments/video-streaming/charts/upload.svg)
+![Parts keep what arrived](../../../../experiments/video/charts/upload.svg)
 
 Each way ran 5 times, each time with drops at other moments. The
 bytes alone take 47 s on this link.
@@ -168,7 +168,7 @@ We converted the 734 seconds of
 | Pieces of 4 s (184) | 44.13 s              | 4.59 s        | 156,631,282 (+0.6%) |
 | Pieces of 10 s (74) | 45.89 s              | 9.55 s        | 154,138,343 (−1%)   |
 
-![Pieces help only across machines](../../../../experiments/video-streaming/charts/convert.svg)
+![Pieces help only across machines](../../../../experiments/video/charts/convert.svg)
 
 On this one machine, pieces of 4 seconds took 44.13 s and the
 whole film 65.19 s. One encode of the whole film kept about
@@ -208,7 +208,7 @@ not:
 | By the speed of the last pieces | 58                 | 2       | 99.52 s    | 754 kbit/s   |
 | By the seconds in the buffer    | 84                 | 3       | 149.57 s   | 1,273 kbit/s |
 
-![Picking by speed pauses almost as rarely as the smallest size](../../../../experiments/video-streaming/charts/abr.svg)
+![Picking by speed pauses almost as rarely as the smallest size](../../../../experiments/video/charts/abr.svg)
 
 Always the best picture paused on every trip, and 85 viewers gave
 up before the end. On average they saw 283 s of the film.
@@ -262,7 +262,7 @@ We counted views of one video from 64 clients for
 | 16 rows, one at random            | 5,798          | 7.04 ms     | 68.4 ms          |
 | A log, added up every few seconds | 25,294         | 2.49 ms     | 4.01 ms          |
 
-![One row is one line to wait in](../../../../experiments/video-streaming/charts/views.svg)
+![One row is one line to wait in](../../../../experiments/video/charts/views.svg)
 
 One row took 729 views a second, because every view waits for
 the lock that the view before it holds. Sixteen rows spread that line. The log
@@ -325,4 +325,4 @@ above with ffmpeg on the film Tears of Steel (CC BY 3.0, Blender Foundation),
 over real 3G trips from the HSDPA dataset (Riiser et al., MMSys 2013), and a
 view counter on Postgres 18. The code, the results and the guesses the numbers
 proved wrong are in the
-[video streaming experiment](../../../../experiments/video-streaming/).
+[video streaming experiment](../../../../experiments/video/).

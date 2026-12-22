@@ -1,6 +1,6 @@
 import { getCollection, getEntries, type CollectionEntry } from "astro:content";
 
-/** Every design review, in the order of /drills/. */
+/** Every design review, in the order of /practice/drills/. */
 export async function sortedReviews(): Promise<CollectionEntry<"reviews">[]> {
   return (await getCollection("reviews")).sort((a, b) => a.data.order - b.data.order);
 }

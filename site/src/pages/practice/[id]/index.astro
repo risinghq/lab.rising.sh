@@ -14,7 +14,10 @@ import Note from "../../../components/ui/Note.astro";
 import Paragraphs from "../../../components/ui/Paragraphs.astro";
 import Row from "../../../components/ui/Row.astro";
 import RowList from "../../../components/ui/RowList.astro";
+import Stack from "../../../components/ui/Stack.astro";
 import WithAside from "../../../components/ui/WithAside.astro";
+import ProblemLinks from "../../../components/ui/ProblemLinks.astro";
+import { KINDS } from "../../../kinds.ts";
 import Base from "../../../layouts/Base.astro";
 import { LEVELS } from "../../../path.ts";
 import { conceptLookup, sortedQuestions } from "../../../questions.ts";
@@ -31,11 +34,13 @@ const concept = await conceptLookup();
 const level = LEVELS.find((l) => l.id === q.level)!;
 ---
 
-<Base title={`Question: ${q.title}`} description={q.summary} measure="index">
+<Base title={q.title} kind="question" description={q.summary} measure="index">
   <WithAside>
     <Fragment slot="header">
-      <BackLink href="/practice/">Practise</BackLink>
-      <Eyebrow>{level.label}</Eyebrow>
+      <BackLink href="/practice/">Questions</BackLink>
+      <Eyebrow>
+        {KINDS.question.name} · {level.label}
+      </Eyebrow>
       <h1>{q.title}</h1>
       <Deck>{q.summary}</Deck>
     </Fragment>
@@ -43,6 +48,20 @@ const level = LEVELS.find((l) => l.id === q.level)!;
     <Group title="The problem">
       <Paragraphs text={q.brief} />
       <ScaleFigures figures={q.scale} />
+    </Group>
+
+    <Group title="If the topic is new to you">
+      <Stack>
+        <Note>
+          Read <a href={`/learn/${entry.id}/`}>the lesson</a> first, then come back. It gives the
+          answer away, so if you know the topic, practise first. These concepts come up:
+        </Note>
+        <RowList>
+          {q.concepts.map(concept).map((c) => (
+            <Row href={`/learn/${c.id}/`} title={c.data.title} summary={c.data.summary} compact />
+          ))}
+        </RowList>
+      </Stack>
     </Group>
 
     <Group title="What to build">
@@ -64,14 +83,6 @@ const level = LEVELS.find((l) => l.id === q.level)!;
       <RubricOutline steps={q.steps} />
     </Group>
 
-    <Group title="Read first">
-      <RowList>
-        {q.concepts.map(concept).map((c) => (
-          <Row href={`/learn/${c.id}/`} title={c.data.title} summary={c.data.summary} compact />
-        ))}
-      </RowList>
-    </Group>
-
     <Group title="Example design" id="example">
       <TryFirst
         question={entry.id}
@@ -91,24 +102,7 @@ const level = LEVELS.find((l) => l.id === q.level)!;
       </TryFirst>
     </Group>
 
-    <Group title="Read after a run">
-      <RowList>
-        {q.lesson && (
-          <Row
-            href={`/learn/${q.lesson}/`}
-            title="The worked lesson"
-            summary="This question answered end to end, with the reason for each decision."
-            compact
-          />
-        )}
-        <Row
-          href={`/drills/${entry.id}/`}
-          title="The drill"
-          summary="A short quiz on the decisions that this question turns on."
-          compact
-        />
-      </RowList>
-    </Group>
+    <ProblemLinks problem={entry.id} from="question" />
 
     <PracticeCard slot="aside" question={entry.id} steps={q.steps} />
   </WithAside>

@@ -1,5 +1,5 @@
 ---
-import { getCollection, getEntry, render } from "astro:content";
+import { render } from "astro:content";
 import LessonArt from "../../components/lesson/LessonArt.astro";
 import LessonIntro from "../../components/lesson/LessonIntro.astro";
 import "../../components/lesson/steps.css";
@@ -12,6 +12,7 @@ import Eyebrow from "../../components/ui/Eyebrow.astro";
 import Group from "../../components/ui/Group.astro";
 import Meta from "../../components/ui/Meta.astro";
 import Note from "../../components/ui/Note.astro";
+import ProblemLinks from "../../components/ui/ProblemLinks.astro";
 import Row from "../../components/ui/Row.astro";
 import RowList from "../../components/ui/RowList.astro";
 import Stack from "../../components/ui/Stack.astro";
@@ -31,10 +32,6 @@ const { stop, place, previous, next } = Astro.props;
 const { lesson: entry, question, level, introduces, buildsOn } = stop;
 const { Content, headings } = await render(entry);
 const steps = headings.filter((heading) => heading.depth === 2);
-const quiz = await getEntry("quizzes", entry.id);
-const experiment = (await getCollection("experiments")).find(
-  (each) => each.data.question.id === question.id,
-);
 
 const conceptNotes = [
   { label: "New here", concepts: introduces },
@@ -46,8 +43,8 @@ const neighbours = [
 ].filter((each) => !!each);
 ---
 
-<Base title={entry.data.title} description={entry.data.summary} measure="index">
-  <BackLink href="/learn/">Learn</BackLink>
+<Base title={entry.data.title} kind="lesson" description={entry.data.summary} measure="index">
+  <BackLink href="/learn/">Lessons</BackLink>
   <LessonIntro>
     <Eyebrow>
       Lesson {place} · {level.label}
@@ -67,8 +64,8 @@ const neighbours = [
         </Note>
       ))}
       <Note>
-        About {readingMinutes(entry.body ?? "")} min to read. Try the question first, because the
-        lesson gives the answer away.
+        About {readingMinutes(entry.body ?? "")} min to read. The lesson gives the answer away, so
+        if you know the topic, try the question first.
       </Note>
       <Actions>
         <Button href={`/practice/${question.id}/`} variant="secondary">
@@ -83,24 +80,7 @@ const neighbours = [
     <Content />
   </WithContents>
 
-  <Group title="Now answer it yourself">
-    <Stack>
-      <Note>The same question, against the clock, with an interviewer who asks back.</Note>
-      <Actions>
-        <Button href={`/practice/${question.id}/`}>Practise this question</Button>
-        {quiz && (
-          <Button href={`/drills/${quiz.id}/`} variant="secondary">
-            Take the short drill
-          </Button>
-        )}
-        {experiment && (
-          <Button href={`/experiments/${experiment.id}/`} variant="secondary">
-            See it built and measured
-          </Button>
-        )}
-      </Actions>
-    </Stack>
-  </Group>
+  <ProblemLinks problem={entry.id} from="lesson" />
 
   <Group title="On the path">
     <RowList>

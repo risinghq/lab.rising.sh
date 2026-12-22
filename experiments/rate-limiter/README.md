@@ -1,7 +1,6 @@
 ---
-title: Design a rate limiter
+title: Rate limiter
 summary: Hold each API key to its request limit, and tell clients when to slow down.
-source: https://lab.rising.sh/practice/rate-limiter/
 started: 2026-12-11
 question: rate-limiter
 status: done

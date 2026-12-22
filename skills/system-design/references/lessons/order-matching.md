@@ -1,5 +1,5 @@
 ---
-title: Match buy and sell orders for a stock exchange
+title: Order matching
 summary: Give each stock's book to one thread, write every order to a log that a second computer follows, and make the copy decide the same trades.
 ---
 

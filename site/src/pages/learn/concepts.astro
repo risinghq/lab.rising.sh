@@ -1,0 +1,49 @@
+---
+import { getCollection, type CollectionEntry } from "astro:content";
+import Group from "../../components/ui/Group.astro";
+import IndexHeader from "../../components/ui/IndexHeader.astro";
+import Row from "../../components/ui/Row.astro";
+import RowList from "../../components/ui/RowList.astro";
+import Base from "../../layouts/Base.astro";
+
+const concepts = await getCollection("concepts");
+const FAMILIES: Record<CollectionEntry<"concepts">["data"]["family"], string> = {
+  reads: "Reads and caching",
+  counting: "Counting and limits",
+  storage: "Storing and splitting data",
+  writes: "Writes that must happen once",
+  load: "Load and failure",
+  writers: "Many writers, live",
+  interfaces: "Interfaces",
+};
+const families = Object.entries(FAMILIES).map(([id, name]) => ({
+  name,
+  concepts: concepts.filter((concept) => concept.data.family === id),
+}));
+---
+
+<Base
+  title="System design concepts"
+  description="The ideas behind system designs, one page each: what breaks, the fix and its cost."
+  measure="index"
+>
+  <IndexHeader title="Concepts" section="Learn">
+    Each concept fixes one thing that breaks in real systems. The lessons teach them in order. Come
+    here to look one up.
+  </IndexHeader>
+
+  {families.map((family) => (
+    <Group title={family.name}>
+      <RowList>
+        {family.concepts.map((entry) => (
+          <Row
+            href={`/learn/${entry.id}/`}
+            title={entry.data.title}
+            summary={entry.data.summary}
+            compact
+          />
+        ))}
+      </RowList>
+    </Group>
+  ))}
+</Base>

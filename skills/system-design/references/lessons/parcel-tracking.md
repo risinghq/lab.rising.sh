@@ -1,5 +1,5 @@
 ---
-title: Track parcels from scans that arrive late and twice
+title: Parcel tracking
 summary: Keep every scan once, let the time of the scan decide the state, keep the page's answer in one row, and lose no message when a provider is down.
 ---
 

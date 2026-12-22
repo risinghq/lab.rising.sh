@@ -45,7 +45,7 @@ order id, or keep a small table that maps one to the other.
 ## Place the keys
 
 With `hash(key) % 8`, going from 8 shards to 9 moves about 8 of every 9 rows,
-87.5% of them in [our build](../../../../experiments/sharding/). Cut the data into many more parts than you have shards, and move whole parts:
+87.5% of them in [our build](../../../../experiments/split-database/). Cut the data into many more parts than you have shards, and move whole parts:
 
 ```mermaid
 flowchart TD
