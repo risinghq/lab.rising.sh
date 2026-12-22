@@ -13,6 +13,10 @@ import SheetBody from "./SheetBody.astro";
       </Eyebrow>
       <h1 data-verdict tabindex="-1"></h1>
       <p class="detail" data-detail></p>
+      <p class="detail" data-only-here hidden>
+        This run is only in this browser. <a href="/account/">Sign in</a> to have it on all your
+        devices.
+      </p>
     </div>
     <section>
       <h2>Step by step</h2>
@@ -45,6 +49,7 @@ import SheetBody from "./SheetBody.astro";
 </run-results>
 
 <script>
+  import { readState } from "../../account/state.ts";
   import { results, type Gap, type StepGaps, type StepResult } from "../../practice/results.ts";
   import { session } from "../../practice/session.ts";
   import { formatClock } from "../../practice/store.ts";
@@ -72,6 +77,7 @@ import SheetBody from "./SheetBody.astro";
       this.slotted("[data-time]").textContent = formatClock(session.attempt.seconds);
       this.slotted("[data-verdict]").textContent = verdict;
       this.slotted("[data-detail]").textContent = detail;
+      this.slotted("[data-only-here]").hidden = Boolean(readState());
       this.slotted("[data-steps]").replaceChildren(
         ...steps.map((step, i) => this.stepRow(step, i)),
       );
