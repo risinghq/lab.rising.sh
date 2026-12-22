@@ -1,6 +1,6 @@
 ---
 title: Parcel tracking
-summary: Two weeks of real courier scans replayed out of order and twice into four ways of storing them, customers opening the pages of millions of parcels, and a message service that fails mid-run.
+summary: Two weeks of real courier scans replayed out of order and twice into four ways of storing them, and a message service that fails mid-run.
 source: https://lab.rising.sh/practice/parcel-tracking/
 started: 2026-12-16
 question: parcel-tracking

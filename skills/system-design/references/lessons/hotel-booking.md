@@ -1,6 +1,6 @@
 ---
 title: Book hotel rooms for a range of nights
-summary: Sell each kind of room once for each night, take the whole stay or nothing, keep a hundred searches per booking off the database that sells, and let the hotel decide how far to overbook.
+summary: Sell each kind of room once for each night, take the whole stay or nothing, keep searches off the database that sells, and overbook on purpose.
 ---
 
 # Worked example: hotel booking

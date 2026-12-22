@@ -12,6 +12,11 @@
     max-width: 680px;
   }
 
+  /* The introduction before the first section. */
+  .prose > p {
+    max-width: 680px;
+  }
+
   @media (min-width: 1100px) {
     .prose .step.has-figure {
       display: grid;

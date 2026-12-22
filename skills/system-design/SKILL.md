@@ -157,7 +157,8 @@ useful result; record it next to the original claim.
 
 The worked examples run every section on one problem, and each was built and
 measured. Read them in this order. Each one builds on what the ones before it
-taught, and adds a few ideas of its own.
+taught, and adds a few ideas of its own. Some end with a link to more deep dives, for
+an interviewer who goes past the requirements. Skip those the first time.
 
 ### Foundation: one service and one store
 

@@ -50,6 +50,18 @@ const lessons = defineCollection({
   }),
 });
 
+// More deep dives for the lesson with the same file name.
+const further = defineCollection({
+  loader: glob({
+    base: "../skills/system-design/references/further",
+    pattern: "*.md",
+  }),
+  schema: z.object({
+    title: z.string(),
+    summary: z.string(),
+  }),
+});
+
 // The design an agent wrote blind for an experiment, rendered beside it.
 const designs = defineCollection({
   loader: glob({
@@ -182,6 +194,7 @@ export const collections = {
   experiments,
   concepts,
   lessons,
+  further,
   designs,
   questions,
   quizzes,

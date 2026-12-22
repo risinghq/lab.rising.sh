@@ -1,6 +1,6 @@
 ---
 title: Design a rate limiter
-summary: One customer's script can slow an API for everyone. Count each key's requests across 30 servers, refuse the extra ones in milliseconds, and keep the API up when the counter is down.
+summary: One customer's script can slow an API for everyone. Count requests across 30 servers, refuse extras in milliseconds, and survive a lost counter.
 ---
 
 # Worked example: a rate limiter for a public API

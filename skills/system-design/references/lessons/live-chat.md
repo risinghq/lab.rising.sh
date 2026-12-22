@@ -1,6 +1,6 @@
 ---
 title: The chat of a live stream
-summary: Carry every line of one stream's chat to 200,000 viewers, send each a bundle and a sample, let a removal reach every screen, and keep one slow phone from growing the server.
+summary: Carry one stream's chat to 200,000 viewers, send each a bundle and a sample, remove a message everywhere, and survive viewers on slow phones.
 ---
 
 # Worked example: the chat of a live stream

@@ -5,6 +5,7 @@ const PAGES: [RegExp, string][] = [
   [/^skills\/system-design\/references\/concepts\/([\w-]+)\.md$/, "/learn/$1/"],
   [/^skills\/system-design\/references\/questions\/([\w-]+)\.md$/, "/practice/$1/"],
   [/^skills\/system-design\/references\/lessons\/([\w-]+)\.md$/, "/learn/$1/"],
+  [/^skills\/system-design\/references\/further\/([\w-]+)\.md$/, "/learn/$1/further/"],
   [/^skills\/system-design\/SKILL\.md$/, "/learn/method/"],
   [/^experiments\/([\w-]+)\/README\.mdx?$/, "/experiments/$1/"],
   [/^experiments\/([\w-]+)\/agent-design\.md$/, "/experiments/$1/design/"],

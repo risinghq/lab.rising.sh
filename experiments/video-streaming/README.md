@@ -1,6 +1,6 @@
 ---
 title: Video streaming
-summary: A real film uploaded over a link that drops, converted whole and in pieces, played over real 3G trips with four rules for picking each piece, and the views of one popular video counted three ways.
+summary: A real film uploaded over a link that drops, converted whole and in pieces, and played over real 3G trips with four rules for picking each piece.
 source: https://lab.rising.sh/practice/video/
 started: 2026-12-16
 question: video

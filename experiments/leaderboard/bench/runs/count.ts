@@ -62,7 +62,8 @@ async function busy(lab: Lab) {
   const [player] = await lab.sql`SELECT score FROM players ORDER BY score DESC OFFSET ${Math.round(PLAYERS / 2)} LIMIT 1`;
   const score = String(player.score);
   const before = lab.postgresCpuUs();
-  const end = performance.now() + BUSY_SECONDS * 1000;
+  const began = performance.now();
+  const end = began + BUSY_SECONDS * 1000;
   let done = 0;
   await Promise.all(
     Array.from({ length: BUSY_CONNECTIONS }, async () => {
@@ -72,11 +73,13 @@ async function busy(lab: Lab) {
       }
     }),
   );
-  const cores = (lab.postgresCpuUs() - before) / (BUSY_SECONDS * 1e6);
+  // The last counts end after the planned time.
+  const seconds = (performance.now() - began) / 1000;
+  const cores = (lab.postgresCpuUs() - before) / (seconds * 1e6);
   return {
     connections: BUSY_CONNECTIONS,
     postgresCpus: lab.cpus.postgres.length,
-    perSecond: Number((done / BUSY_SECONDS).toFixed(1)),
+    perSecond: Number((done / seconds).toFixed(1)),
     postgresCores: Number(cores.toFixed(2)),
   };
 }

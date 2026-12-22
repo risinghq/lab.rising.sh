@@ -1,6 +1,6 @@
 ---
 title: Upload, convert and play video on any link
-summary: Take an upload in parts that survive a broken link, convert pieces on many machines at once, let the player pick each next piece by the speed it just saw, and count views in a log that is added up later.
+summary: Take an upload in parts, convert pieces on many machines at once, let the player pick each piece by the speed it just saw, and count the views.
 ---
 
 # Worked example: video streaming

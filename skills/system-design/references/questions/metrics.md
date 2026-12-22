@@ -1,7 +1,7 @@
 ---
 title: Metrics and alarms
 level: advanced
-summary: Collect 500 numbers from each of 10,000 servers, draw a year of one in a second, merge the slowest 1% across servers, and wake the right person once.
+summary: Collect 500 numbers from each of 10,000 servers, draw a year of one in a second, and wake the right person once.
 brief: >-
   A company runs 10,000 servers. Each sends 500 numbers about itself every 10
   seconds: processor, memory, requests, errors and the time each request took.

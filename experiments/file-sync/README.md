@@ -1,6 +1,6 @@
 ---
 title: File sync
-summary: Nine real releases of CPython's source sent through parts of a fixed size and parts cut by their content, with the bytes each edit sends, the cost of keeping every version, and the size of a part weighed against its list.
+summary: Nine real releases of CPython's source sent in parts of a fixed size and in parts cut by content, and the cost of keeping every version.
 source: https://lab.rising.sh/practice/file-sync/
 started: 2026-12-16
 question: file-sync

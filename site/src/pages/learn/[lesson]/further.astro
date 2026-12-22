@@ -1,0 +1,53 @@
+---
+import { getCollection, getEntry, render } from "astro:content";
+import "../../../components/lesson/steps.css";
+import WithContents from "../../../components/prose/WithContents.astro";
+import Actions from "../../../components/ui/Actions.astro";
+import BackLink from "../../../components/ui/BackLink.astro";
+import Button from "../../../components/ui/Button.astro";
+import Deck from "../../../components/ui/Deck.astro";
+import Eyebrow from "../../../components/ui/Eyebrow.astro";
+import Group from "../../../components/ui/Group.astro";
+import Note from "../../../components/ui/Note.astro";
+import Stack from "../../../components/ui/Stack.astro";
+import Base from "../../../layouts/Base.astro";
+import { readingMinutes } from "../../../reading-time.ts";
+
+export async function getStaticPaths() {
+  const entries = await getCollection("further");
+  return Promise.all(
+    entries.map(async (entry) => {
+      const lesson = await getEntry("lessons", entry.id);
+      if (!lesson) throw new Error(`references/further/${entry.id}.md has no lesson`);
+      return { params: { lesson: entry.id }, props: { entry, lesson } };
+    }),
+  );
+}
+
+const { entry, lesson } = Astro.props;
+const { Content, headings } = await render(entry);
+const steps = headings.filter((heading) => heading.depth === 2);
+---
+
+<Base title={entry.data.title} description={entry.data.summary} measure="index">
+  <BackLink href={`/learn/${lesson.id}/`}>{lesson.data.title}</BackLink>
+  <Stack>
+    <Eyebrow>More deep dives</Eyebrow>
+    <h1>{entry.data.title}</h1>
+    <Deck>{entry.data.summary}</Deck>
+    <Note>About {readingMinutes(entry.body ?? "")} min to read.</Note>
+  </Stack>
+
+  <WithContents label="Steps" sections={steps} wide>
+    <Content />
+  </WithContents>
+
+  <Group title="Now answer it yourself">
+    <Actions>
+      <Button href={`/practice/${lesson.id}/`}>Practise this question</Button>
+      <Button href={`/learn/${lesson.id}/`} variant="secondary">
+        Read the lesson again
+      </Button>
+    </Actions>
+  </Group>
+</Base>

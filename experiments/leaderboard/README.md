@@ -90,8 +90,10 @@ The index keeps the scores in order, but it does not know how many are above
 each one, so Postgres reads them all. For the last player, Postgres read the
 whole table instead of the index, which was faster than the middle.
 
-Eight connections counting the middle player at once got 2.2 answers a second,
-on 8.3 hardware threads. At 2,000 matches a second, ten players each want
+Eight connections counting the middle player at once got about two answers a
+second, with all seven hardware threads of Postgres busy. (`results.json` says
+2.2 answers and 8.3 threads. That run divided by 10 seconds, but the last counts
+ended after that.) At 2,000 matches a second, ten players each want
 their place: 20,000 a second.
 
 ### Sorting everything instead
