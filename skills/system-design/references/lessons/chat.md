@@ -11,6 +11,8 @@ People write to one person or to a group. The message appears on the other phone
 itself. A phone that was off for a day gets everything it missed, in order.
 
 - Scale: 1 billion messages a day, 5 million apps open at once, groups of up to 500 people.
+- A closed app gets a push from the phone maker's service, as in
+  [notifications](notifications.md), and then asks for what it missed.
 - Out of scope: calls, pictures, search, and encryption between the phones.
 
 Four questions change the design. Ask them, then state the answer you assume:
@@ -92,7 +94,10 @@ flowchart LR
 1. Each app keeps one connection open, a WebSocket. See
    [live delivery](../concepts/live-delivery.md).
 2. One transaction raises the conversation's counter and saves the message with that number.
-3. Only then does the app show "sent".
+3. Postgres answers once a second machine has the message too. That costs one network round trip.
+4. Only then does the app show "sent".
+
+Our test killed chat servers, not the database.
 
 **Why a counter in the conversation's row, and not a sequence?** A sequence leaves a hole when a
 transaction fails, and an app would wait for a message that never existed. The row is locked for a
@@ -234,6 +239,8 @@ We ended four of eight servers, with 24,000 apps on them:
 | Killed, apps wait up to 0.1 s | 0.6 s              | 1.4 s      |
 | Killed, apps wait up to 30 s  | 15 s               | 30 s       |
 | Closes 500 apps a second      | 2 ms               | 7 ms       |
+
+All of this ran on one machine. Over a mobile network, add the time to open a connection.
 
 > **Common mistake:** spreading the apps over "up to 30 seconds". Each person pays for that wait with
 > silence. The four servers that were left took all 24,000 apps in 1.4 seconds, and 99 of 100 live

@@ -94,7 +94,7 @@ steps:
         required: true
         text: Parts named by their content.
         ask: What do you store for the bytes?
-        answer: Parts, each named by the SHA-256 of its bytes. A part never changes, so it is stored once for everyone who has it.
+        answer: Parts, each named by the SHA-256 of its bytes. A part never changes, so it is stored once in each account.
         concept: large-files
       - id: versions
         required: true
@@ -170,7 +170,7 @@ steps:
         required: true
         text: The device then asks for the changes.
         ask: The note gets lost. What then?
-        answer: Nothing breaks. The note only says "ask now". The device asks for all changes after its last number, on the next note or when it reconnects.
+        answer: Nothing breaks. The note only says "ask now". The device asks for all changes after its last number, on the next note, when it reconnects, and every few minutes.
       - id: device-decides
         required: false
         text: The device decides what to fetch.
@@ -267,8 +267,8 @@ one, the server keeps both and names the second a conflicted copy.
 
 ## History
 
-A delete is a version too. Parts stay while any version from the last 30 days
-lists them.
+A delete is a version too. Parts stay while the current version lists them, or a
+version replaced in the last 30 days does.
 
 ## Trade-offs
 

@@ -80,7 +80,7 @@ steps:
         required: true
         text: Works out the storage and the bandwidth.
         ask: How much is a billion pages, and how fast does it arrive?
-        answer: Measured on real pages, the mean HTML page is 185 KB. That is 185 TB a month raw, about 40 TB compressed, and 71 MB a second, about 570 Mbit.
+        answer: At 100 KB a page it is 100 TB a month and 39 MB a second, about 310 Mbit. The real mean we measured is 185 KB, which gives 185 TB, about 40 TB compressed, and 570 Mbit.
         concept: capacity-arithmetic
   - kind: entities
     minutes: 3
@@ -132,7 +132,7 @@ steps:
         required: true
         text: One request at a time for each site, with a pause.
         ask: What stops the crawler from sending the shop hundreds of requests at once?
-        answer: Each site has its own queue and at most one page in progress. Its next page waits a pause after the last one ended, longer if robots.txt asks for it. Measured in 127,500 requests, no site was asked twice within its pause.
+        answer: Each site has its own queue and at most one page in progress. Its next page waits a pause after the last one ended, longer if robots.txt asks for it. A page takes up to 2 seconds and the pause is 1 second, so 50,000 pages take up to 42 hours. Measured in 127,500 requests, no site was asked twice within its pause.
       - id: many-sites
         required: true
         text: Many sites keep the crawler busy.

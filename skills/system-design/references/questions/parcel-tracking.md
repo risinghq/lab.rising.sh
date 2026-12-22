@@ -110,7 +110,7 @@ steps:
       - id: storage
         required: false
         text: The size of the story.
-        answer: 120 million scans a day of about 60 bytes with the index is 7 GB a day, and 650 GB for 90 days. Old days can move to cheaper storage by date.
+        answer: 120 million scans a day of about 145 bytes with the indexes is 17 GB a day, and 1.6 TB for 90 days. Old days can move to cheaper storage by date.
         concept: capacity-arithmetic
   - kind: api
     minutes: 3
@@ -172,7 +172,7 @@ steps:
         required: true
         text: The page reads one row, kept ready.
         ask: What does one page open read? How much of it is in memory?
-        answer: The parcel row keeps the story the page shows, updated with each scan. A page open reads one row by its key, not a dozen scans.
+        answer: The parcel row keeps the story the page shows, updated with each scan. A page open reads one row by its key, not a dozen scans. Two million rows of six scans take 529 MB, so 20 million rows of twelve scans still fit in memory.
       - id: measured-read
         required: false
         text: The ready row is cheaper.
@@ -237,8 +237,8 @@ the key and is skipped. Nothing updates or deletes a scan.
 ## The parcel
 
 `parcels` holds the state and the time of the scan that set it, and the story
-the page shows. The update runs only when the new scan was made later, so a
-late scan never moves the state back.
+the page shows. Every new scan joins the story. The state changes only when the new
+scan was made later, so a late scan never moves it back.
 
 ## The messages
 

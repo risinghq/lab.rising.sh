@@ -24,8 +24,8 @@ source, 3.12.0 to 3.12.8.
   threshold, between a quarter and four times the average size.
 - A version of a file is its list of part names. A save names the version it
   started from, so two saves from one version are both kept.
-- A delete is a version too. Parts stay while any version from the last 30
-  days lists them.
+- A delete is a version too. Parts stay while the current version lists them,
+  or a version replaced in the last 30 days does.
 
 ## Build
 

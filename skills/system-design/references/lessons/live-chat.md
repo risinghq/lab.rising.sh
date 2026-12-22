@@ -104,7 +104,8 @@ gives the server processor time.
 
 ![One frame each half second keeps the server cost flat](../../../../experiments/live-chat/charts/fanout.svg)
 
-- **Fix:** collect the lines for half a second and send them as one frame. The
+- **Fix:** collect the lines for half a second and send them as one frame. A small
+  stream, say 10 lines a second, can send each line at once and feels faster. The
   server encodes the frame once and writes the same bytes to every viewer.
 - **Cost:** a line waits up to half a second. The median line arrived 286 ms
   after it was written, and 99 in 100 within 513 ms. Sent on its own, the
@@ -115,7 +116,7 @@ second, however busy the chat is. Without the frame, the lines do not only cost
 more. At 200 a second the servers fell 12 seconds behind, and the removals
 waited in the same queue.
 
-## Design: a sample for each viewer
+## Design: a sample of the chat
 
 A viewer's phone gets 1,500 lines a second. Nobody can read them, and the phone
 gets hot.
@@ -131,8 +132,10 @@ gets hot.
 - **Fix:** send each viewer at most about 10 lines a second, spread evenly over
   the half second, so a busy second does not become its first lines. The app
   shows the writer's own line at once. Lines of the streamer and the
-  moderators skip the sample.
-- **Cost:** two viewers see different chats. Nobody can tell.
+  moderators are always sent. Each server takes one sample for all its viewers,
+  so it still encodes one frame.
+- **Cost:** viewers on two servers see different chats. Few notice, except
+  friends who watch together.
 
 ## Deep dive: a viewer who cannot keep up
 
@@ -151,9 +154,11 @@ them.
   memory. In 57 seconds the 200 added 1,519 MB, about 7.6 MB each, and nothing
   bounds it.
 - **Fix:** a viewer with more than 1 MB waiting is slow. Skip their frames
-  until they catch up, or close them and let the app reconnect.
+  first. Close them when they have not caught up after, say, 30 seconds, and let
+  the app reconnect.
 - **Cost:** a skipped viewer misses lines. A closed one must reconnect and gets
-  only the newest lines.
+  only the newest lines. Each server keeps the last 50 in memory for that,
+  without the removed ones, and sends them to every viewer who opens the stream.
 
 With the 200 closed, the servers held 355 MB in all for the other 5,000
 viewers.
@@ -167,9 +172,12 @@ A moderator removes an insult. It is on 200,000 screens already.
 
 - **Fix:** send the removal down the same path as a line, by its id. The
   sample never drops a removal, and a skipped viewer is still sent every
-  removal. In the build, every reading viewer saw all 17 removals of a run,
-  except in one. When each line went on its own at 200 a second, they saw 2 of
-  17, because the servers were 12 seconds behind.
+  removal. In every run but one, every reading viewer saw all 17 removals. When
+  each line went on its own at 200 a second, they saw 2 of 17, because the
+  servers were 12 seconds behind.
+- **A removal missed in a break:** when an app reconnects, or its server gets
+  Redis back, the app clears its chat and loads the newest lines without the
+  removed ones.
 - **Cost:** the line is on screens until the next frame, up to half a second.
 
 ## Other designs that work

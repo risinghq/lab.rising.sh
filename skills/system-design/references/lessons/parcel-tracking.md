@@ -51,8 +51,8 @@ Arithmetic:
   second on average. Couriers work in the day, so the peak is about three
   times that, some 4,000 a second.
 - Page opens reach 7,000 a second. Each is one read by key.
-- A scan row of a few ids and two times takes about 60 bytes with its index.
-  120 million a day is 7 GB a day and 650 GB for 90 days. Old days can move to
+- A scan row takes about 145 bytes with its indexes, as measured below.
+  120 million a day is 17 GB a day and 1.6 TB for 90 days. Old days can move to
   cheaper storage by date.
 
 ## Core entities
@@ -106,14 +106,17 @@ ON CONFLICT (parcel_id) DO UPDATE
   WHERE (parcels.scanned_at, parcels.kind) < (excluded.scanned_at, excluded.kind);
 ```
 
+This statement keeps the state only. When the row also holds the story, the
+update always runs, and a `CASE` guards the state.
+
 A scan from 9:00 that arrives after one from 9:30 joins the story and leaves
 the state alone.
 
 Two scans can share a time. Many handhelds stamp only the minute, and a
 courier can take a parcel and hand it over in the same minute. Then the time
 alone decides nothing, and the state goes to whichever scan the database
-stored last. The query breaks the tie with the step of the journey: "delivered"
-comes after "out for delivery", so it wins.
+stored last. The query breaks the tie with `kind`, a number for the step of the
+journey: "delivered" is larger than "out for delivery", so it wins.
 
 We replayed 14 days of real courier scans in Shanghai, from the
 LaDe set Cainiao published: 93,026 parcels and 558,156
@@ -182,6 +185,9 @@ ready rows take 529 MB. Both fit in the machine's
 slowest page in a hundred took 0.622 ms from every scan and
 0.523 ms from the ready row. The ready row used
 1.04 cores against 1.29, 19% fewer.
+
+At this load both work. Read the scans first. Keep the ready row when reads
+grow or a journey has many scans.
 
 A customer opens the same page again and again on delivery day. A cache of a
 few seconds in front of the database answers those without a query, since the
@@ -252,7 +258,8 @@ once the service was back.
 
 - **A log of scans and a reader that builds the rows.** The scans go to a log
   such as Kafka. A reader builds the parcel rows and the outbox from it. It
-  adds a moving part and gives replay for free.
+  is one more system to run. The scans can be read again from the log to
+  rebuild the rows.
 - **One shard per range of parcel numbers.** Past one database, split by
   parcel. Every scan and every read touches one parcel, so none crosses
   shards.

@@ -1,5 +1,5 @@
 ---
-concepts: [live-delivery, token-bucket]
+concepts: [live-delivery]
 questions:
   - id: multiply
     ask: >-
@@ -15,14 +15,14 @@ questions:
         why: 1,500 × 200,000. The work is in sending, and storing 1,500 messages is easy.
   - id: between-servers
     ask: >-
-      The viewers are spread over 40 servers. How does one message get to all of them with the
+      The viewers are spread over 5 servers. How does one message get to all of them with the
       least traffic between servers?
     options:
       - text: The server that got it sends it to each viewer.
-        why: It holds only its own 5,000 viewers. The others are connected elsewhere.
-      - text: It goes once to each of the 40 servers, and each gives it to its own viewers.
+        why: It holds only its own 40,000 viewers. The others are connected elsewhere.
+      - text: It goes once to each of the 5 servers, and each gives it to its own viewers.
         right: true
-        why: 40 messages cross the network between servers. The rest goes over lines that are open already.
+        why: 5 messages cross the network between servers. The rest goes over lines that are open already.
       - text: Each server asks the database for new messages.
         why: It works with a short delay. One push to each server does the same without asking.
   - id: sample
@@ -48,7 +48,17 @@ questions:
         right: true
         why: >-
           The writer is the one person who looks for it. Messages of the streamer and the
-          moderators skip the sample too.
+          moderators are always sent too.
+  - id: stopped
+    ask: 200 viewers on weak connections stop reading. What happens on the server?
+    options:
+      - text: Their lines pile up in its memory, so it skips those viewers and then closes them.
+        right: true
+        why: In our run 200 of them added 1.5 GB in a minute. A limit for each viewer stops it.
+      - text: Nothing. Only those viewers see an old chat.
+        why: The server holds each line until the viewer takes it. That memory has no limit.
+      - text: The server waits for them before it sends the next bundle.
+        why: Then 200 people delay the chat of everyone else on that server.
   - id: removed
     ask: A moderator removes an insult. It must disappear from 200,000 screens. How?
     options:
@@ -57,7 +67,7 @@ questions:
       - text: Send a removal with the message's id down the same path as the messages.
         right: true
         why: >-
-          Every app hides the message with that id. Removals skip the sample, or some screens
+          Every app hides the message with that id. Removals are always sent, or some screens
           keep the insult.
       - text: Let each app ask every few seconds which messages are still valid.
         why: 200,000 apps then ask all the time, for a thing that happens twice a minute.
