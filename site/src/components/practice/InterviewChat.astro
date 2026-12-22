@@ -26,11 +26,12 @@ interface Props {
       keys="Ctrl + Enter sends it"
       rows={3}
       maxlength={LIMITS.reply}
+      placeholder="Speak, or type here."
       required
     />
-    <Dictation />
+    <p class="status" data-reading role="status"></p>
     <div class="actions">
-      <p data-status role="status"></p>
+      <Dictation />
       <Button variant="plain" data-pass>
         Pass
       </Button>
@@ -54,7 +55,7 @@ interface Props {
       const send = this.querySelector<HTMLButtonElement>("[type=submit]")!;
       const pass = this.querySelector<HTMLButtonElement>("[data-pass]")!;
       const say = this.querySelector<HTMLElement>("[data-say]")!;
-      const status = this.querySelector<HTMLElement>("[data-status]")!;
+      const status = this.querySelector<HTMLElement>("[data-reading]")!;
       const dictation = this.querySelector("speech-input")!;
       const work = session.attempt.steps[this.#index]!;
 
@@ -95,7 +96,7 @@ interface Props {
         if (interview?.next !== asked) {
           asked = interview?.next;
           field.value = "";
-          if (mounted && !opened && session.view === this.#index) field.focus();
+          if (mounted && !opened && session.view === this.#index) reveal(say, field);
         }
         if (opened && mounted) reveal(this, this.querySelector("h2")!);
       });
@@ -160,6 +161,8 @@ interface Props {
   .say {
     max-width: 66ch;
     font-weight: 500;
+    /* Leaves room for the heading above the first question. */
+    scroll-margin-top: 5rem;
   }
 
   form {
@@ -174,9 +177,43 @@ interface Props {
     gap: var(--space-3);
   }
 
-  [data-status] {
-    flex: 1 1 14rem;
+  .actions :global(speech-input) {
+    flex: 1;
+  }
+
+  .status {
     color: var(--fg-muted);
     font-size: var(--text-sm);
+  }
+
+  .status:empty {
+    display: none;
+  }
+
+  /* The question can be long, so the reply stays in reach at the bottom. */
+  @media (max-width: 1099.98px) {
+    /* A grid would hold the form to its own row. */
+    interview-chat:not([hidden]) {
+      display: flex;
+      flex-direction: column;
+    }
+
+    form {
+      position: sticky;
+      bottom: var(--foot-height);
+      z-index: var(--z-sticky);
+      gap: var(--space-2);
+      margin: 0 calc(-1 * var(--space-5)) calc(-1 * var(--space-5));
+      padding: var(--space-3) var(--space-5);
+      border-top: 1px solid var(--canvas-border);
+      background: inherit;
+    }
+
+    form :global(textarea) {
+      min-height: 5rem;
+      max-height: 30svh;
+      field-sizing: content;
+      resize: none;
+    }
   }
 </style>

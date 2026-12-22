@@ -9,15 +9,20 @@ import Button from "../ui/Button.astro";
  * Fires `spoken` when the words are complete. A parent that does more with them
  * prevents the default and shows its own status.
  */
+interface Props {
+  /** The button before a recording. */
+  label?: string;
+}
+const { label = "Speak" } = Astro.props;
 ---
 
-<speech-input hidden>
-  <Button variant="plain" data-main>
+<speech-input data-label={label} hidden>
+  <Button variant="secondary" data-main>
     <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
       <rect x="5.75" y="1.5" width="4.5" height="8" rx="2.25"></rect>
       <path d="M3.25 7.5a4.75 4.75 0 0 0 9.5 0M8 12.25v2.25"></path>
     </svg>
-    <span data-text>Speak</span>
+    <span data-text>{label}</span>
   </Button>
   <button type="button" data-drop hidden>
     Discard
@@ -30,8 +35,6 @@ import Button from "../ui/Button.astro";
   import { Recording, transcribe } from "../../practice/speech.ts";
 
   type State = "idle" | "opening" | "recording" | "writing" | "failed";
-
-  const MAIN = { idle: "Speak", opening: "Speak", writing: "Speak", failed: "Try again" };
 
   const clock = (seconds: number) =>
     `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
@@ -169,7 +172,10 @@ import Button from "../ui/Button.astro";
       this.#state = state;
       this.dataset.state = state;
       this.#part<HTMLButtonElement>("[data-main]").disabled = this.#isBusy();
-      if (state !== "recording") this.#part("[data-text]").textContent = MAIN[state];
+      if (state !== "recording") {
+        const text = state === "failed" ? "Try again" : this.dataset.label!;
+        this.#part("[data-text]").textContent = text;
+      }
       this.#part("[data-drop]").hidden = state !== "recording" && state !== "failed";
       this.#part("[data-status]").textContent = status;
     }

@@ -45,6 +45,9 @@
 
 <style>
   practice-workspace {
+    /* What the answer bar keeps clear of on a phone. */
+    --foot-height: calc(4.375rem + env(safe-area-inset-bottom));
+
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
@@ -62,6 +65,8 @@
   .foot {
     position: sticky;
     bottom: 0;
+    z-index: var(--z-sticky);
+    min-height: var(--foot-height);
     margin: auto calc(-1 * var(--space-3)) 0;
     padding: var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom));
     border-top: 1px solid var(--canvas-border);
@@ -74,6 +79,8 @@
 
   @media (min-width: 1100px) {
     practice-workspace {
+      --foot-height: 0px;
+
       display: grid;
       grid-template-rows: minmax(0, 1fr) auto;
       gap: 0 var(--space-5);

@@ -10,18 +10,20 @@ interface Props {
 ---
 
 <answer-field data-index={Astro.props.index}>
-  <TextField
-    label="Your answer"
-    rows={7}
-    maxlength={LIMITS.answer}
-    placeholder="Write it as you would say it to the interviewer."
-  />
-  <div class="speech" data-speech>
-    <Dictation />
-    <p class="points" role="status" data-points></p>
-    <button type="button" data-exact hidden>
-      Keep my exact words
-    </button>
+  <div class="bar" data-bar>
+    <TextField
+      label="Your answer"
+      rows={7}
+      maxlength={LIMITS.answer}
+      placeholder="Speak, as you would in the interview, or type here."
+    />
+    <div class="speech" data-speech>
+      <Dictation label="Speak your answer" />
+      <p class="points" role="status" data-points></p>
+      <button type="button" data-exact hidden>
+        Keep my exact words
+      </button>
+    </div>
   </div>
   <div class="notice" data-notice>
     <Note>
@@ -43,6 +45,7 @@ interface Props {
       const index = Number(this.dataset.index);
       const work = session.attempt.steps[index]!;
       const field = this.querySelector("textarea")!;
+      const bar = this.querySelector<HTMLElement>("[data-bar]")!;
       const notice = this.querySelector<HTMLElement>("[data-notice]")!;
       const speech = this.querySelector<HTMLElement>("[data-speech]")!;
       const dictation = this.querySelector("speech-input")!;
@@ -50,11 +53,13 @@ interface Props {
       session.subscribe(() => {
         // The same text again would move the caret to its end.
         if (field.value !== work.text) field.value = work.text;
-        this.toggleAttribute("data-pinned", work.checked && work.text !== "");
+        bar.toggleAttribute("data-pinned", work.checked && work.text !== "");
         notice.hidden = stageOf(work) !== "answer";
         // The interviewer quotes these words, so they stay as they were sent.
-        field.readOnly = speech.hidden = isInterviewing(index);
-        dictation.toggleAttribute("disabled", field.readOnly || session.view !== index);
+        field.readOnly = isInterviewing(index);
+        speech.hidden = field.readOnly || work.checked;
+        bar.toggleAttribute("data-docked", !speech.hidden);
+        dictation.toggleAttribute("disabled", speech.hidden || session.view !== index);
         if (field.readOnly) this.#say("");
       });
 
@@ -99,12 +104,12 @@ interface Props {
 </script>
 
 <style>
+  /* The bar sticks within its parent, which must be the whole step. */
   answer-field {
-    display: block;
+    display: contents;
   }
 
-  .speech,
-  .notice {
+  .speech {
     margin-top: var(--space-2);
   }
 
@@ -148,5 +153,35 @@ interface Props {
   [data-pinned] :global(textarea) {
     height: var(--pinned-answer);
     resize: none;
+  }
+
+  /* The answer stays in reach at the bottom while the reader reads the step. */
+  [data-docked] {
+    position: sticky;
+    bottom: var(--foot-height);
+    z-index: var(--z-sticky);
+    margin-inline: calc(-1 * var(--sheet-padding));
+    padding: var(--space-3) var(--sheet-padding) var(--space-2);
+    border-top: 1px solid var(--canvas-border);
+    background: var(--canvas-sheet);
+  }
+
+  [data-docked] :global(textarea) {
+    min-height: 5rem;
+    /* Seven lines. More would cover the question on a laptop. */
+    max-height: 13rem;
+    field-sizing: content;
+    resize: none;
+  }
+
+  @media (max-width: 1099.98px) {
+    [data-docked] :global(textarea) {
+      max-height: 6.6rem;
+    }
+
+    [data-docked] :global(textarea:focus),
+    [data-docked]:has(:global([data-state="recording"])) :global(textarea) {
+      max-height: 30svh;
+    }
   }
 </style>
