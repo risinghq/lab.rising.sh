@@ -76,12 +76,13 @@ kind.
 
 - `GET /search?city=…&from=…&nights=…` returns the kinds of room with a room
   on every night, their hotel, and the price of the stay.
-- `POST /bookings` takes the kind, the first night and the number of nights.
-  It returns `201` with the booking, or `409` with the nights that are full.
+- `POST /bookings` takes a key, the kind, the first night and the number of
+  nights. The same key returns the same booking, so a phone can send it again. It returns `201` with the booking, or `409` with the nights that are full.
 - `POST /bookings/{id}/cancel` returns `200`. A second call finds the booking
   canceled and frees nothing more.
 - `PUT /room-types/{id}/nights` lets the hotel set the limit and the price for
-  a range of nights.
+  a range of nights. A limit below the rooms already sold gets `409`. The hotel
+  can close the night, but it cannot take back a booking.
 
 The guest comes from the session, never from the body.
 
@@ -169,6 +170,17 @@ and the primary takes only bookings, cancellations and the hotel's changes.
 More searches mean more copies. Each copy holds every count, so any one can
 answer any search.
 
+```sql
+SELECT t.id, sum(i.price) FROM hotels h
+JOIN room_types t ON t.hotel_id = h.id
+JOIN inventory i ON i.room_type_id = t.id
+WHERE h.city = $1 AND i.night >= $2 AND i.night < $2 + $3
+GROUP BY t.id
+HAVING count(*) = $3 AND min(i.rooms - i.sold) > 0;
+```
+
+`count(*)` proves that every night has a row.
+
 The copy is a little behind. A room it shows may be gone, and the booking on
 the primary finds that out and answers `409`. An old search costs a retry and
 never a double sale.
@@ -192,9 +204,13 @@ copy, the primary went back to a third of a core in both. The copy was never a
 third of a second behind. Of 6,741 bookings made from a search on the copy, none found its room
 gone.
 
-> **Common mistake:** calling the copy "a few seconds old". A healthy copy is
-> milliseconds behind. It falls seconds behind only when it cannot keep up, and
-> that is worth an alarm.
+The copy answered 4,500 searches a second with 8 cores. 12,000 a second need
+about 21 cores, so three such copies and one spare. Our table was 40 times
+smaller than the real one, so measure again.
+
+> **Common mistake:** calling the copy "a few seconds old". Ours, on the same
+> machine, was usually 10 ms behind. Over a network add the way there. A copy
+> that is seconds behind cannot keep up, and that is worth an alarm.
 
 A cache of a few seconds in front of the copies can answer the popular
 searches, such as one city for next weekend, without a query. See
@@ -207,13 +223,15 @@ Ana books Monday to Wednesday and Ben books Tuesday to Thursday, one update
 for each night.
 
 - **What breaks:** if each booking takes its nights in its own order, Ana
-  holds Monday and waits for Tuesday while Ben holds Tuesday and waits for
-  Monday. Postgres finds the cycle after a second and cancels one of them.
+  holds Tuesday and waits for Wednesday while Ben holds Wednesday and waits for
+  Tuesday. Postgres finds the cycle after a second and cancels one of them.
 - **Fix:** take the nights in date order. Ben then starts with Tuesday, which
   Ana does not need yet, or waits on a night before taking anything Ana wants.
-  The one statement above walks the index, which is in date order, so it
-  cannot deadlock with another like it.
-- **Cost:** none. The order is free.
+  With our plan the one statement above walks the index in date order.
+  [Postgres does not promise that order](https://www.postgresql.org/docs/current/explicit-locking.html),
+  so lock the nights first with `SELECT … ORDER BY night FOR UPDATE`, or repeat
+  a booking that ends in a deadlock.
+- **Cost:** one more statement in each booking.
 
 We ran the race above with one update for each night, in a shuffled order and
 in date order. Each guest retried a deadlock three times.

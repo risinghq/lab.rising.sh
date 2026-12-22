@@ -225,8 +225,9 @@ steps:
         ask: Sefa said no. What happens to the rider, and who is never asked again for this ride?
         answer: The search runs again at once with fresh positions. It leaves out the drivers who were asked already.
       - id: ride-is-found-again
-        required: false
+        required: true
         text: The ride goes on when its server has died.
+        ask: Sefa is free again. Who looks for the next driver for this rider?
         answer: The stored end frees Sefa, but nobody looks for the next driver. So every server asks the database each second for rides whose offer is over, and takes them on.
         concept: holds-with-expiry
       - id: yes-in-one-step
@@ -258,11 +259,11 @@ steps:
         text: Gives the network a little time.
         answer: The phone shows 12 seconds and the server waits 14. A yes at the last moment still counts.
   - kind: deep-dive
-    title: After the concert
+    title: The busy hour
     minutes: 5
     prompt: >-
-      A concert ends. 700 people ask for a car within a few minutes, and the area
-      has about as many drivers. Each request takes its nearest driver at once.
+      In a busy hour the drivers can just serve all the riders. Each request
+      takes its nearest driver at once.
       Many servers fight for the same drivers, and some riders get a car from far
       away although one was around the corner. What do you change?
     points:
@@ -279,7 +280,7 @@ steps:
       - id: say-how-long
         required: false
         text: Knows when matching cannot help.
-        answer: If 2,000 people ask for 150 drivers, every driver is taken whatever you do. The rest get a place in a line with an honest time, and drivers further away are told where they are needed.
+        answer: After a concert, 2,000 people ask for 150 drivers in five minutes. Every driver is taken whatever you do, and planning together saved 8 seconds of 781. The rest get a place in a line with an honest time, and drivers further away are told where they are needed.
         concept: waiting-room
   - kind: deep-dive
     title: The map is empty

@@ -39,7 +39,7 @@ Four questions change the design. Ask them, then state the answer you assume:
 ## Non-functional requirements
 
 - The best price trades first, and at one price the oldest order.
-- An order is confirmed within a few milliseconds.
+- An order is confirmed within 20 ms, also when a copy must hold it first.
 - No confirmed order is lost if a computer dies, and trading goes on within a
   second.
 - The same orders give the same trades every time.
@@ -47,9 +47,10 @@ Four questions change the design. Ask them, then state the answer you assume:
 Arithmetic:
 
 - 100,000 orders a second on one stock is 10 µs for each order. That is the
-  whole budget for one stock, with nothing to spare for a lock or a disk.
+  whole budget for one stock, too little to wait for a disk each time. More threads
+  do not help, because the orders of one stock are matched one after another.
 - On 30 July 2019 Nasdaq's busiest stock, SPY, had 2.2 million adds, takes
-  and cancels. Its book for the whole day took 53 MB in our build. Every book
+  (a new order trades with a waiting one) and cancels. Its book for the whole day took 53 MB in our build. Every book
   fits in the memory of one machine.
 
 ## Core entities
@@ -246,8 +247,13 @@ is written and matches the same orders on its own book. The engine confirms an
 order only once the copy holds it too. When the copy hears nothing from the
 engine for 100 ms, it takes over.
 
+When the copy dies instead, the engine must choose: stop confirming, or go on with
+one log. So we would run two copies and wait for the first to answer, and start a
+new copy at once after a takeover. We built one copy.
+
 Waiting for the copy cost half the rate, to 568,673 orders a second, and
-confirmed 99 of 100 in 13.5 ms at the open's pace.
+confirmed 99 of 100 in 13.5 ms at the open's pace. Engine and copy ran on one
+machine, so a network between them adds its round trip.
 
 Then we killed the engine. The engine and its copy matched SPY at 100,000
 orders a second, and after 3 seconds we sent the engine a SIGKILL.
@@ -279,7 +285,8 @@ made. The code on both is the same.
   times, and an order expires on one before a take and on the other after it.
 - **Fix:** the engine writes the time on each order as it enters the log, and
   expires orders by that time. Then the log holds every input to a trade.
-- **Cost:** none. The time is a few bytes on each record.
+- **Cost:** a few bytes on each record. A quiet stock also needs a timer record in
+  the log, or its orders expire only when the next order arrives.
 
 We took SPY's 60 seconds from 10:00, 11,388 events. Each of the 4,319 orders
 Nasdaq deleted in that minute instead expired on its own at the same moment.
@@ -357,6 +364,6 @@ Now say it yourself in [the practice question](https://lab.rising.sh/practice/or
 
 We built the engine, its log and its copy, and replayed Nasdaq's TotalView-ITCH
 sample for 30 July 2019 through them. We ran every test twice. The figures here
-are from the first sitting, and the second agreed within a few percent. The
+are from the first sitting, and the second agreed within 10 percent, except for the clock test. The
 code, the results and the guesses the numbers proved wrong are in the
 [order matching experiment](../../../../experiments/order-matching/).

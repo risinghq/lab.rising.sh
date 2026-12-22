@@ -100,7 +100,8 @@ every list asks every shard. Split by day, every new task goes to the newest
 shard while the others wait.
 
 We wrote new tasks as fast as the shards took them. Each shard was one Postgres
-on one core:
+on one core, with waiting for the disk turned off, so only the ratio between the
+rows counts:
 
 | Shards | Writes a second |
 | ------ | --------------- |
@@ -176,8 +177,11 @@ sequenceDiagram
   the copy is done, pause writes to this one part, write a marker row on the old
   shard, and switch when the marker arrives. Changes arrive in order, so the
   marker proves that the rest did too.
-- **Cost:** one part waits for a few milliseconds. Every server must take the
-  new table before writes go on, so the pause grows with the servers.
+- **A server that missed the new table:** the old shard refuses writes for the
+  part. The server gets an error, reads the table again and retries.
+- **The way back:** replicate the part from the new shard to the old one for some
+  days. The old rows alone miss every new write.
+- **Cost:** one part waits for a few milliseconds, longer with more servers.
 
 We moved a part of 401,034 rows while its companies wrote 1,000 tasks and read
 500 lists a second:
@@ -188,17 +192,17 @@ We moved a part of 401,034 rows while its companies wrote 1,000 tasks and read
 | Copy, then switch                | 3,893 of 8,950 | 0              | none      |
 | Replicate, pause, marker, switch | 0              | 0              | 3 to 6 ms |
 
-Copying first lost every write of the copy's 3.9 seconds. With real data the
-copy takes hours, and so does the loss.
+Copying first lost every write of the copy's 3.9 seconds. A normal part is
+about 6 GB and copies in minutes. The part of the large company takes hours,
+and so does the loss.
 
-The marker also makes a compare of the two copies unnecessary: when it arrives,
-every change before it has arrived too. One detail keeps the pause short. The
+The marker shows that every change has arrived. A compare of the two copies, run
+before the pause, still finds a mistake in the copy or its filter. One detail keeps the pause short. The
 marker's commit must wait for the disk, because Postgres sends only changes
 that are on the disk. Without that, the pause took 230 to 313 ms.
 
-> **Common mistake:** promising a pause of about a second and a compare of the
-> two copies before the switch. The marker removes the compare, and the pause
-> is milliseconds.
+> **Common mistake:** comparing the two copies while writes are stopped. Compare
+> before the pause. The pause then needs only the marker.
 
 ## Deep dive: one company with a third of everything
 
@@ -209,8 +213,9 @@ and every small company on shard 3 is slow too.
   so its shard is as full as before.
 - **Fix:** move the small companies' parts away, so the large company has a
   shard of its own. The table of parts makes that a few moves.
-- **Cost:** a shard that serves one customer. If that customer outgrows it, its
-  tasks must be split further, such as by project.
+- **Then split it by project.** In three years 30% is 3.6 TB and 9,000 writes a
+  second, too much for one shard. It needs two or three.
+- **Cost:** a list of the whole company then asks each of its shards.
 
 We sent the same requests to three layouts: 80% lists of a company's newest
 tasks and 20% writes. The slowest 1% of each group:
@@ -248,9 +253,9 @@ shard. Its id hashes to one of 1,024 parts, and a small table says which shard
 holds each part. A task id carries its part, so a link asks one shard. A ninth
 shard takes 113 parts, a ninth of the data. To move a part I replicate it,
 pause writes to that part, write a marker on the old shard and switch when the
-marker arrives, which takes milliseconds. The large company gets a shard of its
-own. I split it by project only when it outgrows that, because its company-wide
-lists would then ask every shard."
+marker arrives, which took milliseconds in our test with one server. The large
+company gets a shard of its own today. In three years it reaches 3.6 TB and
+9,000 writes a second, so I plan now to split it by project over two or three."
 
 Now say it yourself in [the practice question](https://lab.rising.sh/practice/split-database/).
 

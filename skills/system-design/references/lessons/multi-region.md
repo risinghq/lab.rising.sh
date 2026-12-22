@@ -137,12 +137,16 @@ Virginia confirmed to a shopper and that the copy does not have.
 - **What breaks:** a copy that does not hold up commits loses the orders still
   on the way to it. The further away, the more are on the way: 17 ms of orders
   for Iowa, 85 ms for Tokyo.
-- **Fix:** make every order wait for Iowa. A confirmed order is then in two
-  regions.
+- **Fix:** make every order wait for Iowa or Tokyo, whichever answers first. A
+  confirmed order is then in two regions, and sales go on if Iowa dies. At a
+  takeover, promote the copy that is furthest ahead.
+- **After it:** the front door sends orders to Iowa. When Virginia returns, it
+  drops the rows Iowa never got, lists them for support, and joins as a copy.
 - **Cost:** 29 ms on every order. The copy was promoted in 106 ms; deciding
   that Virginia is gone takes longer than that.
 
-The wait also holds a connection. An order that waits holds its connection for
+The wait also holds the lock on the stock row, so one item sells at most about 30
+times a second. And it holds a connection. An order that waits holds its connection for
 about 36 ms, so 32 connections place about 890 orders a second. At 1,000 a
 second the orders queued: the median commit took 584 ms, and 1,082 of the
 10,000 orders were not yet confirmed when Virginia went. None of the confirmed
@@ -154,7 +158,7 @@ has them. Write down before the bad day how they are found and entered again.
 
 ## Deep dive: the network splits
 
-The link between Virginia and Iowa breaks for 30 seconds. Both
+Virginia loses its links to Iowa, Tokyo and the witness for 30 seconds. All
 regions are healthy, and shoppers near each keep buying the last units of 100
 items. Iowa checks Virginia every half second, and takes over after six missed
 checks.
@@ -168,12 +172,16 @@ checks.
 - **What breaks:** Iowa cannot tell a dead Virginia from a broken link. When it
   takes over on silence, both regions sell. Virginia confirmed 173 sales after
   the split, and Iowa never got them. Iowa took over 6.1 s in and sold the same
-  units again.
+  units again. Virginia had stopped at 3.6 s, because its connections were
+  blocked, so 63 is a low figure. A second run gave 106.
 - **Fix:** a witness in a third place gives a lease of six seconds to one
   region, renewed every second. A region sells only while its lease holds, and
   counts the lease from the moment it asked, so it gives up no later than the
   witness frees it. Iowa takes over only after it gets the lease.
-- **Cost:** while the link is broken, Virginia's shoppers cannot buy.
+- **Cost:** while the links are broken, Virginia's shoppers cannot buy.
+
+If only the link to Iowa breaks, Virginia keeps the lease, and its orders wait for
+Tokyo instead.
 
 > **Common mistake:** saying the lease alone stops the double sale. It stops two
 > regions selling at once. It does not stop Iowa from selling a unit Virginia
@@ -187,8 +195,9 @@ username are not, because both sides cannot keep what they did.
 
 ## Other designs that work
 
-- **A database that spans regions.** Spanner and CockroachDB keep each row in
-  three regions and commit when two agree. Every write pays the round trip to
+- **A database that spans regions.** Spanner in a multi-region layout, and CockroachDB when set
+  to survive a region, spread five copies over three regions and commit when
+  three agree. Every write pays the round trip to
   the nearest majority, the same price as waiting for Iowa.
 - **Each region owns its own items.** Stock for Japan's warehouse lives in
   Tokyo, so an order there is local. An item sold everywhere still needs one
@@ -201,8 +210,8 @@ username are not, because both sides cannot keep what they did.
 "The time in Tokyo is distance, so I count round trips. The page becomes one
 statement, and it reads from a copy in Tokyo. For a few seconds after an order,
 that shopper reads from Virginia, so they see it. Virginia owns the stock, and
-each order waits for the copy in Iowa, 29 ms away, so a lost Virginia loses no
-confirmed order. A witness in a third place gives a lease to one region, and
+each order waits for Iowa or Tokyo, whichever answers first, about 29 ms, so a
+lost Virginia loses no confirmed order. A witness in a third place gives a lease to one region, and
 only the holder sells. When the network splits, Virginia stops when its lease
 runs out, and Iowa starts only then, from the true stock, because every sale
 waited for it."

@@ -87,7 +87,8 @@ erDiagram
 Servers send their batches to collectors behind a load balancer. The
 collectors put them in a queue, such as Kafka. The store reads the queue, so a
 restart of the store makes charts late, not empty. The store is split by a
-hash of the name and labels, so one series lives on one node.
+hash of the name and labels, so one series lives on one node. A second node reads
+the same queue and holds the same series, so charts and alarms go on when one dies.
 
 ```mermaid
 flowchart LR
@@ -123,9 +124,9 @@ bandwidth, took 9.
 Real readings took 2.6 bytes, about a sixth of 16, so 700 GB a day becomes
 about 110 GB.
 
-> **Common mistake:** promising a tenth of 16 bytes because readings come at a
-> steady pace. Real readings came at uneven gaps, from 10 s to several minutes,
-> so the time alone cost more than the one bit a steady pace costs.
+> **Common mistake:** promising a tenth of 16 bytes without asking how steady the
+> readings are. Our steady year took 1.3 bytes a point. These real readings came
+> at uneven gaps, from 10 s to several minutes, and took 2.6.
 
 ### Labels with many values
 
@@ -141,9 +142,10 @@ block of 120 points, and measured its memory:
 | 100,000   | 651 bytes       | 169 bytes            |
 | 1,000,000 | 633 bytes       | 169 bytes            |
 
-Most of the memory is the name, the labels and the map that finds them, not
-the points. A million customers active in a day are a million series, about
-630 MB, before a single other label. Keep ids in logs, and only labels with few
+At 120 points, most of the memory is the name, the labels and the map that finds
+them. Our two-hour block holds 720 points, about 1 kB, so a series takes about
+1.5 kB. A million customers active in a day are a million series, about 1.5 GB,
+before a single other label. Keep ids in logs, and only labels with few
 values in metrics. The store fills up with series, not with values.
 
 ## Design: a chart of a year
@@ -193,7 +195,8 @@ and a half times the truth in the middle case, which is no use for an alarm.
 
 The fix is a histogram. Each pod counts its requests in time ranges that grow
 by a fixed ratio. Counts add up across pods. The p99 lies in the range where
-the running sum passes 99% of the total. Every service came within 2% of the
+the running sum passes 99% of the total. Each range is one more series, so thirty
+ranges make thirty series for each pod and page. Every service came within 2% of the
 truth, where the average and the highest were wrong for almost all of them.
 
 ## Deep dive: the database goes down at 3 in the morning
@@ -207,8 +210,9 @@ minutes. We walked the call graph backwards from it:
 | Call it, or call a service that does | 6,934 |
 | Share of all 17,142 services         | 40%   |
 
-When it stops, 6,934 services can fail, and each has its own alarm. One page
-for each wakes the person on duty 6,934 times.
+When it stops, up to 6,934 services can see errors, though only 4% of requests
+reach it. If each has its own alarm on any error, the person on duty is woken
+6,934 times.
 
 - **Alarm on what users feel.** Failed orders and slow pages. These are a
   handful, whatever the cause.
@@ -236,7 +240,7 @@ for each wakes the person on duty 6,934 times.
 "500,000 values a second is 700 GB a day at 16 bytes. I pack two hours of each
 series into a block that keeps the gap between times and the bits that changed
 in each value. Real readings took 2.6 bytes a point. Memory goes with the
-number of series, about 650 bytes each, so ids stay out of labels. A year of
+number of series, about 1.5 kB each, so ids stay out of labels. A year of
 one series is 3 million points, so I keep hourly lowest, highest, sum and
 count: 8,760 rows, read in under a millisecond. The highest matters: almost
 half of the hours that touched 90% had an average under 50. The p99 of a

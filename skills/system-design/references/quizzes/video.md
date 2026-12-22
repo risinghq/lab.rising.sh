@@ -42,7 +42,7 @@ questions:
         right: true
         why: The player knows how fast the last piece came. It takes a smaller one before its buffer runs dry.
       - text: The server watches the connection and converts the film to fit while it plays.
-        why: It would convert once for every viewer. Five ready sizes serve all of them.
+        why: It would convert once for every viewer. Six ready sizes serve all of them.
   - id: convert
     ask: >-
       One computer needs 2 hours to convert a film of 2 hours. The author wants it online in
@@ -70,5 +70,5 @@ questions:
         right: true
         why: >-
           A log takes 20,000 small entries a second with ease. The total is a minute old, and
-          the log lets you count again without false views.
+          one job adds the views to it in one update.
 ---

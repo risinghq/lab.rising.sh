@@ -68,5 +68,5 @@ questions:
         right: true
         why: >-
           Changes arrive in order, so the marker shows the rest has arrived. Only this part
-          stops, for a few milliseconds. Keep the old rows for some days, as the way back.
+          stops, for a few milliseconds. For a way back, send new writes to the old shard too for some days.
 ---

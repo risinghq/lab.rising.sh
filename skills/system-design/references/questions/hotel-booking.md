@@ -156,7 +156,7 @@ steps:
     minutes: 5
     scenario: >-
       One double is left for Monday, Tuesday and Wednesday. Ana books those
-      three nights, and Ben books Tuesday to Thursday. Their requests reach two
+      three nights, and Ben books the nights of Tuesday, Wednesday and Thursday. Their requests reach two
       servers in the same millisecond.
     prompt: >-
       Follow both bookings to the place where they meet. Say what stops them
@@ -171,7 +171,7 @@ steps:
       - id: count-the-rows
         required: true
         text: The whole stay, or no night.
-        ask: Ben's update changed Thursday and Wednesday but not Tuesday. What does he have?
+        ask: Ben's update changed Thursday but not Tuesday or Wednesday. What does he have?
         answer: The update must change one row for each night of the stay. If it changed fewer, the transaction rolls back, Ben holds nothing and gets a 409.
       - id: table-check
         required: false
@@ -196,7 +196,7 @@ steps:
       - id: one-statement
         required: false
         text: One statement for the stay.
-        answer: One UPDATE over the range of nights takes the rows in the order of the index, which is date order, so it cannot deadlock with another like it.
+        answer: One UPDATE over the range of nights usually takes the rows in the order of the index, which is date order. The database does not promise it, so lock the nights in order first, or repeat a booking that ends in a deadlock.
   - kind: design
     title: Searches on a copy
     minutes: 5

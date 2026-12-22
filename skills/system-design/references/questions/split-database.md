@@ -204,8 +204,9 @@ steps:
     minutes: 5
     prompt: >-
       One company has 30% of all tasks and lives on database 3. That database is
-      at 95% and the others at 20%. The other companies on it are slow too. What
-      do you do?
+      at 95% and the others at 20%. The other companies on it are slow too. A
+      colleague wants to double the number of databases. Does that help, and
+      what do you do?
     points:
       - id: more-shards-no-help
         required: true
@@ -219,9 +220,10 @@ steps:
         answer: Move their parts to other databases, so the large company has database 3 to itself. The table of parts makes it a few moves.
         concept: sharding
       - id: split-further
-        required: false
+        required: true
         text: Splits the giant itself when one database is too small for it.
-        answer: Split its tasks by company and project, so they spread over several databases, and send its requests by project. A list of the whole company then asks every database, and every database does that work, so split only when one database is too small for it.
+        ask: How large is this company in three years? Does it still fit in one database?
+        answer: It has 30% of 12 TB, which is 3.6 TB, and 9,000 of the 30,000 writes a second. That is more than one database, so its tasks are split by project over two or three. A list of the whole company then asks each of them.
 ---
 
 Every server has the **table of parts**. A request names the company, or a task
@@ -259,9 +261,9 @@ table changes and writes go on. In our build the pause took 3 to 6 ms.
 ## The largest company
 
 The large company keeps a shard to itself, and the parts of the small companies
-move away from it. When one shard is too small for it, its tasks are split by
-project, and its requests name the project. A list of the whole company would
-ask every shard, and every shard would do that work.
+move away from it. In three years it reaches 3.6 TB and 9,000 writes a second, more
+than one shard takes. Its tasks are then split by project over two or three, and
+its requests name the project. A list of the whole company asks each of them.
 
 ## Trade-offs
 

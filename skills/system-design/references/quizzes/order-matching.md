@@ -33,7 +33,7 @@ questions:
       - text: Save a copy of the list every minute.
         why: The trades of the last minute are gone, and people have been told about them.
       - text: >-
-          Write each order to a log on two computers before it is matched. After a crash, play the
+          Write each order to a log on two computers before it is confirmed. After a crash, play the
           log again.
         right: true
         why: >-

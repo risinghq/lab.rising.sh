@@ -30,7 +30,7 @@ questions:
       - text: The names of the countries are too long.
         why: Names are stored once for each series. The number of series is the problem.
   - id: year
-    ask: A chart shows one year of a value that is stored every 10 seconds. It takes 40 seconds to load. Why, and what helps?
+    ask: A chart shows one year of a value that is stored every 10 seconds. A page with 20 such charts is slow to open. Why, and what helps?
     options:
       - text: The browser is slow, so draw on the server.
         why: The server still reads 3 million points for a chart that is 1,000 pixels wide.
@@ -59,8 +59,8 @@ questions:
         why: Counts can be added. From the sums you read in which range the 99% lies.
   - id: alarm
     ask: >-
-      The database is down. 200 services fail, and the person on duty gets 200 calls at 3 in the
-      morning. What do you change?
+      A smaller company's database is down. 200 services fail, and the person on duty gets 200
+      calls at 3 in the morning. What do you change?
     options:
       - text: Call only for what users feel, and put alarms with one cause into one message.
         right: true

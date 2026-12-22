@@ -49,6 +49,7 @@ erDiagram
   PAYMENT ||--o{ EVENT : "is reported by"
   PAYMENT {
     uuid id PK
+    uuid key "from the page, unique"
     bigint order_id "one open or paid payment"
     bigint amount "smallest unit"
     string currency
@@ -78,7 +79,8 @@ erDiagram
 - `GET /payments/{id}` returns the state. The page asks until there is a result.
 - `POST /payments/{id}/refunds` with `{key, amount}` returns 201, or 409 when more would
   go back than is left.
-- `POST /events` is for the card company. It returns 200 once the event is stored.
+- `POST /events` is for the card company. It checks the company's signature, stores the
+  event and returns 200. A wrong signature gets 400.
 
 ## Design: write it down before you call
 
@@ -109,6 +111,9 @@ waits. Here the card company takes a second to answer:
 | ---------------------------- | -------------- | -------------------------------- |
 | Between two transactions     | 7,504          | 7 ms                             |
 | Inside one transaction       | 2,400          | 9.8 s                            |
+
+We sent 500 payments a second over 96 connections. Each connection waits a second inside
+the transaction, so at most 96 a second finish.
 
 The "started" row comes before the call for one more reason. Whatever dies afterwards,
 the row says that there is something to find out.
@@ -187,6 +192,9 @@ How fast the open payments go away matters as much as their safety. Each order t
 arrives during the outage adds one, and the worker can only make so many calls at once.
 Give it enough calls, and stop taking orders when the list is too long.
 
+If Postgres itself is lost after the call, the started payment must survive. So a second
+Postgres confirms each write before we call the card company. We did not build this.
+
 ## Deep dive: the key is a day old
 
 A payment has been "unknown" since yesterday. The worker calls again with the same key.
@@ -194,7 +202,8 @@ A payment has been "unknown" since yesterday. The worker calls again with the sa
 - **What breaks:** the company has forgotten the key. To it, this is a new charge. All
   500 customers in our test paid twice.
 - **Fix:** give every charge our payment id as a reference, and after some hours look the
-  charge up by it. Do not repeat the call.
+  charge up by it. Do not repeat the call. If the charge is there, the payment is paid. If
+  not, set it to refused, and the customer can pay again.
 - **Cost:** a second way to ask. Its answer can be a minute behind, so it is no use right
   after the call.
 
@@ -227,7 +236,7 @@ A correction is a new entry with a reason. The wrong one stays.
 
 ## Say it in a minute
 
-"The load is small, so one Postgres does it. The hard part is a call that may have worked.
+"The load is small, so one Postgres does it, and a second one confirms each write. The hard part is a call that may have worked.
 I store the payment as started before I call, and the call carries the payment's id as its
 key. A unique index allows one open payment for each order. If no answer comes, the state is
 unknown, and a worker asks again with the same key. The result can arrive as an answer or as an

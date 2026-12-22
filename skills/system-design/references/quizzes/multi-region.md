@@ -45,7 +45,7 @@ questions:
           Only one side can have two votes of three. The other shows the shop without selling,
           until the link is back.
       - text: Make the link redundant.
-        why: It makes the day rarer. GitHub's two coasts lost each other for 43 seconds, and that was enough.
+        why: It makes the day rarer. GitHub's main data center lost its network for 43 seconds, and that was enough.
       - text: Compare the two lists when the link is back, and the newer entry wins.
         why: Both have sold the last pair. The comparison tells you whom to disappoint.
   - id: which-data

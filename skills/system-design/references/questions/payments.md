@@ -164,7 +164,7 @@ steps:
         required: true
         text: The card company can recognise a repeat.
         ask: Another server picks up this payment and calls the card company again. Why is Nadia not charged a second time?
-        answer: Each call has the same key, which was stored with the payment. The card company returns the first result for a key that it knows.
+        answer: Each call has the same key, the id of the stored payment. The card company returns the first result for a key that it knows.
         concept: idempotent-payments
       - id: no-open-transaction
         required: false
@@ -223,7 +223,7 @@ steps:
       - id: two-sides
         required: false
         text: Each movement is written on two accounts.
-        answer: 40 leave the account of the card company's debt to us and 40 arrive at the order. If a movement does not sum to zero, the transaction is refused.
+        answer: The card company now owes us 40 more: +40 on its account and -40 on the account of the order. If a movement does not sum to zero, the transaction is refused.
   - kind: deep-dive
     title: Thirty seconds of silence
     minutes: 6
@@ -317,7 +317,7 @@ flowchart LR
 
 The service stores the payment as "started", with its key. The database allows
 only one open or paid payment for an order. Then the service calls the card
-company with that key, outside of any transaction. With the answer, one short
+company with the id of the payment as the key, outside of any transaction. With the answer, one short
 transaction sets the state and adds the entries.
 
 If no answer comes, the state is "unknown". The customer sees "in progress". The

@@ -49,7 +49,8 @@ rule every feature must keep, so it goes with the requirements below.
 - Our own part of a hold or a payment takes less than 300 ms for 99 of 100
   calls. The processor's time comes on top.
 - When the processor stops answering, every order resolves in bounded time.
-  No card is charged twice, and no fan is charged without tickets.
+  No card is charged twice, and a fan who is charged but gets no tickets is
+  refunded.
 - 2 million fans arrive for tens of thousands of seats. The seat store sees
   only what the waiting room admits.
 
@@ -198,8 +199,9 @@ The steps run in this order:
    has ended, answer 409. Nothing was charged.
 2. Call the processor with that key. The transaction is already committed, so a
    slow processor keeps no database locks.
-3. Store the payment id the processor returns. Support and the reconciler need
-   it to look the payment up.
+3. Send our order id and attempt number as the reference. The reconciler looks
+   the payment up by it, because the processor's own id is lost with the answer.
+   Store that id too when it arrives.
 4. On a yes, store the receipt and sell the seats in one transaction. On a no,
    put the seats back to `held` with the end time they had, so the fan can try
    another card. A repeated callback finds the receipt and changes nothing.
@@ -334,10 +336,8 @@ The charge times out, and no callback ever comes.
 - **Cost:** one more worker, and extra calls to the processor while it is
   struggling. Limit how many it makes at once.
 
-That limit decides how long the cleanup takes. With a processor that answers in 200
-ms, we settled 5 payments a second one at a time, 98 with 20 calls at once, and 477
-with 100. After a processor was away for 16 seconds we had more than 5,000 open
-payments, and the last one was settled about 70 seconds after the sale stopped.
+That limit decides how long the cleanup takes. With 100 calls at once we settled 477
+payments a second. The [payments lesson](payments.md) covers the reconciler in full.
 
 ## Deep dive: admit only what the database can take
 
@@ -362,6 +362,9 @@ At 5,000 a second we are far inside our 300 ms. At 17,000 more than 100,000 fans
 waiting for an answer, and most of those answers were a no. The data stayed correct:
 no seat was sold twice. So admit a few thousand fans a second at most, and fewer when
 each fan makes several calls.
+
+The rate protects the store. The cap protects the fan: let in only a few times as
+many fans as there are free seats, and let one in when one leaves.
 
 ## Deep dive: after a no, show what is free now
 
@@ -402,34 +405,11 @@ again. Nothing is sold, and the seats look gone.
 
 ## Deep dive: many concerts on sale at once
 
-Two hundred concerts go on sale on the same Friday. One database cannot take the holds
-of all of them.
-
-```mermaid
-flowchart LR
-  S[Booking service] --> M[Map: event to database]
-  M --> A[(Seats, orders, payments: events 1 to 99)]
-  M --> B[(Seats, orders, payments: events 100 to 199)]
-  A -->|changes| T[(My tickets, by fan)]
-  B -->|changes| T
-  classDef new fill:#dbeafe,stroke:#2563eb
-  class M,A,B,T new
-```
-
-- **What breaks:** the total number of writes, although each concert is small.
-- **Fix:** put everything that belongs to one event in one database. A hold changes
-  seats and an order of one event, so it stays one transaction in one place. Put a
-  very large concert alone on its own database.
-- **It does not help one famous concert.** Its 2 million fans all want the same 50,000
-  rows, and those rows are still in one place. More databases change nothing there.
-  The waiting room is the answer to that problem, so do not offer this one for it.
-- **The bank's message has to find its database.** It knows the payment and not the
-  event. Put the event id in the order id that we send with the charge, and the
-  answer brings it back.
-- **Cost:** "my tickets" crosses every database. It becomes a copy, sorted by fan, that
-  is filled from the changes and is a little late.
-
-We did not build this part. Our tests have one event and one database.
+Two hundred concerts on one Friday are too many writes for one database. Put everything
+of one event in one database, so a hold stays one transaction, and put the event id in
+the order id, so the processor's message finds its database. "My tickets" becomes a copy
+sorted by fan, a little late. This does not help one famous concert, whose fans all want
+the same rows. See [a database in parts](split-database.md). We did not build this part.
 
 ## Claims and measurement
 

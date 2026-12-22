@@ -60,7 +60,8 @@ steps:
   - kind: non-functional
     minutes: 4
     prompt: >-
-      Work out how many values a second arrive, and how much that is a day at 16
+      Say how fast a chart must open and how fresh a value must be. Then work
+      out how many values a second arrive, and how much that is a day at 16
       bytes each. Say how you make a value smaller. Then say what decides how
       much memory the store needs.
     points:
@@ -128,7 +129,7 @@ steps:
         required: true
         text: Keeps labels with few values.
         ask: A team adds the customer id as a label. Why does the store run out of memory?
-        answer: Each mix of labels is a series. 100 countries × 50 pages are 5,000 series. With 2 million customers there are 10 billion possible. Measured, one series with a two-hour block took about 650 bytes in memory. Ids go in logs.
+        answer: Each mix of labels is a series. 100 countries × 50 pages are 5,000 series. With 2 million customers there are 10 billion possible. Measured, one series with 120 open points took about 650 bytes in memory. With a two-hour block of 720 points it is about 1.5 kB. Ids go in logs.
       - id: split-by-series
         required: false
         text: Splits the store by series.
@@ -190,7 +191,8 @@ steps:
     minutes: 5
     prompt: >-
       The main database stops. Every service that needs it starts to fail, and
-      each one has an alarm.
+      each one has an alarm. Say how many alarms fire, what should wake the
+      person on duty, and what happens to the other alarms.
     points:
       - id: blast
         required: true
