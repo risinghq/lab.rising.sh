@@ -27,10 +27,15 @@
     padding-inline: var(--space-1);
     border: 0;
     background: none;
-    color: var(--terracotta-ink);
+    color: var(--blue-ink);
     font-size: var(--text-xs);
     text-decoration: underline;
     text-underline-offset: 4px;
     cursor: pointer;
+  }
+
+  ul :global(li [data-remove]),
+  ul :global(li [data-disconnect]) {
+    color: var(--terracotta-ink);
   }
 </style>
