@@ -8,8 +8,17 @@ import NewAccount from "../components/account/NewAccount.astro";
 import OpenLink from "../components/account/OpenLink.astro";
 import Passkeys from "../components/account/Passkeys.astro";
 import SignedOut from "../components/account/SignedOut.astro";
+import AttemptHistory from "../components/attempts/AttemptHistory.astro";
+import Group from "../components/ui/Group.astro";
 import IndexHeader from "../components/ui/IndexHeader.astro";
 import Base from "../layouts/Base.astro";
+import { sortedQuestions } from "../questions.ts";
+
+const questions = (await sortedQuestions()).map(({ id, data }) => ({
+  id,
+  title: data.title,
+  steps: data.steps,
+}));
 ---
 
 <Base
@@ -32,4 +41,7 @@ import Base from "../layouts/Base.astro";
       <Leave />
     </Fragment>
   </AccountView>
+  <Group title="Your practice runs">
+    <AttemptHistory questions={questions} />
+  </Group>
 </Base>

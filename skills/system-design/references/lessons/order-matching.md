@@ -358,7 +358,7 @@ engine cannot write. Every input, including the time an order expires, is in
 the log, so the copy makes the same trades. Feed servers read the log and send
 prices, and a slow screen gets the newest."
 
-Now say it yourself in [the practice question](https://lab.rising.sh/practice/order-matching/).
+Now say it yourself in [the practice question](https://lab.rising.sh/problems/order-matching/).
 
 ## Built and measured
 

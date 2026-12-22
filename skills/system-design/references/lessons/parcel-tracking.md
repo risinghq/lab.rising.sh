@@ -275,7 +275,7 @@ a relay sends it and tries again, so an outage delays messages and loses
 none. A relay that dies can send one twice, so the message carries the scan
 and the phone drops a copy."
 
-Now say it yourself in [the practice question](https://lab.rising.sh/practice/parcel-tracking/).
+Now say it yourself in [the practice question](https://lab.rising.sh/problems/parcel-tracking/).
 
 ## Built and measured
 

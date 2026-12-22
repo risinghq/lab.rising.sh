@@ -1,16 +1,17 @@
 import { defineHastPlugin, type PluginFactoryContext } from "satteri";
+import { conceptPage, METHOD, problemPage } from "../../shared/addresses.ts";
 
 const REPO = "https://github.com/risinghq/lab.rising.sh/blob/master";
 const PAGES: [RegExp, string][] = [
-  [/^skills\/system-design\/references\/concepts\/([\w-]+)\.md$/, "/learn/$1/"],
-  [/^skills\/system-design\/references\/questions\/([\w-]+)\.md$/, "/practice/$1/"],
-  [/^skills\/system-design\/references\/lessons\/([\w-]+)\.md$/, "/learn/$1/"],
-  [/^skills\/system-design\/references\/further\/([\w-]+)\.md$/, "/learn/$1/further/"],
-  [/^skills\/system-design\/SKILL\.md$/, "/learn/method/"],
-  [/^experiments\/([\w-]+)\/README\.mdx?$/, "/experiments/$1/"],
-  [/^experiments\/([\w-]+)\/agent-design\.md$/, "/experiments/$1/design/"],
-  [/^experiments\/([\w-]+)\/?$/, "/experiments/$1/"],
-  [/^experiments\/([\w-]+)\/(.+?)\/?$/, "/experiments/$1/files/$2/"],
+  [/^skills\/system-design\/references\/concepts\/([\w-]+)\.md$/, conceptPage("$1")],
+  [/^skills\/system-design\/references\/questions\/([\w-]+)\.md$/, problemPage("$1")],
+  [/^skills\/system-design\/references\/lessons\/([\w-]+)\.md$/, problemPage("$1", "lesson")],
+  [/^skills\/system-design\/references\/further\/([\w-]+)\.md$/, problemPage("$1", "further")],
+  [/^skills\/system-design\/SKILL\.md$/, METHOD],
+  [/^experiments\/([\w-]+)\/README\.mdx?$/, problemPage("$1", "experiment")],
+  [/^experiments\/([\w-]+)\/agent-design\.md$/, problemPage("$1", "experiment/design")],
+  [/^experiments\/([\w-]+)\/?$/, problemPage("$1", "experiment")],
+  [/^experiments\/([\w-]+)\/(.+?)\/?$/, `${problemPage("$1", "experiment/files")}$2/`],
 ];
 
 /**

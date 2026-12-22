@@ -1,5 +1,6 @@
 ---
 import { getCollection } from "astro:content";
+import { CONCEPTS, problemPage, PROBLEMS } from "../../shared/addresses.ts";
 import BudgetChart from "../components/art/BudgetChart.astro";
 import Clipboard from "../components/art/Clipboard.astro";
 import Flask from "../components/art/Flask.astro";
@@ -47,11 +48,11 @@ const scenes = [
       Read how a system is designed, number by number. Then answer an interview question against the
       clock, and check it point by point.
       <Actions slot="actions" align="center">
-        <Button href="/learn/" size="lg">
+        <Button href={PROBLEMS} size="lg">
           Start learning
         </Button>
-        <Button href="/practice/" size="lg" variant="secondary">
-          Practise a question
+        <Button href={problemPage("url-shortener")} size="lg" variant="secondary">
+          Try the first question
         </Button>
       </Actions>
       <OpenRun slot="actions" questions={questions} />
@@ -66,8 +67,8 @@ const scenes = [
     >
       One method for every question. {lessons.length} designs worked from a blank page.{" "}
       {concepts.length} concepts with their diagrams.
-      <TextLink slot="actions" href="/learn/">
-        Start reading
+      <TextLink slot="actions" href={CONCEPTS}>
+        See the concepts
       </TextLink>
       <Notebook slot="art" />
     </Scene>
@@ -100,9 +101,6 @@ const scenes = [
       A worked design is a guess until it runs. We build each lesson's design and publish the
       numbers, the code and what we got wrong. The newest:
       <ExperimentLinks slot="actions" experiments={experiments.slice(0, 3)} />
-      <TextLink slot="actions" href="/experiments/">
-        See every experiment
-      </TextLink>
       <BudgetChart slot="art" />
     </Scene>
 
@@ -115,11 +113,13 @@ const scenes = [
     >
       Start with the URL shortener. You need no account.
       <Actions slot="actions">
-        <Button href="/practice/url-shortener/" size="lg">
+        <Button href={problemPage("url-shortener")} size="lg">
           Try this question
         </Button>
-        <TextLink href="/practice/">All {questions.length} questions</TextLink>
-        <TextLink href="/practice/drills/">Short of time? Take a drill</TextLink>
+        <TextLink href={PROBLEMS}>All {questions.length} problems</TextLink>
+        <TextLink href={problemPage("url-shortener", "drill")}>
+          Short of time? Take its drill
+        </TextLink>
       </Actions>
       <Stopwatch slot="art" />
     </Scene>

@@ -1,11 +1,12 @@
 ---
 import { getEntry, render } from "astro:content";
-import MethodList from "../../components/learn/MethodList.astro";
-import Group from "../../components/ui/Group.astro";
-import Row from "../../components/ui/Row.astro";
-import RowList from "../../components/ui/RowList.astro";
-import Article from "../../layouts/Article.astro";
-import { learningPath } from "../../path.ts";
+import { problemPage, PROBLEMS } from "../../shared/addresses.ts";
+import MethodList from "../components/learn/MethodList.astro";
+import Group from "../components/ui/Group.astro";
+import Row from "../components/ui/Row.astro";
+import RowList from "../components/ui/RowList.astro";
+import Article from "../layouts/Article.astro";
+import { learningPath } from "../path.ts";
 
 const entry = await getEntry("method", "system-design");
 if (!entry) throw new Error("skills/system-design/SKILL.md is missing");
@@ -20,7 +21,7 @@ const [first] = await learningPath();
 <Article
   title="The method"
   deck="The order a senior design answer is built in, and what each section must hold. An agent that installs the system-design skill reads this same page."
-  back={{ href: "/learn/", label: "Lessons" }}
+  back={{ href: PROBLEMS, label: "Problems" }}
   sections={sections}
 >
   <Group slot="meta" title="In a 45-minute interview">
@@ -30,13 +31,13 @@ const [first] = await learningPath();
   <Group slot="after" title="Use it on a design">
     <RowList>
       <Row
-        href={`/learn/${first.lesson.id}/`}
+        href={problemPage(first.lesson.id, "lesson")}
         title={first.lesson.data.title}
         summary="The first lesson works every section on one design."
         compact
       />
       <Row
-        href={`/practice/${first.question.id}/`}
+        href={problemPage(first.question.id)}
         title="Practise the same question"
         summary="Answer it section by section, against the clock."
         compact

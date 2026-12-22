@@ -1,7 +1,7 @@
 ---
+import { PROBLEMS } from "../../../shared/addresses.ts";
 import type { Step } from "../../../shared/steps.ts";
 import Button from "../ui/Button.astro";
-import Group from "../ui/Group.astro";
 import Note from "../ui/Note.astro";
 import Stack from "../ui/Stack.astro";
 import AttemptList from "./AttemptList.astro";
@@ -15,16 +15,15 @@ interface Props {
 <attempt-history>
   {Astro.props.questions.map((question) => (
     <div data-question={question.id} hidden>
-      <Group title={question.title}>
-        <AttemptList question={question.id} steps={question.steps} deletable />
-      </Group>
+      <h3>{question.title}</h3>
+      <AttemptList question={question.id} steps={question.steps} deletable />
     </div>
   ))}
-  <div class="empty" data-empty hidden>
+  <div data-empty hidden>
     <Stack>
-      <Note>No attempts yet. Pick a question and your run shows here.</Note>
+      <Note>No attempts yet. Practise a problem and your run shows here.</Note>
       <div>
-        <Button href="/practice/">Pick a question</Button>
+        <Button href={PROBLEMS}>Pick a problem</Button>
       </div>
     </Stack>
   </div>
@@ -52,11 +51,14 @@ interface Props {
 
 <style>
   attempt-history {
-    display: block;
+    display: grid;
+    gap: var(--space-7);
     max-width: 720px;
   }
 
-  .empty {
-    margin-top: var(--space-7);
+  h3 {
+    font-family: var(--font-display);
+    font-size: var(--text-subtitle);
+    font-weight: 400;
   }
 </style>

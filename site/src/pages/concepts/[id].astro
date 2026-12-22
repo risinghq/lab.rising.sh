@@ -4,6 +4,7 @@ import MergeDemo from "../../components/concept/MergeDemo.astro";
 import Group from "../../components/ui/Group.astro";
 import Row from "../../components/ui/Row.astro";
 import RowList from "../../components/ui/RowList.astro";
+import { acrossPage, CONCEPTS, problemPage } from "../../../shared/addresses.ts";
 import { sortedDrills } from "../../drills/catalog.ts";
 import Article from "../../layouts/Article.astro";
 import { learningPath } from "../../path.ts";
@@ -11,7 +12,7 @@ import { sortedQuestions } from "../../questions.ts";
 
 export async function getStaticPaths() {
   const concepts = await getCollection("concepts");
-  return concepts.map((entry) => ({ params: { concept: entry.id }, props: { entry } }));
+  return concepts.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
 }
 
 const { entry } = Astro.props;
@@ -27,7 +28,7 @@ const drills = (await sortedDrills()).filter((d) => d.concepts.some((c) => c.id 
   title={entry.data.title}
   kind="concept"
   deck={entry.data.summary}
-  back={{ href: "/learn/concepts/", label: "Concepts" }}
+  back={{ href: CONCEPTS, label: "Concepts" }}
   sections={headings.filter((heading) => heading.depth === 2)}
 >
   <Content />
@@ -41,7 +42,7 @@ const drills = (await sortedDrills()).filter((d) => d.concepts.some((c) => c.id 
       <Group title="First used in a lesson">
         <RowList>
           <Row
-            href={`/learn/${firstTaught.id}/`}
+            href={problemPage(firstTaught.id, "lesson")}
             title={firstTaught.data.title}
             summary={firstTaught.data.summary}
             compact
@@ -53,12 +54,7 @@ const drills = (await sortedDrills()).filter((d) => d.concepts.some((c) => c.id 
       <Group title="Use it in an answer">
         <RowList>
           {questions.map((q) => (
-            <Row
-              href={`/practice/${q.id}/`}
-              title={q.data.title}
-              summary={q.data.summary}
-              compact
-            />
+            <Row href={problemPage(q.id)} title={q.data.title} summary={q.data.summary} compact />
           ))}
         </RowList>
       </Group>
@@ -67,7 +63,12 @@ const drills = (await sortedDrills()).filter((d) => d.concepts.some((c) => c.id 
       <Group title="Decide with it in a drill">
         <RowList>
           {drills.map((d) => (
-            <Row href={`/practice/drills/${d.id}/`} title={d.title} summary={d.summary} compact />
+            <Row
+              href={d.problem ? problemPage(d.id, "drill") : acrossPage(d.id)}
+              title={d.title}
+              summary={d.summary}
+              compact
+            />
           ))}
         </RowList>
       </Group>

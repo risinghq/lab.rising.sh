@@ -1,0 +1,60 @@
+---
+import { problemPage, type Part } from "../../../shared/addresses.ts";
+
+/** The pages of one problem, on top of each of them. `learningPath` checks that they exist. */
+interface Props {
+  problem: string;
+}
+const { problem } = Astro.props;
+const tabs: { part?: Part; text: string }[] = [
+  { text: "Question" },
+  { part: "lesson", text: "Lesson" },
+  { part: "drill", text: "Drill" },
+  { part: "experiment", text: "Experiment" },
+];
+// The drill page links the review, so both are under one tab.
+const inReview = Astro.url.pathname === problemPage(problem, "review");
+---
+
+<nav aria-label="This problem">
+  {tabs.map(({ part, text }) => {
+    const href = problemPage(problem, part);
+    const current =
+      Astro.url.pathname === href ? "page" : inReview && part === "drill" ? "true" : undefined;
+    return (
+      <a href={href} aria-current={current}>
+        {text}
+      </a>
+    );
+  })}
+</nav>
+
+<style>
+  nav {
+    display: flex;
+    gap: clamp(7px, 4vw - 6px, 24px);
+    margin-bottom: clamp(28px, 3vw, 40px);
+    border-bottom: 1px solid var(--border);
+    font-size: var(--text-sm);
+  }
+
+  a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    margin-bottom: -1px;
+    border-bottom: 2px solid transparent;
+    color: var(--fg-muted);
+    text-decoration: none;
+  }
+
+  a:hover {
+    color: var(--fg);
+  }
+
+  [aria-current] {
+    border-color: var(--blue);
+    color: var(--fg);
+    font-weight: 530;
+  }
+</style>

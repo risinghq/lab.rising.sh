@@ -292,4 +292,4 @@ yourself until the person has named as many statements as there are faults. Then
 go through all statements and say why each one fails or holds.
 
 To practise alone, work the steps against the clock at
-[lab.rising.sh/practice](https://lab.rising.sh/practice/).
+[lab.rising.sh/problems](https://lab.rising.sh/problems/).

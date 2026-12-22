@@ -307,7 +307,7 @@ one gets a higher try number. A result with an old number is refused. Every job 
 run twice, so charges need a key. Midnight is a problem of the workers. Jobs say if
 they are exact, and the exact ones go first."
 
-Now say it yourself in [the practice question](https://lab.rising.sh/practice/job-scheduler/).
+Now say it yourself in [the practice question](https://lab.rising.sh/problems/job-scheduler/).
 
 ## Built and measured
 

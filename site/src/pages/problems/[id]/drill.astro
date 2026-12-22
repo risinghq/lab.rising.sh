@@ -1,0 +1,11 @@
+---
+import DrillPage from "../../../components/drills/DrillPage.astro";
+import { sortedDrills } from "../../../drills/catalog.ts";
+
+export async function getStaticPaths() {
+  const drills = (await sortedDrills()).filter((drill) => drill.problem);
+  return drills.map((drill) => ({ params: { id: drill.id }, props: { drill } }));
+}
+---
+
+<DrillPage drill={Astro.props.drill} />

@@ -198,7 +198,7 @@ once. Each viewer gets a sample of about 10 lines a second, and every removal,
 because nobody reads 1,500. A viewer who stops reading gets skipped or closed,
 so their lines do not pile up in the server."
 
-Now say it yourself in [the practice question](https://lab.rising.sh/practice/live-chat/).
+Now say it yourself in [the practice question](https://lab.rising.sh/problems/live-chat/).
 
 ## Built and measured
 

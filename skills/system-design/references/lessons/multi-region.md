@@ -216,7 +216,7 @@ only the holder sells. When the network splits, Virginia stops when its lease
 runs out, and Iowa starts only then, from the true stock, because every sale
 waited for it."
 
-Now say it yourself in [the practice question](https://lab.rising.sh/practice/multi-region/).
+Now say it yourself in [the practice question](https://lab.rising.sh/problems/multi-region/).
 
 ## Built and measured
 

@@ -1,27 +1,29 @@
 ---
-import { render } from "astro:content";
-import Review from "../../../../components/drills/Review.astro";
-import StarRow from "../../../../components/drills/StarRow.astro";
-import LessonIntro from "../../../../components/lesson/LessonIntro.astro";
-import Prose from "../../../../components/prose/Prose.astro";
-import ScaleFigures from "../../../../components/question/ScaleFigures.astro";
-import BackLink from "../../../../components/ui/BackLink.astro";
-import Deck from "../../../../components/ui/Deck.astro";
-import Eyebrow from "../../../../components/ui/Eyebrow.astro";
-import Group from "../../../../components/ui/Group.astro";
-import Note from "../../../../components/ui/Note.astro";
-import Row from "../../../../components/ui/Row.astro";
-import RowList from "../../../../components/ui/RowList.astro";
-import Stack from "../../../../components/ui/Stack.astro";
-import Base from "../../../../layouts/Base.astro";
-import { furtherReading, reviewStars, sortedReviews } from "../../../../drills/reviews.ts";
+import { render, type CollectionEntry } from "astro:content";
+import Review from "../drills/Review.astro";
+import StarRow from "../drills/StarRow.astro";
+import LessonIntro from "../lesson/LessonIntro.astro";
+import Prose from "../prose/Prose.astro";
+import ScaleFigures from "../question/ScaleFigures.astro";
+import BackLink from "../ui/BackLink.astro";
+import Deck from "../ui/Deck.astro";
+import Eyebrow from "../ui/Eyebrow.astro";
+import Group from "../ui/Group.astro";
+import Note from "../ui/Note.astro";
+import Row from "../ui/Row.astro";
+import RowList from "../ui/RowList.astro";
+import Stack from "../ui/Stack.astro";
+import Base from "../../layouts/Base.astro";
+import { conceptPage, problemPage, PROBLEMS } from "../../../shared/addresses.ts";
+import ProblemTabs from "../problem/ProblemTabs.astro";
+import { furtherReading, problemOf, reviewStars } from "../../drills/reviews.ts";
 
-export async function getStaticPaths() {
-  const reviews = await sortedReviews();
-  return reviews.map((review) => ({ params: { id: review.id }, props: { review } }));
+/** A finished design with faults to find, of one problem or across several. */
+interface Props {
+  review: CollectionEntry<"reviews">;
 }
-
 const { review } = Astro.props;
+const problem = problemOf(review);
 const { title, summary, brief, scale, sections } = review.data;
 const stars = reviewStars(review);
 const faults = stars.questions.length;
@@ -30,7 +32,7 @@ const { Content } = await render(review);
 ---
 
 <Base title={title} kind="review" description={summary} measure="index">
-  <BackLink href="/practice/drills/">Drills</BackLink>
+  {problem ? <ProblemTabs problem={problem} /> : <BackLink href={PROBLEMS}>Problems</BackLink>}
   <LessonIntro>
     <Eyebrow>Design review</Eyebrow>
     <h1>{title}</h1>
@@ -59,7 +61,7 @@ const { Content } = await render(review);
     <RowList>
       {questions.map((question) => (
         <Row
-          href={`/practice/${question.id}/`}
+          href={problemPage(question.id)}
           title={`Practise: ${question.data.title}`}
           summary={question.data.summary}
           compact
@@ -67,7 +69,7 @@ const { Content } = await render(review);
       ))}
       {concepts.map((concept) => (
         <Row
-          href={`/learn/${concept.id}/`}
+          href={conceptPage(concept.id)}
           title={concept.data.title}
           summary={concept.data.summary}
           compact

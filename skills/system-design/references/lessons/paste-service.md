@@ -221,7 +221,7 @@ because a bot that counts read a day of pastes in 12 minutes. The read checks th
 deletes ended rows can run late. A CDN serves popular pastes. Its copy ends with
 the paste, and every delete purges the link, which took about a second."
 
-Now say it yourself in [the practice question](https://lab.rising.sh/practice/paste-service/).
+Now say it yourself in [the practice question](https://lab.rising.sh/problems/paste-service/).
 
 ## Built and measured
 

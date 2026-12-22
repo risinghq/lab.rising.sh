@@ -258,7 +258,7 @@ marker arrives, which took milliseconds in our test with one server. The large
 company gets a shard of its own today. In three years it reaches 3.6 TB and
 9,000 writes a second, so I plan now to split it by project over two or three."
 
-Now say it yourself in [the practice question](https://lab.rising.sh/practice/split-database/).
+Now say it yourself in [the practice question](https://lab.rising.sh/problems/split-database/).
 
 ## Built and measured
 

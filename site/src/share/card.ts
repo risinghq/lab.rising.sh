@@ -14,10 +14,14 @@ const MUTED = "#5d635b";
 const TERRACOTTA = "#c45832";
 
 const SECTIONS: Record<string, { name: string; crayon: string }> = {
-  learn: { name: "Learn", crayon: "#35689e" },
-  practice: { name: "Practise", crayon: TERRACOTTA },
-  drills: { name: "Drills", crayon: "#3f7560" },
-  experiments: { name: "Experiments", crayon: "#d7a928" },
+  problems: { name: "Practise", crayon: TERRACOTTA },
+  concepts: { name: "Concepts", crayon: "#35689e" },
+  method: { name: "The method", crayon: "#35689e" },
+  lesson: { name: "Lesson", crayon: "#35689e" },
+  further: { name: "Lesson", crayon: "#35689e" },
+  drill: { name: "Drill", crayon: "#3f7560" },
+  review: { name: "Design review", crayon: "#3f7560" },
+  experiment: { name: "Experiment", crayon: "#d7a928" },
 };
 
 // Satori cannot read WOFF2, the only format of the site's variable font.
@@ -35,7 +39,7 @@ const box = (style: object, ...children: unknown[]) =>
   element("div", { style: { display: "flex", boxSizing: "border-box", ...style }, children });
 
 interface Card {
-  /** The part of the site the page is in: a key of SECTIONS. */
+  /** The kind of page: a key of SECTIONS. */
   section: string;
   title: string;
   description: string;

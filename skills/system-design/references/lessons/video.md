@@ -316,7 +316,7 @@ rather than pausing. The CDN keeps the popular pieces near the viewers. Each vie
 an insert in a log that a job adds to the total every few seconds, so no row
 is hot."
 
-Now say it yourself in [the practice question](https://lab.rising.sh/practice/video/).
+Now say it yourself in [the practice question](https://lab.rising.sh/problems/video/).
 
 ## Built and measured
 

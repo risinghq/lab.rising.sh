@@ -311,7 +311,7 @@ newest posts of those few accounts and merges them when it reads. Big posts are
 copied in parts, so small ones pass them. The lists can be lost. I build each again
 on the next visit, with a fixed number at once, so Postgres survives the evening."
 
-Now say it yourself in [the practice question](https://lab.rising.sh/practice/social-feed/).
+Now say it yourself in [the practice question](https://lab.rising.sh/problems/social-feed/).
 
 ## Built and measured
 

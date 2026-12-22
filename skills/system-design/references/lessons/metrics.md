@@ -249,7 +249,7 @@ service comes from merged histograms; the average of the pods' p99s was within
 it, so alarms page
 on what users feel and group the rest into one message."
 
-Now say it yourself in [the practice question](https://lab.rising.sh/practice/metrics/).
+Now say it yourself in [the practice question](https://lab.rising.sh/problems/metrics/).
 
 ## Built and measured
 
