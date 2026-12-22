@@ -193,7 +193,7 @@ steps:
         required: true
         text: A correction replaces the old copy.
         ask: The pharmacy changed its hours a minute ago. What does the traveller read, and what makes that happen?
-        answer: The service writes the new entry to Postgres and then to Redis. If the second write fails, the 5 minutes end the old copy.
+        answer: The service writes the new entry to Postgres. The index worker reads the change and renews the copy in Redis. If that fails, the 5 minutes end the old copy.
         concept: read-through-caching
       - id: late-reader
         required: false
@@ -263,7 +263,7 @@ steps:
         required: true
         text: Says where the time goes.
         ask: What does the machine do with each of those 231,000 places, and for whom?
-        answer: Into distances of places that nobody will see.
+        answer: It works out the distance to each one, for places that nobody will see.
       - id: near-cells-first
         required: true
         text: Reads less, and the list is still right.

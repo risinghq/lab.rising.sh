@@ -109,6 +109,13 @@ steps:
           POST /pastes with the text and the lifetime returns the id. GET /p/ID returns the text,
           404 when there is no such paste, or 410 when it has ended. DELETE /p/ID ends it.
         concept: resource-apis
+      - id: delete-key
+        required: false
+        text: Only the owner can delete.
+        ask: There are no accounts. How does the service know that the person who deletes is the owner?
+        answer: >-
+          POST /pastes also returns a secret delete key, and DELETE must send it. Reading needs
+          only the link.
   - kind: design
     title: The text in the database row
     minutes: 5
@@ -157,7 +164,7 @@ steps:
         ask: What does the database hold now, and what does that buy?
         answer: >-
           Only the rows: 371 MB for 2 million pastes. A dump took 12 s and a restore 9 s, so a
-          year of rows still restores in minutes.
+          year of rows, about 135 GB, still restores in about an hour.
         concept: large-files
       - id: cdn
         required: true
@@ -202,7 +209,8 @@ steps:
         ask: Where does the rule that ended pastes are gone live?
         answer: >-
           In the read. It compares the end with now and answers 410. Then a job only frees the
-          space, and it can run late.
+          space, and it can run late. A CDN copy skips the read, so the answer gives it a
+          lifetime no longer than the seconds left.
       - id: index-on-end
         required: true
         text: Finds ended pastes by an index.

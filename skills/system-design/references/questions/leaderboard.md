@@ -69,7 +69,7 @@ steps:
         required: true
         text: Works out the requests a second.
         ask: How many requests a second does the board take at the busiest hour?
-        answer: 2,000 matches of ten players. Each player records a score and asks their place, which is 40,000 a second. With a top ten for one match in ten, about 42,000.
+        answer: 2,000 matches of ten players. Each player records a score and asks their place, which is 40,000 a second. With a top ten for one player in ten, about 42,000.
         concept: capacity-arithmetic
       - id: place-is-a-count
         required: true
@@ -176,7 +176,7 @@ steps:
         required: true
         text: Builds the set again.
         ask: How do you get the board back?
-        answer: Read the table in batches and add them to a new set. Measured, 25 million came back in 39 s. Scores written meanwhile go to both, and the larger time wins.
+        answer: Read the table in batches and add them to a new set. Measured, 25 million came back in 39 s. Scores written meanwhile go to both, and the higher score wins.
       - id: replica-limits
         required: false
         text: Knows what a replica fixes and what it does not.
@@ -198,7 +198,7 @@ steps:
         required: true
         text: Divides the 53 bits.
         ask: How do you divide them for a season of 90 days?
-        answer: 90 days are 7.8 million seconds, which fit in 23 bits. That leaves 30 bits for points, about a billion. Measured, 100,000 players with equal points came back in the right order.
+        answer: 90 days are 7.8 million seconds, which fit in 23 bits. That leaves 30 bits for points, about a billion. Measured, 100,000 players who shared 100 point values came back in the right order.
 ---
 
 The game server writes each match's scores to the **table** first, then to a
@@ -223,7 +223,7 @@ where a double is still exact.
 ## Finding a place
 
 `ZREVRANK` counts the members above a player by walking the set's levels, so it
-does not read them one by one. A place and the top ten each take about 0.03 ms.
+does not read them one by one. A place takes about 0.03 ms.
 
 ## Losing the set
 

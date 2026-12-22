@@ -26,7 +26,7 @@ questions:
       - text: A moment, because the code is a small message.
         why: The size does not matter. The queue hands out jobs in the order they came.
       - text: Up to 5 minutes, so double the workers.
-        why: 3,000,000 ÷ 1,000 is 3,000 seconds. Twice the workers still means 25 minutes.
+        why: 3,000,000 ÷ 1,000 is 3,000 seconds. More workers do not help, because the mail company takes 1,000 a second.
   - id: twice
     ask: >-
       A worker sends a push message and dies before it marks the job as done. The job comes

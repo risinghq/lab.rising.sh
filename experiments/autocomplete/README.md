@@ -32,8 +32,9 @@ the suggestions on a real day of searches and measures each claim.
 
 - `search-text.ts`: an article title turned into the text a person would type.
 - `build.ts`: the nightly lists, from the longest beginnings to the shortest.
-  The best five under "ca" are among the best five under each "ca?", so each
-  level reads only the level below it.
+  The best five under "ca" are among the best five under each "ca?" and the
+  search "ca" itself, so each level reads the level below it and the searches of
+  its own length.
 - `suggest.ts`: a stored list, a list sorted live, and the mix with the risers.
 - `risers.ts`: the searches of one hour that beat their day's pace.
 - `typing.ts`: the requests a box sends when it waits for a pause between keys.

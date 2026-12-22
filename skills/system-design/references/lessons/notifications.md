@@ -81,6 +81,9 @@ erDiagram
 
 ## Design: accept now, send later
 
+The team saves the order and a job for the message in one transaction. A worker of
+the team sends that job to the service until it is accepted.
+
 ```mermaid
 flowchart LR
   T[A team's service] -->|1. message| N[Notification service]
@@ -132,7 +135,7 @@ flowchart LR
 
 - **What breaks:** in one queue, the code stands behind the newsletter for 50 minutes. With
   two queues and one limit, the newsletter still empties the limit every moment, and the codes
-  fight for the rest.
+  fight for the rest. That still kept our 5 seconds, with little room for a larger burst.
 - **Fix:** the newsletter may take from the [bucket](../concepts/token-bucket.md) only while
   a part of it is left. Codes may take the last of it.
 - **Cost:** the newsletter runs a little slower.
@@ -186,7 +189,11 @@ can take 2,000 a second. Above that it falls again.
 A [circuit breaker](../concepts/dependency-failure.md) solves another problem. While the
 company was away, it cut the useless calls from 45,059 to 516. It also saves messages that
 may try only five times. Without it, all 2,000 used up their tries and were dropped. With it,
-none was.
+none was. It has a cost: together with growing random waits, the company fell 19 times instead
+of 2, and all was sent after 110 seconds instead of 100.
+
+Give up by age: a code after its few minutes, a newsletter after a day. A wrong address fails at
+once.
 
 > **Common mistake:** answering "retry with a growing, random wait" and stopping there. It
 > helps, and the company still fell twice. Only the shared limit kept it up.

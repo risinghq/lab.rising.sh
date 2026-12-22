@@ -125,8 +125,8 @@ times in the middle of their work, and they never started a job twice or forgot
 one.
 
 > **Common mistake:** splitting the jobs over several databases before you have
-> measured one. Batched, a single Postgres starts far more jobs than the workers
-> can run.
+> measured one. Batched, a single Postgres plans far more jobs than we need.
+> Handing them to workers is the lower limit, about 10,000 a second.
 
 ## Design: let the table of runs be the queue
 
@@ -220,7 +220,7 @@ try = 1 AND worker = A`. No row matches any more, so A learns that it was late.
   [idempotent payments](../concepts/idempotent-payments.md).
 
 We froze machines that held 600 runs. Every result in the table came from the last
-try. Outside of it, 189 outputs were written twice.
+try. Outside of it, 46 and 189 outputs were written twice in our two runs.
 
 ## Deep dive: died after 3,100 customers
 
@@ -255,14 +255,14 @@ flowchart LR
 - **Fix:** ask the team. A job says if its time is exact or if it may wait. Schedulers
   and workers take the exact ones first. Spread the others over an hour, at a minute
   worked out from the id of the job.
-- **Cost:** the jobs that may wait start later than before, after about 125 s in the
-  middle.
+- **Cost:** the jobs that may wait start up to an hour late. Without the spread, the
+  middle one waited about 125 s.
 
 With one midnight job in ten exact, half of the exact runs started within 0.4 s. But 1
 in 100 waited about 20 seconds, and we promised five. Forty thousand exact jobs are
 still a line, and 3,000 free starts a second need at least 13 seconds for it.
 To keep the promise, have workers for 10,000 starts a second at midnight, or let fewer
-jobs be exact.
+jobs be exact. That rate is also the most that our table gave out, so test it first.
 
 The schedulers are not the slow part. They wrote down all 400,000 midnight runs in
 17 seconds one time and 46 the other. The long line forms after that, in front of

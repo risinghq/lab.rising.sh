@@ -37,7 +37,7 @@ Four questions change the design. Ask them, then state the answer you assume:
 - A search answers in under 200 ms at p99.
 - The system serves 20,000 searches a second over 200 million places.
 - No place inside the circle is missing, unless its edit is seconds old.
-- An edit shows in search within a minute.
+- An edit shows in search within a few minutes. We aim for seconds.
 - Search keeps working when Postgres is down.
 
 Arithmetic: 500 million searches a day is 5,800 a second on average, so the
@@ -260,7 +260,8 @@ Searches reach 20,000 a second. Then one index machine dies.
   8.4 GB. Our load came from the same machine, with no real network and no TLS,
   so test again on your own servers before you trust one to carry it all.
 
-A guess of 2,000 searches a second would have made the fleet 15 machines. A
+A guess of 2,000 searches a second would have asked for ten machines, before any
+spare ones. A
 guess can be wrong by 18 times, which is why the test comes first. The order of
 the work counts as well: the same index answered about 8,400 a second when it
 read every cell, and 36,400 when it read the nearest first.
@@ -276,7 +277,8 @@ An index machine restarts empty. On another day the worker stops for an hour.
   true answer. A stopped worker makes search quietly old.
 - **Fix:** a machine loads a snapshot that records its position in the change
   stream. It replays the changes after that position, and joins the load
-  balancer only once it has caught up. Alert when the worker is more than a
+  balancer only once it has caught up. The worker stores the changes since the last
+  snapshot, so a new machine can read them. Alert when the worker is more than a
   minute behind.
 - **Read the whole snapshot before the first search.** If the index is a file
   mapped into memory, it opens at once but its data is still on the disk. Each
@@ -308,6 +310,9 @@ cafés has closed and a new one has opened next door.
   twice, so the phone drops ids it already has.
 
 ## Deep dive: split the map when it outgrows one machine
+
+This part and the next are for an interviewer who goes further. Our guide does not
+need them, and we did not build them.
 
 The guide now wants hours, tags and a photo address in each result. An entry grows
 from 42 bytes to 1 KB, so the index is 200 GB, and one machine no longer holds it.

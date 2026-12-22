@@ -160,8 +160,8 @@ steps:
         text: Builds each level from the one below.
         ask: How do you build millions of lists without sorting each range again?
         answer: >-
-          The five best under "ca" are among the five best of each "ca?" below it. Build the
-          longest beginnings first, then each shorter one from the lists one letter longer.
+          The five best under "ca" are among the five best of each "ca?" below it and the search
+          "ca" itself. Build the longest beginnings first, then each shorter one from the lists one letter longer.
           Measured, 10.4 million lists took 98 s.
       - id: size
         required: true
@@ -208,8 +208,9 @@ steps:
         text: Counts the last hour apart.
         ask: What do you count, and how often?
         answer: >-
-          The searches of the last hour, every minute. An hour is small. Measured, 1.6 million
-          searches were counted in 1.4 s.
+          The searches of the last hour, every minute. Each search is written to a log, and a job
+          adds up the log minute by minute. Those sums make the hour and the day. Measured, the
+          risers among 1.6 million different texts were found in 1.4 s.
       - id: risers
         required: true
         text: Mixes in the searches that rise.

@@ -31,7 +31,7 @@ Four questions change the design. Ask them, then state the answer you assume:
 - Record the new points of each player after a match.
 - Show a player their place among everyone.
 - Show the top ten.
-- Start a new season with an empty board.
+- Start a new season with an empty board. The old one stays readable.
 
 ## Non-functional requirements
 
@@ -40,7 +40,7 @@ Four questions change the design. Ask them, then state the answer you assume:
 - A lost server does not lose a season of points.
 
 Arithmetic: 2,000 matches of ten players are 20,000 new scores a second and
-20,000 questions for a place. If one match in ten also asks for the top ten,
+20,000 questions for a place. If one player in ten also asks for the top ten,
 that is 42,000 requests a second. 25 million players at a few dozen bytes each
 are under 1 GB, so the whole board fits in the memory of one machine.
 
@@ -63,6 +63,8 @@ erDiagram
 
 - **Player score:** one row for each player in the season. This table is the
   truth.
+- **Season:** each one has its own set. At the change new scores go to the new set,
+  and the old one stays until its results are saved.
 - **Score:** one number that sorts the way the board does. It is derived from
   the points and the time, so it can always be made again.
 
@@ -157,9 +159,14 @@ Redis restarts and its set is empty. Players are playing.
   Snapshots to disk help, but they lose the writes since the last one.
 - **Fix:** the game server writes to the table first and to the set second. The
   table is the truth. After a loss, read the table in batches and fill a new
-  set. Scores that arrive meanwhile go to both, and the higher score wins.
+  set. Scores that arrive meanwhile go to both, and the higher score wins. This
+  works because points only go up in our game. If they can go down, keep the score
+  with the newer time.
 - **Cost:** every score is written twice, and the board is missing for as long
-  as the rebuild takes.
+  as the rebuild takes. If a server stops between the two writes, the board misses
+  that score until the player's next match.
+
+Our load test wrote to the set only. Test the table at 20,000 writes a second too.
 
 We stopped Redis with its data gone, started it empty and rebuilt the set from
 the table:
