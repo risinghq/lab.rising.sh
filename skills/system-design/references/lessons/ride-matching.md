@@ -271,7 +271,7 @@ can go on when one dies. A late yes is refused. In a busy hour, when the drivers
 just serve everyone, I collect two seconds of requests and plan them together. After a
 concert there are too few cars, and that does not help."
 
-Now say it yourself in [the practice question](https://lab.rising.sh/practice/ride-matching/).
+Now say it yourself in [the practice question](https://lab.rising.sh/problems/ride-matching/).
 
 ## Built and measured
 

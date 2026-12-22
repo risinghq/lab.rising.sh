@@ -221,7 +221,7 @@ writes there first, and a lost set comes back from it in under a minute. The
 score packs points and the seconds left into one double, 30 bits and 23, so
 equal points keep the earlier player above."
 
-Now say it yourself in [the practice question](https://lab.rising.sh/practice/leaderboard/).
+Now say it yourself in [the practice question](https://lab.rising.sh/problems/leaderboard/).
 
 ## Built and measured
 

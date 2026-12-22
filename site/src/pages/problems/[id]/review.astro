@@ -1,0 +1,13 @@
+---
+import ReviewPage from "../../../components/drills/ReviewPage.astro";
+import { problemOf, sortedReviews } from "../../../drills/reviews.ts";
+
+export async function getStaticPaths() {
+  return (await sortedReviews()).flatMap((review) => {
+    const id = problemOf(review);
+    return id ? [{ params: { id }, props: { review } }] : [];
+  });
+}
+---
+
+<ReviewPage review={Astro.props.review} />

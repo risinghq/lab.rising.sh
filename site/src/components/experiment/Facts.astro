@@ -1,4 +1,6 @@
 ---
+import { problemPage } from "../../../shared/addresses.ts";
+
 /** Where an experiment stands, and the files behind it. */
 interface Props {
   id: string;
@@ -9,8 +11,8 @@ interface Props {
 const { id, status, source, hasDesign } = Astro.props;
 const links = [
   ...(source ? [{ href: source, label: "Original challenge" }] : []),
-  ...(hasDesign ? [{ href: `/experiments/${id}/design/`, label: "Agent design" }] : []),
-  { href: `/experiments/${id}/files/`, label: "Files" },
+  ...(hasDesign ? [{ href: problemPage(id, "experiment/design"), label: "Agent design" }] : []),
+  { href: problemPage(id, "experiment/files"), label: "Files" },
 ];
 ---
 

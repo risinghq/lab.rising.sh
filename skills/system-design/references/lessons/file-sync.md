@@ -248,7 +248,7 @@ hash says, so five bytes added to a 95 MB file sent 35 KB, where 4 MB blocks
 sent 51 MB. Two edits from the same version are both kept, the second as a
 conflicted copy. A delete is a version, so the file can come back."
 
-Now say it yourself in [the practice question](https://lab.rising.sh/practice/file-sync/).
+Now say it yourself in [the practice question](https://lab.rising.sh/problems/file-sync/).
 
 ## Built and measured
 

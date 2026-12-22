@@ -18,6 +18,12 @@ function property(html: string, name: string, path: string): string {
   return content.replace(/&(#34|#38|quot|amp);/g, (entity) => ENTITIES[entity]!);
 }
 
+/** The word on the card: the part of a problem, or the section. */
+function sectionOf(path: string): string {
+  const [section, , part] = path.split("/").filter(Boolean);
+  return part ?? section ?? "";
+}
+
 /**
  * Draws the share image of each built page from the title and description in
  * its head, so the image says what the page says.
@@ -30,7 +36,7 @@ export const shareImages = (): AstroIntegration => ({
       for (const path of paths) {
         const html = await readFile(new URL(`.${path}index.html`, dir), "utf8");
         const card = await drawCard({
-          section: path.startsWith("/practice/drills/") ? "drills" : path.split("/")[1]!,
+          section: sectionOf(path),
           title: property(html, "title", path),
           description: property(html, "description", path),
         });

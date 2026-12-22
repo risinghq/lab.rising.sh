@@ -12,7 +12,8 @@ interface Props {
   title: string;
   kind?: Kind;
   deck?: string;
-  back: { href: string; label: string };
+  /** The page above. A page of a problem fills the slot `top` instead. */
+  back?: { href: string; label: string };
   /** The sections to list beside a long page. */
   sections?: { slug: string; text: string }[];
 }
@@ -20,7 +21,8 @@ const { title, kind, deck, back, sections } = Astro.props;
 ---
 
 <Base title={title} kind={kind} description={deck} measure={sections ? "index" : "article"}>
-  <BackLink href={back.href}>{back.label}</BackLink>
+  <slot name="top" />
+  {back && <BackLink href={back.href}>{back.label}</BackLink>}
   {kind && <Eyebrow>{KINDS[kind].name}</Eyebrow>}
   <h1>{title}</h1>
   {deck && <Deck>{deck}</Deck>}

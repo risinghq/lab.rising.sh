@@ -1,0 +1,85 @@
+---
+import Build from "../drills/Build.astro";
+import Quiz from "../drills/Quiz.astro";
+import StarRow from "../drills/StarRow.astro";
+import LessonArt from "../lesson/LessonArt.astro";
+import LessonIntro from "../lesson/LessonIntro.astro";
+import BackLink from "../ui/BackLink.astro";
+import Deck from "../ui/Deck.astro";
+import Eyebrow from "../ui/Eyebrow.astro";
+import Group from "../ui/Group.astro";
+import Note from "../ui/Note.astro";
+import NextProblem from "../problem/NextProblem.astro";
+import ProblemTabs from "../problem/ProblemTabs.astro";
+import Row from "../ui/Row.astro";
+import RowList from "../ui/RowList.astro";
+import Stack from "../ui/Stack.astro";
+import Base from "../../layouts/Base.astro";
+import { conceptPage, problemPage, PROBLEMS } from "../../../shared/addresses.ts";
+import type { Drill } from "../../drills/catalog.ts";
+import { problemOf, sortedReviews } from "../../drills/reviews.ts";
+
+/** A drill of one problem, or on a topic that crosses several. */
+interface Props {
+  drill: Drill;
+}
+const { drill } = Astro.props;
+const { id, title, summary, problem, sim } = drill;
+const review = (await sortedReviews()).find((each) => problemOf(each) === id);
+---
+
+<Base title={title} kind="drill" description={summary} measure="index">
+  {problem ? <ProblemTabs problem={id} /> : <BackLink href={PROBLEMS}>Problems</BackLink>}
+  <LessonIntro>
+    <Eyebrow>Drill</Eyebrow>
+    <h1>{title}</h1>
+    <Stack>
+      <Deck>{summary}</Deck>
+      <Note>Every choice, right or wrong, tells you the reason. You need no reading first.</Note>
+      <StarRow drill={drill} />
+    </Stack>
+    {problem && <LessonArt slot="art" lesson={id} />}
+  </LessonIntro>
+
+  <Group title="The quiz" note={`${drill.questions.length} questions`}>
+    <Quiz drill={drill} />
+  </Group>
+
+  {sim && (
+    <Group title={sim.title} id="build" note={`${sim.budget} credits to spend`}>
+      <Stack>
+        <Note>{sim.story}</Note>
+        <Build drill={id} sim={sim} />
+      </Stack>
+    </Group>
+  )}
+
+  {problem && (
+    <NextProblem problem={id}>
+      {review && (
+        <Row
+          href={problemPage(id, "review")}
+          title={`Design review: ${review.data.title}`}
+          summary={review.data.summary}
+          compact
+        />
+      )}
+    </NextProblem>
+  )}
+
+  <Group title="Go deeper">
+    <RowList>
+      {drill.concepts.map((concept) => (
+        <Row
+          href={conceptPage(concept.id)}
+          title={concept.data.title}
+          summary={concept.data.summary}
+          compact
+        />
+      ))}
+      {drill.sources.map((source) => (
+        <Row href={source.url} title={source.title} compact />
+      ))}
+    </RowList>
+  </Group>
+</Base>

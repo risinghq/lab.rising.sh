@@ -1,4 +1,6 @@
 ---
+import { problemPage } from "../../../shared/addresses.ts";
+
 interface Props {
   question: string;
   title: string;
@@ -7,7 +9,7 @@ const { question, title } = Astro.props;
 ---
 
 <header>
-  <a href={`/practice/${question}/`}>
+  <a href={problemPage(question)}>
     <span aria-hidden="true">‹</span> Question
   </a>
   <p>{title}</p>

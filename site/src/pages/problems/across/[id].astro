@@ -1,0 +1,22 @@
+---
+import DrillPage from "../../../components/drills/DrillPage.astro";
+import ReviewPage from "../../../components/drills/ReviewPage.astro";
+import { sortedDrills } from "../../../drills/catalog.ts";
+import { problemOf, sortedReviews } from "../../../drills/reviews.ts";
+
+export async function getStaticPaths() {
+  const drills = (await sortedDrills()).filter((drill) => !drill.problem);
+  const reviews = (await sortedReviews()).filter((review) => !problemOf(review));
+  return [
+    ...drills.map((drill) => ({ params: { id: drill.id }, props: { drill, review: undefined } })),
+    ...reviews.map((review) => ({
+      params: { id: review.id },
+      props: { drill: undefined, review },
+    })),
+  ];
+}
+const { drill, review } = Astro.props;
+---
+
+{drill && <DrillPage drill={drill} />}
+{review && <ReviewPage review={review} />}

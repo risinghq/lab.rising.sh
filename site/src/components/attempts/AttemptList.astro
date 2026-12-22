@@ -35,6 +35,7 @@ const rubric: Scorable[] = steps.map((step) => ({
 </attempt-list>
 
 <script>
+  import { problemPage } from "../../../shared/addresses.ts";
   import { deleteRun } from "../../account/records.ts";
   import { score, type Scorable } from "../../practice/score.ts";
   import {
@@ -69,7 +70,7 @@ const rubric: Scorable[] = steps.map((step) => ({
       const name = `Attempt ${number}`;
       if (isCurrent(attempt, this.rubric)) {
         row.querySelector<HTMLAnchorElement>("[data-open]")!.href =
-          `/practice/${attempt.question}/run/?attempt=${attempt.id}`;
+          `${problemPage(attempt.question, "practice")}?attempt=${attempt.id}`;
       }
       row.querySelector("[data-name]")!.textContent = name;
       row.querySelector("[data-date]")!.textContent = formatDate(attempt.startedAt);

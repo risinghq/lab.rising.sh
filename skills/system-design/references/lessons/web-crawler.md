@@ -266,7 +266,7 @@ a billion addresses in 1.25 GB and skips under 1% of new pages. A limit of 500
 pages a site ends a trap. A page that changed comes back sooner: 98% of pages
 that had changed changed again, against 14% of those that had not."
 
-Now say it yourself in [the practice question](https://lab.rising.sh/practice/web-crawler/).
+Now say it yourself in [the practice question](https://lab.rising.sh/problems/web-crawler/).
 
 ## Built and measured
 

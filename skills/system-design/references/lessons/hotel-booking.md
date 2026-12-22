@@ -308,7 +308,7 @@ primary, a few milliseconds behind, and the booking checks again. Overbooking
 is the hotel's number in the same check: a little fills canceled rooms, and
 at ten percent it sends away more guests than it gains."
 
-Now say it yourself in [the practice question](https://lab.rising.sh/practice/hotel-booking/).
+Now say it yourself in [the practice question](https://lab.rising.sh/problems/hotel-booking/).
 
 ## Built and measured
 

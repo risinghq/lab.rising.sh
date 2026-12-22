@@ -1,6 +1,7 @@
 ---
 import { getCollection, getEntry, render } from "astro:content";
-import Article from "../../../layouts/Article.astro";
+import { problemPage } from "../../../../../shared/addresses.ts";
+import Article from "../../../../layouts/Article.astro";
 
 export async function getStaticPaths() {
   const designs = await getCollection("designs");
@@ -17,7 +18,7 @@ const { Content } = await render(entry);
 <Article
   title={`Agent design: ${title}`}
   deck={`What an agent wrote for "${title}" before it read any reference answer.`}
-  back={{ href: `/experiments/${entry.id}/`, label: title }}
+  back={{ href: problemPage(entry.id, "experiment"), label: title }}
 >
   <Content />
 </Article>

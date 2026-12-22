@@ -3,6 +3,7 @@ import OnlyHere from "../account/OnlyHere.astro";
 import AttemptList from "../attempts/AttemptList.astro";
 import Button from "../ui/Button.astro";
 import Card from "../ui/Card.astro";
+import { problemPage } from "../../../shared/addresses.ts";
 import { totalMinutes, type Step } from "../../../shared/steps.ts";
 import { rubricOf } from "../../practice/store.ts";
 
@@ -20,7 +21,7 @@ const facts = [
 
 <Card title="Practise it">
   <practice-start data-question={question} data-rubric={rubricOf(steps)}>
-    <Button href={`/practice/${question}/run/`} full>
+    <Button href={problemPage(question, "practice")} full>
       Start practice
     </Button>
   </practice-start>

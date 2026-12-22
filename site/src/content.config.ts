@@ -32,7 +32,7 @@ const concepts = defineCollection({
   }),
   schema: z.object({
     title: z.string(),
-    // The group on /learn/concepts/ that lists it.
+    // The group on /concepts/ that lists it.
     family: z.enum(["reads", "counting", "writes", "load", "writers", "storage", "interfaces"]),
     summary: z.string(),
   }),
@@ -138,7 +138,7 @@ const quizzes = defineCollection({
       .object({
         title: z.string(),
         summary: z.string(),
-        // Its place among the topics on /practice/drills/.
+        // Its place among the topics on /problems/.
         order: z.number(),
       })
       .optional(),

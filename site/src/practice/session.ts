@@ -1,3 +1,4 @@
+import { problemPage } from "../../shared/addresses.ts";
 import type { PracticeQuestion } from "../../shared/question.ts";
 import { stamp } from "../../shared/records.ts";
 import { mergeAttempts } from "../account/records.ts";
@@ -96,7 +97,7 @@ class Session {
   /** The reader deleted this run elsewhere, so saving it again would bring it back. */
   #leave(): void {
     this.#deleted = true;
-    location.replace(`/practice/${this.question.id}/`);
+    location.replace(problemPage(this.question.id));
   }
 
   #draw(): void {

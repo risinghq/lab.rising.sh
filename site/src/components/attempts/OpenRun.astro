@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from "astro:content";
+import { PROBLEMS } from "../../../shared/addresses.ts";
 import TextLink from "../ui/TextLink.astro";
 
 /** A way back to the run this browser left open last. Hidden while there is none. */
@@ -10,12 +11,13 @@ const titles = Object.fromEntries(Astro.props.questions.map((q) => [q.id, q.data
 ---
 
 <open-run data-titles={JSON.stringify(titles)} hidden>
-  <TextLink href="/practice/">
+  <TextLink href={PROBLEMS}>
     Go back to your open run: <span data-title></span>
   </TextLink>
 </open-run>
 
 <script>
+  import { problemPage } from "../../../shared/addresses.ts";
   import { loadAttempts, onAttemptsChange } from "../../practice/store.ts";
 
   class OpenRun extends HTMLElement {
@@ -31,7 +33,7 @@ const titles = Object.fromEntries(Astro.props.questions.map((q) => [q.id, q.data
         .sort((a, b) => (b.changedAt ?? b.startedAt) - (a.changedAt ?? a.startedAt))[0];
       this.hidden = !latest;
       if (!latest) return;
-      this.querySelector("a")!.href = `/practice/${latest.question}/`;
+      this.querySelector("a")!.href = problemPage(latest.question);
       this.querySelector("[data-title]")!.textContent = titles[latest.question]!;
     }
   }

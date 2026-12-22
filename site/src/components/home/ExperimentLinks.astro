@@ -1,4 +1,6 @@
 ---
+import { problemPage } from "../../../shared/addresses.ts";
+
 interface Props {
   experiments: { id: string; title: string; summary: string }[];
 }
@@ -7,7 +9,7 @@ interface Props {
 <ul>
   {Astro.props.experiments.map((experiment) => (
     <li>
-      <a href={`/experiments/${experiment.id}/`}>
+      <a href={problemPage(experiment.id, "experiment")}>
         <strong>{experiment.title}</strong>
         <span>{experiment.summary}</span>
       </a>

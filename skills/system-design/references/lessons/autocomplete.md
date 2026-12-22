@@ -239,7 +239,7 @@ the last hour, counted every minute in about a second. A search that runs at
 three times its daily pace is mixed in, and it shows after one letter. A block
 list checked on every answer takes down what should not show."
 
-Now say it yourself in [the practice question](https://lab.rising.sh/practice/autocomplete/).
+Now say it yourself in [the practice question](https://lab.rising.sh/problems/autocomplete/).
 
 ## Built and measured
 

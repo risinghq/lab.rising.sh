@@ -245,7 +245,7 @@ same transaction. Entries sum to zero and never change. When a key is too old, I
 charge up by our own reference. And every night I compare everything with the list of the card
 company."
 
-Now say it yourself in [the practice question](https://lab.rising.sh/practice/payments/).
+Now say it yourself in [the practice question](https://lab.rising.sh/problems/payments/).
 
 ## Built and measured
 

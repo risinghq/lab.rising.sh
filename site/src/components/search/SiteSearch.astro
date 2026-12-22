@@ -92,7 +92,10 @@ import LineField from "../ui/LineField.astro";
     #namedFirst(words: string, pages: Page[]): Page[] {
       const name = words.toLowerCase();
       const isNamed = (page: Page) => page.meta.title.toLowerCase() === name;
-      return pages.toSorted((a, b) => Number(isNamed(b)) - Number(isNamed(a)));
+      const named = pages.filter(isNamed);
+      // The pages of one problem share its name. The shortest address is the problem itself.
+      named.sort((a, b) => a.url.length - b.url.length);
+      return [...named, ...pages.filter((page) => !isNamed(page))];
     }
 
     async #showMore() {

@@ -294,7 +294,7 @@ so a second try is harmless. Servers close slowly for an update, and after a cra
 random time. Read receipts are collected for two seconds. And the messages are split by
 conversation."
 
-Now say it yourself in [the practice question](https://lab.rising.sh/practice/chat/).
+Now say it yourself in [the practice question](https://lab.rising.sh/problems/chat/).
 
 ## Built and measured
 

@@ -1,0 +1,101 @@
+---
+import { acrossPage, METHOD, problemPage } from "../../../shared/addresses.ts";
+import { totalMinutes } from "../../../shared/steps.ts";
+import OpenRun from "../../components/attempts/OpenRun.astro";
+import Progress from "../../components/question/Progress.astro";
+import Group from "../../components/ui/Group.astro";
+import IndexHeader from "../../components/ui/IndexHeader.astro";
+import Meta from "../../components/ui/Meta.astro";
+import Note from "../../components/ui/Note.astro";
+import Row from "../../components/ui/Row.astro";
+import RowList from "../../components/ui/RowList.astro";
+import Stack from "../../components/ui/Stack.astro";
+import Base from "../../layouts/Base.astro";
+import { sortedDrills } from "../../drills/catalog.ts";
+import { problemOf, reviewStars, sortedReviews } from "../../drills/reviews.ts";
+import { learningLevels } from "../../path.ts";
+import { sortedQuestions } from "../../questions.ts";
+
+const levels = await learningLevels();
+const questions = await sortedQuestions();
+const across = [
+  ...(await sortedDrills())
+    .filter((drill) => !drill.problem)
+    .map(({ id, title, summary, questions }) => ({
+      id,
+      title,
+      summary,
+      size: `Drill · ${questions.length} questions`,
+    })),
+  ...(await sortedReviews())
+    .filter((review) => !problemOf(review))
+    .map((review) => ({
+      id: review.id,
+      title: review.data.title,
+      summary: review.data.summary,
+      size: `Design review · ${reviewStars(review).questions.length} faults to find`,
+    })),
+];
+---
+
+<Base
+  title="System design problems"
+  description="Interview questions in order, each with a lesson, a drill, a timed practice run and a measured build."
+  measure="index"
+>
+  <IndexHeader title="Problems">
+    Each problem has a question to practise, a lesson, a drill and a build we measured. New to
+    system design? Take them in order. If you know it, start with any question.
+  </IndexHeader>
+  <OpenRun questions={questions} />
+
+  <Group title="Start here">
+    <RowList>
+      <Row
+        href={METHOD}
+        title="The method"
+        summary="The seven parts of a design answer, in order, with the minutes each one gets."
+      />
+    </RowList>
+  </Group>
+
+  {levels.map((level) => (
+    <Group title={level.label}>
+      <Stack>
+        <Note>{level.blurb}</Note>
+        <RowList>
+          {level.stops.map(({ question, introduces }) => (
+            <Row
+              href={problemPage(question.id)}
+              title={question.data.title}
+              summary={question.data.summary}
+            >
+              <Meta>
+                {introduces.length > 0 &&
+                  `New here: ${introduces.map((concept) => concept.data.title).join(", ")} · `}
+                Practice takes about {totalMinutes(question.data.steps)} min
+                <Progress question={question.id} />
+              </Meta>
+            </Row>
+          ))}
+        </RowList>
+      </Stack>
+    </Group>
+  ))}
+
+  <Group title="Across several problems">
+    <Stack>
+      <RowList>
+        {across.map(({ id, title, summary, size }) => (
+          <Row href={acrossPage(id)} title={title} summary={summary}>
+            <Meta>{size}</Meta>
+          </Row>
+        ))}
+      </RowList>
+      <Note>
+        The drills follow the format of{" "}
+        <a href="https://www.devmaxx.dev/advent">Advent of System Design</a> by Arjay McCandless.
+      </Note>
+    </Stack>
+  </Group>
+</Base>

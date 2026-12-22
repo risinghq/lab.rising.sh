@@ -243,7 +243,7 @@ may take from it only while some is left. When a company comes back, a shared li
 from pushing it over, and a breaker stops useless calls before that. A campaign is written in
 parts, with its position in the same transaction. The choice is read just before sending."
 
-Now say it yourself in [the practice question](https://lab.rising.sh/practice/notifications/).
+Now say it yourself in [the practice question](https://lab.rising.sh/problems/notifications/).
 
 ## Built and measured
 

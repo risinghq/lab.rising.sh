@@ -1,10 +1,11 @@
 ---
 import { getEntry, render } from "astro:content";
-import Facts from "../../../components/experiment/Facts.astro";
-import Lesson from "../../../components/experiment/Lesson.astro";
-import ProblemLinks from "../../../components/ui/ProblemLinks.astro";
-import Article from "../../../layouts/Article.astro";
-import { learningPath } from "../../../path.ts";
+import Facts from "../../../../components/experiment/Facts.astro";
+import Lesson from "../../../../components/experiment/Lesson.astro";
+import NextProblem from "../../../../components/problem/NextProblem.astro";
+import ProblemTabs from "../../../../components/problem/ProblemTabs.astro";
+import Article from "../../../../layouts/Article.astro";
+import { learningPath } from "../../../../path.ts";
 
 export async function getStaticPaths() {
   return (await learningPath()).map(({ experiment }) => ({
@@ -20,17 +21,12 @@ const sections = headings.filter((heading) => heading.depth === 2);
 const design = await getEntry("designs", entry.id);
 ---
 
-<Article
-  title={title}
-  kind="experiment"
-  deck={summary}
-  back={{ href: "/experiments/", label: "Experiments" }}
-  sections={sections}
->
+<Article title={title} kind="experiment" deck={summary} sections={sections}>
+  <ProblemTabs slot="top" problem={entry.id} />
   <Fragment slot="meta">
     <Facts id={entry.id} status={status} source={source} hasDesign={design !== undefined} />
     {lesson && <Lesson>{lesson}</Lesson>}
   </Fragment>
   <Content />
-  <ProblemLinks slot="after" problem={entry.id} from="experiment" />
+  <NextProblem slot="after" problem={entry.id} />
 </Article>

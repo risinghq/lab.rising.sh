@@ -1,0 +1,35 @@
+---
+import { problemPage } from "../../../shared/addresses.ts";
+import { learningPath } from "../../path.ts";
+import Group from "../ui/Group.astro";
+import Row from "../ui/Row.astro";
+import RowList from "../ui/RowList.astro";
+
+/** What to do after a page of a problem: practise it, or go to the next one. */
+interface Props {
+  problem: string;
+}
+const { problem } = Astro.props;
+const path = await learningPath();
+const next = path[path.findIndex((stop) => stop.question.id === problem) + 1]?.question;
+---
+
+<Group title="Next">
+  <RowList>
+    <Row
+      href={problemPage(problem)}
+      title="Practise this question"
+      summary="Design it yourself against the clock, with an interviewer who asks back."
+      compact
+    />
+    <slot />
+    {next && (
+      <Row
+        href={problemPage(next.id)}
+        title={`Next problem: ${next.data.title}`}
+        summary={next.data.summary}
+        compact
+      />
+    )}
+  </RowList>
+</Group>

@@ -1,0 +1,77 @@
+---
+import { render } from "astro:content";
+import LessonArt from "../../../components/lesson/LessonArt.astro";
+import LessonIntro from "../../../components/lesson/LessonIntro.astro";
+import "../../../components/lesson/steps.css";
+import WithContents from "../../../components/prose/WithContents.astro";
+import Actions from "../../../components/ui/Actions.astro";
+import NextProblem from "../../../components/problem/NextProblem.astro";
+import ProblemTabs from "../../../components/problem/ProblemTabs.astro";
+import Button from "../../../components/ui/Button.astro";
+import Deck from "../../../components/ui/Deck.astro";
+import Eyebrow from "../../../components/ui/Eyebrow.astro";
+import Note from "../../../components/ui/Note.astro";
+import Stack from "../../../components/ui/Stack.astro";
+import Base from "../../../layouts/Base.astro";
+import { conceptPage, problemPage } from "../../../../shared/addresses.ts";
+import { learningPath } from "../../../path.ts";
+import { readingMinutes } from "../../../reading-time.ts";
+
+export async function getStaticPaths() {
+  const path = await learningPath();
+  return path.map((stop, i) => ({
+    params: { id: stop.lesson.id },
+    props: { stop, place: i + 1 },
+  }));
+}
+
+const { stop, place } = Astro.props;
+const { lesson: entry, question, level, introduces, buildsOn } = stop;
+const { Content, headings } = await render(entry);
+const steps = headings.filter((heading) => heading.depth === 2);
+
+const conceptNotes = [
+  { label: "New here", concepts: introduces },
+  { label: "Builds on", concepts: buildsOn },
+].filter((note) => note.concepts.length > 0);
+---
+
+<Base title={entry.data.title} kind="lesson" description={entry.data.summary} measure="index">
+  <ProblemTabs problem={entry.id} />
+  <LessonIntro>
+    <Eyebrow>
+      Lesson {place} · {level.label}
+    </Eyebrow>
+    <h1>{entry.data.title}</h1>
+    <Stack>
+      <Deck>{entry.data.summary}</Deck>
+      {conceptNotes.map(({ label, concepts }) => (
+        <Note>
+          {label}:{" "}
+          {concepts.map((concept, i) => (
+            <Fragment>
+              {i > 0 && ", "}
+              <a href={conceptPage(concept.id)}>{concept.data.title}</a>
+            </Fragment>
+          ))}
+        </Note>
+      ))}
+      <Note>
+        About {readingMinutes(entry.body ?? "")} min to read. The lesson gives the answer away, so
+        if you know the topic, try the question first.
+      </Note>
+      <Actions>
+        <Button href={problemPage(question.id)} variant="secondary">
+          Practise this question
+        </Button>
+      </Actions>
+    </Stack>
+    <LessonArt slot="art" lesson={entry.id} />
+  </LessonIntro>
+
+  <WithContents label="Steps" sections={steps} wide>
+    <Content />
+  </WithContents>
+
+  <NextProblem problem={entry.id} />
+</Base>

@@ -6,7 +6,7 @@ import Requirements from "../../../components/question/Requirements.astro";
 import RubricOutline from "../../../components/question/RubricOutline.astro";
 import ScaleFigures from "../../../components/question/ScaleFigures.astro";
 import TryFirst from "../../../components/question/TryFirst.astro";
-import BackLink from "../../../components/ui/BackLink.astro";
+import ProblemTabs from "../../../components/problem/ProblemTabs.astro";
 import Deck from "../../../components/ui/Deck.astro";
 import Eyebrow from "../../../components/ui/Eyebrow.astro";
 import Group from "../../../components/ui/Group.astro";
@@ -16,7 +16,7 @@ import Row from "../../../components/ui/Row.astro";
 import RowList from "../../../components/ui/RowList.astro";
 import Stack from "../../../components/ui/Stack.astro";
 import WithAside from "../../../components/ui/WithAside.astro";
-import ProblemLinks from "../../../components/ui/ProblemLinks.astro";
+import { conceptPage, problemPage } from "../../../../shared/addresses.ts";
 import { KINDS } from "../../../kinds.ts";
 import Base from "../../../layouts/Base.astro";
 import { LEVELS } from "../../../path.ts";
@@ -35,9 +35,9 @@ const level = LEVELS.find((l) => l.id === q.level)!;
 ---
 
 <Base title={q.title} kind="question" description={q.summary} measure="index">
+  <ProblemTabs problem={entry.id} />
   <WithAside>
     <Fragment slot="header">
-      <BackLink href="/practice/">Questions</BackLink>
       <Eyebrow>
         {KINDS.question.name} · {level.label}
       </Eyebrow>
@@ -53,12 +53,12 @@ const level = LEVELS.find((l) => l.id === q.level)!;
     <Group title="If the topic is new to you">
       <Stack>
         <Note>
-          Read <a href={`/learn/${entry.id}/`}>the lesson</a> first, then come back. It gives the
-          answer away, so if you know the topic, practise first. These concepts come up:
+          Read <a href={problemPage(entry.id, "lesson")}>the lesson</a> first, then come back. It
+          gives the answer away, so if you know the topic, practise first. These concepts come up:
         </Note>
         <RowList>
           {q.concepts.map(concept).map((c) => (
-            <Row href={`/learn/${c.id}/`} title={c.data.title} summary={c.data.summary} compact />
+            <Row href={conceptPage(c.id)} title={c.data.title} summary={c.data.summary} compact />
           ))}
         </RowList>
       </Stack>
@@ -93,7 +93,7 @@ const level = LEVELS.find((l) => l.id === q.level)!;
         </Prose>
         <RowList>
           <Row
-            href={`/practice/${entry.id}/example/`}
+            href={problemPage(entry.id, "example")}
             title="Change this design"
             summary="Open the diagram, take a part away or add one, and ask what breaks."
             compact
@@ -101,8 +101,6 @@ const level = LEVELS.find((l) => l.id === q.level)!;
         </RowList>
       </TryFirst>
     </Group>
-
-    <ProblemLinks problem={entry.id} from="question" />
 
     <PracticeCard slot="aside" question={entry.id} steps={q.steps} />
   </WithAside>

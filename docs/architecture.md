@@ -20,7 +20,7 @@ the skill reads what the site shows.
 | --- | --- | --- |
 | Markdown in the skill and the experiments | The build | Every file has the fields that [`content.config.ts`](../site/src/content.config.ts) names, and every concept id exists. Anything else fails the build. |
 | The build | The browser | Static pages. They work with no Worker, except the interviewer, the drawing and accounts. |
-| The build | The Worker | `/practice/ID/question.json` holds the question that the page shows, so the interviewer judges by the same points. |
+| The build | The Worker | `/problems/ID/question.json` holds the question that the page shows, so the interviewer judges by the same points. |
 | The reader | The browser's storage | Every answer is saved here first. One module writes each kind of record: [`practice/store.ts`](../site/src/practice/store.ts) and [`drills/store.ts`](../site/src/drills/store.ts). |
 | The browser | Claude, through the Worker | The call is inside the pace and the budget, and its input has been checked. |
 | Claude | The browser, through the Worker | A met point and a drawn arrow each quote the reader's own words. The Worker drops one that does not. |
@@ -32,24 +32,27 @@ the skill reads what the site shows.
 
 | File | Page |
 | --- | --- |
-| `references/lessons/ID.md` and `references/concepts/ID.md` | `/learn/ID/` |
-| `references/further/ID.md`, more deep dives for a lesson | `/learn/ID/further/` |
-| `references/questions/ID.md` | `/practice/ID/`, `/practice/ID/run/` for the timed run, and `/practice/ID/example/` for the example's diagram, open to changes |
-| `references/quizzes/ID.md` | `/practice/drills/ID/`, the quiz before the drill |
-| `references/reviews/ID.md` | `/practice/drills/review/ID/`, a design with faults to find |
-| `experiments/ID/README.md` | `/experiments/ID/` |
+| `references/questions/ID.md` | `/problems/ID/`, `practice/` below it for the timed run, and `example/` for the example's diagram, open to changes |
+| `references/lessons/ID.md` | `/problems/ID/lesson/` |
+| `references/further/ID.md`, more deep dives for a lesson | `/problems/ID/further/` |
+| `references/quizzes/ID.md` | `/problems/ID/drill/`, the quiz before the drill |
+| `references/reviews/ID.md` | `/problems/QUESTION/review/`, a design with faults to find |
+| `experiments/ID/README.md` | `/problems/ID/experiment/` |
+| `references/concepts/ID.md` | `/concepts/ID/` |
+| `SKILL.md` | `/method/` |
 
 One id names one problem everywhere: `url-shortener` is a lesson, a question, a
-quiz, a drill and an experiment, and the pages link to each other by it. Lessons
-and concepts share one address space, so an id that both use fails the build. A
-quiz takes its title from the lesson with its id. A quiz without a lesson has a
-`topic` block with its own title.
+quiz, a drill and an experiment. A quiz takes its title from the lesson with its
+id. A quiz without a lesson has a `topic` block with its own title. A drill
+without a problem, and a review of several questions, are at
+`/problems/across/ID/`.
 
-The first part of an address names the section that the header marks: Learn,
-Practise or Experiments. [`SectionTabs.astro`](../site/src/components/site/SectionTabs.astro)
-lists the index pages of a section, and
-[`ProblemLinks.astro`](../site/src/components/ui/ProblemLinks.astro) lists the
-pages of a problem in one order on each of them.
+A reader comes with a problem, so everything about one problem is under its
+address, and `/problems/` is the only list of problems.
+[`ProblemTabs.astro`](../site/src/components/problem/ProblemTabs.astro) puts the
+same tabs on each page of a problem. A concept serves many problems, so it has
+its own section. [`shared/addresses.ts`](../site/shared/addresses.ts) owns every
+address: the pages, the links in Markdown and the Worker take them from there.
 
 The lesson list in [`SKILL.md`](../skills/system-design/SKILL.md) is the
 learning path. [`path.ts`](../site/src/path.ts) reads its order, takes each
@@ -69,7 +72,7 @@ and point links between files at the pages the files become. The markdown stays
 readable on GitHub because of that. A diagram reaches the page as its source, and
 [`diagrams/draw.ts`](../site/src/diagrams/draw.ts) draws it in the browser.
 
-The demo on `/learn/crdts/` runs the experiment's own code,
+The demo on `/concepts/crdts/` runs the experiment's own code,
 [`src/crdt/`](../experiments/collaborative-editor/src/crdt). No other page
 imports from an experiment.
 
