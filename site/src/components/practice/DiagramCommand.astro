@@ -130,6 +130,11 @@ import { MAX_COMMAND } from "../../../shared/edits.ts";
     field-sizing: content;
   }
 
+  /* One height for the whole recording, so new lines never move the Stop button. */
+  form:has(:global([data-state="recording"])) :global(textarea) {
+    height: 6rem;
+  }
+
   p {
     color: var(--fg-muted);
     font-size: var(--text-sm);

@@ -215,5 +215,10 @@ interface Props {
       field-sizing: content;
       resize: none;
     }
+
+    /* One height for the whole recording, so new lines never move the Stop button. */
+    form:has(:global([data-state="recording"])) :global(textarea) {
+      height: 13rem;
+    }
   }
 </style>
