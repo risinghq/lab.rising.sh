@@ -127,12 +127,23 @@ once, also when it is "try again", and the feeds are fast again sooner.
 Twenty accounts that everybody follows posted at the same second, while 100
 normal posts a second went on. Normal posts reached their last follower within
 half a second in every order we tried, and most in 0.02 seconds. The large posts
-took 4.4 to 4.8 seconds. That is up to 910,000 ids a second, more than the limit
-in the table above. There each command added a post to about 200 lists. Here it
-added one to 1,000, and the twenty posts went to the same lists in turn. We did
-not measure how much each difference helps. A worker that takes 1,000 followers of a post and then
+took 4.4 to 4.8 seconds. A worker that takes 1,000 followers of a post and then
 the next post is enough. So the reason to merge famous people on reading is the
 work that their posts make, not the delay of the others.
+
+The large posts were added at up to 910,000 ids a second, more than the limit in
+the table above. Two things differ from that test. A command added a post to
+1,000 lists and not to about 200, and the twenty posts went to the same lists in
+turn. We measured each one alone, with one Redis thread always busy:
+
+| Ids added in a second | 200 lists a command | 1,000 lists a command |
+| --- | --- | --- |
+| Every post to other lists | 675,000 and 700,000 | 706,000 and 704,000 |
+| Twenty posts to the same lists in turn | 1,128,000 and 1,137,000 | 1,080,000 and 1,102,000 |
+
+The same lists in turn make an id 35 to 40% cheaper for Redis. The size of
+the command hardly matters. The likely reason is that the lists of the last post
+are still in the cache of the processor. We did not measure that.
 
 Merging is not free. With 20 famous accounts in a feed, a page takes 0.96 ms and
 not 0.62, and more than half as much server work again.

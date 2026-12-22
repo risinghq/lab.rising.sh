@@ -99,3 +99,10 @@ joined into one edit, so the rule runs once and not once for each pair.
 That works only if history back to 120 still exists. Keep the operation log, or
 enough CRDT history, for the longest offline window you allow, and force a
 reload past it.
+
+## In the interview
+
+Say who orders the edits, and what a client does after a lost connection. "One
+server owns the document and gives each edit a version. It stores the edit before
+it confirms it. A client that comes back sends its last version and gets
+everything after it."

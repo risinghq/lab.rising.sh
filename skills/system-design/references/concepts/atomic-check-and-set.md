@@ -70,3 +70,10 @@ Every check is a network round trip, about 1 ms within a region, so the
 timeout must sit inside the latency budget. Local counters synced later avoid
 the round trip but let each server allow its own share, which is the
 "limit per server, not per key" failure.
+
+## In the interview
+
+Say that the check and the write are one step, and where that step runs. "The
+script reads the count and adds one inside Redis, so two servers cannot both
+take the last place. I shard by the key of the limit, and each check costs one
+round trip, about 1 ms."

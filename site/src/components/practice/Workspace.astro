@@ -23,6 +23,11 @@
   class PracticeWorkspace extends HTMLElement {
     connectedCallback() {
       const sheet = this.querySelector("[data-sheet]")!;
+      // Browsers bring a text field into view by its caret, and leave the rest under the foot.
+      this.addEventListener("focusin", ({ target }) => {
+        if (target instanceof HTMLTextAreaElement) target.scrollIntoView({ block: "nearest" });
+      });
+
       let shown = session.view;
       session.subscribe(() => {
         this.dataset.layout = this.hasDiagram() ? "split" : "sheet";
@@ -54,6 +59,18 @@
     height: 100%;
     padding: 0 var(--space-3);
     overflow-y: auto;
+  }
+
+  practice-workspace:has(:global(step-panel:not([hidden]) [data-docked])) {
+    --docked-answer: 15rem;
+  }
+
+  /* A control that takes the focus stops above what is stuck to the bottom. */
+  practice-workspace
+    :global(
+      :is(a, button, summary, input, textarea):not([data-foot] *, [data-docked] *, interview-chat *)
+    ) {
+    scroll-margin-bottom: calc(var(--foot-height) + var(--docked-answer, 0px) + var(--space-3));
   }
 
   .sheet {

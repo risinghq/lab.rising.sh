@@ -78,3 +78,10 @@ API. Name the connection like a resource
 Settings that operators change, such as rate limit rules, get their own
 resource: `PUT /admin/limits/free-plan {"perMinute": 100}`. Keep them behind a
 separate role.
+
+## In the interview
+
+Name the resources first. Then give each endpoint its method, inputs, answer and
+errors. "`POST /orders` takes the seats and an idempotency key, and answers 201
+with the order, or 409 if a seat is gone. The user comes from the session, never
+from the body."

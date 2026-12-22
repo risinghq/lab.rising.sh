@@ -60,3 +60,10 @@ Watch the longest queue, the rate of admission and the longest wait.
 Most fans see a queue before they see a seat, and many wait for nothing. Those who
 get in have a booking page that works, and nobody passes them. Shedding load
 instead is simpler, but it rewards whoever retries fastest.
+
+## In the interview
+
+Compare the arrivals with what the booking path can take. "Two million fans in five
+minutes are about 7,000 a second, for 50,000 seats. I let them in at the rate that
+the database sustains. Each gets a signed pass that ends, so the next fan gets a
+turn."

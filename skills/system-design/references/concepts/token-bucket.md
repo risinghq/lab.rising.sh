@@ -86,3 +86,9 @@ Pick the fixed window when simplicity wins and a 2× burst at the edge harms
 nothing. Pick the token bucket when you want to choose the size of the burst. To
 protect a weak backend, set the capacity well below the limit of a minute. It also
 fits when plans need a burst size separate from their rate.
+
+## In the interview
+
+Say what each of the two numbers does. "The capacity is the largest burst, and the
+rate is what a client can keep up. With 100 of each, a client can send about 200 in
+its first minute. If the backend is weak, I make the capacity smaller."

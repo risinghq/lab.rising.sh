@@ -94,3 +94,9 @@ yes then finds no seats for its order, and the buyer gets the money back.
 
 A key for each order, and the stored events. A reconciler that polls the
 processor. Seats held in `paying` for as long as a payment stays unknown.
+
+## In the interview
+
+Start with the case where the answer never arrives. "I store the order before the
+charge and send its id as the key, so a retry cannot charge twice. If I hear
+nothing, a reconciler asks the processor, and the seat stays held until I know."
