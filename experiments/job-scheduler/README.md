@@ -3,6 +3,7 @@ title: Design a job scheduler
 summary: Millions of planned jobs in one Postgres, started on time by two schedulers and run to the end by workers that may die.
 source: https://lab.rising.sh/practice/job-scheduler/
 started: 2026-12-14
+question: job-scheduler
 status: done
 lesson: Let the database hold the plan and the queue, and start due jobs in large batches. Midnight is then decided by the number of workers, and by which jobs go first.
 ---

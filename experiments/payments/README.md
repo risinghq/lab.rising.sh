@@ -3,6 +3,7 @@ title: Take payments
 summary: One charge for one order, through a card company that is slow, loses answers and tells everything three times.
 source: https://lab.rising.sh/practice/payments/
 started: 2026-12-14
+question: payments
 status: done
 lesson: "Protect the effect, not the message: the statement that changes the books must itself check that they have not been changed yet."
 ---

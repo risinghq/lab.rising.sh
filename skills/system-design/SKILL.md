@@ -14,148 +14,10 @@ something checkable: a number, a named component, a request path, or a failure
 and its fix. Work the sections in order; a later section may only use what an
 earlier one established.
 
-The worked examples run every section on one problem, and each was built and
-measured. Read them in this order. Each one builds on what the ones before it
-taught, and adds a few ideas of its own.
-
-### Foundation: one service and one store
-
-- [URL shortener](references/lessons/url-shortener.md): unique short codes and
-  far more reads than writes.
-- [Paste service](references/lessons/paste-service.md): small rows, texts in
-  object storage, and links nobody can guess.
-- [Rate limiter](references/lessons/rate-limiter.md): one shared counter,
-  checked on every request.
-
-### Intermediate: an index, a cache or a queue decides the design
-
-- [Front page](references/lessons/front-page.md): a million people online on
-  one server, and one post that everybody likes.
-- [Search suggestions](references/lessons/autocomplete.md): five searches after
-  every letter, from lists stored before anyone types.
-- [Game leaderboard](references/lessons/leaderboard.md): a player's place a
-  second after each match, among 25 million.
-- [Nearby places](references/lessons/nearby-places.md): a search by location
-  that stays within its latency budget.
-- [Social feed](references/lessons/social-feed.md): far more reads than writes,
-  and one author with 20 million followers.
-- [Notifications](references/lessons/notifications.md): messages that leave
-  through companies that are slow, limited and sometimes away.
-- [Job scheduler](references/lessons/job-scheduler.md): millions of planned
-  jobs that start on time, and finish when a machine dies.
-- [Parcel tracking](references/lessons/parcel-tracking.md): scans that arrive
-  late and twice, and messages that survive an outage.
-- [Web crawler](references/lessons/web-crawler.md): a billion pages a month,
-  one request at a time for each site.
-- [Chat](references/lessons/chat.md): a message on every phone in half a
-  second, and none lost when a connection breaks.
-- [Live stream chat](references/lessons/live-chat.md): one stream's chat on
-  200,000 screens, and one slow phone that must not grow the server.
-- [File sync](references/lessons/file-sync.md): one folder the same on every
-  device, sending only the parts an edit changed.
-
-### Advanced: scarce resources, outside systems and many writers
-
-- [Split a database](references/lessons/split-database.md): rows over several
-  databases, and a new database added while people write.
-- [Payments](references/lessons/payments.md): one charge for each order,
-  through a card company that sometimes does not answer.
-- [Ticket booking](references/lessons/ticket-booking.md): scarce seats, outside
-  payments and a crowd.
-- [Hotel booking](references/lessons/hotel-booking.md): a room for every night
-  of a stay or none, and searches kept off the database that sells.
-- [Ride matching](references/lessons/ride-matching.md): a driver for each rider
-  in seconds, and no driver promised twice.
-- [Order matching](references/lessons/order-matching.md): one thread for each
-  stock's book, and a copy that makes the same trades.
-- [Metrics and alarms](references/lessons/metrics.md): numbers from 10,000
-  servers, a year of one drawn in a second, and one alarm per fault.
-- [Video](references/lessons/video.md): uploads in parts, conversion on many
-  machines, and a player that picks each next piece.
-- [Collaborative editor](references/lessons/collaborative-editor.md): many
-  writers in one document, some of them offline.
-- [Several regions](references/lessons/multi-region.md): a shop that loses a
-  whole region, and two regions that must not sell the same last unit.
-
-### Concepts
-
-The concepts behind the deep dives, each with diagrams and worked numbers:
-
-- [Capacity arithmetic](references/concepts/capacity-arithmetic.md): from people
-  to requests a second to CPU for each request, and the limits that are not CPU.
-- [Hot counters and batched writes](references/concepts/hot-counters.md): why one
-  popular row stops a write path, and how to store the waiting writes together.
-- [Token bucket and window counters](references/concepts/token-bucket.md):
-  how a limit counts, and what a burst can do under each scheme.
-- [Atomic check-and-set](references/concepts/atomic-check-and-set.md): why a
-  shared counter lets extra requests through, and the one-step fix.
-- [When a dependency fails](references/concepts/dependency-failure.md): fail
-  fast, fail open or closed, and a replica.
-- [Per-node caches and invalidation](references/concepts/per-node-caches.md):
-  push plus TTL, and multiplying every per-node claim by N.
-- [Holds with an expiry](references/concepts/holds-with-expiry.md): reserve a
-  scarce item for a while, and keep a slow payment or a late worker from
-  selling it twice.
-- [Idempotent payments and webhooks](references/concepts/idempotent-payments.md):
-  one key from the client to the processor, and what to do when nobody
-  answers.
-- [Waiting room](references/concepts/waiting-room.md): admit a crowd in a fair
-  order at the rate the hold path can take.
-- [Unique ids at scale](references/concepts/unique-ids.md): short ids from
-  many servers that never collide, without a lock on every request.
-- [Read-through caching and hot keys](references/concepts/read-through-caching.md):
-  a cache that serves most reads, stays fresh, and survives one hot key.
-- [Geospatial indexes](references/concepts/geospatial-indexes.md): narrow
-  millions of places to a few thousand, with cells that cover the whole circle.
-- [Real-time collaboration](references/concepts/real-time-collaboration.md):
-  many editors on one document, with a sequencer, transforms or CRDTs.
-- [CRDTs](references/concepts/crdts.md): copies that were changed apart and
-  merge in any order, what they cost, and when to choose them.
-- [Resource APIs](references/concepts/resource-apis.md): paths that name
-  things, methods that fit, and status codes, written in minutes.
-- [Feeds and fan-out](references/concepts/feed-fan-out.md): copy a post to
-  every follower or gather it on read, and the author with millions of them.
-- [Sharding](references/concepts/sharding.md): the four steps before it, the
-  key that decides which queries stay cheap, and how to add a shard.
-- [Queues and retries](references/concepts/queues-and-retries.md): workers that
-  die, jobs that run twice and jobs that always fail.
-- [Replication](references/concepts/replication.md): copies of a database, what
-  a late copy shows, and what a failover can lose.
-- [Large files](references/concepts/large-files.md): uploads in parts, object
-  storage and delivery through a CDN.
-- [Live delivery](references/concepts/live-delivery.md): get a message to a
-  person who is connected to one of many servers, or to none.
-- [Safe rollouts](references/concepts/safe-rollouts.md): how a change reaches a
-  few machines first, and five outages that show why.
-
-### Interviews, drills and reviews
-
-To interview a person, take a question from
-[references/questions/](references/questions) and follow the
-[rules for the interviewer](references/interview/rules.md). Show them only the
-`brief` and the `scale`, then one step at a time. The rest of the file gives the
-answers away: the requirements, each step's points and the example design.
-
-To drill the decisions of one design in ten minutes, take a file from
-[references/quizzes/](references/quizzes). There is one for each lesson, and
-more for designs without a lesson. Ask one question at a time and show only its
-options. After a wrong choice, give that
-option's `why` and let the person choose again. A question counts when the first
-choice is right.
-
-To practise a design review, take a file from
-[references/reviews/](references/reviews). Show the `brief`, the `scale`, every
-statement's `text` and the number of faults. Keep `fault`, `fix` and `fine` to
-yourself until the person has named as many statements as there are faults. Then
-go through all statements and say why each one fails or holds.
-
-To practise alone, work the steps against the clock at
-[lab.rising.sh/practice](https://lab.rising.sh/practice/).
-
 ## 1. Functional requirements
 
-List what a user can do, as three to five sentences of the form "a <who> can
-<action>". Keep the core only. Name what is out of scope, so no later section
+List what a user can do, as three to five sentences of the form "a `who` can
+`action`". Keep the core only. Name what is out of scope, so no later section
 spends effort on it.
 
 **Complete when:** every requirement names its user and its action, and the
@@ -290,3 +152,143 @@ the store, clock and network faked. A claim the measurement breaks is the most
 useful result; record it next to the original claim.
 
 **Complete when:** each claim has a measured number beside it.
+
+## Worked lessons
+
+The worked examples run every section on one problem, and each was built and
+measured. Read them in this order. Each one builds on what the ones before it
+taught, and adds a few ideas of its own.
+
+### Foundation: one service and one store
+
+- [URL shortener](references/lessons/url-shortener.md): unique short codes and
+  far more reads than writes.
+- [Paste service](references/lessons/paste-service.md): small rows, texts in
+  object storage, and links nobody can guess.
+- [Rate limiter](references/lessons/rate-limiter.md): one shared counter,
+  checked on every request.
+
+### Intermediate: an index, a cache or a queue decides the design
+
+- [Front page](references/lessons/front-page.md): a million people online on
+  one server, and one post that everybody likes.
+- [Search suggestions](references/lessons/autocomplete.md): five searches after
+  every letter, from lists stored before anyone types.
+- [Game leaderboard](references/lessons/leaderboard.md): a player's place a
+  second after each match, among 25 million.
+- [Nearby places](references/lessons/nearby-places.md): a search by location
+  that stays within its latency budget.
+- [Social feed](references/lessons/social-feed.md): far more reads than writes,
+  and one author with 20 million followers.
+- [Notifications](references/lessons/notifications.md): messages that leave
+  through companies that are slow, limited and sometimes away.
+- [Job scheduler](references/lessons/job-scheduler.md): millions of planned
+  jobs that start on time, and finish when a machine dies.
+- [Parcel tracking](references/lessons/parcel-tracking.md): scans that arrive
+  late and twice, and messages that survive an outage.
+- [Web crawler](references/lessons/web-crawler.md): a billion pages a month,
+  one request at a time for each site.
+- [Chat](references/lessons/chat.md): a message on every phone in half a
+  second, and none lost when a connection breaks.
+- [Live stream chat](references/lessons/live-chat.md): one stream's chat on
+  200,000 screens, and one slow phone that must not grow the server.
+- [File sync](references/lessons/file-sync.md): one folder the same on every
+  device, sending only the parts an edit changed.
+
+### Advanced: scarce resources, outside systems and many writers
+
+- [Split a database](references/lessons/split-database.md): rows over several
+  databases, and a new database added while people write.
+- [Payments](references/lessons/payments.md): one charge for each order,
+  through a card company that sometimes does not answer.
+- [Ticket booking](references/lessons/ticket-booking.md): scarce seats, outside
+  payments and a crowd.
+- [Hotel booking](references/lessons/hotel-booking.md): a room for every night
+  of a stay or none, and searches kept off the database that sells.
+- [Ride matching](references/lessons/ride-matching.md): a driver for each rider
+  in seconds, and no driver promised twice.
+- [Order matching](references/lessons/order-matching.md): one thread for each
+  stock's book, and a copy that makes the same trades.
+- [Metrics and alarms](references/lessons/metrics.md): numbers from 10,000
+  servers, a year of one drawn in a second, and one alarm per fault.
+- [Video](references/lessons/video.md): uploads in parts, conversion on many
+  machines, and a player that picks each next piece.
+- [Collaborative editor](references/lessons/collaborative-editor.md): many
+  writers in one document, some of them offline.
+- [Several regions](references/lessons/multi-region.md): a shop that loses a
+  whole region, and two regions that must not sell the same last unit.
+
+## Concepts
+
+The concepts behind the deep dives, each with diagrams and worked numbers:
+
+- [Capacity arithmetic](references/concepts/capacity-arithmetic.md): from people
+  to requests a second to CPU for each request, and the limits that are not CPU.
+- [Hot counters and batched writes](references/concepts/hot-counters.md): why one
+  popular row stops a write path, and how to store the waiting writes together.
+- [Token bucket and window counters](references/concepts/token-bucket.md):
+  how a limit counts, and what a burst can do under each scheme.
+- [Atomic check-and-set](references/concepts/atomic-check-and-set.md): why a
+  shared counter lets extra requests through, and the one-step fix.
+- [When a dependency fails](references/concepts/dependency-failure.md): fail
+  fast, fail open or closed, and a replica.
+- [Per-node caches and invalidation](references/concepts/per-node-caches.md):
+  push plus TTL, and multiplying every per-node claim by N.
+- [Holds with an expiry](references/concepts/holds-with-expiry.md): reserve a
+  scarce item for a while, and keep a slow payment or a late worker from
+  selling it twice.
+- [Idempotent payments and webhooks](references/concepts/idempotent-payments.md):
+  one key from the client to the processor, and what to do when nobody
+  answers.
+- [Waiting room](references/concepts/waiting-room.md): admit a crowd in a fair
+  order at the rate the hold path can take.
+- [Unique ids at scale](references/concepts/unique-ids.md): short ids from
+  many servers that never collide, without a lock on every request.
+- [Read-through caching and hot keys](references/concepts/read-through-caching.md):
+  a cache that serves most reads, stays fresh, and survives one hot key.
+- [Geospatial indexes](references/concepts/geospatial-indexes.md): narrow
+  millions of places to a few thousand, with cells that cover the whole circle.
+- [Real-time collaboration](references/concepts/real-time-collaboration.md):
+  many editors on one document, with a sequencer, transforms or CRDTs.
+- [CRDTs](references/concepts/crdts.md): copies that were changed apart and
+  merge in any order, what they cost, and when to choose them.
+- [Resource APIs](references/concepts/resource-apis.md): paths that name
+  things, methods that fit, and status codes, written in minutes.
+- [Feeds and fan-out](references/concepts/feed-fan-out.md): copy a post to
+  every follower or gather it on read, and the author with millions of them.
+- [Sharding](references/concepts/sharding.md): the four steps before it, the
+  key that decides which queries stay cheap, and how to add a shard.
+- [Queues and retries](references/concepts/queues-and-retries.md): workers that
+  die, jobs that run twice and jobs that always fail.
+- [Replication](references/concepts/replication.md): copies of a database, what
+  a late copy shows, and what a failover can lose.
+- [Large files](references/concepts/large-files.md): uploads in parts, object
+  storage and delivery through a CDN.
+- [Live delivery](references/concepts/live-delivery.md): get a message to a
+  person who is connected to one of many servers, or to none.
+- [Safe rollouts](references/concepts/safe-rollouts.md): how a change reaches a
+  few machines first, and five outages that show why.
+
+## Interviews, drills and reviews
+
+To interview a person, take a question from
+[references/questions/](references/questions) and follow the
+[rules for the interviewer](references/interview/rules.md). Show them only the
+`brief` and the `scale`, then one step at a time. The rest of the file gives the
+answers away: the requirements, each step's points and the example design.
+
+To drill the decisions of one design in ten minutes, take a file from
+[references/quizzes/](references/quizzes). There is one for each lesson, and
+more for designs without a lesson. Ask one question at a time and show only its
+options. After a wrong choice, give that
+option's `why` and let the person choose again. A question counts when the first
+choice is right.
+
+To practise a design review, take a file from
+[references/reviews/](references/reviews). Show the `brief`, the `scale`, every
+statement's `text` and the number of faults. Keep `fault`, `fix` and `fine` to
+yourself until the person has named as many statements as there are faults. Then
+go through all statements and say why each one fails or holds.
+
+To practise alone, work the steps against the clock at
+[lab.rising.sh/practice](https://lab.rising.sh/practice/).

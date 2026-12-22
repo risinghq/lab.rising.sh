@@ -6,6 +6,16 @@ import { narrowConfig, narrowSource } from "./narrow.ts";
 /** A drawing shrunk below this is hard to read, so its narrow layout may replace it. */
 const READABLE_SCALE = 0.8;
 
+/** No drawing shrinks below this. Its box scrolls sideways instead. */
+const SMALLEST_SCALE = 0.75;
+
+const KINDS: [RegExp, string][] = [
+  [/^erDiagram/m, "Entity diagram"],
+  [/^sequenceDiagram/m, "Sequence diagram"],
+  [/^stateDiagram/m, "State diagram"],
+  [/^xychart/m, "Chart"],
+];
+
 interface Drawing {
   svg: string;
   width: number;
@@ -28,6 +38,8 @@ function drawToFit(block: HTMLElement) {
   let layouts = layoutsOf(source);
   let shown: Drawing | undefined;
   let room = 0;
+  block.role = "figure";
+  block.ariaLabel = nameOf(block, source);
 
   const show = async () => {
     const asked = { layouts, room };
@@ -35,9 +47,14 @@ function drawToFit(block: HTMLElement) {
     // The width or the colours changed while this one was drawn.
     if (asked.layouts !== layouts || asked.room !== room) return;
     block.dataset.drawn = drawing ? "" : "failed";
-    if (!drawing || drawing === shown) return;
+    if (!drawing) return;
+    if (drawing !== shown) block.innerHTML = drawing.svg;
     shown = drawing;
-    block.innerHTML = drawing.svg;
+    const smallest = drawing.width * SMALLEST_SCALE;
+    block.querySelector("svg")!.style.minWidth = `${smallest}px`;
+    // A keyboard user has to reach a box that scrolls, and only that one.
+    if (room < smallest) block.tabIndex = 0;
+    else block.removeAttribute("tabindex");
   };
 
   new ResizeObserver(([entry]) => {
@@ -51,6 +68,15 @@ function drawToFit(block: HTMLElement) {
     layouts = layoutsOf(source);
     if (room) void show();
   });
+}
+
+/** What the drawing is, and the section it belongs to. */
+function nameOf(block: HTMLElement, source: string): string {
+  const kind = KINDS.find(([pattern]) => pattern.test(source.trimStart()))?.[1] ?? "Flow diagram";
+  const heading = [...document.querySelectorAll("h1, h2, h3")]
+    .filter((each) => each.compareDocumentPosition(block) & Node.DOCUMENT_POSITION_FOLLOWING)
+    .at(-1);
+  return heading ? `${kind}: ${heading.textContent.trim()}` : kind;
 }
 
 /** The drawings of one source in the colours of now, each made when it is first needed. */

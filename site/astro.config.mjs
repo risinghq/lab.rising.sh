@@ -5,8 +5,8 @@ import { satteri } from "@astrojs/markdown-satteri";
 import { fonts } from "./src/fonts.ts";
 import { diagrams } from "./src/markdown/diagrams.ts";
 import { links } from "./src/markdown/links.ts";
-import { scrollers } from "./src/markdown/scrollers.ts";
 import { steps } from "./src/markdown/steps.ts";
+import { tables } from "./src/markdown/tables.ts";
 import { title } from "./src/markdown/title.ts";
 import { shareImages } from "./src/share/images.ts";
 import { isShared } from "./src/share/pages.ts";
@@ -19,7 +19,7 @@ export default defineConfig({
   markdown: {
     processor: satteri({
       mdastPlugins: [diagrams],
-      hastPlugins: [title, links, scrollers, steps],
+      hastPlugins: [title, links, tables, steps],
     }),
     shikiConfig: {
       themes: { light: "github-light-high-contrast", dark: "github-dark-high-contrast" },

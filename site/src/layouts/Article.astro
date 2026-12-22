@@ -1,5 +1,6 @@
 ---
 import Prose from "../components/prose/Prose.astro";
+import WithContents from "../components/prose/WithContents.astro";
 import BackLink from "../components/ui/BackLink.astro";
 import Deck from "../components/ui/Deck.astro";
 import Base from "./Base.astro";
@@ -7,22 +8,32 @@ import Base from "./Base.astro";
 /** A page of Markdown under a title. */
 interface Props {
   title: string;
+  /** What the browser tab says, when another page has the same title. */
+  tabTitle?: string;
   deck?: string;
   back: { href: string; label: string };
+  /** The sections to list beside a long page. */
+  sections?: { slug: string; text: string }[];
 }
-const { title, deck, back } = Astro.props;
+const { title, tabTitle = title, deck, back, sections } = Astro.props;
 ---
 
-<Base title={title} description={deck}>
+<Base title={tabTitle} description={deck} measure={sections ? "index" : "article"}>
   <BackLink href={back.href}>{back.label}</BackLink>
   <h1>{title}</h1>
   {deck && <Deck>{deck}</Deck>}
   <slot name="meta" />
-  <div class="body">
-    <Prose>
+  {sections ? (
+    <WithContents label="On this page" sections={sections}>
       <slot />
-    </Prose>
-  </div>
+    </WithContents>
+  ) : (
+    <div class="body">
+      <Prose>
+        <slot />
+      </Prose>
+    </div>
+  )}
   <slot name="after" />
 </Base>
 

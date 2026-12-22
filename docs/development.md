@@ -11,6 +11,9 @@ pins. Run `bun install` once, then run every command from the repository root:
 | `bun run fix` | Formats the files in `site/`. |
 | `bun run eval:interview`, `bun run eval:draw` | Score the model. They cost money: see [The interview](interview.md#scoring-the-model). |
 
+Astro keeps rendered Markdown between builds. After a change in
+`site/src/markdown/`, run `bunx astro build --force` from `site/`.
+
 ## Running the Worker
 
 `bun run dev` serves pages only, so the interviewer, "Draw my answer" and

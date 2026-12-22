@@ -1,14 +1,16 @@
 ---
 interface Props {
-  steps: { slug: string; text: string }[];
+  label: string;
+  sections: { slug: string; text: string }[];
 }
+const { label, sections } = Astro.props;
 ---
 
-<nav aria-label="Steps">
+<nav aria-label={label}>
   <ol>
-    {Astro.props.steps.map((step) => (
+    {sections.map((section) => (
       <li>
-        <a href={`#${step.slug}`}>{step.text}</a>
+        <a href={`#${section.slug}`}>{section.text}</a>
       </li>
     ))}
   </ol>
@@ -16,20 +18,20 @@ interface Props {
 
 <style>
   ol {
-    counter-reset: step;
+    counter-reset: section;
     font-size: var(--text-xs);
     line-height: 1.45;
   }
 
   li {
-    counter-increment: step;
+    counter-increment: section;
     display: grid;
     grid-template-columns: 1.6rem minmax(0, 1fr);
     color: var(--fg-muted);
   }
 
   li::before {
-    content: counter(step);
+    content: counter(section);
     padding-block: 5px;
     color: var(--blue-ink);
     font-variant-numeric: tabular-nums;

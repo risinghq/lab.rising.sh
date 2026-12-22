@@ -1,5 +1,6 @@
 ---
 import { getCollection, type CollectionEntry } from "astro:content";
+import OpenRun from "../../components/attempts/OpenRun.astro";
 import MethodList from "../../components/learn/MethodList.astro";
 import Button from "../../components/ui/Button.astro";
 import Card from "../../components/ui/Card.astro";
@@ -25,6 +26,7 @@ const levels = LEVELS.map((level) => ({
 const FAMILIES: Record<CollectionEntry<"concepts">["data"]["family"], string> = {
   reads: "Reads and caching",
   counting: "Counting and limits",
+  storage: "Storing and splitting data",
   writes: "Writes that must happen once",
   load: "Load and failure",
   writers: "Many writers, live",
@@ -47,6 +49,8 @@ const families = Object.entries(FAMILIES).map(([id, name]) => ({
       uses what the lessons before it taught. Each concept fixes one thing that breaks in real
       systems.
     </IndexHeader>
+
+    <OpenRun questions={path.map((stop) => stop.question)} />
 
     <Group title="The method">
       <MethodList />

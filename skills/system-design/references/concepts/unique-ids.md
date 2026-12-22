@@ -1,6 +1,6 @@
 ---
 title: Unique ids at scale
-family: writes
+family: storage
 summary: How many servers hand out short ids that never collide, without a lock on every request.
 ---
 

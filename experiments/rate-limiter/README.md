@@ -3,6 +3,7 @@ title: Design a rate limiter
 summary: Hold each API key to its request limit, and tell clients when to slow down.
 source: https://lab.rising.sh/practice/rate-limiter/
 started: 2026-12-11
+question: rate-limiter
 status: done
 lesson: Multiply every per-node mechanism by the node count before you claim its effect.
 ---

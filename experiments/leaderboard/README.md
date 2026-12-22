@@ -3,6 +3,7 @@ title: Game leaderboard
 summary: 25 million players in Postgres and in a Redis sorted set, with each player's place counted, the board rebuilt after a crash, and the traffic of 2,000 matches a second.
 source: https://lab.rising.sh/practice/leaderboard/
 started: 2026-12-16
+question: leaderboard
 status: done
 lesson: "Keep the scores in the database and the order in a sorted set. The set finds any place in 0.03 ms, one core of it serves several times the traffic, and it comes back from the table in under a minute."
 ---

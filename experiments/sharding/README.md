@@ -3,6 +3,7 @@ title: Split a database
 summary: Tasks of 10,000 companies on one, two and four Postgres shards, with a ninth shard added, a part moved while people write, and one company with a third of everything.
 source: https://lab.rising.sh/practice/split-database/
 started: 2026-12-16
+question: split-database
 status: done
 lesson: "Split by the key that most requests carry, and move whole parts. A ninth shard then moves a ninth of the data, and a move loses nothing if writes pause until the new shard has caught up."
 ---

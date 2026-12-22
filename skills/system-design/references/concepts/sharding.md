@@ -1,6 +1,6 @@
 ---
 title: Sharding
-family: writes
+family: storage
 summary: Split the data over several databases when one cannot hold it or write it. The key you split by decides which queries stay cheap.
 ---
 

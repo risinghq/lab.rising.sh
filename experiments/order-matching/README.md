@@ -3,6 +3,7 @@ title: Order matching
 summary: One real Nasdaq day replayed through a matching engine on one thread, against more threads, a database, a flushed log and a copy that takes over.
 source: https://lab.rising.sh/practice/order-matching/
 started: 2026-12-16
+question: order-matching
 status: done
 lesson: "One thread matches a whole stock faster than any exchange needs, a log flushed in batches keeps the orders, and the time written on each order is the only clock that gives the same trades twice."
 ---

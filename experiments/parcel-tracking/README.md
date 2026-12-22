@@ -3,6 +3,7 @@ title: Parcel tracking
 summary: Two weeks of real courier scans replayed out of order and twice into four ways of storing them, customers opening the pages of millions of parcels, and a message service that fails mid-run.
 source: https://lab.rising.sh/practice/parcel-tracking/
 started: 2026-12-16
+question: parcel-tracking
 status: done
 lesson: "Keep every scan once, and let the time of the scan decide the state. With one row where the last scan to arrive wins, 149 of 93,026 parcels showed an older state; kept once, 0 did."
 ---

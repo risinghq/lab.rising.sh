@@ -1,6 +1,6 @@
 ---
 title: Replicas, regions and failover
-family: writers
+family: storage
 summary: Keep the data in more than one place, and decide what a reader may see and what a crash may lose.
 ---
 

@@ -1,0 +1,46 @@
+---
+import type { CollectionEntry } from "astro:content";
+import TextLink from "../ui/TextLink.astro";
+
+/** A way back to the run this browser left open last. Hidden while there is none. */
+interface Props {
+  questions: CollectionEntry<"questions">[];
+}
+const titles = Object.fromEntries(Astro.props.questions.map((q) => [q.id, q.data.title]));
+---
+
+<open-run data-titles={JSON.stringify(titles)} hidden>
+  <TextLink href="/practice/">
+    Go back to your open run: <span data-title></span>
+  </TextLink>
+</open-run>
+
+<script>
+  import { loadAttempts, onAttemptsChange } from "../../practice/store.ts";
+
+  class OpenRun extends HTMLElement {
+    connectedCallback() {
+      onAttemptsChange(() => this.render());
+      this.render();
+    }
+
+    render() {
+      const titles: Record<string, string> = JSON.parse(this.dataset.titles!);
+      const latest = loadAttempts()
+        .filter((attempt) => !attempt.finishedAt && attempt.question in titles)
+        .sort((a, b) => (b.changedAt ?? b.startedAt) - (a.changedAt ?? a.startedAt))[0];
+      this.hidden = !latest;
+      if (!latest) return;
+      this.querySelector("a")!.href = `/practice/${latest.question}/`;
+      this.querySelector("[data-title]")!.textContent = titles[latest.question]!;
+    }
+  }
+  customElements.define("open-run", OpenRun);
+</script>
+
+<style>
+  open-run:not([hidden]) {
+    display: block;
+    margin-top: var(--space-5);
+  }
+</style>

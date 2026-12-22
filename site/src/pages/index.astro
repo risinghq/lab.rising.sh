@@ -5,6 +5,7 @@ import Clipboard from "../components/art/Clipboard.astro";
 import Flask from "../components/art/Flask.astro";
 import Notebook from "../components/art/Notebook.astro";
 import Stopwatch from "../components/art/Stopwatch.astro";
+import OpenRun from "../components/attempts/OpenRun.astro";
 import DrawDemo from "../components/home/DrawDemo.astro";
 import ExperimentLinks from "../components/home/ExperimentLinks.astro";
 import Opening from "../components/home/Opening.astro";
@@ -45,6 +46,15 @@ const scenes = [
       <Flask slot="art" />
       Read how a system is designed, number by number. Then answer an interview question against the
       clock, and check it point by point.
+      <Actions slot="actions" align="center">
+        <Button href="/learn/" size="lg">
+          Start learning
+        </Button>
+        <Button href="/practice/" size="lg" variant="secondary">
+          Practise a question
+        </Button>
+      </Actions>
+      <OpenRun slot="actions" questions={questions} />
     </Opening>
 
     <Scene

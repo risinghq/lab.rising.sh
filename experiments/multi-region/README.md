@@ -3,6 +3,7 @@ title: A shop in several regions
 summary: A shop's database in Virginia with copies in Iowa and Tokyo, links that add the real round trips between them, a lost region and a split network, to see what each choice costs and loses.
 source: https://lab.rising.sh/practice/multi-region/
 started: 2026-12-16
+question: multi-region
 status: done
 lesson: "A copy that does not hold up commits loses the orders on the way when its region dies, and only a lease with commits that wait for a nearby copy stops a split from selling a unit twice."
 ---

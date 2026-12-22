@@ -3,6 +3,7 @@ title: File sync
 summary: Nine real releases of CPython's source sent through parts of a fixed size and parts cut by their content, with the bytes each edit sends, the cost of keeping every version, and the size of a part weighed against its list.
 source: https://lab.rising.sh/practice/file-sync/
 started: 2026-12-16
+question: file-sync
 status: done
 lesson: "Name parts by their hash, cut them where the content says, and keep each version as a list. Five bytes added to a 95 MB file sent 35 KB with content cuts and 51 MB with 4 MB blocks, but on a folder of source code sending only the changed files did most of the work."
 ---

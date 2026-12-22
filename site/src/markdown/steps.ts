@@ -50,11 +50,13 @@ function buildStep(nodes: ElementContent[]): Element {
 }
 
 // diagrams.ts makes a mermaid block a raw `<pre class="mermaid">`.
-// Entity and state diagrams grow downwards, so they fit half a page. Flows and
-// sequences grow sideways and would shrink until nobody can read them.
+// Entity and state diagrams grow downwards, so they fit half a page. Flows,
+// sequences and entities that list their columns grow sideways and would not fit.
 function isTallDiagram(node: ElementContent): boolean {
   return (
-    node.type === "raw" && /^<pre class="mermaid"[^>]*>\s*(erDiagram|stateDiagram)/.test(node.value)
+    node.type === "raw" &&
+    /^<pre class="mermaid"[^>]*>\s*(erDiagram|stateDiagram)/.test(node.value) &&
+    !/\{\s*\n/.test(node.value)
   );
 }
 
