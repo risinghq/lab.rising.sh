@@ -162,6 +162,26 @@ HAVING count(*) = 3
 ORDER BY price;
 ```
 
+## Design: a cancellation gives the nights back
+
+Ana cancels her stay, and each of its nights must go back on sale. One transaction does both steps:
+
+```sql
+UPDATE booking SET state = 'canceled'
+WHERE id = $1 AND guest_id = $2 AND state = 'booked'
+RETURNING room_type_id, first_night, nights;
+
+-- $3, $4 and $5 are the three values that came back
+UPDATE inventory SET sold = sold - 1
+WHERE room_type_id = $3 AND night >= $4 AND night < $4 + $5;
+```
+
+**What breaks:** Ana's phone loses the network, and she taps again. If the second call also took one
+off `sold`, the hotel would sell a room that somebody else has.
+
+**Fix:** the first statement changes the booking only while it is `booked`. The second call changes
+no row, so it skips the nights and answers `200`.
+
 ## Design: a copy takes the searches
 
 That search reads the same rows as a booking, and far more of them: every kind of room in the
@@ -230,7 +250,8 @@ Our booking is one `UPDATE` for all nights. Does it take them in date order?
   [Postgres does not promise it](https://www.postgresql.org/docs/current/explicit-locking.html).
   A table that has changed a lot may give the rows back in another order.
 - **Fix:** first lock the nights with `SELECT … ORDER BY night FOR UPDATE`, which makes others wait
-  for them. Then run the update in the same transaction.
+  for them. Then run the update in the same transaction. A cancellation changes several nights too, so
+  it locks them the same way.
 - **Cost:** one more statement for each booking.
 
 ## Deep dive: selling more rooms than there are
