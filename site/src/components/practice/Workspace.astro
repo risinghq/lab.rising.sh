@@ -104,6 +104,11 @@
       flex-direction: column;
     }
 
+    /* The question sits above the diagram, so the diagram cannot take the full height. */
+    .canvas > :global(diagram-canvas) {
+      height: auto;
+    }
+
     [data-brief-first] :global(step-panel) {
       display: none;
     }

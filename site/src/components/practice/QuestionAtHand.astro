@@ -1,0 +1,92 @@
+---
+// The open step's question, folded above the diagram. On a phone the diagram
+// follows the answer, so the question has left the screen when the reader draws.
+---
+
+<question-at-hand hidden>
+  <details>
+    <summary>The question</summary>
+    <div class="body">
+      <p class="scenario" data-scenario></p>
+      <p class="prompt" data-prompt></p>
+    </div>
+  </details>
+</question-at-hand>
+
+<script>
+  import { session, type View } from "../../practice/session.ts";
+
+  class QuestionAtHand extends HTMLElement {
+    connectedCallback() {
+      const details = this.querySelector("details")!;
+      const scenario = this.querySelector<HTMLElement>("[data-scenario]")!;
+      const prompt = this.querySelector("[data-prompt]")!;
+      let shown: View | undefined;
+      session.subscribe(() => {
+        const { view, question } = session;
+        if (view === shown) return;
+        shown = view;
+        details.open = false;
+        this.hidden = view === "results";
+        if (view === "results") return;
+        const step = question.steps[view]!;
+        scenario.textContent = step.scenario ?? "";
+        scenario.hidden = !step.scenario;
+        prompt.textContent = step.prompt;
+      });
+    }
+  }
+  customElements.define("question-at-hand", QuestionAtHand);
+</script>
+
+<style>
+  question-at-hand {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-sticky);
+    display: block;
+    margin-bottom: var(--space-3);
+    border: 1px solid var(--canvas-border);
+    border-radius: var(--radius-md);
+    background: var(--canvas-sheet);
+  }
+
+  question-at-hand[hidden],
+  .scenario[hidden] {
+    display: none;
+  }
+
+  summary {
+    padding: var(--space-3) var(--space-4);
+    color: var(--blue-ink);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* The diagram stays in sight under an open question. */
+  .body {
+    display: grid;
+    gap: var(--space-3);
+    max-height: 40svh;
+    padding: 0 var(--space-4) var(--space-4);
+    overflow-y: auto;
+    font-size: var(--text-sm);
+  }
+
+  .scenario {
+    color: var(--fg-muted);
+  }
+
+  .prompt {
+    font-weight: 500;
+    white-space: pre-line;
+  }
+
+  /* A wide screen shows the question beside the diagram. */
+  @media (min-width: 1100px) {
+    question-at-hand {
+      display: none;
+    }
+  }
+</style>
