@@ -26,9 +26,8 @@ const questions = await sortedQuestions();
   measure="index"
 >
   <IndexHeader title="Problems">
-    For developers who have built a web app with an API and a database. Start with{" "}
-    <a href={problemPage(levels[0].stops[0].question.id, "lesson")}>the first lesson</a>. Each
-    problem has a lesson, a short drill and a timed practice.
+    Each has a lesson, a drill and a timed practice. New to system design? Start with{" "}
+    <a href={problemPage(levels[0].stops[0].question.id, "lesson")}>the first lesson</a>.
   </IndexHeader>
   <OpenRun questions={questions} />
   <ul>

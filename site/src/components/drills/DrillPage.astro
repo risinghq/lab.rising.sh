@@ -18,6 +18,7 @@ import Base from "../../layouts/Base.astro";
 import { ACROSS, conceptPage, problemPage } from "../../../shared/addresses.ts";
 import type { Drill } from "../../drills/catalog.ts";
 import { problemOf, sortedReviews } from "../../drills/reviews.ts";
+import { firstSentence } from "../../summary.ts";
 
 /** A drill of one problem, or on a topic that crosses several. */
 interface Props {
@@ -40,13 +41,11 @@ const review = (await sortedReviews()).find((each) => problemOf(each) === id);
     <Stack>
       <Deck>{summary}</Deck>
       <Note>
-        Every choice, right or wrong, tells you the reason, so a wrong one teaches as much.
+        Every choice tells you the reason.
         {problem && (
           <Fragment>
             {" "}
-            The questions follow the lesson and its deep dives, and ask you to go one step further.
-            If the topic is new to you, <a href={problemPage(id, "lesson")}>read the lesson</a>{" "}
-            first.
+            New to this? <a href={problemPage(id, "lesson")}>Read the lesson</a> first.
           </Fragment>
         )}
       </Note>
@@ -55,7 +54,7 @@ const review = (await sortedReviews()).find((each) => problemOf(each) === id);
     {problem && <LessonArt slot="art" lesson={id} />}
   </LessonIntro>
 
-  <Group title="The questions" note={`${drill.questions.length} in all`}>
+  <Group title="The questions">
     <Quiz drill={drill} />
   </Group>
 
@@ -90,7 +89,7 @@ const review = (await sortedReviews()).find((each) => problemOf(each) === id);
           <Row
             href={conceptPage(concept.id)}
             title={concept.data.title}
-            summary={concept.data.summary}
+            summary={firstSentence(concept.data.summary)}
             compact
           />
         ))}

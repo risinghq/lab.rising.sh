@@ -11,19 +11,21 @@ import Base from "./Base.astro";
 interface Props {
   title: string;
   kind?: Kind;
+  /** How far along the path the page belongs, beside its kind. */
+  level?: string;
   deck?: string;
   /** The page above. A page of a problem fills the slot `top` instead. */
   back?: { href: string; label: string };
   /** The sections to list beside a long page. */
   sections?: { slug: string; text: string }[];
 }
-const { title, kind, deck, back, sections } = Astro.props;
+const { title, kind, level, deck, back, sections } = Astro.props;
 ---
 
 <Base title={title} kind={kind} description={deck} measure={sections ? "index" : "article"}>
   <slot name="top" />
   {back && <BackLink href={back.href}>{back.label}</BackLink>}
-  {kind && <Eyebrow>{KINDS[kind].name}</Eyebrow>}
+  {kind && <Eyebrow>{[KINDS[kind].name, level].filter(Boolean).join(" · ")}</Eyebrow>}
   <h1>{title}</h1>
   {deck && <Deck>{deck}</Deck>}
   <slot name="meta" />

@@ -21,6 +21,7 @@ import { KINDS } from "../../../kinds.ts";
 import Base from "../../../layouts/Base.astro";
 import { LEVELS } from "../../../path.ts";
 import { conceptLookup, sortedQuestions } from "../../../questions.ts";
+import { firstSentence } from "../../../summary.ts";
 
 export async function getStaticPaths() {
   const questions = await sortedQuestions();
@@ -53,24 +54,25 @@ const level = LEVELS.find((l) => l.id === q.level)!;
     <Group title="Concepts that come up">
       <RowList>
         {q.concepts.map(concept).map((c) => (
-          <Row href={conceptPage(c.id)} title={c.data.title} summary={c.data.summary} compact />
+          <Row
+            href={conceptPage(c.id)}
+            title={c.data.title}
+            summary={firstSentence(c.data.summary)}
+            compact
+          />
         ))}
       </RowList>
     </Group>
 
     <Group title="How your answer is checked">
-      <Note>
-        A run passes when your answers cover every point. The extra ones are a bonus. Each design
-        step follows one situation through your system, and each deep dive gives you one hard
-        problem. You see them in the run.
-      </Note>
+      <Note>A run passes when your answers cover every point.</Note>
       <RubricOutline steps={q.steps} />
     </Group>
 
     <Group title="Example design" id="example">
       <TryFirst
         question={entry.id}
-        reason="Try it first. The requirements and the design open when you finish a practice run. If you read them first, you only repeat what you read."
+        reason="The requirements and the design open when you finish a run."
       >
         <div class="requirements">
           <Requirements title="Functional" items={q.functional} />
@@ -91,7 +93,7 @@ const level = LEVELS.find((l) => l.id === q.level)!;
       </TryFirst>
     </Group>
 
-    <NextProblem problem={entry.id} />
+    <NextProblem problem={entry.id} practise={false} />
 
     <PracticeCard slot="aside" question={entry.id} steps={q.steps} />
   </WithAside>

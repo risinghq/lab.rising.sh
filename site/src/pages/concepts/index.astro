@@ -4,13 +4,12 @@ import { conceptPage, WORD_LIST } from "../../../shared/addresses.ts";
 import Group from "../../components/ui/Group.astro";
 import IndexHeader from "../../components/ui/IndexHeader.astro";
 import Meta from "../../components/ui/Meta.astro";
-import Note from "../../components/ui/Note.astro";
 import Row from "../../components/ui/Row.astro";
 import RowList from "../../components/ui/RowList.astro";
-import Stack from "../../components/ui/Stack.astro";
 import Base from "../../layouts/Base.astro";
 import { shownAt, START_WITH } from "../../concepts.ts";
 import { learningPath } from "../../path.ts";
+import { firstSentence } from "../../summary.ts";
 
 // In the order the lessons need them.
 const path = await learningPath();
@@ -18,8 +17,6 @@ const concepts = path.flatMap((stop) => stop.introduces);
 const unused = (await getCollection("concepts")).filter(
   (c) => !concepts.some((x) => x.id === c.id),
 );
-/** The part that says what a page is about. The rest of the summary is on the page. */
-const firstSentence = (summary: string) => summary.match(/^.*?[.?!](?=\s|$)/)?.[0] ?? summary;
 const startWith = START_WITH.map((id) => {
   const concept = [...concepts, ...unused].find((c) => c.id === id);
   if (!concept) throw new Error(`The concepts list starts with "${id}", which is no concept.`);
@@ -47,25 +44,16 @@ const families = Object.entries(FAMILIES).map(([id, name]) => ({
   measure="index"
 >
   <IndexHeader title="Concepts">
-    Each page fixes one thing that breaks in real systems. Reading for the first time? Start with
-    the first four. Looking something up? Go to its group. For the meaning of a word, see the{" "}
+    Each page fixes one thing that breaks in real systems. For the meaning of a word, see the{" "}
     <a href={WORD_LIST}>word list</a>.
   </IndexHeader>
 
-  <Group title="Start with these">
-    <Stack>
-      <Note>They come back in most designs. Read them in this order.</Note>
-      <RowList>
-        {startWith.map((entry) => (
-          <Row
-            href={conceptPage(entry.id)}
-            title={entry.data.title}
-            summary={firstSentence(entry.data.summary)}
-            compact
-          />
-        ))}
-      </RowList>
-    </Stack>
+  <Group title="Start with these, in order">
+    <RowList>
+      {startWith.map((entry) => (
+        <Row href={conceptPage(entry.id)} title={entry.data.title} compact />
+      ))}
+    </RowList>
   </Group>
 
   {families.map((family) => (

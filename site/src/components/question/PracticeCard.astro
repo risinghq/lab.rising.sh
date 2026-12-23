@@ -12,29 +12,23 @@ interface Props {
   steps: Step[];
 }
 const { question, steps } = Astro.props;
-const facts = [
-  `${steps.length} steps in about ${totalMinutes(steps)} minutes. Start at any step, and skip what you know`,
-  "The clock runs only while the run is open. Leave, and go on later",
-  "A live diagram, drawn from what you type",
-  "An interviewer's questions on each answer, then a checklist",
-];
 ---
 
-<Card title="Practise with a time limit">
+<Card>
   <practice-start data-question={question} data-rubric={rubricOf(steps)}>
     <Button href={problemPage(question, "practice")} full>
       Practise this question
     </Button>
   </practice-start>
-  <p>New to the topic? Learn how to design it first. The lesson gives the answer away.</p>
+  <p>
+    {steps.length} steps, about {totalMinutes(steps)} min. Start at any step. The clock runs only
+    while the run is open. An interviewer asks about each answer, and a checklist shows what you
+    missed.
+  </p>
   <Button href={problemPage(question, "lesson")} variant="secondary" full>
     Read the lesson
   </Button>
-  <ul>
-    {facts.map((fact) => (
-      <li>{fact}</li>
-    ))}
-  </ul>
+  <p>New to this? The lesson explains the answer.</p>
   <AttemptList question={question} steps={steps}>
     <p>
       <OnlyHere />
@@ -67,28 +61,8 @@ const facts = [
     display: block;
   }
 
-  ul {
-    display: grid;
-    gap: var(--space-2);
-    padding-top: var(--space-4);
-    border-top: 1px solid var(--border);
-  }
-
-  li,
   p {
     color: var(--fg-muted);
     font-size: var(--text-xs);
-  }
-
-  li {
-    position: relative;
-    padding-left: var(--space-5);
-  }
-
-  li::before {
-    content: "–";
-    position: absolute;
-    left: 0;
-    color: var(--blue);
   }
 </style>

@@ -2,41 +2,13 @@
 // The order a design meets each section, with the share of a 45-minute
 // interview it usually gets.
 const sections = [
-  {
-    title: "Functional requirements",
-    time: "3 min",
-    what: "What a user can do, and what is out of scope.",
-  },
-  {
-    title: "Non-functional requirements",
-    time: "3 min",
-    what: "Every quality as a number, with the arithmetic done.",
-  },
-  {
-    title: "Core entities",
-    time: "2 min",
-    what: "Everything stored or passed around, and who owns it.",
-  },
-  {
-    title: "API",
-    time: "4 min",
-    what: "Method, path, inputs and returns, enough to write a client.",
-  },
-  {
-    title: "High-level design",
-    time: "15–18 min",
-    what: "Each requirement walked as one request through the system.",
-  },
-  {
-    title: "Deep dives",
-    time: "10–15 min",
-    what: "What breaks first under load or failure, the fix and its cost.",
-  },
-  {
-    title: "Claims and measurement",
-    time: "after",
-    what: "Numbers a small build can confirm or break.",
-  },
+  { title: "Functional requirements", time: "3 min" },
+  { title: "Non-functional requirements", time: "3 min" },
+  { title: "Core entities", time: "2 min" },
+  { title: "API", time: "4 min" },
+  { title: "High-level design", time: "15–18 min" },
+  { title: "Deep dives", time: "10–15 min" },
+  { title: "Claims and measurement", time: "after" },
 ];
 ---
 
@@ -45,7 +17,6 @@ const sections = [
     <li>
       <h3>{section.title}</h3>
       <span class="time">{section.time}</span>
-      <p>{section.what}</p>
     </li>
   ))}
 </ol>
@@ -68,7 +39,6 @@ const sections = [
 
   li::before {
     content: counter(section);
-    grid-row: span 2;
     color: var(--blue);
     font-family: var(--font-hand);
     font-size: var(--text-lead);
@@ -80,11 +50,5 @@ const sections = [
     font-size: var(--text-xs);
     font-variant-numeric: tabular-nums;
     line-height: 1.9;
-  }
-
-  p {
-    grid-column: 2 / -1;
-    color: var(--fg-muted);
-    font-size: var(--text-sm);
   }
 </style>

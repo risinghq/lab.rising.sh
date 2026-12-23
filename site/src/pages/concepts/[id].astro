@@ -5,18 +5,13 @@ import Group from "../../components/ui/Group.astro";
 import Note from "../../components/ui/Note.astro";
 import Row from "../../components/ui/Row.astro";
 import RowList from "../../components/ui/RowList.astro";
-import {
-  acrossPage,
-  conceptPage,
-  CONCEPTS,
-  problemPage,
-  PROBLEMS,
-} from "../../../shared/addresses.ts";
+import { acrossPage, conceptPage, CONCEPTS, problemPage } from "../../../shared/addresses.ts";
 import { sortedDrills } from "../../drills/catalog.ts";
 import Article from "../../layouts/Article.astro";
 import { shownAt, START_WITH } from "../../concepts.ts";
 import { learningPath } from "../../path.ts";
 import { sortedQuestions } from "../../questions.ts";
+import { firstSentence } from "../../summary.ts";
 
 export async function getStaticPaths() {
   const concepts = await getCollection("concepts");
@@ -33,7 +28,6 @@ if (best && !shownIn) throw new Error(`The concept "${entry.id}" names no lesson
 const using = (await sortedQuestions()).filter((q) => q.data.concepts.includes(entry.id));
 // The lesson above already leads to its own question.
 const questions = using.filter((q) => q.id !== shownIn?.id).slice(0, 3);
-const isLater = taught >= 0 && path[taught]!.level.id !== path[0]!.level.id;
 // The four concepts to start with lead to each other.
 const inOrder = START_WITH.indexOf(entry.id);
 const nextId = inOrder >= 0 ? START_WITH[inOrder + 1] : undefined;
@@ -47,17 +41,11 @@ const drills = (await sortedDrills()).filter(
 <Article
   title={entry.data.title}
   kind="concept"
+  level={path[taught]?.level.label}
   deck={entry.data.summary}
   back={{ href: CONCEPTS, label: "Concepts" }}
   sections={headings.filter((heading) => heading.depth === 2)}
 >
-  {taught >= 0 && (
-    <Note slot="meta">
-      {path[taught]!.level.label}. Lesson {taught + 1},{" "}
-      <a href={problemPage(path[taught]!.lesson.id, "lesson")}>{path[taught]!.lesson.data.title}</a>
-      , uses it.
-    </Note>
-  )}
   <Content />
   <Fragment slot="after">
     {entry.id === "crdts" && (
@@ -71,7 +59,7 @@ const drills = (await sortedDrills()).filter(
           <Row
             href={conceptPage(next.id)}
             title={next.data.title}
-            summary={next.data.summary}
+            summary={firstSentence(next.data.summary)}
             compact
           />
         </RowList>
@@ -82,21 +70,15 @@ const drills = (await sortedDrills()).filter(
         <RowList>
           <Row
             href={problemPage(shownIn.id, "lesson")}
-            title={shownIn.data.title}
+            title={`Lesson ${taught + 1}: ${shownIn.data.title}`}
             summary={shownIn.data.summary}
             compact
           />
         </RowList>
-        {isLater && (
-          <Note>
-            That is lesson {taught + 1}. If you are not there yet, go on with your next one in{" "}
-            <a href={PROBLEMS}>the list</a>.
-          </Note>
-        )}
       </Group>
     )}
     {questions.length > 0 && (
-      <Group title={shownIn ? "Read that one? These use it too" : "See it in a design"}>
+      <Group title={shownIn ? "Also used in" : "See it in a design"}>
         <Note>
           {questions.map((q, i) => (
             <Fragment>
