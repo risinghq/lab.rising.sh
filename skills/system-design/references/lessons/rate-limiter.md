@@ -109,7 +109,7 @@ flowchart LR
     MW[Rate-limit middleware] --> H[API handler]
   end
   LB --> MW
-  MW -->|add 1 for this key and minute| R[(Redis)]
+  MW -->|add 1 to the count| R[(Redis)]
   classDef new fill:#dbeafe,stroke:#2563eb
   class MW,R new
 ```
@@ -238,8 +238,7 @@ Postgres, and we do not want to read them 50,000 times a second.
 flowchart LR
   C[Client] --> LB[Load balancer]
   subgraph S[API server, ×30]
-    MW[Rate-limit middleware] --> H[API handler]
-    MW <--> LC[Limits, in memory for 60 s]
+    MW[Rate-limit middleware] <--> LC[Limits, in memory for 60 s]
   end
   LB --> MW
   MW -->|take one token| R[(Redis shard for the key)]

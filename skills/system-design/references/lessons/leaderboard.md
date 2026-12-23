@@ -116,7 +116,7 @@ flowchart LR
   G[Game server] -->|1. scores| T[(Players table)]
   G -->|"2. ZADD"| R[(Redis sorted set)]
   P[Player] --> A[Board API]
-  A -->|"ZREVRANK, ZREVRANGE 0 9"| R
+  A -->|"rank, top ten"| R
   classDef new fill:#dbeafe,stroke:#2563eb
   class R new
 ```

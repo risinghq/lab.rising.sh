@@ -60,15 +60,42 @@ erDiagram
   }
 ```
 
-Virginia writes all of it. Iowa and Tokyo hold copies that follow Virginia's
-log. An order records the region that took it and the time of its commit, so
-after a split the two sides can be added up.
+All of it is written in Virginia. Every change goes into a list there, the log, and the
+other regions follow that list to keep a copy. An order records the region that took it and
+the time of its commit, so after a split the two sides can be added up.
 
 ## API
 
 - `GET /products/{id}`: the whole page, from the nearest copy.
 - `POST /orders` with `{item}`: takes one unit. One region sells at a time, and that
   is Virginia at first.
+
+## Design: start with one region
+
+```mermaid
+flowchart LR
+  A[Shoppers in America] --> V[(Shop and database, Virginia)]
+  T[Shoppers in Tokyo] -->|162 ms there and back| V
+```
+
+This is the shop today. It works, and it has two weaknesses: Tokyo is far away, and
+everything stops when Virginia does. A copy of the database in other regions helps with
+both, so add one in Tokyo, near the shoppers, and one in Iowa, near Virginia.
+
+```mermaid
+flowchart LR
+  A[Shoppers in America] --> V[(Virginia, takes the orders)]
+  T[Shoppers in Tokyo] -->|orders| V
+  T -->|pages| K[(Copy in Tokyo)]
+  V -->|changes| K
+  V -->|changes| I[(Copy in Iowa)]
+  classDef new fill:#dbeafe,stroke:#2563eb
+  class K,I new
+```
+
+A copy is always a moment behind. Every problem in this lesson comes from that moment, and
+we take them one at a time: first the fast page, then the shopper who misses their own
+order, then the orders that a lost region takes with it.
 
 ## Design: a page in Tokyo
 
@@ -98,16 +125,22 @@ copy in Tokyo.
 - **What breaks:** the copy has not received the order yet. The shopper sees a
   page without it. Measured, 200 of 200 reads right after the write missed it.
 - **Fix:** for a few seconds after a write, read that shopper's pages from
-  Virginia. Or have each order wait until Tokyo can show it. In Postgres that is a setting,
-  `synchronous_commit = remote_apply`. Measured, that missed none and the
-  order took 333 ms, two round trips.
+  Virginia. The other way is to have each order wait until Tokyo can show it. Measured,
+  that missed none, and the order took 333 ms, two round trips. In Postgres it is the
+  setting `synchronous_commit = remote_apply`.
 - **Cost:** reading from Virginia costs a round trip for those few seconds.
   Waiting for Tokyo costs one on every order, for every shopper.
 
+> **A good place to stop the first time.** Pages are fast in Tokyo, and shoppers see their
+> orders. The rest is about bad days: Virginia is lost, or the regions cannot reach each
+> other.
+
 ## Design: what a commit waits for
 
-Virginia can answer an order once it is on its own disk, or wait until a copy
-has it too. One connection placing orders one after another:
+A database commits an order when it has stored it for good, and only then may the shop tell
+the shopper "ordered". Stored where? Virginia can answer once the order is on its own disk.
+If Virginia then burns down, the order is gone. Or it can wait until a copy has it too, and
+pay for the distance. One connection placing orders one after another:
 
 | Virginia waits for       | Median commit |
 | ------------------------ | ------------- |
@@ -124,10 +157,10 @@ away. With two copies to choose from, the first to answer is always Iowa, so
 
 ## Deep dive: Virginia is gone
 
-Orders arrive at 1,000 a second. Then the link from Virginia to the copy is cut,
-as if Virginia went dark, and the copy is promoted: it stops following and starts to take
-orders itself. We count the orders that
-Virginia confirmed to a shopper and that the copy does not have.
+Orders arrive at 1,000 a second, and Virginia goes dark. A copy has to take over: it stops
+following and starts to take orders itself. This is called promoting the copy. We tried it,
+and counted the orders that Virginia had confirmed to a shopper and that the copy does not
+have.
 
 | Copy that takes over          | Confirmed orders lost |
 | ----------------------------- | --------------------- |
@@ -146,52 +179,57 @@ Virginia confirmed to a shopper and that the copy does not have.
 - **Cost:** 29 ms on every order. The copy was promoted in 106 ms; deciding
   that Virginia is gone takes longer than that.
 
-The wait also holds the lock on the stock row, so one item sells at most about 30
-times a second. And it holds a connection. An order that waits holds its connection for
-about 36 ms, so 32 connections place about 890 orders a second. At 1,000 a
-second the orders queued: the median commit took 584 ms, and 1,082 of the
-10,000 orders were not yet confirmed when Virginia went. None of the confirmed
-orders was lost. At 1,000 orders a second and 36 ms each, about 36 connections
-are busy at once, so give the pool twice that.
+Waiting orders also keep their database connections busy, so the shop needs more of them.
+[More on several regions](../further/multi-region.md) works out how many.
 
 The orders that a copy loses are not gone from the world. The payment provider
 has them. Write down before the bad day how they are found and entered again.
 
 ## Deep dive: the network splits
 
-Virginia loses its links to every other place for 30 seconds. All
-regions are healthy, and shoppers near each keep buying the last units of 100
-items. Iowa keeps asking Virginia whether it is there, waits up to a second for each
-answer, and takes over after six in a row are missing.
+Now Virginia is not dead. Only its links to every other place are broken, for 30 seconds.
+Shoppers near Virginia and near Iowa both keep buying the last units of 100 items. From
+Iowa, this looks exactly like a dead Virginia: no answer.
 
-We tried three rules for it. Two of them use a lease: a permission to sell that
-runs out after six seconds unless it is renewed.
+We tried three rules for when Iowa may take over. Each one repairs the one before.
 
-| How Iowa takes over                     | Units sold twice | Confirmed orders lost |
-| --------------------------------------- | ---------------- | --------------------- |
-| When Virginia stops answering           | 63               | 173                   |
-| Only after Virginia's lease ran out     | 38               | 124                   |
-| The lease, and each sale waits for Iowa | 0                | 0                     |
+**Rule 1: take over when Virginia is silent.** Iowa asks Virginia every second whether it is
+there, and takes over after six missing answers. But Virginia is still selling. Both regions
+sell the same units.
 
-- **What breaks:** Iowa cannot tell a dead Virginia from a broken link. When it
-  takes over on silence, both regions sell the same units. Virginia confirmed 173 sales after
-  the split, and Iowa never got them. Iowa took over 6.1 s in and sold the same
-  units again. Virginia had stopped at 3.6 s, because its connections were
-  blocked, so 63 is a low figure. A second run gave 106.
-- **Fix:** a small server in a third place, the witness, says who may sell. It gives
-  one region the lease, and that region renews it every second. A region sells only while its lease holds, and
-  counts the lease from the moment it asked, so it gives up no later than the
-  witness frees it. Iowa takes over only after it gets the lease.
+**Rule 2: ask a third place.** A small server in Amsterdam, the witness, says who may sell.
+It lends that right to one region for six seconds. This is a lease, and the region renews it
+every second:
+
+| Seconds after the split | Virginia                                    | Iowa                             |
+| ----------------------- | ------------------------------------------- | -------------------------------- |
+| 0                       | Cannot reach the witness, still has a lease | Asks for the lease, is refused   |
+| Up to 6                 | Its lease runs out, and it stops selling    | Still refused                    |
+| Just after 6            | Stopped                                     | Gets the lease and starts        |
+
+Now they never sell at the same time. A region counts its lease from the moment it asked, so
+it always stops before the witness lends the right to the other. Yet units were still sold
+twice. Virginia's last sales had not reached Iowa, so Iowa saw those units as still in stock.
+
+**Rule 3: the lease, and each sale waits for Iowa.** Virginia tells a shopper "ordered" only
+when Iowa has the sale. During the split Iowa cannot answer, so Virginia confirms nothing
+that Iowa does not know.
+
+| Rule                             | Units sold twice | Confirmed orders lost |
+| -------------------------------- | ---------------- | --------------------- |
+| 1. When Virginia is silent       | 63               | 173                   |
+| 2. The lease                     | 38               | 124                   |
+| 3. The lease, and the sale waits | 0                | 0                     |
+
+The first two rows vary: a second run sold 106 and 56 units twice.
+
 - **Cost:** while the links are broken, Virginia's shoppers cannot buy.
 
 If only the link to Iowa breaks, Virginia keeps the lease, and its orders wait for
 Tokyo instead.
 
 > **Common mistake:** saying the lease alone stops the double sale. It stops two
-> regions selling at once. It does not stop Iowa from selling a unit Virginia
-> sold in its last seconds, because that sale had not reached Iowa. Only the
-> lease together with commits that wait for Iowa sold nothing twice and lost
-> nothing.
+> regions selling at once. It does not tell Iowa what Virginia sold in its last seconds.
 
 Some data can be changed in every region and merged later. A cart is one: if
 both regions add a product, the cart has both. Stock, a gift card balance and a
@@ -228,3 +266,8 @@ We ran three Postgres servers as Virginia, Iowa and Tokyo, with links that add
 the measured round trips between the Azure regions, and cut those links. The
 code, the results and the guesses the numbers proved wrong are in the
 [multi-region experiment](../../../../experiments/multi-region/).
+
+## Go further
+
+[More on several regions](../further/multi-region.md) works out how many connections the
+waiting orders need, how fast one popular item can sell, and what a real witness looks like.

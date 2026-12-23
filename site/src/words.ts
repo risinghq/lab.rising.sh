@@ -78,6 +78,13 @@ export const WORDS: { title: string; words: Word[] }[] = [
           "A company's servers in many cities that keep copies of your files, so each visitor gets them from nearby.",
       },
       {
+        word: "region",
+        also: ["regions"],
+        meaning:
+          "A part of the world where a cloud company has its machines, such as Virginia or Tokyo.",
+        concept: "replication",
+      },
+      {
         word: "key-value store",
         also: ["key-value stores"],
         meaning:
@@ -165,6 +172,15 @@ export const WORDS: { title: string; words: Word[] }[] = [
         meaning: "How much there is of everything: people, requests a second and stored data.",
       },
       {
+        word: "median",
+        meaning: "The value in the middle. Half of the requests are quicker, and half are slower.",
+      },
+      {
+        word: "round trip",
+        also: ["round trips"],
+        meaning: "The time for a message to get there and for the answer to come back.",
+      },
+      {
         word: "dependency",
         also: ["dependencies"],
         meaning: "Another program that yours needs, such as its database.",
@@ -207,6 +223,12 @@ export const WORDS: { title: string; words: Word[] }[] = [
         word: "transaction",
         also: ["transactions"],
         meaning: "Several changes to a database that all happen, or none of them does.",
+      },
+      {
+        word: "commit",
+        also: ["commits", "committed"],
+        meaning:
+          "The moment when a database has stored a change for good. Before it, the change can still be undone.",
       },
       {
         word: "atomic",

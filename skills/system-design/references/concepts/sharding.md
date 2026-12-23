@@ -7,10 +7,11 @@ summary: Split the data over several databases when one cannot hold it or write 
 
 # Sharding
 
-One database has a limit on what it can store and on what it can write. Replicas
-add reads, and every replica still repeats every write. When the writes or the
-size are the limit, split the rows. Each shard then holds a part of the data and
-takes a part of the writes.
+A shop keeps all its orders in one database. When there are too many reads, it adds replicas,
+and each replica answers a part of them. Writes are different: every replica has to repeat
+every write, and hold all the data. So when the writes or the size are too much, copies do not
+help. Split the rows: customers 1 to 1,000 here, the others there. Each such database is a
+shard. It holds a part of the data and takes a part of the writes.
 
 ## Try these first
 
@@ -81,20 +82,6 @@ The part of a key never changes. A ninth shard takes over 113 of the 1,024
 parts, and the other 911 stay where they are. The table is small, so every
 server keeps a copy.
 
-You will also hear of consistent hashing, which has the same effect without a table. Picture
-the hashes as numbers on a clock face. Each shard sits at some places on it, and a key
-belongs to the next shard clockwise:
-
-```mermaid
-flowchart LR
-  K1[Key at 1] --> A[Shard A at 3]
-  K2[Key at 4] --> B[Shard B at 7]
-  K3[Key at 8] --> C[Shard C at 11]
-```
-
-Put a new shard at 9. Only the keys between 7 and 9 move to it, and the others stay. Real
-systems give each shard many places, so that the parts come out even.
-
 ## Move a part while people write
 
 1. Copy the part to its new shard, and keep sending it the changes made after the copy
@@ -129,6 +116,22 @@ than a whole shard.
   email.
 - **Totals over everybody.** Send a copy of the data to a system made for
   reports.
+
+## A name you will hear: consistent hashing
+
+It has the same effect as the table of parts, without a table. Picture the hashes as numbers
+on a clock face. Each shard sits at some places on it, and a key belongs to the next shard
+clockwise:
+
+```mermaid
+flowchart LR
+  K1[Key at 1] --> A[Shard A at 3]
+  K2[Key at 4] --> B[Shard B at 7]
+  K3[Key at 8] --> C[Shard C at 11]
+```
+
+Put a new shard at 9. Only the keys between 7 and 9 move to it, and the others stay. Real
+systems give each shard many places, so that the parts come out even.
 
 ## In the interview
 
