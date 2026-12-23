@@ -92,8 +92,8 @@ erDiagram
 flowchart LR
   T[Teams] -->|plan| A[Job service]
   A --> PG[(Postgres: jobs by next run)]
-  S1[Scheduler 1] -->|"next run before now?"| PG
-  S2[Scheduler 2] -->|"next run before now?"| PG
+  S1[Scheduler 1] -->|"what is due?"| PG
+  S2[Scheduler 2] -->|"what is due?"| PG
   classDef new fill:#dbeafe,stroke:#2563eb
   class A,PG,S1,S2 new
 ```
@@ -134,9 +134,8 @@ one.
 
 ```mermaid
 flowchart LR
-  S[Schedulers] -->|"write a run, move the job"| PG[(Postgres: jobs, runs)]
-  W[Workers] -->|"take free runs, next try number"| PG
-  W -->|"result, with the try number"| PG
+  S[Schedulers] -->|"write due runs"| PG[(Postgres: jobs, runs)]
+  W[Workers] <-->|"take free runs, write the result"| PG
   classDef new fill:#dbeafe,stroke:#2563eb
   class W new
 ```

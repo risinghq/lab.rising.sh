@@ -87,9 +87,8 @@ erDiagram
 flowchart LR
   T[A team's service] -->|1. message| N[Notification service]
   N -->|"2. waiting"| PG[(Postgres)]
-  W[Worker] -->|3. take| PG
+  W[Worker] <-->|"3. take, 5. mark sent"| PG
   W -->|4. send| M[Mail company]
-  W -->|"5. sent"| PG
   classDef new fill:#dbeafe,stroke:#2563eb
   class N,PG,W new
 ```
@@ -114,8 +113,8 @@ because we never heard of it.
 
 ```mermaid
 flowchart LR
-  T[Team's service] -->|"order + message, one transaction"| D[(Team's database)]
-  W[Team's worker] -->|unsent messages| D
+  T[Team's service] -->|"order and message"| D[(Team's database)]
+  D -->|unsent| W[Team's worker]
   W -->|until accepted| N[Notification service]
   classDef new fill:#dbeafe,stroke:#2563eb
   class D,W new

@@ -50,17 +50,28 @@ The arithmetic:
 
 ## Core entities
 
+Server `m_12` reports its processor every 10 seconds:
+
+| Name and labels    | Time     | Value |
+| ------------------ | -------- | ----- |
+| `cpu{host="m_12"}` | 10:00:00 | 41    |
+| `cpu{host="m_12"}` | 10:00:10 | 41    |
+| `cpu{host="m_12"}` | 10:00:20 | 42    |
+
+`cpu` is the name, and `host` is a label. Together they name one line on a chart, which
+is called a series.
+
 ```mermaid
 erDiagram
-  SERIES ||--o{ BLOCK : "two hours each"
+  SERIES ||--o{ POINT : "one per reading"
   SERIES ||--o{ HOUR : "one per hour"
   SERIES {
     string name
     map labels
   }
-  BLOCK {
-    int start
-    bytes points
+  POINT {
+    int time
+    float value
   }
   HOUR {
     int start
@@ -71,11 +82,10 @@ erDiagram
   }
 ```
 
-- **Series**: a name and labels, such as `cpu{host="m_12"}`. Every different
-  mix of labels is a new series.
-- **Block**: two hours of one series's points, packed. Written once, read
-  whole.
-- **Hour**: the lowest, the highest, the sum and the count of one hour.
+- **Series**: a name and its labels. Every different mix of labels is a new series.
+- **Point**: one reading, a time and a value.
+- **Hour**: a summary of one hour, with its lowest value, its highest, the sum and the
+  count. It is there for the chart of a year.
 
 ## API
 
@@ -92,6 +102,9 @@ store writes the numbers down.
 flowchart LR
   S[Servers] --> T[(Store)]
 ```
+
+A company with a hundred servers can stop here. They send 5,000 values a second, and a
+chart with a hole after a restart is no disaster. Ours has 10,000 servers.
 
 Three things go wrong as the company grows. Each one adds a part:
 
@@ -118,30 +131,36 @@ flowchart LR
 ### Making each point small
 
 At 16 bytes a point the store takes 700 GB a day, so the size of a point matters more
-than anything else here. The store packs two hours of one series into a block. The
-block keeps the first time and value in full. After that it writes:
+than anything else here. Look at four readings of one series:
 
-- **The change in the gap between times.** Readings come at a steady pace, so
-  the change is usually zero, and a zero is one bit.
-- **The bits that changed in the value.** It compares the bits of each value with
-  those of the last one (an XOR). When nothing changed, that is one bit. When something did, it writes only the
-  middle bits that differ.
+| Time     | Gap  | Value | What is new             |
+| -------- | ---- | ----- | ----------------------- |
+| 10:00:00 |      | 41    | everything              |
+| 10:00:10 | 10 s | 41    | the gap                 |
+| 10:00:20 | 10 s | 41    | nothing                 |
+| 10:00:30 | 10 s | 42    | the value, by a little  |
 
-This is the scheme of Facebook's Gorilla paper, which Prometheus also uses. We
+Most readings say almost nothing new, so write down only what changed:
+
+- **The time.** If the gap is the same as the last one, write a single bit.
+- **The value.** If it is the same as the last one, write a single bit. If not, write only
+  the bits of the number that differ.
+
+The third reading then takes 2 bits, not 16 bytes. To read one point, the store has to
+start at the first and follow the changes. So it packs two hours of a series into one
+block, writes the block once and reads it whole.
+
+The scheme comes from Facebook's Gorilla paper, and Prometheus uses it too. We
 packed real readings from 1,028 of Alibaba's machines, 37.9 million points:
 
 | Way                     | Bytes a point |
 | ----------------------- | ------------- |
 | Plain time and value    | 16            |
 | gzip of the plain bytes | 3.43          |
-| Gap and bit changes     | 2.57          |
+| Only what changed       | 2.57          |
 
-Packing took 211 ns a point and unpacking 92 ns, on one core. The memory
-readings took 2 bytes, because they change slowly. A noisy value, the memory
-bandwidth, took 9.
-
-Real readings took 2.6 bytes, about a sixth of 16, so 700 GB a day becomes
-about 110 GB.
+That is about a sixth of 16, so 700 GB a day becomes about 110 GB. Memory use changes
+slowly and took 2 bytes a point. A noisy number, the memory bandwidth, took 9.
 
 > **Common mistake:** promising a tenth of 16 bytes without asking how steady the
 > readings are. Our steady year took 1.3 bytes a point. These real readings came
@@ -149,9 +168,9 @@ about 110 GB.
 
 ### Labels with many values
 
-A team counts requests by country, page and customer id. Each new mix is a
-series of its own. 100 countries and 50 pages are 5,000 series. With 2 million
-customers there are 10 billion possible series.
+A team counts requests by country and page. Each mix is a series of its own, so 100
+countries and 50 pages are 5,000 series. Then somebody adds the customer id as a label.
+With 2 million customers there are 10 billion possible series.
 
 We filled a store with a million series of real readings, each with an open
 block of 120 points, and measured its memory:
@@ -190,38 +209,56 @@ peaks are gone from the chart.
 Keep raw blocks for two weeks and hours for a year. The hours of a year are
 280 kB a series, so 5 million series take 1.4 TB.
 
+> **A good place to stop the first time.** The design now takes in every reading and draws
+> a year of it. The two deep dives are separate problems: one about percentiles, one about
+> alarms.
+
 ## Deep dive: the slowest 1% across servers
 
 Each server knows the time under which 99% of its requests finished, its p99.
 The service has many servers. What is the p99 of the service?
 
-We took one file of Alibaba's call graph: 13.1 million calls between
-services, each with its time, to 857 services with ten pods or more. For each
-service we computed the true p99 of all its calls, then three guesses from the
-pods:
+Two answers come to mind: take the average of the servers' numbers, or take the highest.
+We tried both on real calls that Alibaba published: 13.1 million of them, to 857 services
+that each run as ten copies or more. A copy is called a pod there. For each service we
+computed the true p99 of all its calls, and compared:
 
 | Guess                       | Within 10% of the truth | Too low | Too high | Middle ratio |
 | --------------------------- | ----------------------- | ------- | -------- | ------------ |
 | Average of the pods' p99    | 21% of services         | 54%     | 25%      | 0.86         |
 | Highest pod's p99           | 3%                      | 0%      | 97%      | 3.5          |
-| Merged counts by time range | 100%                    | 0%      | 0%       | 1.01         |
+| Added counts, shown below   | 100%                    | 0%      | 0%       | 1.01         |
 
-A percentile depends on every request, not on the summaries. The average was
-off for four services in five: too low for half and too high for a quarter.
-An average of p99s weighs a pod with ten calls the same as a pod with ten
-thousand. The highest was never too low, but it was three
-and a half times the truth in the middle case, which is no use for an alarm.
+- **The average** gives a pod with ten calls the same weight as a pod with ten thousand.
+  It was wrong for four services in five.
+- **The highest** is set by one slow pod. In the middle case it was three and a half times
+  the truth, which is no use for an alarm.
 
-The fix is a histogram. Each pod counts its requests in time ranges that grow
-by a fixed ratio. Counts add up across pods. The p99 lies in the range where
-the running sum passes 99% of the total. Each range is one more series, so thirty
-ranges make thirty series for each pod and page. Every service came within 2% of the
-truth, where the average and the highest were wrong for almost all of them.
+A percentile depends on every request, so it cannot be worked out from other percentiles.
+
+### Send counts, not percentiles
+
+Let each pod count its requests by how long they took. Counts can be added:
+
+| Pod                       | Under 100 ms | 100 to 200 ms | 200 to 400 ms |
+| ------------------------- | ------------ | ------------- | ------------- |
+| Busy, 1,000 requests      | 998          | 2             | 0             |
+| Quiet and slow, 5         | 0            | 0             | 5             |
+| **Service, 1,005 in all** | **998**      | **2**         | **5**         |
+
+99% of 1,005 requests is 995. The first range already holds 998, so the p99 of the service
+is under 100 ms. Now try the average. If the pods report 90 ms and 300 ms, it says 195 ms,
+because of five requests.
+
+Such a set of counts is called a histogram. With ranges that each grow by the same small
+ratio, every service in our test came within 2% of the truth. The cost is more series: thirty
+ranges make thirty series for each pod and page.
 
 ## Deep dive: the database goes down at 3 in the morning
 
 The busiest database in that file of calls served 363,635 calls in three
-minutes. We walked the call graph backwards from it:
+minutes. We looked for every service that calls it, then for every service that calls
+those, and so on:
 
 | Services                             | Count |
 | ------------------------------------ | ----- |

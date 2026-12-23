@@ -36,9 +36,34 @@
     white-space: normal !important;
   }
 
-  /* Mermaid measures a name with a fallback font on some phones and then clips its end. */
+  /* A word longer than the wrapping width runs past its box. Mermaid would cut its end. */
   .prose pre.mermaid foreignObject {
     overflow: visible;
+  }
+
+  /* The columns of the tables, where the drawing has room for their names only. */
+  .diagram-columns {
+    margin: var(--space-4) 0 0;
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    line-height: 1.5;
+    text-align: left;
+    white-space: normal;
+
+    dt {
+      margin-top: var(--space-3);
+      font-weight: 600;
+    }
+
+    dd {
+      margin: 0;
+      color: var(--fg-muted);
+    }
+
+    b {
+      color: var(--fg);
+      font-weight: 500;
+    }
   }
 
   /* Beside the text, from the width where steps.css makes two columns. */

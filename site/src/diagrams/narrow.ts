@@ -9,23 +9,42 @@ export function narrowSources(source: string): string[] {
   return [source.replace(/^(\s*flowchart) LR/, "$1 TB")];
 }
 
+export interface Table {
+  name: string;
+  columns: { name: string; type: string; key?: string; note?: string }[];
+}
+
+const TABLE = /^ *(\w+) \{\n([\s\S]*?)^ *\}\n?/gm;
+const COLUMN = /^ *(\w+) (\w+)(?: (PK|FK|UK))?(?: "(.*)")?$/gm;
+
 /**
- * Tables without the notes beside their columns, for a phone where the notes
- * do not fit. The text under the diagram has to say what matters in them.
+ * Splits a diagram of tables into the boxes with their relations, which fit a
+ * phone, and the columns, which the page lists under them.
  */
-export function withoutNotes(source: string): string {
-  if (!/^\s*erDiagram/.test(source)) return source;
-  return source.replace(/^(\s*\w+ \w+(?: (?:PK|FK|UK))?) ".*"$/gm, "$1");
+export function boxesAndColumns(source: string): { boxes: string; tables: Table[] } {
+  if (!/^\s*erDiagram/.test(source)) return { boxes: source, tables: [] };
+  const tables = [...source.matchAll(TABLE)].map(([, name, body]) => ({
+    name: name!,
+    columns: [...body!.matchAll(COLUMN)].map(([, type, column, key, note]) => ({
+      name: column!,
+      type: type!,
+      key,
+      note,
+    })),
+  }));
+  return { boxes: source.replace(TABLE, ""), tables };
 }
 
 /** Spacing that keeps a diagram close to the width of a phone, so its text stays readable. */
 export function narrowConfig(source: string) {
+  const tables = /^\s*erDiagram/.test(source);
   return {
     flowchart: {
       useMaxWidth: false,
       nodeSpacing: 14,
       rankSpacing: 32,
-      wrappingWidth: 104,
+      // Mermaid also limits the name of a table by this, and cuts a longer one.
+      wrappingWidth: tables ? 240 : 104,
       minNodeWidth: 40,
     },
     sequence: { useMaxWidth: false, wrap: true, diagramMarginX: 0, ...sequenceColumns(source) },

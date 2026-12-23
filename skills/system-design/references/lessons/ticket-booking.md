@@ -140,7 +140,7 @@ flowchart LR
   F[Fan] --> LB[Load balancer] --> S[Booking service]
   S --> C[(Seat read cache, 1 s)]
   C -.->|miss| D[(Seat store)]
-  S -->|hold all seats, one transaction| D
+  S -->|hold all seats at once| D
   classDef new fill:#dbeafe,stroke:#2563eb
   class D new
 ```
@@ -186,8 +186,8 @@ release of Rosa's old hold then cannot free a seat that Iván holds now.
 flowchart LR
   F[Fan] --> LB[Load balancer] --> S[Booking service]
   S -->|paying, then sold| D[(Seat store + receipts)]
-  S -->|charge with a key| P[Card processor]
-  P -.->|signed callback| S
+  S -->|charge| P[Card processor]
+  P -.->|callback| S
   classDef new fill:#dbeafe,stroke:#2563eb
   class P,D new
 ```
@@ -240,9 +240,9 @@ stateDiagram-v2
   paying --> confirmed: charged
   paying --> failed: declined
   failed --> paying: retry
-  holding --> expired: 10 min over
-  failed --> expired: 10 min over
-  paying --> expired: 15 min over
+  holding --> expired: 10 min
+  failed --> expired: 10 min
+  paying --> expired: 15 min
   expired --> refunded: late yes
 ```
 
