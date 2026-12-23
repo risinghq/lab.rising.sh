@@ -91,8 +91,7 @@ places and 8 CPUs, ours answered 2,181 searches a second.
 
 ## When that is too slow
 
-Search an index in memory, and keep Postgres as the source of truth. Redis has one built in, and so
-does Elasticsearch, or you write a small service that holds the cells. Ours answered 45,000 searches a
+Search an index in memory, and keep Postgres as the source of truth. Redis has one built in, or you write a small service that holds the cells. Ours answered 45,000 searches a
 second on the same places and the same CPUs.
 
 ## Other names you will hear
@@ -104,5 +103,5 @@ uses an R-tree. They all do the same job: few candidates, then the true distance
 
 Name the two steps, and then the number that decides between databases. "The index
 gives me the cells that the circle touches, and I check the true distance of each
-place in them. I start with PostGIS and its replicas. If the peak needs more, I
-search an index in memory."
+place in them. I start with PostGIS, which gave about 2,000 searches a second on one
+machine, and add replicas. If the peak needs tens of thousands, I search an index in memory."

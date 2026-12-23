@@ -28,9 +28,11 @@ service of its maker can reach it.
 
 ## Find the right server
 
-One server holds perhaps 50,000 lines, so a million need twenty. Ana is on server 3 and Ben on
-server 8. So each conversation gets a channel, and each server subscribes to the channels of the people it
-holds:
+A server can hold a million silent lines, but sending on them is work. Say that one server serves
+50,000, so a million people need twenty. Ana is on server 3 and Ben on
+server 8. Carla is in the same group, on server 5. So each conversation gets a channel, which is a
+name that messages are sent to. Each server listens to the channels of the people it holds. This is
+called pub/sub:
 
 ```mermaid
 flowchart LR

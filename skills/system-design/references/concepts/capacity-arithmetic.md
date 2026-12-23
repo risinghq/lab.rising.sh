@@ -35,14 +35,17 @@ Multiply the number of items by the size of one. 10 million items of 200 bytes a
 
 ## Requests to cores
 
-Some readers also press Like, once in 15 pages. That adds 2,667 requests to the 40,000. Divide the CPU you
-have by the requests, and you get a budget:
+Some readers also press Like, once in 15 pages. That adds 2,667 requests to the 40,000. Suppose you have 8
+cores. Each gives a million µs of work a second (a µs is a millionth of a second), so together they give 8
+million. Divide that by the requests, and you get a budget:
 
-> 8 cores ÷ 42,667 requests a second = 187 µs of CPU for each request
+> 8,000,000 µs ÷ 42,667 requests = 187 µs of CPU for each request
 
-A µs is a millionth of a second. A request that costs more than its budget needs more cores or less work.
+A request that costs more than its budget needs more cores or less work.
 Make one budget for the servers and another for the database, because they run on
 different CPUs.
+
+## Compare the budget with real costs
 
 These are costs from our [front page test](../lessons/front-page.md):
 
@@ -56,7 +59,7 @@ So on 8 cores, reading every page from Postgres is just over the budget. Countin
 beyond it.
 
 > **A good place to stop the first time.** People to requests, items to disk, requests to cores: most
-> interviews ask for no more. The next two parts are about connections and other limits.
+> interviews ask for no more. The rest is about connections and other limits.
 
 ## Requests in flight
 
@@ -78,7 +81,7 @@ a limit. A connection that sends nothing took about 4 KB in our test, so a milli
 ## Waiting for the disk
 
 A commit waits until its data is on disk. One commit at a time gives hundreds of commits a second,
-whatever the CPU does. See [hot counters](hot-counters.md).
+whatever the CPU does. Many at once can share one disk write, and then a database reaches thousands. See [hot counters](hot-counters.md).
 
 ## In the interview
 

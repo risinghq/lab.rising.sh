@@ -64,10 +64,6 @@ Arithmetic:
   minutes, that is 17,000 a second. One Postgres made about 10,000 holds a second in our test. So
   the crowd is the problem, and not the data.
 
-> **Common mistake:** sizing the burst with a number you picked, such as 50,000
-> fans for 5,000 seats. The question gives 2 million, 40 times more. Take the
-> scale from the problem.
-
 ## Core entities
 
 ```mermaid
@@ -157,8 +153,15 @@ A deep dive below adds the order in which the seats are locked. See
 **What is missing:** a hold is not a sale. The simplest way charges the card and then
 marks the seats as sold.
 
-Rosa presses Pay at nine minutes and fifty seconds. Her bank says yes twenty seconds
+**What breaks:** Rosa presses Pay at nine minutes and fifty seconds. Her bank says yes twenty seconds
 later. The hold is over by then, and Iván has the seats. Rosa has paid for nothing.
+
+**Fix:** the seat gets a fourth state, `paying`. The ten minutes no longer count for it. The seat waits
+for the result of the payment.
+
+**Cost:** a slow bank keeps good seats off sale.
+
+## Design: the three steps of a payment
 
 ```mermaid
 flowchart LR
@@ -170,9 +173,6 @@ flowchart LR
   class P new
 ```
 
-So the seat gets a fourth state, `paying`. The ten minutes no longer count
-for it: the seat waits for the result of the payment.
-
 1. Check that the hold is this order's and still runs, and move its seats to `paying`.
    If the hold has ended, answer 409. Nothing was charged.
 2. Call the processor. The transaction of step 1 is already committed, so a slow bank
@@ -180,11 +180,8 @@ for it: the seat waits for the result of the payment.
 3. On a yes, sell the seats. On a no, put them back to `held` with the end time they
    had, so the fan can try another card.
 
-We built both ways and sent a thousand slow fans through each. They pressed Pay at a
-random moment of a 4-second hold, and the bank took up to 2 seconds. When the hold ran
-on, 276 of them paid and then got their money back. With `paying`, nobody lost a seat after
-pressing Pay. The cost
-is that a slow bank keeps good seats off sale.
+We sent a thousand slow fans through both ways. When the hold ran on during the payment, 276 of them
+paid and then got their money back. With `paying`, nobody lost a seat after pressing Pay.
 
 ## Design: write the payment down before the call
 
@@ -235,7 +232,7 @@ can forge. The booking service refuses everyone without one.
 ```mermaid
 flowchart LR
   F[2 million fans] --> G[Waiting room]
-  G -->|pass, fixed rate, cap inside| S[Booking service]
+  G -->|pass| S[Booking service]
   G -.->|position and wait| F
   S -->|hold, confirm| D[(Seat store)]
   S -->|charge| P[Card processor]
@@ -280,8 +277,8 @@ ORDER BY seat_id
 FOR UPDATE;
 ```
 
-`FOR UPDATE` locks the rows it finds until the transaction ends. Now 255 holds succeeded, and none was
-canceled. Postgres gives the
+`FOR UPDATE` locks the rows it finds until the transaction ends. Now 255 holds succeeded in ten seconds, and
+none was canceled. (In this test a hold lasted a tenth of a second, so the seats were free again.) Postgres gives the
 [same advice](https://www.postgresql.org/docs/current/explicit-locking.html).
 
 - **Cost:** none that we saw.
@@ -318,16 +315,11 @@ See [charge a card once](../concepts/idempotent-payments.md).
 
 ## Deep dive: the fan taps twice
 
-- **What breaks:** Rosa taps Pay twice. The server sees two requests, and starts attempt 1 and
-  attempt 2. Those are two different keys at the processor, so she pays twice.
+- **What breaks:** Rosa taps Pay twice. The first tap moves her seats to `paying`. The second finds no
+  held seats and gets 409. Her page says that the hold has ended, while her card is being charged.
 - **Fix:** the page makes a key of its own, and sends the same one with both taps. The server stores
   it with the attempt. The second tap finds attempt 1 and gets its answer.
-- **Cost:** two keys that are easy to mix up:
-
-| Key                 | Made by     | Stops                     |
-| ------------------- | ----------- | ------------------------- |
-| The key of the page | the browser | a second attempt          |
-| `9001-1`            | our service | a second charge at the bank |
+- **Cost:** one more key to store.
 
 ## Deep dive: the bank says yes twice
 
@@ -342,6 +334,14 @@ the call until we answer.
 - **Check the owner as well.** The sale takes only seats that are still this order's. If
   they are not, the fan gets the money back.
 - **Cost:** one receipt row for each payment.
+
+The last three parts are easy to mix up:
+
+| Guard               | Made by     | Stops                       |
+| ------------------- | ----------- | --------------------------- |
+| `9001-1`            | our service | a second charge at the bank |
+| The key of the page | the browser | a wrong answer to a second tap |
+| The receipt         | our service | a second set of tickets     |
 
 ## Deep dive: the email that must match the sale
 
@@ -376,9 +376,13 @@ The [payments lesson](payments.md) covers the reconciler in full.
 - **What breaks:** the processor says "still working on it" for an hour, and good seats stay off sale.
 - **Fix:** after 15 minutes the reconciler cancels the payment at the processor. It releases the
   seats when the cancellation is confirmed.
-- **And if the processor cannot be reached at all?** The seats go back on sale at 15 minutes anyway.
-  The payment stays on the reconciler's list. If a yes comes later, the fan gets the seats if they
-  are still free, and the money back if they are not.
+- **Cost:** seats can stay off sale for those 15 minutes.
+
+## Deep dive: the processor cannot be reached
+
+- **What breaks:** the cancellation gets no answer either, so the seats would wait forever.
+- **Fix:** put them back on sale at 15 minutes anyway, and keep the payment on the reconciler's list. If
+  a yes comes later, the fan gets the seats if they are still free, and the money back if they are not.
 - **Cost:** now and then a fan who paid gets a refund and no seats.
 
 ## All the ways an order can go

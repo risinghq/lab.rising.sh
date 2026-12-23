@@ -148,7 +148,8 @@ flowchart LR
 
 ## Design: how long is one list?
 
-Keep 200 ids for each reader, about five days of posts. Whoever scrolls further gets the older
+Keep 200 ids for each reader. Whoever follows 200 people who each post once in five days gets 40 posts a
+day, so that is about five days. Whoever scrolls further gets the older
 posts gathered from Postgres, as in the first design.
 
 ## Design: which kind of list?

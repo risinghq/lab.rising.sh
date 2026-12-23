@@ -37,7 +37,7 @@ Four questions change the design. Ask them, then state the answer you assume:
 - One company that is away stops no other channel.
 
 Arithmetic: 20 million a day are 230 a second. The newsletter is 3 million mails at
-1,000 a second, so 50 minutes. Nothing that we build makes that shorter. What we decide is
+1,000 a second, so 50 minutes at best. Nothing that we build makes that shorter. What we decide is
 who goes first.
 
 ## Core entities
@@ -174,7 +174,8 @@ All workers must see the same bucket, so it lives in Redis. Orders and likes can
 between the two.
 
 **Cost:** almost none. The newsletter went out at 824 mails a second with the reserve, and at 825
-without. It takes about an hour, well inside its two hours.
+without. So the reserve costs it nothing. It takes about an hour, because our workers did not reach the full 1,000,
+and that is well inside its two hours.
 
 The [token bucket](../concepts/token-bucket.md) page builds this limit step by step.
 

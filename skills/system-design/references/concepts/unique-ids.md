@@ -1,7 +1,7 @@
 ---
 title: Unique ids at scale
 family: storage
-summary: How many servers hand out short ids that never collide, without a lock on every request.
+summary: How twenty servers can each make short ids that never collide, without asking each other every time.
 ---
 
 # Unique ids at scale
@@ -52,10 +52,12 @@ flowchart LR
 
 Codes that count up let anyone visit every link, one after the other.
 
-**When the link must be a secret,** use 22 random characters of base62, about 2^131 values. Nobody finds
+When the link must be a secret, use 22 random characters of base62, about 2^131 values. Nobody finds
 one by guessing.
 
-**When you only want to hide the order,** shuffle the number before you write it. The shuffle must give
+## Hide the order of the codes
+
+When it is enough that nobody can count your links, shuffle the number before you write it. The shuffle must give
 each number a different result, or two links would share a code. Take the numbers 0 to 99, multiply by 37
 and keep the last two digits: 1, 2, 3 become 37, 74, 11. All 100 results are different, because 37 shares
 no factor with 100.

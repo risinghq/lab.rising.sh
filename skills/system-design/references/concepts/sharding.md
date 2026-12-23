@@ -106,7 +106,8 @@ shard. Try these in order:
 
 Copy the part to its new shard while the old one still takes the writes, and send every later change
 after it. When the copy has caught up, stop the writes to this one part for a moment, let the last
-changes arrive, and change the table.
+changes arrive, and change the table. A server that still has the old table asks the old shard, which
+refuses. The server then reads the table again.
 
 In [our build](../../../../experiments/split-database/) this paused one part for 3 to 6 ms, and the rest
 of the data noticed nothing. The [lesson](../lessons/split-database.md) goes through each step.

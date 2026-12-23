@@ -198,7 +198,7 @@ three copies, and one spare. Each copy holds every count, so any one can answer 
 table was 40 times smaller than the real one, so measure again before you buy, and check there
 that a search still takes under 500 ms.
 
-Many people search for the same city on the same weekend. A cache of a second in front of the
+Many people search for the same city on the same weekend. A cache of half a second in front of the
 copies answers those without a query. See [caching reads](../concepts/read-through-caching.md)
 and [replication](../concepts/replication.md).
 

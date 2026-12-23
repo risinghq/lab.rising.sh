@@ -33,8 +33,8 @@ was typed in between.
 Mila adds an "s" and Omar a full stop, and both name the same letter on their left:
 
 ```text
-mila-0  "s"  left: lena-8  right: nothing
-omar-0  "."  left: lena-8  right: nothing
+mila-0  "s"  after lena-8
+omar-0  "."  after lena-8
 ```
 
 Which goes first? One fixed rule decides, for example the author whose name sorts first. Every copy
@@ -109,9 +109,11 @@ with the deletions.
 Mila writes "milk" and Omar writes "eggs" at the same spot. Both copies could agree on "meiglgks",
 which is the same text everywhere and no use to anyone.
 
-So an insert names the letters on both sides of it. The "i" of "milk" then belongs after Mila's "m", and
-nothing of Omar's comes between. The [Fugue paper](https://arxiv.org/abs/2305.00583) shows which older
-methods mix words, and gives a rule that avoids it.
+When people type forwards, the letter on the left is enough: the "i" of "milk" belongs after Mila's "m",
+and nothing of Omar's comes between. Someone who adds each letter in front of the last one breaks this,
+because then all their letters name the same place. So an insert also names the letter on its right. The
+[Fugue paper](https://arxiv.org/abs/2305.00583) shows which older methods mix words, and gives a rule that
+avoids it.
 
 ## In the interview
 

@@ -15,30 +15,29 @@ connection breaks. Your server never hears the answer. The buyer presses Pay aga
 Now the same payment can happen twice. Every step that may be repeated must therefore have the same
 effect twice as once. That is called idempotent.
 
-## Give the payment a name
-
-A request can be repeated in two places, so there are two keys:
-
-- **From the buyer to the shop.** The app makes a key and sends it as `Idempotency-Key`. The same key
-  gets the same payment.
-- **From the shop to the processor.** The shop makes an id for each payment, such as `7-1` for the first
-  payment of order 7, and sends it with the charge. A retry sends the same id, so the processor returns
-  the first charge. A second card is a new payment, `7-2`.
+## The buyer presses Pay twice
 
 The example is a ticket shop. While the charge is out, the seats are marked `paying`, so nobody else can
 take them.
 
+**Fix:** the app makes a random key when the payment page opens, and sends it with each press as
+`Idempotency-Key`. The shop stores the key with the payment. When the same key comes again, it answers with
+the payment it already has.
+
+## The shop asks the processor twice
+
+The shop sends the charge, and the answer is lost. It has to ask again.
+
+**Fix:** the shop makes an id for each payment, such as `7-1` for the first payment of order 7. It sends
+the same id each time, so the processor returns the first charge. A second card is a new payment, `7-2`.
+
 ```mermaid
 sequenceDiagram
-  participant C as Buyer
   participant S as Shop
   participant P as Processor
-  C->>S: POST /orders/7/payment, key k1
-  Note over S: store k1, payment 7-1, "paying"
+  Note over S: store payment 7-1, "paying"
   S->>P: charge, key 7-1
   P--xS: the answer is lost
-  C->>S: again, key k1
-  Note over S: k1 is known, same payment
   S->>P: charge, key 7-1
   P-->>S: the first charge, no new one
 ```
@@ -48,7 +47,7 @@ sequenceDiagram
 If you charge first and your server crashes, the money has moved and nothing in your database says so.
 So store the payment and its key first. Then call the processor.
 
-The call can be slow. Answer the buyer with `202 paying`, and let the app ask for the order until it is
+The call can be slow. Answer the buyer at once with status 202, which means "accepted, not finished", and let the app ask for the order until it is
 done.
 
 ## The news can come twice
@@ -67,20 +66,23 @@ transaction. The second webhook finds no seat in `paying`, so it changes nothing
 ## When nobody answers
 
 The call timed out, and no webhook came. So a job asks the processor about every order that has been
-`paying` for too long. It is called a reconciler.
+`paying` for too long. It is called a reconciler. Most of the time it gets an answer:
 
 - **Charged:** complete the sale.
-- **Refused:** the seats are held for the buyer again, until the hold ends. A second card can be tried.
-- **Still unknown after 15 minutes:** cancel the charge with the processor. Give the seats back when it
-  confirms that.
-- **The processor cannot be reached at all:** give the seats back at 15 minutes anyway, and keep asking. A
-  late yes becomes a refund, if the seats are gone.
-
-When the processor can be reached, cancel first. If you give the seats back first, somebody else can buy them, and
-the first buyer's bank may still say yes. That buyer then paid for nothing and needs a refund.
+- **Refused:** the buyer may try a second card, as long as [their hold on the seats](holds-with-expiry.md)
+  lasts.
 
 > **A good place to stop the first time.** Two keys, a row before the charge, one step for the result,
 > and a job for silence.
+
+## When it is still unknown
+
+After 15 minutes the shop wants its seats back. **Cancel the charge first,** and free the seats when the
+processor confirms that. In the other order, somebody else can buy the seats while the first buyer's bank
+still says yes.
+
+**If the processor cannot be reached at all,** free the seats at 15 minutes anyway, and keep asking. If a
+late yes comes and the seats are gone, refund it.
 
 ## When the key is forgotten
 

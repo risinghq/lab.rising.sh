@@ -166,7 +166,7 @@ handled by a matching server, the program that picks a driver. Both servers pick
 fight for one driver 2,000 times, and both offered in 1,997 cases.
 
 **Fix:** a driver has a state in Postgres: off, free, offered or busy. Look and write in one
-statement: set Sefa to offered, only if Sefa is free. One server changes a row. The other changes
+statement: set Sefa to offered, only if Sefa is free or the last offer to Sefa has ended. One server changes a row. The other changes
 none, and takes its next driver.
 
 ```mermaid

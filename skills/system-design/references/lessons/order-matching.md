@@ -46,7 +46,7 @@ Four questions change the design. Ask them, then state the answer you assume:
 
 Arithmetic:
 
-- We plan for a short peak of 100,000 orders a second on one stock. That leaves 10 µs for each order. A wait for the disk takes
+- The peak is 100,000 orders a second, and in the worst case all of it is on one stock. That leaves 10 µs for each order. A wait for the disk takes
   longer than that, so an order cannot have one of its own.
 - On a real day in 2019, the busiest stock on Nasdaq had 2.2 million orders, trades and cancels.
   All of them took 53 MB of memory in our build. The other stocks are smaller, so one machine
@@ -194,9 +194,6 @@ over a million orders a second.
 **Cost:** an order waits for the flush before its own. At 100,000 orders a second, 99 of 100 were
 confirmed in under 7 ms, and we promised 20.
 
-> **A good place to stop the first time.** The engine now matches fast, and a restart loses nothing.
-> Try the first questions of the [drill](../quizzes/order-matching.md). One promise is still open:
-> no confirmed order is lost if the whole computer dies. The next section keeps it.
 
 ## Design: a second computer follows the log
 
@@ -225,15 +222,8 @@ We killed the engine three times at 100,000 orders a second. The copy took over 
 About 900 orders had reached the copy and were never confirmed. Their traders do not know
 whether they traded, so the copy tells them when it takes over.
 
-## Deep dive: two engines at once
-
-The network stops for 200 ms. The engine still runs, but the copy hears nothing and takes over.
-
-- **What breaks:** two engines now confirm orders for the same stock.
-- **Fix:** each engine has a number, and the copy takes a higher one when it takes over. From then on,
-  the other copy refuses log records with the old number. The old engine confirms nothing without a
-  copy, so it stops. This number is called a fence.
-- **Cost:** one more field in every log record.
+> **A good place to stop the first time.** The engine matches fast, and no confirmed order is lost when a
+> computer dies. Try the first questions of the [drill](../quizzes/order-matching.md).
 
 ## Deep dive: why two copies
 
@@ -242,9 +232,6 @@ The network stops for 200 ms. The engine still runs, but the copy hears nothing 
 - **Fix:** run two copies. The engine confirms when the first of them holds the order. After a
   takeover, the other one follows the new engine, and you start a third.
 - **Cost:** one more computer for each engine. In return, one slow or dead copy holds up nobody.
-
-We built one copy, so the fence and the second copy are not tested. See
-[replication](../concepts/replication.md).
 
 ## Deep dive: which copy takes over?
 
@@ -256,7 +243,21 @@ behind the other.
 - **Fix:** the two copies compare how far their logs go, and the one with more takes over. It starts
   only after the other has accepted its new number, so the old engine can confirm nothing in
   between.
-- **Cost:** a takeover needs both copies. If one is already down, a person decides.
+- **Cost:** a takeover needs both copies. If one is already down, a person decides, and trading waits
+  longer than the second we promised.
+
+## Deep dive: two engines at once
+
+The network stops for 200 ms. The engine still runs, but the copies hear nothing, and one takes over.
+
+- **What breaks:** two engines now confirm orders for the same stock.
+- **Fix:** each engine has a number, and a copy takes a higher one when it takes over. From then on,
+  the other copy refuses log records with the old number. The old engine confirms nothing without a
+  copy, so it stops. This number is called a fence.
+- **Cost:** one more field in every log record.
+
+We built one copy, so the fence and the second copy are not tested. See
+[replication](../concepts/replication.md).
 
 ## Deep dive: the same log, other trades
 

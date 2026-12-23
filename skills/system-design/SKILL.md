@@ -40,7 +40,7 @@ Say how well it must work, with a number for each quality:
 Then do the sums, because they decide the design:
 
 > People open 100 million links a day. A day has 86,400 seconds, so that is about 1,160
-> opens a second. We plan for 20,000 a second in the busiest hour. 1 billion links of 500 bytes are
+> opens a second. We assume a large peak of 20,000 a second, for a link that spreads. 1 billion links of 500 bytes are
 > 500 GB. One database can hold that. The reads are the hard part.
 
 Use the problem's own figures. A smaller number that is easier to work with gives you a
@@ -54,11 +54,8 @@ and the size of the data.
 ## 3. Core entities
 
 Name the things you store, and who owns each. Go through the requirements one by one and
-ask which thing holds the answer. That finds the ones people forget, such as a plan, an
-exception for one customer, or a record of who changed what.
-
-Keep an attempt apart from its result. An order can fail or expire. The ticket it buys
-stays.
+ask which thing holds the answer. That finds the ones people forget, such as the owner of a
+link.
 
 > A link has a code, a long URL, an owner and an optional end date.
 
@@ -75,11 +72,11 @@ Check four things:
 
 - **Who is calling?** Say where that comes from, such as a session or an
   `Authorization` header.
-- **Do the paths name things?** `PUT /admin/keys/{key}/limit`, and the method says what
+- **Do the paths name things?** `DELETE /urls/{code}`, and the method says what
   happens to it.
 - **What does the client do with each error?**
-- **What if the client sends it twice?** A retry must not charge a card again. Take a
-  key that the client makes for each order, and answer a repeated key with the first result.
+- **What if the client sends it twice?** A retry must not make a second link. Take a
+  key that the client makes for each request, and answer a repeated key with the first result.
 
 **Complete when:** somebody could write a client from this section alone.
 
