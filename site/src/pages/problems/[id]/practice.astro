@@ -4,6 +4,7 @@ import DiagramCommand from "../../../components/practice/DiagramCommand.astro";
 import DiagramFromAnswer from "../../../components/practice/DiagramFromAnswer.astro";
 import PracticeHeader from "../../../components/practice/PracticeHeader.astro";
 import ProblemRecap from "../../../components/practice/ProblemRecap.astro";
+import QuestionAtHand from "../../../components/practice/QuestionAtHand.astro";
 import Results from "../../../components/practice/Results.astro";
 import ResultsFoot from "../../../components/practice/ResultsFoot.astro";
 import StepFoot from "../../../components/practice/StepFoot.astro";
@@ -51,6 +52,7 @@ const phases = PHASES.map(({ name }) => ({
       <StepPanel step={step} index={index} conceptTitles={conceptTitles} />
     ))}
     <Results question={entry.id} />
+    <QuestionAtHand slot="canvas" />
     <DiagramCanvas
       slot="canvas"
       empty="Write your answer, then let its sentences draw the diagram. Or say what to add, such as “The client calls the API”."

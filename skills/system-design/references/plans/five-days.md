@@ -29,7 +29,8 @@ days:
       a crowd.
 ---
 
-Fewer days? Take the problems in this order and stop when your time runs out.
-Only twenty minutes one day? Open the practice and do one design step. The run
-stays open, so you can do the rest later. Only ten? Take that problem's drill
-instead. Speak your answers aloud, as you will in the interview.
+Speak your answers aloud, as you will in the interview. If you are short of time:
+
+- **Fewer days:** keep this order, and stop when your time runs out.
+- **Twenty minutes:** do one design step of the practice. The run stays open.
+- **Ten minutes:** do the drill of that problem.
