@@ -15,7 +15,8 @@ booking path takes the crowd instead.
 
 Take the arrival figure from the problem, not a smaller one that is easier to
 reason about. If two million fans open the page within five minutes, that is
-about 7,000 new visitors a second, and far more in the first seconds.
+about 7,000 new visitors a second on average. The start is worse: if most of them
+come within two minutes, it is about 17,000 a second.
 
 Then measure the seat store. One Postgres with 8 processors made about 10,000 holds a
 second in our test. At 5,000 fans a second, 99 of 100 holds took under 50 ms. At
@@ -63,7 +64,7 @@ instead is simpler, but it rewards whoever retries fastest.
 
 ## In the interview
 
-Compare the arrivals with what the booking path can take. "Two million fans in five
-minutes are about 7,000 a second, for 50,000 seats. I let them in at the rate that
+Compare the arrivals with what the booking path can take. "Two million fans in two
+minutes are about 17,000 a second, for 50,000 seats. I let them in at the rate that
 the database sustains. Each gets a signed pass that ends, so the next fan gets a
 turn."

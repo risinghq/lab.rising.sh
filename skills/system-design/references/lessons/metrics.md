@@ -84,23 +84,40 @@ erDiagram
 
 ## Design: a store for the readings
 
-Servers send their batches to collectors behind a load balancer. The
-collectors put them in a queue, such as Kafka. The store reads the queue, so a
-restart of the store makes charts late, not empty. The store is split by a
-hash of the name and labels, so one series lives on one node. A second node reads
-the same queue and holds the same series, so charts and alarms go on when one dies.
+Start with one store. Every server sends its batch to it every 10 seconds, and the
+store writes the numbers down.
+
+```mermaid
+flowchart LR
+  S[Servers] --> T[(Store)]
+```
+
+Three things go wrong as the company grows. Each one adds a part:
+
+1. **The store restarts.** The readings sent in those minutes are lost, and every
+   chart has a hole. Put a queue in front, such as Kafka, that keeps the batches on
+   disk. A few collectors take the batches from the servers and write them to the
+   queue. A restart now makes the charts late, not empty.
+2. **One machine cannot hold every series in memory.** Split the store. A hash of the
+   name and labels picks the node, so all points of one series are on one node.
+3. **A node dies.** Its charts and alarms stop with it. Let a second node read the
+   same part of the queue and hold the same series.
 
 ```mermaid
 flowchart LR
   S[Servers] --> C[Collectors]
   C --> Q[[Queue]]
-  Q --> T1[(Store node 1)]
-  Q --> T2[(Store node 2)]
+  Q --> A[(Half A, two nodes)]
+  Q --> B[(Half B, two nodes)]
+  classDef new fill:#dbeafe,stroke:#2563eb
+  class C,Q,A,B new
 ```
 
 ### Making each point small
 
-Each block keeps the first time and value in full. After that it writes:
+At 16 bytes a point the store takes 700 GB a day, so the size of a point matters more
+than anything else here. The store packs two hours of one series into a block. The
+block keeps the first time and value in full. After that it writes:
 
 - **The change in the gap between times.** Readings come at a steady pace, so
   the change is usually zero, and a zero is one bit.

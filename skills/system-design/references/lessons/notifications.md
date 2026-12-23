@@ -81,9 +81,6 @@ erDiagram
 
 ## Design: accept now, send later
 
-The team saves the order and a job for the message in one transaction. A worker of
-the team sends that job to the service until it is accepted.
-
 ```mermaid
 flowchart LR
   T[A team's service] -->|1. message| N[Notification service]
@@ -106,6 +103,26 @@ then one row. See [queues and retries](../concepts/queues-and-retries.md).
 
 The team never waits for a company. A mail company that needs 20 seconds does not change the
 answer to the team.
+
+## Design: the team's side keeps the message too
+
+**What is missing:** the shop saves an order and then calls our service. If the shop's server
+dies between the two, the order exists and the mail is never asked for. We cannot repair that,
+because we never heard of it.
+
+```mermaid
+flowchart LR
+  T[Team's service] -->|"order + message, one transaction"| D[(Team's database)]
+  W[Team's worker] -->|unsent messages| D
+  W -->|until accepted| N[Notification service]
+  classDef new fill:#dbeafe,stroke:#2563eb
+  class D,W new
+```
+
+So the team writes the order and the message to send in one transaction. Both are saved, or
+neither is. A worker of the team sends the message to us until we accept it. It may send one
+twice, and the key makes the second one the same message. This table is called an
+[outbox](../concepts/queues-and-retries.md).
 
 ## Design: a place for each channel
 

@@ -158,6 +158,11 @@ We sent the same news twice at the same moment for 1,000 payments:
 
 ## Design: the books only grow
 
+A payment row with an amount and a state answers "is this order paid?". It does not answer
+"where are the 40 dollars now?". After a refund of 12, a fee and a corrected mistake, the
+amount has been overwritten and nobody can say how it came about. So we keep a second table
+that only grows, the ledger.
+
 Each movement is two entries or more that sum to zero: 40 dollars leave one account and
 arrive on another. The database refuses a movement with another sum. The check costs
 less than a tenth of the work of a payment.
@@ -166,7 +171,7 @@ A refund of 12 dollars adds entries in the other direction, and the 40 stay. Loc
 payment before you count what is left. When two refunds came together and each looked
 first, too much went back in all of 1,000 cases. With the lock, in none.
 
-The card company may not answer a refund either. The refund is written down before the
+The card company may not answer when we ask for a refund. The refund is written down before the
 call, with its own key. A worker asks again with that key until the answer comes, so the
 money goes back once.
 

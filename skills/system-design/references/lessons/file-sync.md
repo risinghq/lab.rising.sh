@@ -103,10 +103,8 @@ flowchart LR
   A[Laptop] -->|missing parts| O[(Object storage)]
   A -->|new list| M[Metadata service]
   M --> L[(Versions and change log)]
-  M -->|folder changed| N[Notify servers]
-  N -->|ask now| B[Phone]
-  B -->|changes after N| M
-  B -->|parts it lacks| O
+  classDef new fill:#dbeafe,stroke:#2563eb
+  class O,M,L new
 ```
 
 ### Where to cut
@@ -116,8 +114,12 @@ byte after it moves. Every part then holds new bytes and gets a new name, so
 the whole file goes up again.
 
 Cut where the content says instead. The device keeps a rolling hash of the
-last 32 bytes, a number that is cheap to update as each byte comes in, and ends a part where the hash falls below a threshold. A cut
-depends only on the bytes just before it, so the cuts after an edit move with
+last 32 bytes, a number that is cheap to update as each byte comes in. It ends a part
+where that number falls below a threshold. The numbers are as good as random, so the
+threshold sets the size: if about one place in 64,000 falls below it, parts are about
+64 KB long. A shortest and a longest size stop the extremes.
+
+A cut depends only on the bytes just before it, so the cuts after an edit move with
 the text and keep their names.
 
 We tested this on a 95 MB file: one release of CPython's source packed into a
@@ -162,6 +164,19 @@ which is overwritten in place, fixed parts do nearly as well.
 > changed files go up, then where the cuts help.
 
 ## Design: the other devices learn of it
+
+**What is missing:** the phone does not know that the laptop saved something. If every
+device asks every 5 seconds, that is the 2 million requests a second from the start.
+
+```mermaid
+flowchart LR
+  M[Metadata service] -->|folder changed| N[Notify servers]
+  N -->|ask now| B[Phone]
+  B -->|changes after N| M
+  B -->|parts it lacks| O[(Object storage)]
+  classDef new fill:#dbeafe,stroke:#2563eb
+  class N new
+```
 
 Each device keeps a connection open to a notify server. When a folder changes,
 the server sends a short note: "ask now". The device then asks for the changes

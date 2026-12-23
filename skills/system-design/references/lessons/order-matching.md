@@ -32,7 +32,7 @@ Four questions change the design. Ask them, then state the answer you assume:
 
 - A trader places an order to buy or sell a number of shares of one stock at a
   price or better.
-- A trader cancels an order that has not traded yet.
+- A trader cancels an order that has not traded yet, or gives it a time when it ends.
 - Both traders hear about each trade, with the shares and the price.
 - Anyone can follow the best buy and sell prices of a stock.
 
@@ -271,8 +271,10 @@ within a second, and the copy needed a tenth of one.
 
 The silence trades speed for safety. If the network stalls for longer than
 100 ms, the copy takes over while the engine still runs, and two engines
-confirm orders. A fence stops that: the log accepts writes from only one
-engine number, and the copy raises the number when it takes over. See
+confirm orders. A fence stops that. Each engine has a number, and the copy takes a
+higher one when it takes over. From then on the copies refuse log records with the
+old number. The old engine confirms nothing without a copy, so it stops. We did not
+build this part. See
 [replication](../concepts/replication.md).
 
 ## Deep dive: the same log, other trades

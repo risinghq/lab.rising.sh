@@ -72,7 +72,9 @@ A removal names the line by its id and travels the same way as a line.
 
 ## Design: each line once to each server
 
-The viewers are spread over many servers. A line arrives at one of them.
+One server cannot hold 200,000 viewers and send 30 GB a second, so the viewers are
+spread over many. A line arrives at one of them, and the viewers of all the others
+need it too.
 
 ```mermaid
 flowchart LR
@@ -86,8 +88,8 @@ flowchart LR
   classDef new fill:#dbeafe,stroke:#2563eb
 ```
 
-The server publishes the line on the stream's channel. Every server subscribes
-once and passes it to its own viewers. The channel carries one copy for each
+The server publishes the line on the stream's channel, in Redis. Every server
+subscribes once and passes what it gets to its own viewers. The channel carries one copy for each
 server. The open connections carry the rest.
 
 ## Design: one frame each half second

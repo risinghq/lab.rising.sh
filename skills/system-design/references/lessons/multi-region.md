@@ -24,8 +24,8 @@ Four questions change the design. Ask them, then state the answer you assume:
   moment old. A unit may not be sold twice.
 - **How many orders may a lost region take with it?** Agree on a number with
   the owner before the day comes. Zero costs a round trip on every order.
-- **Where can a third place vote?** Any region apart from the two that hold the
-  data, such as Amsterdam.
+- **Where can a third place vote?** Any region that holds no copy of the data,
+  such as Amsterdam.
 
 ## Functional requirements
 
@@ -67,8 +67,8 @@ after a split the two sides can be added up.
 ## API
 
 - `GET /products/{id}`: the whole page, from the nearest copy.
-- `POST /orders` with `{item}`: takes one unit, in the region that holds the
-  lease.
+- `POST /orders` with `{item}`: takes one unit. One region sells at a time, and that
+  is Virginia at first.
 
 ## Design: a page in Tokyo
 
@@ -158,10 +158,11 @@ has them. Write down before the bad day how they are found and entered again.
 
 ## Deep dive: the network splits
 
-Virginia loses its links to Iowa, Tokyo and the witness for 30 seconds. All
+Virginia loses its links to every other place for 30 seconds. All
 regions are healthy, and shoppers near each keep buying the last units of 100
 items. Iowa checks Virginia every half second, and takes over after six missed
-checks.
+checks. We tried three rules for it. Two of them use a lease: a permission to sell that
+runs out after six seconds unless it is renewed.
 
 | How Iowa takes over                     | Units sold twice | Confirmed orders lost |
 | --------------------------------------- | ---------------- | --------------------- |
@@ -174,8 +175,8 @@ checks.
   the split, and Iowa never got them. Iowa took over 6.1 s in and sold the same
   units again. Virginia had stopped at 3.6 s, because its connections were
   blocked, so 63 is a low figure. A second run gave 106.
-- **Fix:** a witness in a third place gives a lease of six seconds to one
-  region, renewed every second. A region sells only while its lease holds, and
+- **Fix:** a small server in a third place, the witness, says who may sell. It gives
+  one region the lease, and that region renews it every second. A region sells only while its lease holds, and
   counts the lease from the moment it asked, so it gives up no later than the
   witness frees it. Iowa takes over only after it gets the lease.
 - **Cost:** while the links are broken, Virginia's shoppers cannot buy.
@@ -213,8 +214,8 @@ that shopper reads from Virginia, so they see it. Virginia owns the stock, and
 each order waits for Iowa or Tokyo, whichever answers first, about 29 ms, so a
 lost Virginia loses no confirmed order. A witness in a third place gives a lease to one region, and
 only the holder sells. When the network splits, Virginia stops when its lease
-runs out, and Iowa starts only then, from the true stock, because every sale
-waited for it."
+runs out, and Iowa starts only then. Every confirmed sale is in Iowa or Tokyo, so it
+first catches up with whichever is ahead, and sells from the true stock."
 
 Now say it yourself in [the practice question](https://lab.rising.sh/problems/multi-region/).
 

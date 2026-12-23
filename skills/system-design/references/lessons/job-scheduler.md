@@ -98,6 +98,9 @@ flowchart LR
   class A,PG,S1,S2 new
 ```
 
+One scheduler is fast enough, but if it dies then nothing starts. So we run two, and both work
+all the time.
+
 1. Each second a scheduler reads the jobs whose next run is before now, oldest
    first. The index gives them without touching the other 50 million.
 2. One transaction takes up to 1,000 jobs. It writes a run for each and moves each
@@ -126,7 +129,6 @@ one.
 
 > **Common mistake:** splitting the jobs over several databases before you have
 > measured one. Batched, a single Postgres plans far more jobs than we need.
-> Handing them to workers is the lower limit, about 10,000 a second.
 
 ## Design: let the table of runs be the queue
 
@@ -153,7 +155,10 @@ Do you need a queue beside the database? We measured both ways to hand out runs:
 | 10                 | 9,010             | 9,800          |
 | 100                | 10,100            | 8,620          |
 
-They are about the same, because the result has to be written to Postgres in both. The
+About 10,000 a second is then the limit of the whole design, lower than what the
+schedulers can plan.
+
+The two are about the same, because the result has to be written to Postgres in both. The
 second store adds one more way to fail: a run that is in the table and not in the
 queue. Somebody must look for those and put them in again.
 
@@ -265,8 +270,9 @@ To keep the promise, have workers for 10,000 starts a second at midnight, or let
 jobs be exact. That rate is also the most that our table gave out, so test it first.
 
 The schedulers are not the slow part. They wrote down all 400,000 midnight runs in
-17 seconds one time and 46 the other. The long line forms after that, in front of
-the workers.
+17 seconds one time and 46 the other. That is slower than the 62,300 a second above,
+where the schedulers had Postgres to themselves. At midnight the workers use it too.
+The long line forms after that, in front of the workers.
 
 ## Deep dive: somebody reads for an hour
 

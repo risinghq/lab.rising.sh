@@ -41,8 +41,9 @@ so a changed limit applies to the existing state with no reset.
 
 A cache on each of N servers does its work N times. The rate-limiter design
 claimed that a local "refused until" cache cuts a runaway key's store calls
-to about one per retry period. The measurement found 51 a second, not 1.7:
-each of the 30 servers checked once per retry period.
+to about one per retry period. The period was about 0.6 seconds, so the claim was 1.7
+calls a second. The measurement found 51, because each of the 30 servers checked once
+per period.
 
 ```mermaid
 xychart-beta

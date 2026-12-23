@@ -79,23 +79,27 @@ erDiagram
 
 ## Design: save it, then say "sent"
 
+Start with one server. Ines and Omar are both connected to it.
+
 ```mermaid
 flowchart LR
-  I[Ines] -->|1. message| S3[Server 3]
-  S3 -->|"2. next number, save"| PG[(Postgres)]
-  S3 -->|3. sent, number 413| I
-  S3 -->|4. pass it on| R[(Redis)]
-  R --> S7[Server 7]
-  S7 -->|5. message 413| O[Omar]
+  I[Ines] -->|1. message| S[Server]
+  S -->|"2. next number, save"| PG[(Postgres)]
+  S -->|3. sent, number 413| I
+  S -->|4. message 413| O[Omar]
   classDef new fill:#dbeafe,stroke:#2563eb
-  class S3,PG,R,S7 new
+  class S,PG new
 ```
 
-1. Each app keeps one connection open, a WebSocket. See
+1. Each app keeps one connection open, a WebSocket, so the server can send at any moment.
+   If the apps asked for news instead, 5 million of them asking twice a second would be 10
+   million requests a second, nearly all for nothing. See
    [live delivery](../concepts/live-delivery.md).
 2. One transaction raises the conversation's counter and saves the message with that number.
-3. Postgres answers once a second machine has the message too. That costs one network round trip.
-4. Only then does the app show "sent".
+3. If the only copy is on one disk, a broken machine loses messages that showed as sent. So
+   Postgres answers once a second machine has the message too. That costs one network round
+   trip.
+4. Only then does the app show "sent", and the server passes the message on.
 
 Our test killed chat servers, not the database.
 
@@ -104,12 +108,28 @@ transaction fails, and an app would wait for a message that never existed. The r
 moment, so one busy group has a limit. We measured about 700 messages a second in a single group of
 500, and more senders at once only waited longer. No group of 500 people writes that fast.
 
-Saved first, sent second, so Redis may lose anything after that and the message is still there. On
-one server machine, 5,000 messages a second were shown within half a second for 99 of 100.
-
 ## Design: find the other servers
 
-Ines is on server 3, and Omar is on server 7. There are two ways to reach him.
+**What is missing:** one server holds 50,000 connections, and we need 100 servers. Ines is on
+server 3, and Omar is on server 7. Server 3 has the message, and only server 7 can reach him.
+
+```mermaid
+flowchart LR
+  I[Ines] --> S3[Server 3]
+  S3 -->|1. save| PG[(Postgres)]
+  S3 -->|2. publish| R[(Redis)]
+  R --> S7[Server 7]
+  S7 -->|3. message 413| O[Omar]
+  classDef new fill:#dbeafe,stroke:#2563eb
+  class R,S7 new
+```
+
+Redis can pass messages between servers. A server subscribes to a named channel, and gets
+whatever another server publishes there. Redis keeps nothing, so a server that is away at that
+moment misses it. That is fine: the message was saved first and is still in Postgres. On
+one server machine, 5,000 messages a second were shown within half a second for 99 of 100.
+
+Which channels do the servers use? There are two ways.
 
 - **A channel for each conversation.** Every server subscribes to the conversations of its open
   apps. The sender needs to know nobody.

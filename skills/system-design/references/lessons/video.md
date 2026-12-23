@@ -48,8 +48,9 @@ Four questions change the design. Ask them, then state the answer you assume:
 
 - Out at the peak: 400,000 viewers at up to 5 Mbit is up to 2 Tbit a second.
   No one place sends that, so the pieces come from a CDN near the viewers.
-- Stored: 50,000 videos of 10 minutes, at about 12 Mbit for all six sizes
-  together, is about 46 TB a day and 17 PB a year.
+- Stored: we keep each video in six sizes, from a small picture for a weak phone link
+  to a sharp one for a television. Together they take about 12 Mbit for each second of
+  film. 50,000 videos of 10 minutes are then about 46 TB a day and 17 PB a year.
 - Converted: that is 347 minutes of film each minute, so about 350 machines if
   one converts at playing speed.
 - In: 50,000 uploads of a few hundred megabytes each is tens of terabytes a
@@ -195,6 +196,10 @@ flowchart LR
 Each video is kept in six sizes, each cut at the same seconds, so the player
 can switch at any piece. The player fetches one piece at a time and picks its
 size. The server only sends files.
+
+The player fetches ahead of what is on the screen. The seconds it already has are its
+buffer. While the buffer has something, the picture runs on through a slow moment. When
+it is empty, the film pauses. Our player holds 30 seconds.
 
 We played the film over 86 real 3G trips in Norway, by bus, tram,
 metro, train, ferry and car, from the HSDPA logs of Riiser and others (MMSys 2013), with four rules

@@ -41,8 +41,9 @@ Four questions change the design. Ask them, then state the answer you assume:
 - The largest company does not slow down the others.
 - A new database moves as little data as possible.
 
-Arithmetic: 6 TB and 2 TB a year are 12 TB in three years. At about 2 TB a
-database, that is 6 to 8 databases. 30,000 writes a second over 8 are under
+Arithmetic: 6 TB and 2 TB a year are 12 TB in three years. A backup, a restore or a
+new index on a few terabytes takes hours, so we want about 2 TB on each database or
+less. That is 6 to 8 databases. 30,000 writes a second over 8 are under
 4,000 each. Replicas do not help here: every replica takes all 30,000 writes and
 holds all 12 TB. Only splitting the rows divides both.
 
@@ -51,53 +52,50 @@ holds all 12 TB. Only splitting the rows divides both.
 ```mermaid
 erDiagram
   COMPANY ||--o{ TASK : owns
-  PART ||--o{ COMPANY : "holds, by hash"
-  SHARD ||--o{ PART : "holds, by table"
+  SHARD ||--o{ TASK : stores
   TASK {
-    bigint id PK "names its part"
+    bigint id PK
     int company
-    smallint part "one of 1,024"
     int project
     string title
     bool done
   }
-  PART {
-    smallint id PK
-    int shard
-  }
 ```
 
-- **Task:** the company decides where it lives. Its id carries its part, so a
-  link finds the shard on its own.
-- **Part:** one of 1,024. A company's id hashes to a part and stays there.
-- **Table of parts:** 1,024 numbers, one shard for each part. Every server keeps
-  a copy.
+- **Task:** a title, whether it is done, its project and its company.
+- **Company:** the customer who owns the tasks.
+- **Shard:** one of the databases, with a share of all the tasks.
 
 ## API
 
 - `GET /companies/{company}/tasks?project=…&person=…` lists tasks. The company
   in the path names the shard before anything is asked.
 - `POST /companies/{company}/tasks` creates one.
-- `GET /tasks/{id}` opens one from a link. The part is read from the id.
+- `GET /tasks/{id}` opens one from a link. It names no company, so finding the shard
+  is a problem of its own.
 
 ## Design: split by the company
 
 ```mermaid
 flowchart LR
-  U[Person] --> S[Server]
-  S -->|"company → part → shard"| T[Table of parts]
+  U[Person] --> S["Server: hash(company) % 4"]
   S --> D1[(Shard 1)]
   S --> D2[(Shard 2)]
   S --> D3[(Shard 3)]
   S --> D4[(Shard 4)]
   classDef new fill:#dbeafe,stroke:#2563eb
-  class T new
+  class D1,D2,D3,D4 new
 ```
 
-The company is the key. Its tasks lie together, so its lists come from one shard
-and a change to several of its tasks stays in one transaction. Split by task id,
-every list asks every shard. Split by day, every new task goes to the newest
-shard while the others wait.
+Every row needs a rule that says which shard has it. Try the three obvious ones:
+
+- **By task id.** The rows spread evenly, but every list asks every shard.
+- **By day.** Every new task goes to the newest shard while the others wait.
+- **By company.** Its tasks lie together, so its lists come from one shard and a
+  change to several of its tasks stays in one transaction.
+
+The company is the key. The simplest rule turns its id into a number with a hash and
+takes the remainder: with four shards, `hash(company) % 4`.
 
 We wrote new tasks as fast as the shards took them. Each shard was one Postgres
 on one core, with waiting for the disk turned off, so only the ratio between the
@@ -111,28 +109,16 @@ rows counts:
 
 The writes divide. Four shards took 3.3 times as many as one.
 
-## Design: an id that finds its shard
-
-A link holds only the task's id. If the id says nothing about where the task
-lives, the server asks every shard and keeps the one that answers.
-
-| Shards | Id names the part, a second | Id names nothing, a second |
-| ------ | --------------------------- | -------------------------- |
-| 1      | 41,980                      | 42,102                     |
-| 2      | 81,670                      | 42,450                     |
-| 4      | 150,780                     | 38,003                     |
-
-A request that asks every shard does its work once on each. More shards add
-nothing to it, and the extra round trips cost a tenth. Lookups by an id that
-names nothing stop growing at one shard's worth, however many shards you add.
-Put the part in the id, such as in its first bits, and a link asks one shard.
-See [sharding](../concepts/sharding.md).
-
 ## Design: a ninth shard moves a ninth
 
-With `hash(company) % 8`, the eight shards become nine and nearly every company
-gets another remainder. Place 1,024 parts instead, and let the new shard take
-whole parts from the fullest ones.
+The tool grows to eight shards, and then it needs one more. The rule changes from
+`% 8` to `% 9`, and nearly every company gets another remainder. Almost all the data
+has to move to add one database.
+
+**What is missing:** a step between the company and the shard. Hash each company into
+one of 1,024 parts, and that never changes. A small table says which shard holds each
+part, and every server keeps a copy. A new shard takes whole parts from the fullest
+ones, and only their rows in the table change.
 
 ```mermaid
 flowchart LR
@@ -151,8 +137,27 @@ We placed 10,000 companies both ways and added a ninth shard:
 | `hash % 8`, then `% 9` | 88.5%           | 87.5%       |
 | A table of 1,024 parts | 11.7%           | 11.4%       |
 
-The modulo moved about 8 of every 9 companies. The table moved 113 parts, a
-ninth, and the shards stayed as even as with the modulo.
+The remainder moved about 8 of every 9 companies. The table moved 113 parts, a
+ninth, and the shards stayed as even as before.
+
+## Design: an id that finds its shard
+
+**What is missing:** a link holds only the task's id, so there is no company to hash.
+If the id says nothing about where the task lives, the server asks every shard and
+keeps the one that answers.
+
+| Shards | Id names the part, a second | Id names nothing, a second |
+| ------ | --------------------------- | -------------------------- |
+| 1      | 41,980                      | 42,102                     |
+| 2      | 81,670                      | 42,450                     |
+| 4      | 150,780                     | 38,003                     |
+
+A request that asks every shard does its work once on each, so more shards add
+nothing to it, and the extra round trips cost a tenth.
+
+Put the part in the id, such as in its first bits, and a link asks one shard. Do not
+put the shard there. A part can move to another shard, and the link must still work.
+See [sharding](../concepts/sharding.md).
 
 ## Deep dive: move a part while people write
 

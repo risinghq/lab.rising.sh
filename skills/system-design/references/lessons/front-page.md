@@ -65,7 +65,6 @@ erDiagram
     string summary
     string body
     int author_id
-    int likes
     timestamp published_at
   }
   LIKE {
@@ -74,13 +73,10 @@ erDiagram
   }
 ```
 
-- **Post:** what an editor published, and a running total of its likes.
+- **Post:** what an editor published.
 - **Like:** one person and one post. The pair is the primary key, so a second
   like from the same person changes nothing.
 - **Person:** the reader or the editor, taken from the session.
-
-The total on the post can be worked out from the likes. It is stored because
-pages are read 15 times for each like.
 
 ## API
 
@@ -93,40 +89,29 @@ pages are read 15 times for each like.
 The like is a `PUT` because sending it twice leaves the same result. A phone
 that lost the answer can send it again.
 
-## Design: one process for each core
+## Design: one server and one database
 
 ```mermaid
 flowchart LR
   R[Reader] --> S[Server, 8 processes]
-  S -->|20 newest posts| P[(Postgres: posts)]
+  S -->|20 newest posts, count likes| P[(Postgres: posts, likes)]
   classDef new fill:#dbeafe,stroke:#2563eb
   class S,P new
 ```
 
-1. The server reads the 20 newest posts by id, with the likes of each.
+1. The server reads the 20 newest posts by id, and counts the likes of each.
 2. It writes the page, compresses it and sends it.
 
 One process of a JavaScript server uses one core, so eight of them share the
-port. Each keeps a few Postgres connections open. Measure the count: while every
-page came from Postgres, four processes carried 931,000 to 973,000 people and
-eight carried 783,000.
+port. Each keeps a few Postgres connections open.
 
 Compression is not optional. gzip cuts the front page from 6.0 KB to 2.2 KB.
 Over both pages that saves about 100 MB a second for a million people.
 
-## Design: the like and the total change together
-
-```mermaid
-flowchart LR
-  R[Reader] --> S[Server, 8 processes]
-  S -->|insert like, add to total| P[(Postgres: posts, likes)]
-  classDef new fill:#dbeafe,stroke:#2563eb
-  class P new
-```
+## Design: a like is one row
 
 1. The server checks the session and takes the person from it.
-2. One transaction inserts the like and adds one to the post's total. If the
-   like already exists, it adds nothing.
+2. It inserts the like. If the row already exists, nothing changes.
 3. The server answers 204 after the commit, so a confirmed like is on disk.
 
 The button changes colour at once, before the answer arrives. The count that
@@ -137,16 +122,20 @@ others see follows within a second.
 The editor's post is one insert. The front page orders by id, so the new post
 is first the next time the page is read. Nothing else has to change.
 
+All three features now work, and every count is exact. Next we look for what fails
+when a million people arrive.
+
 ## Deep dive: store the total, do not count
 
-The simplest design stores only the likes and counts them for every page. It is
-always exact.
+The design so far counts the likes of every post for every page.
 
-- **What breaks:** a popular post has 50,000 likes, and the front page shows 20
-  of them. One front page makes Postgres walk a million index entries. We
+- **What breaks:** a popular post has 50,000 likes, and the front page shows 20 such
+  posts. One front page makes Postgres walk a million index entries. We
   measured 57 ms of Postgres CPU for an average request. Eight cores carried
   3,000 people.
-- **Fix:** keep the total on the post and change it with each like.
+- **Fix:** keep the total on the post. The transaction that inserts a like also adds
+  one to it, and adds nothing when the like already exists. People read 15 pages for
+  each like they give, so it pays to do the work at the like.
 - **Cost:** the total is a second copy of a fact. Only the transaction that
   stores the like may change it.
 
@@ -188,7 +177,10 @@ One post then took 70,000 likes a second, and the server carried about 770,000
 people instead of 440,000.
 
 The next limit is the CPU of Postgres, not the server's. A faster gzip saves a
-fifth of the server's CPU and carries almost nobody extra.
+fifth of the server's CPU and carries almost nobody extra. Fewer server processes do
+help here: four carried 931,000 to 973,000 people, because each request then cost
+Postgres less. That is still short of a million, and there is a much larger saving
+next. Once it is in, eight processes use only 2 of the 8 cores, so we keep eight.
 
 > **Common mistake:** speeding up the part you expect to be slow. Find which
 > machine runs out first, here the database, and spend the effort there.

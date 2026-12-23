@@ -21,7 +21,7 @@ scale:
     label: confirmed orders that may be lost
 functional:
   - Place an order to buy or sell a number of shares of one stock at a price or better.
-  - Cancel an order that has not traded yet.
+  - Cancel an order that has not traded yet, or give it a time when it ends.
   - Tell each trader about each trade their orders make.
   - Send the best buy and sell prices of each stock to anyone who follows them.
 nonFunctional:
