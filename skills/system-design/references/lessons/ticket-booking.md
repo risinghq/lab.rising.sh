@@ -277,8 +277,8 @@ ORDER BY seat_id
 FOR UPDATE;
 ```
 
-`FOR UPDATE` locks the rows it finds until the transaction ends. Now 255 holds succeeded, and none was
-canceled. Postgres gives the
+`FOR UPDATE` locks the rows it finds until the transaction ends. Now 255 holds succeeded in ten seconds, and
+none was canceled. (In this test a hold lasted a tenth of a second, so the seats were free again.) Postgres gives the
 [same advice](https://www.postgresql.org/docs/current/explicit-locking.html).
 
 - **Cost:** none that we saw.
