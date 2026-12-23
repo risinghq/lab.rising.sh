@@ -51,8 +51,8 @@ rule every feature must keep, so it goes with the requirements below.
 - When the processor stops answering, every order resolves in bounded time.
   No card is charged twice, and a fan who is charged but gets no tickets is
   refunded.
-- 2 million fans arrive for tens of thousands of seats. The seat store sees
-  only what the waiting room admits.
+- 2 million fans arrive for tens of thousands of seats. The seats must
+  stay correct however many arrive.
 
 Arithmetic: a seat is an id, a state, an order and an expiry. In Postgres that is
 105 bytes, and 29 more in the indexes. 50,000 seats are under 7 MB, so no event
@@ -110,9 +110,8 @@ attempt apart from what it produces.
 - `POST /payments/callback` takes the processor's signed message. Sending the
   same message again changes nothing.
 
-> **Common mistake:** deriving the processor's key from the order and taking no
-> key from the page. Then the server cannot tell a fan's double tap from a
-> retry. Every write that can be retried and has an outside effect takes a key
+> **Common mistake:** taking no key from the page. A fan who taps Pay twice then looks
+> like two payments, because the server cannot tell the second tap from a new try. Every write that can be retried and has an outside effect takes a key
 > from the client.
 
 ## Design: the seat map may be a second old
@@ -217,9 +216,10 @@ bank. The steps run in this order:
    put the seats back to `held` with the end time they had, so the fan can try
    another card. A repeated callback finds the receipt and changes nothing.
 
-The key is the order id and the attempt number. A retry after a timeout sends the
-same key, so it is the same payment. A second card is a new attempt with a new
-key.
+There are two keys. The one from the page stops a double tap: the server finds the
+attempt it already stored under it, and starts no other. The one we send to the processor
+is the order id and the attempt number. A retry after a timeout sends the same key, so it is
+the same payment. A second card is a new attempt with a new key.
 
 The confirmation email must not be lost or sent for a sale that rolled back. The
 same transaction writes an "email to send" row, and a worker sends it afterwards.
@@ -381,12 +381,17 @@ killed one of four servers every 0.4 seconds:
 | Every charge ends as tickets or a refund | 0 without either, and 766 refunds |
 | No seat stays in `paying`                | 0, after 72 seconds               |
 
-The waiting room ran in memory, with 50,000 fans for 5,000 seats and a cap of 400:
+The waiting room ran in memory, with 50,000 fans for 5,000 seats. It let in
+300 a second, with a cap of 400. That cap is far lower than we advise, because this test checks that the rules hold, not how
+large a crowd they carry:
 
 | Claim                              | Measured                        |
 | ---------------------------------- | ------------------------------- |
 | The room holds its cap             | At most 400 inside              |
-| The last fan waits for fans ÷ rate | 126 s, under the limit of 167 s |
+| The last fan waits 167 s at most   | 126 s                           |
+
+The 167 seconds are 50,000 fans at 300 a second. The last fan waited less, because the crowd
+took a minute to arrive.
 
 ## One rule for every lease
 

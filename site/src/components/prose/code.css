@@ -17,4 +17,12 @@
     font-size: var(--text-xs);
     line-height: 1.6;
   }
+
+  /* A line cut off at the edge of a phone can hide the condition that matters. */
+  @media (max-width: 599.98px) {
+    .prose pre:not(.mermaid) {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+  }
 }

@@ -1,6 +1,7 @@
 ---
 title: Sharding
 family: storage
+lesson: split-database
 summary: Split the data over several databases when one cannot hold it or write it. The key you split by decides which queries stay cheap.
 ---
 
@@ -62,8 +63,9 @@ divide by 9:
 | 41 | 1 | 5 |
 | 42 | 2 | 6 |
 
-Nearly every remainder changes, so about 8 of every 9 rows must move. In
-[our build](../../../../experiments/split-database/) it was 87.5%.
+Nearly every remainder changes, so about 8 of every 9 rows must move, or 89%. In
+[our build](../../../../experiments/split-database/) it was 87.5% of the rows, because the
+customers were not all the same size.
 
 Instead, cut the data into many more parts than you have shards, and move whole parts:
 
@@ -95,8 +97,8 @@ systems give each shard many places, so that the parts come out even.
 
 ## Move a part while people write
 
-1. Copy the part to its new shard, and follow its later changes from the log,
-   such as with logical replication.
+1. Copy the part to its new shard, and keep sending it the changes made after the copy
+   began. Postgres can do this; it is called logical replication.
 2. When the copy has caught up, stop writes to this one part.
 3. Write a marker row on the old shard. Changes arrive in order, so when the
    marker is on the new shard, every change before it is there too.

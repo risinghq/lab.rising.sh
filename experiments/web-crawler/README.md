@@ -123,7 +123,7 @@ step. Every page there answers after 2 seconds.
 ![Pages a second for each number of pages in progress](charts/rate.svg)
 
 The crawler spent 0.27 to 0.41 ms of processor on each page, so 3,000 pages a
-second took less than one core. No request failed. A billion pages in 30 days
+second took about one core. No request failed. A billion pages in 30 days
 need 386 a second, so about 772 in progress.
 
 Sites filled up fast. At 6,400 in progress, 76,505 links were dropped because

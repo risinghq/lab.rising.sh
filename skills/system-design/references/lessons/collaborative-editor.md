@@ -38,14 +38,14 @@ Four questions change the design. Ask them, then state the answer you assume:
 - Your own typing shows at once.
 - Others in the region see it within 200 ms.
 - Every copy ends the same.
-- An acknowledged edit survives a crash.
+- An edit that shows as saved survives a crash.
 - Opening takes about a second.
 
 Arithmetic: 2 million open documents with 2 or 3 people each is about 5 million
 connections. At 50,000 connections a server, that is 100 servers. If one person in
 ten types five keys a second, each server takes 25,000 edits a second. In our build
 one process held 48,000 people and took 64,000 edits a second from them. In a second
-run the log paused and it took 21,668, below the 25,000 we need, so plan for fewer
+run the storage paused and it took 21,668, below the 25,000 we need, so plan for fewer
 people a server.
 
 A document with 100 steady typists makes 500 edits a second. Sent one by one to
@@ -67,7 +67,7 @@ erDiagram
 - **Document:** the title, its owner and a pointer to its latest snapshot.
 - **Edit:** one change to the text, with its document, its version and the session
   that made it.
-- **Snapshot:** the full text at one version.
+- **Snapshot:** the full text at one version, so that opening need not replay every edit.
 - **Session:** one open editor. A person with two tabs has two.
 - **Cursor:** where a session is in the text. It is never stored.
 
@@ -124,8 +124,9 @@ flowchart LR
 The document service reads the latest snapshot, applies the edits after it, and
 returns the text with its version. The snapshot store is object storage. The
 edit log is a database split by document id. At the peak it takes 2.5 million edits
-a second, about 290 MB. One Postgres took 64,000 a second in our build, so it is
-about 40 databases, or one that is written in larger groups.
+a second, about 290 MB. One Postgres took 64,000 a second in our best run, which makes
+about 40 databases. In our worst run it took 21,668, which makes about 115. Writing the edits
+in larger groups needs fewer.
 
 ## Design: one server orders the edits
 

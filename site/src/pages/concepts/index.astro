@@ -8,8 +8,13 @@ import RowList from "../../components/ui/RowList.astro";
 import Base from "../../layouts/Base.astro";
 import { learningPath } from "../../path.ts";
 
-const [first] = await learningPath();
-const concepts = await getCollection("concepts");
+// In the order the lessons need them.
+const path = await learningPath();
+const concepts = path.flatMap((stop) => stop.introduces);
+const unused = (await getCollection("concepts")).filter(
+  (c) => !concepts.some((x) => x.id === c.id),
+);
+const first = path[0]!.introduces;
 const FAMILIES: Record<CollectionEntry<"concepts">["data"]["family"], string> = {
   reads: "Reads and caching",
   counting: "Counting and limits",
@@ -21,7 +26,7 @@ const FAMILIES: Record<CollectionEntry<"concepts">["data"]["family"], string> = 
 };
 const families = Object.entries(FAMILIES).map(([id, name]) => ({
   name,
-  concepts: concepts.filter((concept) => concept.data.family === id),
+  concepts: [...concepts, ...unused].filter((concept) => concept.data.family === id),
 }));
 ---
 
@@ -31,10 +36,21 @@ const families = Object.entries(FAMILIES).map(([id, name]) => ({
   measure="index"
 >
   <IndexHeader title="Concepts">
-    Each concept fixes one thing that breaks in real systems. Come here to look one up. To learn
-    them in order, start with <a href={problemPage(first.lesson.id, "lesson")}>the first lesson</a>.
-    A word you do not know may be in the <a href={WORD_LIST}>word list</a>.
+    Each concept fixes one thing that breaks in real systems. Come here to look one up. You need not
+    read them all, because each lesson explains the ones it uses. A word you do not know may be in
+    the <a href={WORD_LIST}>word list</a>.
   </IndexHeader>
+
+  <Group title="New here? Start with a lesson">
+    <RowList>
+      <Row
+        href={problemPage(path[0]!.lesson.id, "lesson")}
+        title={path[0]!.lesson.data.title}
+        summary={`The first lesson. It shows ${first.length} of these ideas at work in one design.`}
+        compact
+      />
+    </RowList>
+  </Group>
 
   {families.map((family) => (
     <Group title={family.name}>

@@ -51,7 +51,7 @@ Arithmetic:
   second on average. Couriers work in the day, so the peak is about three
   times that, some 4,000 a second.
 - Page opens reach 7,000 a second. Each is one read by key.
-- A scan row takes about 145 bytes with its indexes, as measured below.
+- A scan row takes about 145 bytes with its two indexes. We measured it.
   120 million a day is 17 GB a day and 1.6 TB for 90 days. Old days can move to
   cheaper storage by date.
 
@@ -66,7 +66,7 @@ erDiagram
 - **Scan:** scan id, parcel, what happened, where, scanned at, arrived at.
   Nothing changes a scan once it is stored.
 - **Parcel:** number, state, and the time of the scan that set the state.
-- **Outbox:** a message to send, written with the scan that causes it.
+- **Outbox:** a list of messages still to send. The last design shows why we need it.
 
 ## API
 
@@ -184,7 +184,7 @@ twice.
 
 ![The ready row costs less at the same load](../../../../experiments/parcel-tracking/charts/reads.svg)
 
-Every scan of those parcels takes 958 MB with its index, and the
+This test kept only the three columns the page needs. Every scan then takes 958 MB with its index, and the
 ready rows take 529 MB. Both fit in the machine's
 47 GB, so both passes read from memory and agree. In the second pass the
 slowest page in a hundred took 0.622 ms from every scan and

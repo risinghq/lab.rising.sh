@@ -267,7 +267,7 @@ flowchart LR
 
 - **What breaks:** a busy Redis runs on several machines, called nodes, and each code
   lives on one of them. More nodes help when there are many links. This is one link,
-  so one node gets all 50,000 opens. We assume that a node answers about 100,000 simple
+  so one node gets all 50,000 opens. We assume that a node answers at most about 100,000 simple
   reads a second. This link takes half of that and slows every link beside it.
 - **Fix:** each server keeps the hottest links in its own memory for 5 seconds.
   Twenty servers then ask Redis for this code 4 times a second in total.

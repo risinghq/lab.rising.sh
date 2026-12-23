@@ -44,8 +44,9 @@ const review = (await sortedReviews()).find((each) => problemOf(each) === id);
         {problem && (
           <Fragment>
             {" "}
-            The questions cover the whole lesson, with its deep dives. If the topic is new to you,{" "}
-            <a href={problemPage(id, "lesson")}>read the lesson</a> first.
+            The questions follow the lesson and its deep dives, and ask you to go one step further.
+            If the topic is new to you, <a href={problemPage(id, "lesson")}>read the lesson</a>{" "}
+            first.
           </Fragment>
         )}
       </Note>
@@ -59,9 +60,11 @@ const review = (await sortedReviews()).find((each) => problemOf(each) === id);
   </Group>
 
   {sim && (
-    <Group title={sim.title} id="build" note={`${sim.budget} credits to spend`}>
+    <Group title={sim.title} id="build" note="After the questions">
       <Stack>
-        <Note>{sim.story}</Note>
+        <Note>
+          {sim.story} You have {sim.budget} credits to spend.
+        </Note>
         <Build drill={id} sim={sim} />
       </Stack>
     </Group>

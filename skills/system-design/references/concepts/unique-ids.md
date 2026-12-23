@@ -39,7 +39,7 @@ flowchart LR
 
 Asking a central counter for every id puts a network call and a lock on every
 create. Instead, each copy leases a block of 1,000 values with one atomic
-increment of 1,000 on the allocator (a Postgres sequence, a Redis `INCRBY`, or
+increment of 1,000 on the allocator (a Postgres sequence, a counter in Redis, or
 a row updated in one transaction). It then encodes its block locally.
 
 - Blocks never overlap, because the allocator's increment is atomic.
@@ -69,11 +69,12 @@ result, or two links would share a code.
 
 Multiplying does it, in a small example with the numbers 0 to 99. Multiply by 37 and keep
 the last two digits: 1, 2, 3 become 37, 74, 11. All 100 results are different, because 37
-shares no factor with 100. This one is easy to see through. Real code uses a cipher made for
-small numbers, with a secret key. A Feistel network is the usual way to build one.
+shares no factor with 100. This one is easy to see through. Real code
+encrypts the number with a secret key, using a method made for small numbers. Search for
+"Feistel network" when you need to build one.
 
 This hides the order, not the links. With a billion links, 1 guess in 3,500 still
-finds one. When the link itself is the lock, use 22 random characters of base62,
+finds one. When the link must be a secret, use 22 random characters of base62,
 about 2^131 values.
 
 ## User-chosen aliases

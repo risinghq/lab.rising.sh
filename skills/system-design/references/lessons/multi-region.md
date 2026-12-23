@@ -24,8 +24,8 @@ Four questions change the design. Ask them, then state the answer you assume:
   moment old. A unit may not be sold twice.
 - **How many orders may a lost region take with it?** Agree on a number with
   the owner before the day comes. Zero costs a round trip on every order.
-- **Where can a third place vote?** Any region that holds no copy of the data,
-  such as Amsterdam.
+- **Is there a third place to ask?** When two regions lose each other, someone else must say
+  which one goes on. A small server in Amsterdam can, as the last deep dive shows.
 
 ## Functional requirements
 
@@ -98,8 +98,8 @@ copy in Tokyo.
 - **What breaks:** the copy has not received the order yet. The shopper sees a
   page without it. Measured, 200 of 200 reads right after the write missed it.
 - **Fix:** for a few seconds after a write, read that shopper's pages from
-  Virginia. Or have the order wait until Tokyo has applied it
-  (`synchronous_commit = remote_apply`). Measured, that missed none and the
+  Virginia. Or have each order wait until Tokyo can show it. In Postgres that is a setting,
+  `synchronous_commit = remote_apply`. Measured, that missed none and the
   order took 333 ms, two round trips.
 - **Cost:** reading from Virginia costs a round trip for those few seconds.
   Waiting for Tokyo costs one on every order, for every shopper.
@@ -125,7 +125,8 @@ away. With two copies to choose from, the first to answer is always Iowa, so
 ## Deep dive: Virginia is gone
 
 Orders arrive at 1,000 a second. Then the link from Virginia to the copy is cut,
-as if Virginia went dark, and the copy is promoted. We count the orders that
+as if Virginia went dark, and the copy is promoted: it stops following and starts to take
+orders itself. We count the orders that
 Virginia confirmed to a shopper and that the copy does not have.
 
 | Copy that takes over          | Confirmed orders lost |
@@ -160,8 +161,10 @@ has them. Write down before the bad day how they are found and entered again.
 
 Virginia loses its links to every other place for 30 seconds. All
 regions are healthy, and shoppers near each keep buying the last units of 100
-items. Iowa checks Virginia every half second, and takes over after six missed
-checks. We tried three rules for it. Two of them use a lease: a permission to sell that
+items. Iowa keeps asking Virginia whether it is there, waits up to a second for each
+answer, and takes over after six in a row are missing.
+
+We tried three rules for it. Two of them use a lease: a permission to sell that
 runs out after six seconds unless it is renewed.
 
 | How Iowa takes over                     | Units sold twice | Confirmed orders lost |
@@ -171,7 +174,7 @@ runs out after six seconds unless it is renewed.
 | The lease, and each sale waits for Iowa | 0                | 0                     |
 
 - **What breaks:** Iowa cannot tell a dead Virginia from a broken link. When it
-  takes over on silence, both regions sell. Virginia confirmed 173 sales after
+  takes over on silence, both regions sell the same units. Virginia confirmed 173 sales after
   the split, and Iowa never got them. Iowa took over 6.1 s in and sold the same
   units again. Virginia had stopped at 3.6 s, because its connections were
   blocked, so 63 is a low figure. A second run gave 106.

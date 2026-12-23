@@ -7,6 +7,8 @@ const TAUGHT =
   /\/skills\/system-design\/(?:SKILL|references\/(?:lessons|further|concepts)\/([^/]+))\.md$/;
 /** A word in these is code, a name or already something to press. */
 const LEFT_ALONE = new Set(["a", "button", "code", "pre", "h1", "h2", "h3", "h4", "th"]);
+/** What follows a word without a space, and must stay on its line. */
+const TAIL = /^[,.;:!?)”"’]+/;
 const WORD = new RegExp(`(?<![\\w-])(${FORMS.join("|")})(?![\\w-])`, "gi");
 
 /**
@@ -44,16 +46,23 @@ function split(text: string, met: Set<Word>, page: string): ElementContent[] {
     // "GET" is a request and "get" is a verb.
     if (/^[A-Z]+$/.test(word.word) && match[0] !== match[0].toUpperCase()) continue;
     met.add(word);
+    const end = match.index + match[0].length;
+    const tail = text.slice(end).match(TAIL)?.[0] ?? "";
     out.push(
       { type: "text", value: text.slice(from, match.index) },
-      ...entry(match[0], word, page),
+      ...entry(match[0], tail, word, page),
     );
-    from = match.index + match[0].length;
+    from = end + tail.length;
   }
   return [...out, { type: "text", value: text.slice(from) }];
 }
 
-function entry(form: string, { word, meaning, concept }: Word, page: string): Element[] {
+function entry(
+  form: string,
+  tail: string,
+  { word, meaning, concept }: Word,
+  page: string,
+): Element[] {
   const id = `word-${wordId(word)}`;
   const button = element(
     "button",
@@ -69,7 +78,14 @@ function entry(form: string, { word, meaning, concept }: Word, page: string): El
     { id, className: ["meaning"], popover: "", dataPagefindIgnore: "" },
     meaning,
   );
-  return [button, { ...note, children: [...note.children, ...more] }];
+  // A browser may break a line between a button and the comma after it.
+  const kept = tail
+    ? {
+        ...element("span", { className: ["word-end"] }, tail),
+        children: [button, { type: "text" as const, value: tail }],
+      }
+    : button;
+  return [kept, { ...note, children: [...note.children, ...more] }];
 }
 
 function element(tagName: string, properties: Element["properties"], text: string): Element {

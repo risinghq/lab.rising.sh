@@ -1,6 +1,7 @@
 ---
 title: When a dependency fails
 family: load
+lesson: rate-limiter
 summary: A store or service you call stops answering. Stop waiting for it, decide what users get meanwhile, and make the outage shorter.
 ---
 

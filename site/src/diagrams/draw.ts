@@ -1,7 +1,7 @@
 import mermaid from "mermaid";
 import { onSchemeChange } from "../scheme.ts";
 import { mermaidTheme, withOwnColors, type MermaidTheme } from "./theme.ts";
-import { narrowConfig, narrowSource } from "./narrow.ts";
+import { narrowConfig, narrowSources, withoutNotes } from "./narrow.ts";
 
 /** A drawing shrunk below this is hard to read, so its narrow layout may replace it. */
 const READABLE_SCALE = 0.8;
@@ -82,19 +82,28 @@ function nameOf(block: HTMLElement, source: string): string {
 /** The drawings of one source in the colours of now, each made when it is first needed. */
 function layoutsOf(source: string) {
   let wide: Promise<Drawing | undefined> | undefined;
-  let narrow: Promise<Drawing | undefined> | undefined;
+  let narrow: Promise<Drawing> | undefined;
+  let bare: Promise<Drawing> | undefined;
 
   return {
     async fitting(room: number) {
       const first = await (wide ??= render(source, mermaidTheme()));
       if (!first || room >= first.width * READABLE_SCALE) return first;
-      const second = await (narrow ??= render(narrowSource(source), {
-        ...mermaidTheme(),
-        ...narrowConfig(source),
-      }));
-      return second && second.width < first.width ? second : first;
+      const second = await (narrow ??= narrowest(first, source));
+      if (room >= second.width * SMALLEST_SCALE) return second;
+      return (bare ??= narrowest(second, withoutNotes(source)));
     },
   };
+}
+
+/** The least wide of a known drawing and the layouts of its source for a phone. */
+async function narrowest(known: Drawing, source: string): Promise<Drawing> {
+  const config = { ...mermaidTheme(), ...narrowConfig(source) };
+  const drawn = await Promise.all(narrowSources(source).map((each) => render(each, config)));
+  return drawn.reduce<Drawing>(
+    (best, each) => (each && each.width < best.width ? each : best),
+    known,
+  );
 }
 
 let drawings = 0;

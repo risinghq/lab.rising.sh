@@ -12,12 +12,12 @@ with the link can read it, and nobody else should find it. A paste can end
 after an hour, a day, a year, or never, and its owner can delete it.
 
 - Scale: 2 million pastes a day, 10 KB on average, 512 KB at most.
-- Out of scope: accounts, search across pastes, editing a paste.
+- Out of scope: accounts and sign-in, search across pastes, editing a paste.
 
 Four questions change the design. Ask them, then state the answer you assume:
 
 - **How much text is it?** 20 GB a day. Work it out before you pick a store.
-- **Who may read a paste?** Whoever has the link. The link is the only lock.
+- **Who may read a paste?** Whoever has the link. Nothing else protects a paste.
 - **When is a paste gone?** At the time its owner chose, to the second.
 - **How often is one read?** We assume five reads for each paste, so 10 million a day.
   Most pastes are read a few times on the day they are made. A few, such as an error
@@ -55,7 +55,7 @@ erDiagram
   PASTE ||--|| TEXT : "points to"
   PASTE {
     text id PK "random"
-    bigint owner
+    text owner "hash of the delete key"
     timestamptz created
     timestamptz expires "null when it never ends"
     int size
@@ -72,10 +72,11 @@ erDiagram
 
 ## API
 
-- `POST /pastes` with the text and the lifetime returns the id.
+- `POST /pastes` with the text and the lifetime returns the id and a secret delete key.
 - `GET /p/ID` returns the text, 404 when there is no such paste, or 410 when it
   has ended.
-- `DELETE /p/ID` ends the paste.
+- `DELETE /p/ID` with the delete key ends the paste. There are no accounts, so whoever
+  has the key is the owner. A browser can use one key for all its pastes.
 
 ## Design: the text in the database row
 
@@ -107,10 +108,10 @@ copies the database:
 | -------------------------- | --------------- | ----------- |
 | Database size              | 8.7 GB          | 371 MB      |
 | Writing the 2 million rows | 227 s           | 11 s        |
-| Dump                       | 609 s, 5.5 GB   | 12 s, 77 MB |
+| Backup with `pg_dump`      | 609 s, 5.5 GB   | 12 s, 77 MB |
 | Restore                    | 451 s           | 9 s         |
 
-That was one day of pastes, and the dump was 50 times slower. A year is 365 of
+That was one day of pastes, and the backup was 50 times slower. A year is 365 of
 them, in every replica and every backup, and no query searches them. That is
 the reason to move the text out.
 
@@ -171,6 +172,9 @@ pastes behind Cloudflare's CDN and read them from one city:
 | First read, from storage | 513 ms |
 | Next read, from the CDN  | 307 ms |
 
+Both times include the trip from that city to the CDN. A reader who lives closer to one of its
+servers waits less.
+
 The price is a second place that holds each text. An ended or deleted paste must stop
 there too, and the deep dives below deal with that. A CDN also has rules of its own about
 what it keeps, so set them yourself. Ours kept no text at all until we told it to.
@@ -183,10 +187,10 @@ what it keeps, so set them yourself. Ours kept no text at all until we told it t
 
 A first version numbered pastes 1, 2, 3.
 
-- **What breaks:** an unlisted paste is locked only by its link. A program that
+- **What breaks:** only the link protects a paste. A program that
   counts reads every paste.
 - **Fix:** a long random id. Seven characters are enough for the URL shortener, where
-  the link is not a secret. Here it is the only lock. After a
+  the link is not a secret. Here it is. After a
   year, about one guess in 5,000 would open a paste. We use 22 characters
   of letters and digits. That is as hard to guess as a random key of 128 bits, the usual
   size for a secret. See [unique ids](../concepts/unique-ids.md).
@@ -213,7 +217,7 @@ Before any job ran, 1,000 of 1,000 ended pastes answered 410. At our server the
 read alone keeps the promise.
 
 A copy in the CDN skips that read. So each answer tells the CDN how long to keep
-it, with `Cache-Control: s-maxage`: the normal lifetime of a copy or the seconds
+it, in a header, `Cache-Control: s-maxage=SECONDS`. That is the normal lifetime of a copy or the seconds
 left until the end, whichever is smaller.
 
 Does a job that runs every second read all pastes all day? Not with the index.

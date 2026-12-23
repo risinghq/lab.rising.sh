@@ -15,7 +15,8 @@ const phases = PHASES.map((phase) => ({
 function pointCount(step: Step): string {
   const required = step.points.filter((point) => point.required).length;
   const optional = step.points.length - required;
-  return optional > 0 ? `${required} required, ${optional} optional` : `${required} required`;
+  const points = `${required} ${required === 1 ? "point" : "points"} to cover`;
+  return optional > 0 ? `${points}, ${optional} extra` : points;
 }
 ---
 

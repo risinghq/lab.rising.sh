@@ -1,7 +1,7 @@
 ---
 title: Real-time collaboration
 family: writers
-summary: How many people edit one document at once without losing edits, with one sequencer, transforms or CRDTs, and acknowledgement after storage.
+summary: How many people edit one document at once without losing edits. Who puts the edits in order, how two at one place are joined, and when to say “saved”.
 ---
 
 # Real-time collaboration

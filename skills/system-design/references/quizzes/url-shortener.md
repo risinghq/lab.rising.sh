@@ -49,8 +49,8 @@ questions:
         why: The link then works for up to an hour after its end.
   - id: viral
     ask: >-
-      One link gets 50,000 opens a second. The Redis machine that holds it is at its
-      limit. You add nine more Redis machines. What changes?
+      One link gets 50,000 opens a second. The Redis machine that holds it answers
+      slowly under the load. You add nine more Redis machines. What changes?
     options:
       - text: Each machine now takes a tenth of those opens.
         why: That is true for many different links. This is one link, and it has one home.

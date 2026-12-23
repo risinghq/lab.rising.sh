@@ -26,10 +26,10 @@ const facts = [
       Practise this question
     </Button>
   </practice-start>
-  <p>
-    New to the topic? <a href={problemPage(question, "lesson")}>Read the lesson</a> first. It gives
-    the answer away.
-  </p>
+  <p>New to the topic? Learn how to design it first. The lesson gives the answer away.</p>
+  <Button href={problemPage(question, "lesson")} variant="secondary" full>
+    Read the lesson
+  </Button>
   <ul>
     {facts.map((fact) => (
       <li>{fact}</li>

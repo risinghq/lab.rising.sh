@@ -74,7 +74,8 @@ erDiagram
   }
 ```
 
-- **Payment:** the amount is a whole number of the smallest unit, beside its currency.
+- **Payment:** its key comes from the page and is unique, so a second tap finds the first
+  payment. An order has one payment that is open or paid. The amount is a whole number of the smallest unit, beside its currency.
   5,000 yen are 5,000, because the yen has no cents.
 - **Refund:** money that goes back, all of it or a part. One payment can have several.
 - **Entry:** one movement on one account. Entries are added and never changed.
