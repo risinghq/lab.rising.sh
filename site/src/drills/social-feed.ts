@@ -53,7 +53,7 @@ export const socialFeed: Sim<"border" | "workers" | "machines" | "memory"> = {
     {
       id: "workers",
       label: "Workers that copy",
-      note: "Each one adds 25,000 ids a second to the lists.",
+      note: "Each one adds 25,000 ids a second to the lists. That leaves room for the other work on the same Redis.",
       options: [
         { value: 2, label: "2", cost: 4 },
         { value: 4, label: "4", cost: 8 },

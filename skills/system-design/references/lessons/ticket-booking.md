@@ -25,7 +25,7 @@ Four questions change the design. Ask them, then state the answer you assume:
   or none.
 - **What happens to a payment that is slow?** The seats stay with the fan until
   the result is known. After 15 minutes we cancel the payment and sell them again.
-- **Must the seat map be exact?** No. It can be a few seconds old. The hold
+- **Must the seat map be exact?** No. It can be two seconds old. The hold
   decides.
 
 ## Functional requirements
@@ -45,7 +45,7 @@ rule every feature must keep, so it goes with the requirements below.
 
 - Every server agrees on who has a seat, and it is one fan or nobody. The order
   page can show old news for a few seconds.
-- The map can be two seconds old. It is a hint, and the hold decides.
+- The map opens in under 300 ms and can be two seconds old. It is a hint, and the hold decides.
 - Our own part of a hold or a payment takes less than 300 ms for 99 of 100
   calls. The processor's time comes on top.
 - When the processor stops answering, every order resolves in bounded time.
@@ -56,6 +56,8 @@ rule every feature must keep, so it goes with the requirements below.
 
 Arithmetic:
 
+- 20,000 concerts sell at once, but all of them together sell only 1,000 tickets a minute on a quiet
+  day. One database takes that easily. The one concert that everybody wants decides the design.
 - A seat takes about 134 bytes in Postgres with its indexes. 50,000 seats are under 7 MB, so the
   data is tiny.
 - The question does not say how fast the 2 million arrive. If all of them come in the first two
@@ -98,7 +100,7 @@ The fan comes from the session, never from the body.
 A fan may tap Pay twice. So the page sends a key with the payment, and the same key means the same
 payment.
 
-## Design: the seat map may be a second old
+## Design: the seat map may be old
 
 ```mermaid
 flowchart LR
@@ -109,7 +111,8 @@ flowchart LR
   class S,C,D new
 ```
 
-The map is a cached read of seat state, refreshed every second or so. A burst
+The map is a cached read of seat state, refreshed every second. With the way to the phone it stays
+inside the two seconds we promised. A burst
 of viewers costs one store read per second, not one per viewer. A fan may see
 a seat free that another fan just held, and learns it at the hold.
 
@@ -226,9 +229,8 @@ most wanted seats. We sent the crowd straight to Postgres:
 were waiting, and most only waited for a no. No seat was sold twice, but nobody could use the
 page.
 
-**Fix:** a waiting room in front. It gives each fan a place in line, and later a pass. The pass is
-signed: the booking service can check that it is real, and nobody can write their own. Without one,
-the service refuses.
+**Fix:** a waiting room in front. It gives each fan a place in line, and later a pass that nobody
+can forge. The booking service refuses everyone without one.
 
 ```mermaid
 flowchart LR
@@ -243,7 +245,10 @@ flowchart LR
 
 **Cost:** most fans wait, and most learn in the line that the event sold out.
 
-### How many fans to let in
+## Design: how many fans to let in
+
+**What breaks:** a room that lets everybody in at once is no room, and one that lets in too few
+leaves seats unsold. Set two limits:
 
 - **A rate protects the store.** Let in at most a few thousand fans a second.
 - **A cap protects the fan.** Let in only a few times as many fans as there are free seats, and let
@@ -253,8 +258,8 @@ Who stands first? Everybody who came before the sale opened gets a random place,
 a script that comes early. The [waiting room](../concepts/waiting-room.md) page has more on this.
 
 > **A good place to stop the first time.** The design now sells each seat once and survives
-> the crowd. Close the page and say it aloud, or try the first questions of the
-> [drill](../quizzes/ticket-booking.md). The deep dives below are about two fans in each
+> the crowd. Close the page and say it aloud, or try the
+> [drill](../quizzes/ticket-booking.md). Its question about a call that times out needs the deep dives. The deep dives below are about two fans in each
 > other's way, and about the bank: an answer that is lost, comes twice or never comes.
 
 ## Deep dive: two fans block each other
@@ -317,8 +322,12 @@ See [charge a card once](../concepts/idempotent-payments.md).
   attempt 2. Those are two different keys at the processor, so she pays twice.
 - **Fix:** the page makes a key of its own, and sends the same one with both taps. The server stores
   it with the attempt. The second tap finds attempt 1 and gets its answer.
-- **Cost:** two keys that are easy to mix up. The page's key stops a second attempt. The attempt's
-  key stops a second charge.
+- **Cost:** two keys that are easy to mix up:
+
+| Key                 | Made by     | Stops                     |
+| ------------------- | ----------- | ------------------------- |
+| The key of the page | the browser | a second attempt          |
+| `9001-1`            | our service | a second charge at the bank |
 
 ## Deep dive: the bank says yes twice
 
@@ -355,6 +364,8 @@ The charge times out, and no callback ever comes.
 - **Fix:** a small program, the reconciler, looks every minute for payments with no answer. It asks
   the processor about each one by that name. A yes sells the seats, and a no puts them back to
   `held`.
+- **And if the bank never heard of `9001-1`?** Our server stopped before the call went out. The
+  reconciler sends the charge again with the same name.
 - **Cost:** one more worker, and extra calls to the processor while it is
   struggling. Limit how many it makes at once.
 
@@ -386,8 +397,14 @@ stateDiagram-v2
   expired --> refunded: late yes, seats gone
 ```
 
-These are the states of an order. A seat has only four: free, held, paying and sold. While an order
-is `failed`, its seats are held.
+These are the states of an order. A seat has only four:
+
+| The order is         | Its seats are                  |
+| -------------------- | ------------------------------ |
+| holding, failed      | held                           |
+| paying               | paying                         |
+| confirmed            | sold                           |
+| expired, refunded    | free, or held by somebody else |
 
 Check the diagram for one rule: every state that is not final has a way out on
 time. A `failed` order is easy to forget. Without its arrow to `expired`, a fan
@@ -421,8 +438,8 @@ waiting room lets them in at a speed the seat database can handle."
 ## Built and measured
 
 We built the booking path on Postgres. In one test, fans paid while the processor lost answers and
-went away, and we killed one of four servers every 0.4 seconds. No seat was sold twice in 7,003
-orders, and every charge ended as tickets or a refund. The code, the results and the guesses the
+went away, and we killed one of four servers every 0.4 seconds. No seat was sold twice,
+and every charge ended as tickets or a refund. The code, the results and the guesses the
 numbers proved wrong are in the
 [ticket booking experiment](../../../../experiments/ticket-booking/).
 

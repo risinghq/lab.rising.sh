@@ -119,7 +119,7 @@ A shopper in Tokyo places an order in Virginia, then reloads the page from the
 copy in Tokyo.
 
 - **What breaks:** the copy has not received the order yet, and the shopper sees a
-  page without it. In our test, all of 200 reads right after the write missed it.
+  page without it. In our test, nearly all of 200 reads right after the write missed it.
 - **Fix:** for a few seconds after an order, read that shopper's pages from
   Virginia.
 - **Cost:** one round trip for each of those pages.
@@ -168,7 +168,8 @@ We tried it, and counted the orders that Virginia had confirmed and the copy did
   away the copy is, the more are on the way.
 - **Fix:** every order waits for Iowa or Tokyo, as above. A confirmed order is then in two
   regions. At a takeover, promote the copy that has more of the orders.
-- **Cost:** about 30 ms on every order.
+- **Cost:** about 30 ms on every order. Waiting orders also hold more connections open, as
+  [the further page](../further/multi-region.md) works out.
 
 The promotion itself took 106 ms. Deciding that Virginia is really gone takes longer, and the
 next deep dive shows why that is hard.
@@ -191,8 +192,8 @@ find out that a login or a key only existed in Virginia.
 Now Virginia is not dead. Only its links to every other place are broken, for 30 seconds.
 
 - **What breaks:** from Iowa, this looks exactly like a dead Virginia: no answer. So Iowa takes over
-  after six seconds of silence. But Virginia is still selling. Both regions sell the last units of
-  100 items, and we counted 63 units sold twice.
+  after six seconds of silence. But Virginia is still selling. In our test, each
+  side sold 50 units a second from 100 items with 20 units each. We counted 63 units sold twice.
 
 So silence is not enough to take over. The next two sections repair this in two steps, and it needs
 both.
@@ -217,6 +218,9 @@ saw those units as still in stock.
 
 ## Deep dive: the new region must know every sale
 
+The lease stops two regions from selling at once. Iowa still has to learn what Virginia sold in its
+last seconds.
+
 **Fix, second step:** Virginia tells a shopper "ordered" only when another region has the sale. This
 is the wait from above, and it now does a second job. During the split no copy can answer, so
 Virginia confirms nothing that the others do not know.
@@ -229,13 +233,17 @@ Virginia confirms nothing that the others do not know.
 
 The first two rows vary: a second run sold 106 and 56 units twice.
 
-**Before Iowa sells, it catches up.** A sale waits for Iowa or Tokyo, so the last ones may be only
-in Tokyo. Iowa first fetches those. We tested with Iowa alone and did not build this step.
+**Cost:** while the links are broken, Virginia's shoppers cannot buy. And if the witness itself is
+down, no lease can be renewed, so run three witnesses and let two of them decide.
 
-**Cost:** while the links are broken, Virginia's shoppers cannot buy.
+> **Common mistake:** saying the lease alone stops the double sale. The table shows that it does not.
 
-> **Common mistake:** saying the lease alone stops the double sale. It stops two
-> regions selling at once. It does not tell Iowa what Virginia sold in its last seconds.
+## Deep dive: before Iowa sells, it catches up
+
+- **What breaks:** a sale waits for Iowa or Tokyo, whichever is first. So the last sales may be only
+  in Tokyo.
+- **Fix:** Iowa first fetches from Tokyo what it does not have, and then starts to sell.
+- **Cost:** a moment longer without sales. We tested with Iowa alone and did not build this step.
 
 ## Deep dive: data that needs none of this
 

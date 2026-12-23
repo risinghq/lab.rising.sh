@@ -1,7 +1,7 @@
 ---
 title: Video streaming
 level: advanced
-summary: Take an upload of any size over a weak link, and play it without a pause on a fast TV and on a slow phone.
+summary: Take an upload of any size over a weak link, and play it well on a fast TV and on a slow phone.
 brief: >-
   People upload videos from their phones and computers. Each video should be
   online within minutes, and play on a TV at home and on a phone on a train.
@@ -22,7 +22,7 @@ functional:
   - The video is online a few minutes after its upload ends.
   - The page shows how many times the video was watched.
 nonFunctional:
-  - Playback starts within 2 seconds and does not pause when the link gets worse.
+  - Playback starts within 2 seconds and pauses as little as the link allows.
   - Each viewer gets the picture from a place near them.
   - No view is lost. The count may be a minute old.
   - A failed conversion is done again, and an upload is never lost.

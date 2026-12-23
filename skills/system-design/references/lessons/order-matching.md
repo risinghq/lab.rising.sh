@@ -46,7 +46,7 @@ Four questions change the design. Ask them, then state the answer you assume:
 
 Arithmetic:
 
-- 100,000 orders a second on one stock leave 10 µs for each order. A wait for the disk takes
+- We plan for a short peak of 100,000 orders a second on one stock. That leaves 10 µs for each order. A wait for the disk takes
   longer than that, so an order cannot have one of its own.
 - On a real day in 2019, the busiest stock on Nasdaq had 2.2 million orders, trades and cancels.
   All of them took 53 MB of memory in our build. The other stocks are smaller, so one machine
@@ -97,12 +97,12 @@ The code is a short loop that does the same:
 
 ```ts
 while (shares > 0 && bestPriceAllows(price)) {
-  const resting = oldestAtBestPrice();
-  const traded = Math.min(shares, sharesOf(resting));
-  trade(resting, traded);
+  const waiting = oldestAtBestPrice();
+  const traded = Math.min(shares, sharesOf(waiting));
+  trade(waiting, traded);
   shares -= traded;
 }
-if (shares > 0) rest(order, shares);
+if (shares > 0) keepInBook(order, shares);
 ```
 
 ## Design: one thread for each book
@@ -138,8 +138,8 @@ waiting. We then counted the trades that went to the wrong order.
 **What breaks:** racing trades with the wrong orders. Taking turns is right, but eight threads are
 nine times slower than one, because they spend their time passing the lock.
 
-**What works:** give each thread whole stocks of its own. Eight threads then reached 79 million a
-second in all, against 18 million with one. So use more cores for more stocks, never for one
+**What works:** give each thread whole stocks of its own. Nothing is shared, so the lock can go
+too: one thread then reached 18 million a second, and eight reached 79 million in all. So use more cores for more stocks, never for one
 stock.
 
 See [hot counters](../concepts/hot-counters.md) for the same choice on a
@@ -231,19 +231,32 @@ The network stops for 200 ms. The engine still runs, but the copy hears nothing 
 
 - **What breaks:** two engines now confirm orders for the same stock.
 - **Fix:** each engine has a number, and the copy takes a higher one when it takes over. From then on,
-  copies refuse log records with the old number. The old engine confirms nothing without a copy, so
-  it stops. This number is called a fence.
+  the other copy refuses log records with the old number. The old engine confirms nothing without a
+  copy, so it stops. This number is called a fence.
 - **Cost:** one more field in every log record.
 
 ## Deep dive: why two copies
 
-- **What breaks:** after a takeover, the only copy is now the engine, and nobody follows it. It must
-  stop confirming, or go on with its orders in one place.
+- **What breaks:** with one copy, a takeover leaves nobody to follow the new engine. It must stop
+  confirming, or go on with its orders in one place.
 - **Fix:** run two copies. The engine confirms when the first of them holds the order. After a
   takeover, the other one follows the new engine, and you start a third.
 - **Cost:** one more computer for each engine. In return, one slow or dead copy holds up nobody.
 
-We built one copy and no fence. See [replication](../concepts/replication.md).
+We built one copy, so the fence and the second copy are not tested. See
+[replication](../concepts/replication.md).
+
+## Deep dive: which copy takes over?
+
+The engine confirms when the first of two copies holds the order. So one copy may be a few orders
+behind the other.
+
+- **What breaks:** the engine dies, and the copy that is behind takes over. It never saw the last
+  orders, and they were confirmed.
+- **Fix:** the two copies compare how far their logs go, and the one with more takes over. It starts
+  only after the other has accepted its new number, so the old engine can confirm nothing in
+  between.
+- **Cost:** a takeover needs both copies. If one is already down, a person decides.
 
 ## Deep dive: the same log, other trades
 
@@ -271,17 +284,17 @@ The matching thread must never wait for a screen.
 
 - **What breaks:** if the thread sends each change to each screen, one trade
   is 50,000 sends, and it matches nothing meanwhile.
-- **Fix:** feed servers read the log, keep their own copy of the top of the
-  book, and send the changes. A slow screen skips to the newest price.
+- **Fix:** feed servers read the log, keep their own copy of the best
+  prices, and send the changes. A slow screen skips to the newest price.
 - **Cost:** a screen misses some prices in a busy second. A firm that trades
-  on every change reads the full feed from a server near the engine.
+  on every change gets all of them, unskipped, from a server near the engine.
 
 The best price of the busiest stock changed 1,213 times in its busiest second. Nobody can read
 that. A screen that redraws ten times a second needs only the newest price, ten times a second.
 
 ## Other designs that work
 
-- **A sequencer in front of many engines.** One process stamps every order
+- **One process that numbers the orders.** It is called a sequencer. It stamps every order
   with a number and sends it to everyone at once. Engines, copies and feeds all read the same
   numbered stream. It is our log, sent over the network instead of read from
   a disk.
@@ -300,8 +313,8 @@ ran 16 to 20 million events a second, so one stock never needs a second
 thread, and more threads on one book are slower or wrong. More cores take more
 stocks. Before I confirm an order, I write it to a log, flushing the orders
 that arrived together, and the first of two copies holds it too. A copy matches
-the same log and takes over after 100 ms of silence, with a fence so the old
-engine cannot write. Every input, including the time an order expires, is in
+the same log and takes over after 100 ms of silence, the one with more of the log
+first, with a fence so the old engine cannot write. Every input, including the time an order expires, is in
 the log, so the copy makes the same trades. Feed servers read the log and send
 prices, and a slow screen gets the newest."
 
@@ -310,7 +323,7 @@ Now close the page and say it yourself.
 ## Built and measured
 
 We built the engine, its log and its copy, and replayed Nasdaq's TotalView-ITCH
-sample for 30 July 2019 through them. We ran every test twice. The figures here
-are from the first sitting, and the second agreed within 10 percent, except for the clock test. The
+sample for 30 July 2019 through them. We ran every test twice, some time apart.
+The figures here are from the first time, and the second agreed within 10 percent, except for the clock test. The
 code, the results and the guesses the numbers proved wrong are in the
 [order matching experiment](../../../../experiments/order-matching/).

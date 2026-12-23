@@ -103,7 +103,7 @@ flowchart LR
 
 **How large is a part?**
 
-| Way            | Time for the film | Sent again |
+| Way            | Median time       | Sent again |
 | -------------- | ----------------- | ---------- |
 | One request    | 132 s             | 1,383 MB   |
 | Parts of 1 MB  | 105 s             | 1 MB       |
@@ -131,7 +131,8 @@ minutes are 45 TB a day and 16 PB a year.
 itself. A film of 2 hours is then online after 2 hours, and we promised minutes.
 
 **Fix:** cut the film into pieces of 4 seconds. They do not depend on each other, so many machines
-convert them at once. Each piece and size is a job in a queue.
+convert them at once. The upload service works out where each piece starts and puts a job in a queue
+for each piece and size. The converter reads only its few seconds of the file.
 
 ```mermaid
 flowchart LR
@@ -179,12 +180,18 @@ flowchart LR
   class P,C new
 ```
 
-**A fast start:** the first piece comes in a small size, so it arrives soon. The film begins with it,
-and the next pieces are sharper. That is how we meet the 2 seconds.
+The first piece comes in a small size, so it arrives soon. The film begins with it, and the next
+pieces are sharper. That is how we meet the 2 seconds.
 
-**A buffer:** the player fetches ahead of what is on the screen. The seconds it already has are its
+## Design: load ahead of the picture
+
+**What breaks:** the link stops for five seconds, and the film stops with it.
+
+**Fix:** the player fetches ahead of what is on the screen. The seconds it already has are its
 buffer. While the buffer has something, the picture runs on through a slow moment. When it is empty,
 the film pauses. Ours holds 30 seconds.
+
+**Cost:** a viewer who leaves has loaded up to 30 seconds for nothing.
 
 ## Design: which size next?
 
@@ -236,7 +243,8 @@ The log took 25,294 views a second.
 - **What breaks:** the job added the views to the total and died before it emptied the log. The next
   one counts them again.
 - **Fix:** do both in one transaction. It takes the rows out of the log and adds their number to each
-  video, or it does nothing at all:
+  video, or it does nothing at all.
+  `DELETE … RETURNING` hands the deleted rows to the update below it:
 
 ```sql
 WITH moved AS (DELETE FROM view_log RETURNING video)

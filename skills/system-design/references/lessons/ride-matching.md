@@ -29,13 +29,14 @@ Four questions change the design. Ask them, then state the answer you assume:
 - A rider asks for a car with a start and a destination.
 - A driver gets an offer and accepts or declines it.
 - The rider sees who comes, and where the car is.
-- Either side can cancel before the ride begins.
+- The rider or the driver can cancel before the ride begins.
 
 ## Non-functional requirements
 
 - Most riders have a driver within 30 seconds.
 - A driver never has two rides, and a ride never has two drivers.
 - A ride that was asked for is never forgotten, although a server dies.
+- One city that is down does not stop the others.
 
 Arithmetic: 300,000 drivers every 4 seconds are 75,000 positions a second. The
 riders ask 100 times a second. So there are 750 positions for each request, and each
@@ -50,7 +51,7 @@ erDiagram
   DRIVER ||--o| POSITION : "was last seen at"
   RIDE {
     bigint id PK
-    string state "searching, accepted, riding, done, cancelled"
+    string state "searching, accepted, riding, done, canceled"
     bigint driver "empty while searching"
   }
   DRIVER {
@@ -74,13 +75,17 @@ erDiagram
 
 ## API
 
-- `PUT /drivers/me/position` with `{latitude, longitude}` returns `204`. The driver's app sends it every
-  four seconds.
+The rider sends normal requests:
+
 - `POST /rides` with `{key, start, destination}` returns `202 {id, state: "searching"}`. The app makes
   the key, so a second tap finds the same ride.
-- `POST /offers/{id}/accept` returns 200 with the ride, or 409 when the offer is over.
-- `POST /offers/{id}/decline` returns 204.
 - `DELETE /rides/{id}` cancels, and returns 409 when the ride has begun.
+
+The driver's app keeps one connection open, and both sides send messages over it:
+
+- `position {latitude, longitude}` goes to the service every four seconds.
+- `offer {id, start, ends}` comes to the phone.
+- `accept {id}` or `decline {id}` goes back. An accept that comes too late gets the answer "over".
 
 ## Design: keep the positions in memory
 
@@ -143,14 +148,14 @@ just taken a ride. The offer below checks again.
 **Fix:** take the nearest few by straight line. Then ask a road map service, which returns the driving
 minutes for each. The driver with the fewest minutes is asked first.
 
-| Drivers asked for their minutes by road | The best driver is among them |
+| Drivers we look up by road | The best driver is among them |
 | --------------------------------------- | ----------------------------- |
 | 1                                       | 72 to 79%                     |
 | 5                                       | 99%                           |
 | 10                                      | 99.7% or more                 |
 
-**Cost:** ten questions to that service for each ride. So take ten, and not twenty: twenty found no
-better driver.
+**Cost:** ten questions to that service for each ride. So take ten, and not twenty: ten
+already hold the best driver for 997 of 1,000 riders.
 
 ## Design: offer the ride with one change
 
@@ -160,8 +165,9 @@ handled by a matching server, the program that picks a driver. Both servers pick
 **What breaks:** each server looks whether Sefa is free, and then sends an offer. We let two servers
 fight for one driver 2,000 times, and both offered in 1,997 cases.
 
-**Fix:** look and write in one statement: set Sefa to offered, only if Sefa is free. One server changes
-a row. The other changes none, and takes its next driver.
+**Fix:** a driver has a state in Postgres: off, free, offered or busy. Look and write in one
+statement: set Sefa to offered, only if Sefa is free. One server changes a row. The other changes
+none, and takes its next driver.
 
 ```mermaid
 flowchart LR
@@ -176,14 +182,22 @@ flowchart LR
 With the condition in the write, both offered in none of the 2,000. See
 [check and write in one step](../concepts/atomic-check-and-set.md).
 
+## Design: the offer reaches the phone
+
+Every driver's app keeps one connection open, the same one that carries the positions. Many
+servers share these connections. A table says which server holds which phone, and the offer goes
+to that server. See [live delivery](../concepts/live-delivery.md).
+
+The phone shows the offer for 12 seconds. The service waits 14, so a yes at the last moment still
+arrives in time.
+
 ## Design: the driver says yes
 
-**How does the offer reach the phone?** Every driver's app keeps one connection open, the same one that
-carries the positions. Many servers share these connections. A table says which server holds which
-phone, and the offer goes to that server. See [live delivery](../concepts/live-delivery.md).
+**What breaks:** Sefa taps yes after 20 seconds, on a bad connection. The ride already went to
+another driver.
 
-**The yes is one transaction.** The ride becomes accepted and the driver busy, only if this offer is
-still open. A late yes gets 409, and the app tells the driver that the ride is gone.
+**Fix:** the yes is one transaction. The ride becomes accepted and the driver busy, only if this
+offer is still open. A late yes is refused, and the app tells the driver that the ride is gone.
 
 **After the yes,** the rider's app gets the driver's position every four seconds over a connection
 of its own. If one side cancels, one transaction ends the ride and sets the driver to free again.
@@ -192,13 +206,13 @@ No driver ever had two rides in our test, and no ride had two drivers, also whil
 servers.
 
 > **A good place to stop the first time.** A rider now gets the nearest free driver, and nobody is given
-> away twice. Try the first questions of the [drill](../quizzes/ride-matching.md). The deep dives below are about a dead server, an evening with too few cars, and an
-> empty map.
+> away twice. Try the first questions of the [drill](../quizzes/ride-matching.md).
+> The deep dives below are about a dead server, a busy hour, and an empty map.
 
 ## Deep dive: the server dies between two drivers
 
-A server offers ride 81 to Sefa and will ask the next driver after 14 seconds. The
-phone shows 12, so a yes at the last moment still arrives. Then the server dies.
+A server offers ride 81 to Sefa and will ask the next driver after 14 seconds.
+Then the server dies.
 
 ```mermaid
 sequenceDiagram
@@ -254,11 +268,22 @@ We simulated an hour with 704 riders, and 150 drivers who could just serve them:
 
 The wait ends when the car arrives. Riders who got no car are not in the mean.
 
-**Who loses?** A rider at the edge can be passed over again and again. So limit how often that may
+## Deep dive: who loses when you plan together?
+
+A rider at the edge can be passed over again and again. So limit how often that may
 happen to one person. We did not build that limit.
 
-**When does it not help?** After a concert there are far too few cars, and planning changes almost
+Planning also needs enough cars. After a concert there are far too few, and it changes almost
 nothing. Those people need an honest line. See [waiting room](../concepts/waiting-room.md).
+
+## Deep dive: one city goes down
+
+Riders in one city never need a driver in another.
+
+- **What breaks:** with one Postgres for the world, one failure stops every ride everywhere.
+- **Fix:** give each city its own position servers, matching servers and Postgres. A small city
+  can share with its neighbours.
+- **Cost:** more databases to look after.
 
 ## Deep dive: the map is empty
 
@@ -271,7 +296,7 @@ and read "no cars near you".
 - **Cost:** up to four seconds. After two seconds only 48% of the riders would get
   the same driver as from a full map, so the wait is worth it.
 
-A second server with the same positions avoids the wait.
+A second server with the same positions would avoid the wait. We did not build one.
 
 ## Other designs that work
 

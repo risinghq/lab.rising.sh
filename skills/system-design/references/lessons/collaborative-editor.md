@@ -9,7 +9,8 @@ summary: A hundred people type in one document, some of them offline. Every copy
 
 A newsroom writes a story in one shared document. Every reporter's words and
 cursor show on the other screens while they write. Someone on a train can lose
-their connection, keep writing, and join again later.
+their connection, keep writing, and join again later. The design works for any text, so we say
+document where the newsroom says article.
 
 - Scale: 1 billion documents, 2 million open at the busiest hour, up to 100
   editors on one, 5 edits a second from a steady typist.
@@ -21,6 +22,7 @@ Four questions change the design. Ask them, then state the answer you assume:
   your region see it within 200 ms. Once we acknowledge it, it survives a crash.
 - **How long can someone stay offline?** Up to 30 days with a normal merge. After
   that we keep their text, but a person has to place it.
+- **How many people type in one document?** Two or three, and up to 100 on a busy night.
 - **What happens when two people type in one spot?** Both texts stay, in the same
   order on every screen.
 - **Is the text plain?** The first version is. [Bold and headings](../further/collaborative-editor.md)
@@ -40,9 +42,11 @@ Four questions change the design. Ask them, then state the answer you assume:
 - Every copy ends the same.
 - An edit that shows as saved survives a crash.
 - Opening takes about a second.
+- It carries 2 million open documents, and 100 people in one of them.
 
 Arithmetic:
 
+- A long document is 1 MB of text, so sending all of it for each letter is out of the question.
 - 2 million open documents with 2 or 3 people each are about 5 million connections. One server of
   ours held 48,000, so we need about 100 servers.
 - If one person in ten types five keys a second, all of them make 2.5 million edits a second. That
@@ -158,15 +162,19 @@ adds a full stop at 9.
 edit says `base: 41`, so the server knows that he had not seen 42. One letter was put in at or before
 his place, so his place moves by one: insert at 10. That is stored as version 43.
 
-**On Omar's screen** the full stop is already there, because his own typing shows at once. Now 42
-arrives, also at place 9. Both edits want the same place, so there is one more rule: the edit that the
-server has numbered goes first. His editor puts the "s" before the full stop.
-
-Both screens read "The floods." This method is called operational transformation, or OT. See
+This method is called operational transformation, or OT. See
 [editing one document together](../concepts/real-time-collaboration.md).
 
 **Cost:** two people who rewrite one sentence lose no letters, but the sentence may read badly. A
 person has to fix that.
+
+## Design: the screen that typed first
+
+**What is missing:** on Omar's screen the full stop is already there, because his own typing shows at
+once. Now version 42 arrives, an "s" at 9. His full stop is at 9 too. Which goes first?
+
+**Fix:** one rule for every screen: the edit that the server has numbered goes first. His editor puts
+the "s" before the full stop. Now both screens read "The floods."
 
 ## Design: split the edit log
 
@@ -232,7 +240,8 @@ says what happens after that.
 
 ## Deep dive: open and go live in one step
 
-Mila opens a document at version 41. While she connects, other people keep typing.
+An editor opens in two steps: it loads a snapshot with the edits after it, and then joins for the live
+edits. Mila gets the document at version 41. While she connects, other people keep typing.
 
 - **What breaks:** the server reads the missing edits from the log, and then adds Mila to the people
   who get live edits. An edit that is stored between the two steps never reaches her. Her copy is
@@ -304,13 +313,18 @@ sequenceDiagram
 
 An editor sends only one edit at a time. So there is only one question: is my last edit in the log?
 
-**One more trap:** the line can break while the server still runs. Omar's edit may then be on its way
-to the log when he joins again. So a server that gets a join first waits until every edit it has
-received is stored.
-
-- **Cost:** a join waits for one write, and what he types meanwhile is joined into the next edit.
+- **Cost:** what he types meanwhile waits, and is joined into the next edit.
 
 In our crash with 40,000 people, no edit was lost or stored twice.
+
+## Deep dive: the line breaks, and the server runs on
+
+Omar's connection breaks right after he sends an edit. He joins the same server again.
+
+- **What breaks:** his edit is still on its way to the log. He does not find it, sends it again, and
+  it is stored twice.
+- **Fix:** a server that gets a join first waits until every edit it has received is stored.
+- **Cost:** a join waits for one write.
 
 ## Deep dive: the old server still writes
 

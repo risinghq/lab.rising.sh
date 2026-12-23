@@ -316,14 +316,15 @@ flowchart LR
   PG --> Q3[Newsletter]
   Q1 & Q2 & Q3 --> W[Workers of each queue]
   W -->|choice| PG
-  W -->|shared limit| R[(Redis: counter)]
+  W -->|shared limits| R[(Redis: counters)]
   W -->|id of the job| P[Mail, text and push providers]
 ```
 
 ## One message
 
 The service stores the message, answers 202, and is done in a few milliseconds.
-A worker borrows the job for a minute, reads the customer's choice, and calls the
+Each kind may hold only so many calls to a provider open, so slow mails never use
+up the places that codes need. A worker borrows the job for a minute, reads the customer's choice, and calls the
 provider with the id of the job. After a yes it marks the job as done. If the
 worker dies, the job comes back and another worker sends the same id.
 
@@ -349,7 +350,8 @@ The jobs wait, and the other channels do not notice. When the provider is back,
 the shared limit keeps the jobs that waited from pushing it over again. A job
 goes to a list for a person when the provider says that it can never work, or
 when it is too old. If the workers stop, the age of the oldest job grows, and
-that is what the alarm watches. For codes it fires after 10 seconds.
+that is what the alarm watches. Codes should arrive within 5 seconds, so their
+alarm fires at 10.
 
 ## Trade-offs
 

@@ -22,10 +22,12 @@ functional:
   - Ask for a ride from one place to another.
   - Offer the ride to a free driver nearby, who accepts it or not.
   - Show the rider who comes, and where the car is.
+  - Cancel before the ride begins.
 nonFunctional:
   - Most riders have a driver within 30 seconds.
   - A driver never has two rides at once, and a ride never has two drivers.
   - The position of a driver is at most some seconds old.
+  - A ride that was asked for is never forgotten, although a server dies.
   - One city that is down does not stop the others.
 outOfScope:
   - The price.
@@ -106,7 +108,7 @@ steps:
         required: true
         text: A ride, and its states.
         ask: What do you store about a ride? Through which states does it go until the rider sits in the car?
-        answer: "Ride: id, rider, start, destination, driver, state (searching, accepted, on the way, riding, done, cancelled)."
+        answer: "Ride: id, rider, start, destination, driver, state (searching, accepted, on the way, riding, done, canceled)."
       - id: driver-state
         required: true
         text: If a driver can be asked, apart from where they are.
@@ -318,7 +320,7 @@ flowchart LR
   G -->|every 4 s| P[Positions in memory, by cell]
   M -->|free drivers around| P
   M -->|minutes by road| S[Road map service]
-  M -->|free to offered, ends in 12 s| PG[(Postgres: rides, drivers, offers)]
+  M -->|free to offered, ends in 14 s| PG[(Postgres: rides, drivers, offers)]
   M -->|offer| G
   G -->|yes or no| M
 ```
@@ -368,7 +370,7 @@ nobody there gets a new ride, and running rides go on.
 
 ## Trade-offs
 
-- A driver is asked alone, so a slow answer costs the rider 12 seconds. Asking
+- A driver is asked alone, so no answer costs the rider 14 seconds. Asking
   three at once is faster, and two of them are told that they came too late.
 - Waiting two seconds to match many riders together gains nothing in a quiet
   street. So we do it only where many riders want the same drivers.

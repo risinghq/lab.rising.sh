@@ -103,15 +103,15 @@ flowchart LR
 CREATE TABLE inventory (
   room_type_id integer NOT NULL,
   night date NOT NULL,
-  rooms integer NOT NULL,
+  limit_rooms integer NOT NULL,
   sold integer NOT NULL DEFAULT 0,
   price integer NOT NULL,
   PRIMARY KEY (room_type_id, night),
-  CONSTRAINT not_oversold CHECK (sold <= rooms)
+  CONSTRAINT not_oversold CHECK (sold <= limit_rooms)
 );
 ```
 
-`rooms` is the hotel's limit, which may be more than the rooms it has. The
+`limit_rooms` is the hotel's limit, which may be more than the rooms it has. The
 CHECK is the last guard: a write that passes the limit fails, whatever the
 code above it did.
 
@@ -123,7 +123,7 @@ A stay of three nights changes three rows, and it needs all three or none.
 UPDATE inventory SET sold = sold + 1
 WHERE room_type_id = $1
   AND night >= $2 AND night < $2 + $3
-  AND sold < rooms;
+  AND sold < limit_rooms;
 ```
 
 The statement must change one row for each night. If it changed fewer, a night was full. Then we
@@ -135,22 +135,37 @@ transaction stores the booking.
 The tempting version asks first, then writes:
 
 ```sql
-SELECT min(rooms - sold) FROM inventory WHERE …;  -- "1 left"
+SELECT min(limit_rooms - sold) FROM inventory WHERE …;  -- "1 left"
 UPDATE inventory SET sold = sold + 1 WHERE …;      -- no condition
 ```
 
 **What breaks:** two guests both read "1 left" before either writes, and both get the room. We let
 64 guests race for the same rooms, 20 times. This version sold 10,651 room-nights where there
-were 5,600. The single statement sold exactly 5,600, because it checks and writes in one step.
+were 5,600. The single statement never sold one too many, because it checks and writes in one step.
+It sold 5,271: at the end, some nights were free but no whole stay fitted into them.
 
 The CHECK on the table also stopped every double sale, but the guest then got an error instead
 of "full". So keep both: the statement for the guest, and the CHECK for the day somebody
 writes other code.
 
+## Design: find a room free on every night
+
+A search for three nights must not show a kind that is full on one of them. So count the nights
+that still have a room, and keep the kinds where all three do:
+
+```sql
+SELECT room_type_id, sum(price) AS price
+FROM inventory JOIN room_type ON room_type.id = room_type_id
+WHERE city = $1 AND night >= $2 AND night < $2 + 3 AND sold < limit_rooms
+GROUP BY room_type_id
+HAVING count(*) = 3
+ORDER BY price;
+```
+
 ## Design: a copy takes the searches
 
-A search reads the same rows as a booking, and far more of them: every kind of room in a city,
-for every night of the stay. And there are a hundred searches for each booking.
+That search reads the same rows as a booking, and far more of them: every kind of room in the
+city, for every night of the stay. And there are a hundred searches for each booking.
 
 **What breaks:** in our test, bookings alone used 0.14 of a core. With the searches beside them,
 the same database used six. Bookings wait as soon as the cores run out.
@@ -172,7 +187,7 @@ flowchart LR
 With the searches on the copy, the primary went back to a third of a core. It is more than 0.14,
 because it also sends its changes to the copy.
 
-**Cost:** the copy is a little behind, usually 10 ms in our test. A room it shows may be gone. The
+**Cost:** the copy is a little behind, usually 10 to 20 ms in our test and a third of a second at worst. A room it shows may be gone. The
 booking on the primary finds that out and answers `409`. So an old search costs a retry and
 never a double sale.
 
