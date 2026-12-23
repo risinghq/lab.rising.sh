@@ -73,13 +73,13 @@ tune. A quiet server sends each like at once, and a busy one sends larger
 batches.
 
 We measured the three ways with a thousand people liking at once. The numbers
-are likes a second, in the first run / the second run:
+are likes a second:
 
 | Method | One post | Twenty posts |
 | --- | --- | --- |
-| Store the like, count later | 19,534 / 19,755 | 20,311 / 20,581 |
-| Add one, one transaction each | 755 / 643 | 5,948 / 5,502 |
-| Waiting likes together | 70,200 / 71,000 | 61,400 / 61,800 |
+| Store the like, count later | about 19,600 | about 20,400 |
+| Add one, one transaction each | about 700 | about 5,700 |
+| Waiting likes together | about 70,600 | about 61,600 |
 
 Nobody gets an answer before their like is on disk, so a crash loses no like
 that was confirmed.
@@ -92,6 +92,9 @@ Three details matter:
   posts in different orders can each wait for the other, which is a deadlock.
 - **A batch fails as a whole.** Check each like before it joins, so one bad like
   does not fail the others.
+
+> **A good place to stop the first time.** One transaction carries all the likes that wait. That is
+> enough for most sites. The next part is for when it is not.
 
 ## When one batch is not enough
 

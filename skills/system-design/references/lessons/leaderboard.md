@@ -98,7 +98,8 @@ three of them:
 | Top 1% | 34 ms    | 249,999      |
 | Middle | 1,580 ms | 12,499,999   |
 
-Eight connections asking for the middle player at once got 1.8 answers a second.
+Eight connections asking for the middle player at once got 1.8 answers a second, because
+they compete for the same processors.
 The question needs 20,000.
 
 ## Design: a list that counts as it goes
@@ -119,7 +120,9 @@ To reach the 6th player, take the express for 5 places and walk 1 more. Adding t
 on the way gives the place, 5 + 1 = 6, and nobody counted the players in between. With more lines above, each
 one faster, 25 million players take about 25 steps. This is a skip list.
 
-Redis has it ready, as a **sorted set**: a set of names, each with a score, kept in order.
+## Design: the sorted set in Redis
+
+You do not have to build this list. Redis has it ready, as a **sorted set**: a set of names, each with a score, kept in order.
 
 ```mermaid
 flowchart LR
@@ -154,8 +157,8 @@ answered, but each waits in line behind the others.
 > **Common mistake:** worrying about the 25 steps. They are in memory and cost almost
 > nothing. The single core sets the limit, so state requests a second.
 
-> **A good place to stop the first time.** You have a board that answers in time. The deep
-> dives below ask what happens when Redis fails and when two players are equal.
+> **A good place to stop the first time.** You have a board that answers in time. Try the first
+> questions of the [drill](../quizzes/leaderboard.md). The deep dives below ask what happens when Redis fails and when two players are equal.
 
 ## Deep dive: Redis loses the set
 
@@ -200,10 +203,7 @@ the two must never swap.
 - **Cost:** two players who get there in the same second still sort by name. The order is
   fixed, so they never swap, but it is not always the earlier one.
 
-**How large may the number get?** Redis keeps a score as a floating-point number of 64
-bits. It counts whole numbers exactly up to 2^53, about 9 × 10^15. Above that, two scores
-one apart become equal. Our formula leaves room for 900 million points. An interviewer may ask
-for it in bits: 23 of the 53 bits hold the seconds, and 30 hold the points.
+Redis counts exactly up to about 9 × 10^15, so this formula leaves room for 900 million points.
 
 ## Other designs that work
 

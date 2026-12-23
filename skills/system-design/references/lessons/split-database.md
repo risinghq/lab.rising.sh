@@ -47,7 +47,8 @@ Four questions change the design. Ask them, then state the answer you assume:
 - A backup, a restore or a new index on a few terabytes takes hours. So we want about
   2 TB on each database. That is 6 to 8 of them.
 - 30,000 writes a second over 8 databases are 3,750 each on average. The one with the
-  largest company gets 9,000, because that company has 30% of everything.
+  largest company gets over 11,000: 9,000 from that company, which has 30% of everything, and
+  its share of the rest.
 
 **Why not copies?** A read replica is a full copy of the database that answers reads. Every
 copy must take all 30,000 writes and hold all 12 TB. Only splitting the rows divides both.
@@ -59,7 +60,7 @@ erDiagram
   COMPANY ||--o{ TASK : owns
   SHARD ||--o{ TASK : stores
   TASK {
-    bigint id PK
+    string id PK "part and number, 412-90017"
     int company
     int project
     string title
@@ -161,7 +162,7 @@ Do not put the shard's number there. A part can move to another shard, and the l
 still work. See [sharding](../concepts/sharding.md).
 
 > **A good place to stop the first time.** You can now split a database, find every row and
-> add a shard. The deep dives below move a part while people write to it, and deal with the
+> add a shard. Try the first questions of the [drill](../quizzes/split-database.md). The deep dives below move a part while people write to it, and deal with the
 > largest company.
 
 ## Deep dive: move a part while people write
@@ -175,7 +176,7 @@ Part 412 moves from shard 2 to shard 9. Its companies keep writing.
 
 **Fix:** copy the part, and let the changes follow. Databases have this built in. In Postgres
 it is called logical replication: the old database sends each change to the new one, in
-order.
+order. Then stop the writes to this part for a moment, so that the last change can arrive.
 
 ```mermaid
 sequenceDiagram
@@ -195,17 +196,24 @@ arrives, everything before it did too.
 **Cost:** writes to this one part wait. With one server, the pause took 3 to 6 ms, and no
 write or list was lost. More servers make it longer.
 
-Three things make the move safe:
+A part of small companies is about 4 GB in our 6 TB, and copies in minutes. The part with the
+largest company takes hours.
 
-- **A server that missed the new table.** The old shard refuses writes for the part. The
-  server gets an error, reads the table again and retries.
-- **A mistake in the copy.** Compare the two copies before the pause, while people still
-  write. During the pause, wait only for the marker.
-- **The way back.** Send the part's changes from the new shard to the old one for some days.
-  Without that, the old rows miss every new write.
+## Deep dive: a server that missed the move
 
-A normal part is about 4 GB and copies in minutes. The part with the largest company takes
-hours.
+- **What breaks:** one of the servers still has the old table of parts. It writes to shard 2, and nobody
+  looks there any more.
+- **Fix:** shard 2 also knows which parts it has. After the move it refuses writes for part 412. The
+  server gets an error, reads the table again and retries on shard 9.
+- **Cost:** a check on every write.
+
+## Deep dive: the move was a mistake
+
+- **What breaks:** a day later, something is wrong on shard 9. The old rows are still on shard 2, but they
+  miss every write of that day.
+- **Fix:** compare the two copies before the switch. After it, let the changes flow the other way for some
+  days, from shard 9 to shard 2. Then you can go back.
+- **Cost:** shard 2 keeps the rows and does the writes a little longer.
 
 ## Deep dive: one company with a third of everything
 
@@ -223,14 +231,16 @@ In our test, the slowest 1% of the largest company's requests went from 23 to 34
 
 ## Deep dive: that company outgrows its shard
 
-In three years, 30% is 3.6 TB and 9,000 writes a second. The writes fit on one shard, but we
-want about 2 TB on each.
+In three years, this company has 30% of 12 TB, which is 3.6 TB. That is more than the 2 TB we want on
+one shard, so a restore takes too long.
 
-- **Fix:** split this one company by project, over two or three shards. A list of one project
-  still asks one of them.
-- **Cost:** a list of the whole company asks each of its shards. If those shards also hold
-  other companies, everyone pays. In our test, "everyone else" went from 3 ms to about
-  30 ms.
+- **Fix:** split this one company by project, over two or three shards. Give it several parts, and let
+  the project decide which one. A list of one project still asks one shard. A new task gets the
+  number of its part, so its link finds the shard as before.
+- **The old links:** tasks from before the split all say part 412. For those, the server asks each of
+  the company's shards.
+- **Cost:** a list of the whole company asks each of them too. If those shards also hold other
+  companies, everyone pays. In our test, "everyone else" went from 3 ms to about 30 ms.
 
 So wait until one shard is too small. Then give the company several shards of its own, and
 send its requests by project.
@@ -256,8 +266,7 @@ holds each part. A task id carries its part, so a link asks one shard. A ninth
 shard takes 113 parts, a ninth of the data. To move a part I replicate it,
 pause writes to that part, write a marker on the old shard and switch when the
 marker arrives, which took milliseconds in our test with one server. The large
-company gets a shard of its own today. In three years it reaches 3.6 TB and
-9,000 writes a second, so I plan now to split it by project over two or three."
+company gets a shard of its own today. In three years it reaches 3.6 TB, so I plan now to split it by project over two or three."
 
 Now close the page and say it yourself.
 

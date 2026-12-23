@@ -262,7 +262,7 @@ the counts on the **primary**, which is the only place that says what is sold.
 flowchart LR
   Guest --> S[Search service]
   Guest --> B[Booking service]
-  S --> C[(Cache, seconds)]
+  S --> C[(Cache, 1 s)]
   S --> R1[(Copy 1)]
   S --> R2[(Copy 2)]
   B --> P[(Primary)]
@@ -282,7 +282,7 @@ below the limit.
 One statement adds one to each night of the stay where sold is below the
 limit. It must change one row for each night. If it changed fewer, the
 transaction rolls back and the guest gets a `409` with the full nights. The
-statement walks the rows in date order, so two bookings that cross cannot
+transaction first locks the nights in date order, so two bookings that cross cannot
 deadlock.
 
 ## The search

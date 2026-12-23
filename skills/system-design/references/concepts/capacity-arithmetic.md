@@ -1,6 +1,7 @@
 ---
 title: Capacity arithmetic
 family: load
+lesson: front-page
 summary: Turn a number of people into requests a second, then into cores, before you add a server or a cache.
 ---
 
@@ -53,6 +54,9 @@ These are costs from our [front page test](../lessons/front-page.md):
 
 So on 8 cores, reading every page from Postgres is just over the budget. Counting likes on each page is far
 beyond it.
+
+> **A good place to stop the first time.** People to requests, items to disk, requests to cores: most
+> interviews ask for no more. The next two parts are about connections and other limits.
 
 ## Requests in flight
 

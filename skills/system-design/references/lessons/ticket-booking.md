@@ -129,29 +129,23 @@ flowchart LR
   class D new
 ```
 
-One transaction stores the order and changes every seat the fan picked. It may
-change a seat that is free, or one whose hold is past its end time:
+A fan who picks four seats wants all four. So one transaction stores the order and changes every
+seat of the pick. If it changes fewer than four, it undoes everything, and the fan gets `409`.
+
+It may take a seat that is free, or one whose hold is over:
 
 ```sql
-WITH open_seat AS (
-  SELECT seat_id FROM seat
-  WHERE event_id = $2 AND seat_id = ANY($3)
-    AND (state = 'free' OR (state = 'held' AND expires_at < now()))
-  ORDER BY seat_id
-  FOR UPDATE
-)
 UPDATE seat
 SET state = 'held', order_id = $1, expires_at = now() + interval '10 min'
-FROM open_seat
-WHERE seat.event_id = $2 AND seat.seat_id = open_seat.seat_id;
+WHERE event_id = $2 AND seat_id = ANY($3)
+  AND (state = 'free' OR (state = 'held' AND expires_at < now()));
 ```
 
-`FOR UPDATE` locks the rows it finds until the transaction ends. Another fan who asks
-for the same seat waits a moment, and then sees that it is held. `now()` is the clock of the
-database, so all servers agree on when a hold is over.
+- **The check and the change are one step.** Another fan who asks for the same seat waits until this
+  transaction ends. Then the check runs again, and the seat is held.
+- **`now()` is the clock of the database.** So all servers agree on when a hold is over.
 
-If fewer rows change than seats asked for, everything is undone and the
-fan gets 409. A fan never holds half a pick. See
+A deep dive below adds the order in which the seats are locked. See
 [hold a seat for ten minutes](../concepts/holds-with-expiry.md).
 
 
@@ -185,7 +179,8 @@ for it: the seat waits for the result of the payment.
 
 We built both ways and sent a thousand slow fans through each. They pressed Pay at a
 random moment of a 4-second hold, and the bank took up to 2 seconds. When the hold ran
-on, 276 of them paid and then got their money back. With `paying`, nobody did. The cost
+on, 276 of them paid and then got their money back. With `paying`, nobody lost a seat after
+pressing Pay. The cost
 is that a slow bank keeps good seats off sale.
 
 ## Design: write the payment down before the call
@@ -231,8 +226,9 @@ most wanted seats. We sent the crowd straight to Postgres:
 were waiting, and most only waited for a no. No seat was sold twice, but nobody could use the
 page.
 
-**Fix:** a waiting room in front. It gives each fan a place in line, and lets them in with a signed
-pass. The booking service refuses anyone without one.
+**Fix:** a waiting room in front. It gives each fan a place in line, and later a pass. The pass is
+signed: the booking service can check that it is real, and nobody can write their own. Without one,
+the service refuses.
 
 ```mermaid
 flowchart LR
@@ -245,17 +241,20 @@ flowchart LR
   class G new
 ```
 
-It needs two numbers:
+**Cost:** most fans wait, and most learn in the line that the event sold out.
+
+### How many fans to let in
 
 - **A rate protects the store.** Let in at most a few thousand fans a second.
 - **A cap protects the fan.** Let in only a few times as many fans as there are free seats, and let
   one in when one leaves.
 
-**Cost:** most fans wait, and most learn in the line that the event sold out. The
-[waiting room](../concepts/waiting-room.md) page says who stands first, and when a pass ends.
+Who stands first? Everybody who came before the sale opened gets a random place, so nobody gains from
+a script that comes early. The [waiting room](../concepts/waiting-room.md) page has more on this.
 
 > **A good place to stop the first time.** The design now sells each seat once and survives
-> the crowd. Close the page and say it aloud. The deep dives below are about two fans in each
+> the crowd. Close the page and say it aloud, or try the first questions of the
+> [drill](../quizzes/ticket-booking.md). The deep dives below are about two fans in each
 > other's way, and about the bank: an answer that is lost, comes twice or never comes.
 
 ## Deep dive: two fans block each other
@@ -265,9 +264,21 @@ Rosa asks for seats 7 and 8 while Iván asks for 8 and 7.
 - **What breaks:** each locks one seat and waits for the other. This is a deadlock, and the database
   has to cancel one of them. We let 64 connections fight over the same 40 seats for ten seconds.
   Only 2 holds succeeded.
-- **Fix:** lock in one order. `ORDER BY seat_id` in the query makes both start with 7. Then 255
-  holds succeeded, and none was canceled. Postgres gives the
-  [same advice](https://www.postgresql.org/docs/current/explicit-locking.html).
+- **Fix:** lock in one order. A query first locks the seats by number, and the change follows in the
+  same transaction. Both then start with 7:
+
+```sql
+SELECT seat_id FROM seat
+WHERE event_id = $2 AND seat_id = ANY($3)
+  AND (state = 'free' OR (state = 'held' AND expires_at < now()))
+ORDER BY seat_id
+FOR UPDATE;
+```
+
+`FOR UPDATE` locks the rows it finds until the transaction ends. Now 255 holds succeeded, and none was
+canceled. Postgres gives the
+[same advice](https://www.postgresql.org/docs/current/explicit-locking.html).
+
 - **Cost:** none that we saw.
 
 ## Deep dive: an old release comes late
@@ -294,15 +305,20 @@ sequenceDiagram
 - **What breaks:** a second plain call can charge the card twice.
 - **Fix:** send the attempt's name, `9001-1`, as the idempotency key. The processor
   charges once for each key, and answers a repeated call with the first result.
-- **The fan retries too.** Rosa taps Pay twice. The page sends its own key with both taps, and the
-  server finds the attempt it already stored under it.
-- **Cost:** two keys that are easy to mix up. The page key stops a second attempt. The charge key,
-  `9001-1`, stops a second charge.
+- **Cost:** retry for minutes, not days. Processors forget old keys:
+  [Stripe](https://docs.stripe.com/api/idempotent_requests) may remove one after 24
+  hours, and the same key then makes a new charge.
 
-Retry for minutes, not days. Processors forget old keys:
-[Stripe](https://docs.stripe.com/api/idempotent_requests) may remove one after 24
-hours, and the same key then makes a new charge. See
-[charge a card once](../concepts/idempotent-payments.md).
+See [charge a card once](../concepts/idempotent-payments.md).
+
+## Deep dive: the fan taps twice
+
+- **What breaks:** Rosa taps Pay twice. The server sees two requests, and starts attempt 1 and
+  attempt 2. Those are two different keys at the processor, so she pays twice.
+- **Fix:** the page makes a key of its own, and sends the same one with both taps. The server stores
+  it with the attempt. The second tap finds attempt 1 and gets its answer.
+- **Cost:** two keys that are easy to mix up. The page's key stops a second attempt. The attempt's
+  key stops a second charge.
 
 ## Deep dive: the bank says yes twice
 
@@ -333,22 +349,26 @@ The fan gets the tickets by email.
 The charge times out, and no callback ever comes.
 
 - **What breaks:** the seats stay in `paying`, where no clock frees them. If we
-  release them without asking, the fan may have paid for them. The processor's own id for
-  the payment was in the answer we lost.
+  release them without asking, the fan may have paid for them.
 - **What we have:** the name we sent with the charge, `9001-1`. The processor can look it
   up.
-- **Fix:** a reconciler looks every minute for payments with no answer and asks
+- **Fix:** a small program, the reconciler, looks every minute for payments with no answer. It asks
   the processor about each one by that name. A yes sells the seats, and a no puts them back to
-  `held`. After 15 minutes without a result it cancels the payment at the
-  processor, and releases the seats when the cancellation is confirmed.
-- **Last resort:** the processor cannot be reached at all. The seats go back on
-  sale at 15 minutes anyway. The payment stays on the reconciler's list, and a
-  late yes is refunded.
+  `held`.
 - **Cost:** one more worker, and extra calls to the processor while it is
   struggling. Limit how many it makes at once.
 
-That limit decides how long the cleanup takes. With 100 calls at once we settled 477
-payments a second. The [payments lesson](payments.md) covers the reconciler in full.
+The [payments lesson](payments.md) covers the reconciler in full.
+
+## Deep dive: when to stop asking
+
+- **What breaks:** the processor says "still working on it" for an hour, and good seats stay off sale.
+- **Fix:** after 15 minutes the reconciler cancels the payment at the processor. It releases the
+  seats when the cancellation is confirmed.
+- **And if the processor cannot be reached at all?** The seats go back on sale at 15 minutes anyway.
+  The payment stays on the reconciler's list. If a yes comes later, the fan gets the seats if they
+  are still free, and the money back if they are not.
+- **Cost:** now and then a fan who paid gets a refund and no seats.
 
 ## All the ways an order can go
 
@@ -362,7 +382,8 @@ stateDiagram-v2
   holding --> expired: 10 min
   failed --> expired: 10 min
   paying --> expired: 15 min
-  expired --> refunded: late yes
+  expired --> confirmed: late yes, seats still free
+  expired --> refunded: late yes, seats gone
 ```
 
 These are the states of an order. A seat has only four: free, held, paying and sold. While an order
@@ -376,7 +397,7 @@ whose card was declined keeps the seats.
 
 - **Keep holds in Redis.** A key per seat with a ten-minute expiry is fast and
   cleans itself up. The sale still goes to the database, so a seat's state now
-  lives in two places, and a Redis failover can lose a hold. The database must
+  lives in two places. When Redis dies and its copy takes over, a hold can be lost. The database must
   still refuse a second sale. Pick it when holds outgrow one database.
 - **Let the system pick the seats.** The fan chooses a section and a number, and
   the service takes the best free ones. Fans stop competing for the same seat.

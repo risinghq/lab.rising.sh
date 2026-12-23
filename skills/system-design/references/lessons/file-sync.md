@@ -86,8 +86,9 @@ erDiagram
 ## API
 
 - `POST /parts/missing`: a list of part names. Returns the ones the server
-  lacks.
-- `PUT /parts/NAME`: one part's bytes, sent straight to object storage.
+  lacks, each with an address to send it to.
+- `PUT /parts/NAME`: one part's bytes. They go straight to object storage, at a signed address
+  that `missing` returned.
 - `POST /files`: the path, the version the device started from and the list.
 - `GET /changes?after=N`: the folder's log after line N.
 
@@ -136,21 +137,21 @@ after    XABCD | EFGH | IJKL         one part is new
 
 The cuts moved along with the text, so only the part with the "X" is new.
 
-**How to pick the rule.** A real file has no D or H that works everywhere. So the device works
-out a number from the last 32 bytes, again at every byte, and cuts where that number is very
-small. The number looks random. If 1 place in 64,000 is small enough, the parts are about
-64 KB. A shortest and a longest size catch the odd cases. This number is called a rolling
-hash, because it is cheap to update as it moves along.
-
 We tested both ways on a 95 MB file, with an edit of five bytes:
 
 | Edit                  | Cut every 4 MB | Cut by content |
 | --------------------- | -------------- | -------------- |
 | Added at the start    | 95 MB          | 19 KB          |
+| Added in the middle   | 51 MB          | 35 KB          |
 | Changed in the middle | 4 MB           | 35 KB          |
 
 **Cost:** the device reads the whole file to find the cuts. One core does that ten times
 faster than our link can send.
+
+**A rule for real files.** Not every file has a D or an H. So the device works out a number from the
+last 32 bytes, again at every byte. The number looks random, and the device cuts where it is very
+small. If that happens at 1 place in 64,000, the parts are about 64 KB. This number is called a
+rolling hash.
 
 ## Design: the other devices learn of it
 
@@ -175,7 +176,7 @@ The note may be lost. So the device also asks when it reconnects after a flight,
 minutes. A lost note then delays a change and never hides it.
 
 > **A good place to stop the first time.** A change now travels from one device to the others.
-> The deep dives below keep files safe and choose the size of a part.
+> Try the first questions of the [drill](../quizzes/file-sync.md). The deep dives below keep files safe and choose the size of a part.
 
 ## Deep dive: two people change one file apart
 
@@ -197,8 +198,8 @@ the change to every other device.
 
 - **What breaks:** the files are gone everywhere within seconds. Sync is not a backup.
 - **Fix:** a delete is a new version that says "deleted". The list before it still exists, so a
-  restore writes that old list again as the newest version. A job frees a part only when no
-  version of the last 30 days uses it.
+  restore writes that old list again as the newest version. A job frees a part when the
+  current version does not use it, and no version replaced in the last 30 days does.
 - **Cost:** storage for the old versions. It is small, because they share most parts with the
   new ones. Nine releases of a source folder took 866 MB as full copies, and 243 MB as parts.
 
@@ -251,8 +252,8 @@ files into 4 MB blocks. Measure the files you hold, and say in an interview what
 million requests a second. So each device keeps a line open, gets a note that
 its folder changed, and asks for the log after the last number it knows. A
 file is a list of parts named by their hash. The device cuts where a rolling
-hash says, so five bytes added to a 95 MB file sent 35 KB, where 4 MB blocks
-sent 51 MB. Two edits from the same version are both kept, the second as a
+hash says, so five bytes added at the start of a 95 MB file sent 19 KB, and with
+4 MB blocks the whole file. Two edits from the same version are both kept, the second as a
 conflicted copy. A delete is a version, so the file can come back."
 
 Now close the page and say it yourself.

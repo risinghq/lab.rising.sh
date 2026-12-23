@@ -75,13 +75,13 @@ erDiagram
 
 ## API
 
-- `POST /payments` with `{key, order}` returns `202 {id, state: "in progress"}`. The same
-  key returns the same payment.
+- `POST /payments` with `{key, order}` returns `202 {id, state: "in progress"}`: accepted, and not finished
+  yet. The same key returns the same payment.
 - `GET /payments/{id}` returns the state. The page asks until there is a result.
 - `POST /payments/{id}/refunds` with `{key, amount}` returns 201, or 409 when more would
   go back than is left.
-- `POST /events` is for the card company. It checks the company's signature, stores the
-  event and returns 200. A wrong signature gets 400.
+- `POST /events` is for the card company. It checks the signature, which proves who sent
+  the event, stores it and returns 200. A wrong signature gets 400.
 
 ## Design: write it down before you call
 
@@ -128,7 +128,8 @@ A payment row with an amount and a state answers "is this order paid?". It does 
 overwritten, and nobody can say how it came about.
 
 **Fix:** a second table that only grows, called the ledger. Each row is an entry: one movement of
-money on one account. Here a customer pays 40 dollars and later gets 12 back:
+money on one account. Plus means that money went to the account, and minus that it came from there. A
+customer pays 40 dollars and later gets 12 back:
 
 | What happened | Owed by the card company | Sales |
 | ------------- | ------------------------ | ----- |
@@ -137,8 +138,7 @@ money on one account. Here a customer pays 40 dollars and later gets 12 back:
 | Now           | 28                       | −28   |
 
 Every row of this table is two entries that sum to zero, because money that arrives in one account
-has left another. The database refuses a movement with any other sum. A mistake is corrected with new
-entries, and the wrong ones stay.
+has left another. The database refuses a movement with any other sum.
 
 **Cost:** less than a tenth of the work of a payment.
 
@@ -149,9 +149,15 @@ itself can come three times.
 
 **What breaks:** each time could add its entries, and the books say 80.
 
-**Fix:** both go through the same statement. It moves the payment to "paid" only from a state
-without a result, and adds the entries in the same transaction. The second one changes no
-row and books nothing.
+**Fix:** the server that got the answer and the worker that reads the events run the same statement:
+
+```sql
+UPDATE payments SET state = 'paid'
+WHERE id = $1 AND state IN ('started', 'unknown');
+```
+
+If it changes a row, the same transaction adds the entries. The second news finds "paid" already. It
+changes no row and books nothing.
 
 ```mermaid
 flowchart LR
@@ -187,7 +193,8 @@ is refused. Too much went back in no case.
 The call for a refund can stay without an answer too. So write the refund down before the call, with
 its own key, and ask again with that key. The money goes back once.
 
-> **A good place to stop the first time.** A payment is now charged once and booked once. The deep
+> **A good place to stop the first time.** A payment is now charged once and booked once. Try the
+> first questions of the [drill](../quizzes/payments.md). The deep
 > dives below are about silence: no answer, a very late question, and lists that do not agree.
 
 ## Deep dive: thirty seconds of silence

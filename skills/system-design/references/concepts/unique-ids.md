@@ -45,6 +45,9 @@ flowchart LR
 - A server that crashes wastes the rest of its block. Losing 1,000 of 3.5 trillion
   codes does not matter.
 
+> **A good place to stop the first time.** A counter, base62 and blocks give every server short codes
+> that never meet. The next parts are each about one special wish.
+
 ## Codes people should not guess
 
 Codes that count up let anyone visit every link, one after the other. When that matters,
@@ -86,4 +89,4 @@ For short public codes it is too long, and it shows when the link was made.
 Say how servers avoid the same code without asking each other. "Each server takes
 a block of 1,000 numbers and turns them into codes of seven characters. A crash
 loses the rest of a block, which is fine with 3.5 trillion codes. If the link is
-the only lock, I use a long random code instead."
+the only protection, I use a long random code instead."

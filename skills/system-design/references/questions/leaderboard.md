@@ -216,9 +216,10 @@ flowchart LR
 
 ## The score
 
-One number holds the points and the seconds left in the season. Points take
-the high 30 bits and the seconds the low 23, which keeps the number below 2^53,
-where a double is still exact.
+One number holds the points and the seconds left in the season: points × 2^23 +
+seconds. Points take the high 30 bits and the seconds the low 23, which keeps the
+number below 2^53, where Redis still counts exactly. Multiplying by 10,000,000
+works too, and is easier to read.
 
 ## Finding a place
 

@@ -69,7 +69,7 @@ stays.
 For each request, give the method, the path, what goes in and what comes out:
 
 > `POST /urls` with `{url, expiresAt?}` returns `201 {code, shortUrl}`, or `400` for a bad
-> URL. `GET /{code}` returns a `302` to the long URL, or `404`.
+> URL. `GET /{code}` returns a `302` to the long URL, `404` for an unknown code, or `410` for an ended one.
 
 Check four things:
 
@@ -78,7 +78,7 @@ Check four things:
 - **Do the paths name things?** `PUT /admin/keys/{key}/limit`, and the method says what
   happens to it.
 - **What does the client do with each error?**
-- **What if the client sends it twice?** A retry must not charge a card again. Take an
+- **What if the client sends it twice?** A retry must not charge a card again. Take a
   key that the client makes for each order, and answer a repeated key with the first result.
 
 **Complete when:** somebody could write a client from this section alone.
@@ -108,17 +108,9 @@ Pick the two or three situations that threaten your numbers most. For each one, 
 happens, what breaks first and why, and then the fix and its cost:
 
 > One link gets 50,000 opens a second. Its copy is on one Redis machine. That machine
-> gets half of all it can answer, so every other link on it slows down, and more machines do not help. Each server keeps the link in memory for a
-> few seconds. The cost is that a change arrives a few seconds late.
-
-Five situations come back in almost every system. When you cannot think of a deep dive, look for these:
-
-- Two people change the same thing: [check and write in one step](references/concepts/atomic-check-and-set.md).
-- A service you call stops answering: [when a dependency fails](references/concepts/dependency-failure.md).
-- One row or key gets most of the work: [hot counters](references/concepts/hot-counters.md) and
-  [hot keys](references/concepts/read-through-caching.md).
-- A payment may or may not have happened: [charge a card once](references/concepts/idempotent-payments.md).
-- Somebody holds something scarce and walks away: [hold a seat for ten minutes](references/concepts/holds-with-expiry.md).
+> gets half of all it can answer, so every other link on it slows down, and more machines
+> do not help. Each server keeps the link in memory for a few seconds. The cost is that a
+> change arrives a few seconds late.
 
 **Complete when:** each deep dive names what breaks first, why, the fix and its cost.
 
@@ -133,6 +125,17 @@ Watch for what each server does on its own. A cache, a counter or a retry on 20 
 happens 20 times.
 
 **Complete when:** each claim has a number.
+
+## When you cannot think of a deep dive
+
+Five situations come back in almost every system. Look for these:
+
+- Two people change the same thing: [check and write in one step](references/concepts/atomic-check-and-set.md).
+- A service you call stops answering: [when a dependency fails](references/concepts/dependency-failure.md).
+- One row or key gets most of the work: [hot counters](references/concepts/hot-counters.md) and
+  [hot keys](references/concepts/read-through-caching.md).
+- A payment may or may not have happened: [charge a card once](references/concepts/idempotent-payments.md).
+- Somebody holds something scarce and walks away: [hold a seat for ten minutes](references/concepts/holds-with-expiry.md).
 
 ## If you build it
 

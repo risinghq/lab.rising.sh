@@ -157,6 +157,8 @@ A key that was quiet can still send 100 at once, and 100 more as the tokens come
 That is about 200 in its first minute, but no longer within two seconds. For less, use
 a smaller bucket.
 
+## Design: forget the quiet keys
+
 A full bucket says the same as no bucket. So each one deletes itself after the time it
 needs to fill, and quiet keys use no memory.
 
@@ -292,7 +294,7 @@ Each server remembers alone, so each of the 30 asks once for each new token. In 
 simulation, that cut the calls for this key from 5,000 a second to 51.
 
 > **A good place for a second stop.** The design now does everything the requirements ask on
-> a normal day. Try the first questions of the drill, which are about this part. The deep
+> a normal day. Try the first questions of the [drill](../quizzes/rate-limiter.md), which are about this part. The deep
 > dives below are for the bad days, and each one stands alone.
 
 ## Deep dive: take from every limit or from none
@@ -328,12 +330,17 @@ comes back either.
 - **What breaks:** the wait. Every request waits for Redis, and the servers run out of
   connections. Customers who are far from their limit get errors too. We stopped Redis
   for ten seconds, and half of the requests waited longer than 5 seconds.
-- **First fix, a timeout:** give up on a check after 5 ms. Requests go on, but each one
-  still loses those 5 ms and holds a connection.
-- **Second fix, stop asking:** after many timeouts in a row, the server stops calling
-  Redis. Every few seconds it lets one request try. If that one gets an answer, all the
-  others may ask again. This is called a circuit breaker. With it, the wait fell to
-  0.07 ms.
+- **Fix:** a timeout. Give up on a check after 5 ms, and let the request go on.
+- **Cost:** each request still loses those 5 ms and holds a connection for them.
+
+A copy of Redis that takes over makes the outage short. You still need the timeout until it does.
+
+## Deep dive: stop asking
+
+Redis is still away, and every request still pays 5 ms to find that out.
+
+**Fix:** after several timeouts in a row, the server stops calling Redis. This is called a circuit
+breaker. With it, the wait fell to 0.07 ms.
 
 ```mermaid
 stateDiagram-v2
@@ -341,20 +348,20 @@ stateDiagram-v2
   state "Open: do not ask" as Open
   state "Half-open: one request tries" as HalfOpen
   [*] --> Closed
-  Closed --> Open: many timeouts
+  Closed --> Open: several timeouts
   Open --> HalfOpen: after a pause
   HalfOpen --> Closed: Redis answers
   HalfOpen --> Open: still nothing
 ```
 
-The names come from an electric circuit: while it is open, nothing flows.
+The names come from an electric circuit: while it is open, nothing flows. After a few seconds the
+breaker is half-open. It lets one request try. If that one gets an answer, all the others may ask again.
 
 - **Cost:** for that time the servers have no shared count. The next section is about it.
 - **Tell someone.** Customers notice nothing, so call the person on duty when a breaker
   has been open for a minute.
 
-A copy of Redis that takes over makes the outage short. A complete answer has both. See
-[when a dependency fails](../concepts/dependency-failure.md).
+See [when a dependency fails](../concepts/dependency-failure.md).
 
 ## Deep dive: decide without Redis
 
@@ -365,7 +372,9 @@ The breaker has cut Redis off, and requests keep coming. Each server must decide
 - **Fix:** fail open with a guard. Each server keeps a bucket for each key in its own memory.
 - **Cost:** the limit is no longer exact until Redis is back.
 
-How large should that bucket be? It depends on the load balancer:
+## Deep dive: how large is the bucket on each server?
+
+It depends on the load balancer:
 
 - **It hands out each request.** A key's requests spread over all servers, so each bucket gets a
   thirtieth of the limit, and at least one token. In our test, 1% of the requests of good customers

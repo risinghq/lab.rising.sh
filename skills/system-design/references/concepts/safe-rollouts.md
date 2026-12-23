@@ -38,7 +38,7 @@ steps:
 
 A command that removes servers should refuse to go below what the service needs.
 A command that deletes should show the name of the machine and the number of rows
-first. Amazon's repair was of this kind. The tool now removes capacity slowly,
+first. After its outage in 2017, Amazon changed its tool in this way. It now removes capacity slowly,
 and stops at a minimum.
 
 ## Know that the repair works

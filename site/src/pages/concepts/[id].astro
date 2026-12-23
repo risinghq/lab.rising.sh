@@ -19,11 +19,11 @@ export async function getStaticPaths() {
 const { entry } = Astro.props;
 const { Content, headings } = await render(entry);
 const path = await learningPath();
-const taught = path.findIndex((stop) => stop.introduces.some((c) => c.id === entry.id));
 const best = entry.data.lesson;
 const shownIn = path.find((stop) =>
   best ? stop.lesson.id === best : stop.introduces.some((c) => c.id === entry.id),
 )?.lesson;
+const taught = path.findIndex((stop) => stop.lesson.id === shownIn?.id);
 if (best && !shownIn) throw new Error(`The concept "${entry.id}" names no lesson "${best}".`);
 const using = (await sortedQuestions()).filter((q) => q.data.concepts.includes(entry.id));
 // The lesson above already leads to its own question.
@@ -45,7 +45,7 @@ const drills = (await sortedDrills()).filter(
     <Note slot="meta">
       {path[taught]!.level.label}. Lesson {taught + 1},{" "}
       <a href={problemPage(path[taught]!.lesson.id, "lesson")}>{path[taught]!.lesson.data.title}</a>
-      , is the first to use it.
+      , uses it.
     </Note>
   )}
   <Content />

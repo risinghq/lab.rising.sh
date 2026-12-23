@@ -206,16 +206,16 @@ steps:
 ---
 
 Shoppers read from the **copy** nearest them. Every order goes to the region
-that holds the **lease** from a witness in a third place, and that region waits
-for the nearest copy in another region before it answers.
+that holds the **lease** from a witness in a third place. That region answers once
+Iowa or Tokyo has the order too, whichever is first.
 
 ```mermaid
 flowchart LR
   T[Shopper in Tokyo] -->|pages| TC[(Copy, Tokyo)]
   T -->|orders, one trip| V[(Virginia)]
   I[Shopper in Iowa] -->|orders| V
-  V -->|waits for| IC[(Copy, Iowa)]
-  V -.->|follows| TC
+  V -->|waits for one of the two| IC[(Copy, Iowa)]
+  V -->|waits for one of the two| TC
   W[Witness] -->|lease| V
 ```
 
@@ -240,9 +240,9 @@ nothing missing. That is nearly always Iowa. Tokyo is about 85 ms behind.
 ## Splits
 
 Virginia sells only while the witness backs it. When its links break, Virginia
-cannot renew, and stops selling when its lease runs out. Iowa asks for the lease
-only then, so the two never sell at once, and because every sale waited for
-a copy, the new region starts from the true stock.
+cannot renew, and stops selling when its lease runs out. The witness gives the
+lease to Iowa only then, so the two never sell at once. Every sale waited for Iowa
+or Tokyo, so Iowa first catches up with Tokyo and then starts from the true stock.
 
 ## Trade-offs
 

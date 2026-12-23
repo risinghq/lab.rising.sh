@@ -25,7 +25,7 @@ questions:
       - text: Each new mix of labels is a series of its own, and there are 2 million customers.
         right: true
         why: >-
-          100 countries × 50 pages are 5,000 series. With 2 million customers there are billions.
+          100 countries × 50 pages are 5,000 series. With 2 million customers, billions are possible.
           Keep ids in logs, and only labels with few values in metrics.
       - text: The names of the countries are too long.
         why: Names are stored once for each series. The number of series is the problem.

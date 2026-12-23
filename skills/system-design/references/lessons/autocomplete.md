@@ -44,7 +44,7 @@ a day, so what passes here passes there.
 
 - The answer arrives before the next key.
 - The box keeps working at the busiest hour of the day.
-- A suggestion that should not show can be removed at once.
+- A suggestion that should not show can be removed within seconds.
 
 Arithmetic: a box asks once per letter until the search shows. On our day, a
 search showed after 7.3 letters on average. 30 million searches times 7.3 are
@@ -125,10 +125,6 @@ flowchart LR
 Each night a job makes the five best for every beginning and stores them, one row per
 beginning. A key then reads one row.
 
-The build does not sort every range again. The five best under "ca" are among
-the five best under each "ca?" one letter longer, plus the search "ca" itself. So
-it builds the longest beginnings first, then each shorter level from the one below it.
-
 |                  | Sorted live    | Stored list         |
 | ---------------- | -------------- | ------------------- |
 | "s"              | 31 ms          | 0.16 ms             |
@@ -136,6 +132,20 @@ it builds the longest beginnings first, then each shorter level from the one bel
 
 Both ways gave the same five every time. Stored lists answered more than six
 times the busiest hour, on three cores.
+
+## Design: build the lists quickly
+
+Sorting every range again would repeat the same work for each beginning. The longer lists already
+hold what a shorter one needs. A small example that keeps only the best two:
+
+```text
+"cat"  cat food 90, cat names 70
+"car"  car rental 80, car wash 40
+"ca"   cat food 90, car rental 80
+```
+
+The best of "ca" are always among the best of "caa", "cab" and so on, plus the search "ca" itself. So
+the job builds the longest beginnings first, then each shorter level from the one below it.
 
 ## Design: what the lists cost
 
@@ -146,9 +156,15 @@ that.
 **How large they are.** The build made 10.4 million lists in 98 s. They take 1.8 GB in
 Postgres. That is far too much to send to a browser, so the lists stay on the server.
 
-**What to keep in memory.** People ask for short beginnings most. A cache of the 10,000
-busiest beginnings in each server answered 68% of the requests in our test, without asking
-Postgres. See [a copy in every server](../concepts/per-node-caches.md).
+## Design: keep the busiest lists in memory
+
+People ask for short beginnings most. A cache of the 10,000 busiest beginnings in each server
+answered 68% of the requests in our test, without asking Postgres. See
+[a copy in every server](../concepts/per-node-caches.md).
+
+> **A good place to stop the first time.** The box now answers before the next key. Try the first
+> questions of the [drill](../quizzes/autocomplete.md). The deep dives below bring in the news, keep
+> bad suggestions out and save requests.
 
 > **A good place to stop the first time.** The box now answers before the next key. The deep
 > dives below bring in the news, keep bad suggestions out and save requests.
@@ -164,13 +180,17 @@ typing it.
   that rise, and mix them into the nightly five.
 - **Cost:** a second count to keep, and a merge on every answer.
 
-**When does a search rise?** Compare its hour with its usual pace. On our day, "warren
+## Deep dive: when does a search rise?
+
+Compare its hour with its usual pace. On our day, "warren
 buffett" had 4,701 searches the day before and 74,474 in one hour. An hour like that all
 day long would be 74,474 × 24, about 1.8 million. That is some 380 times its usual day, so it
 rises. We ask for at least three times the usual pace, and at least 100 searches, so that
 two people do not make news.
 
-**Where does it go in the list?** Use the same 1.8 million as its count, and sort it with the
+## Deep dive: where does the news go in the list?
+
+Use the same 1.8 million as its count, and sort it with the
 nightly five.
 
 | Search             | Shown after, nightly | Shown after, mixed |
@@ -227,8 +247,8 @@ after about seven letters, so 30 million searches are 2,500 requests a second,
 7,600 at the busiest hour. Sorting the matches on every key took 8 to 31 ms and
 answered under a thousand a second on eight cores. So each night I build the
 five best for every beginning, from the longest beginnings down, and a key
-reads one row: 0.12 ms, and 49,000 a second on three cores. The news comes from
-the last hour, counted every minute in about a second. A search that runs at
+reads one row: under 0.2 ms, and 49,000 a second on three cores. The news comes from
+the last hour, counted every minute, which takes 1.4 seconds. A search that runs at
 three times its daily pace is mixed in, and it shows after one letter. A block
 list checked on every answer takes down what should not show."
 

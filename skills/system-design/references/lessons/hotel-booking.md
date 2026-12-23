@@ -169,7 +169,8 @@ flowchart LR
   class S,R new
 ```
 
-With the searches on the copy, the primary went back to a third of a core.
+With the searches on the copy, the primary went back to a third of a core. It is more than 0.14,
+because it also sends its changes to the copy.
 
 **Cost:** the copy is a little behind, usually 10 ms in our test. A room it shows may be gone. The
 booking on the primary finds that out and answers `409`. So an old search costs a retry and
@@ -186,8 +187,9 @@ Many people search for the same city on the same weekend. A cache of a second in
 copies answers those without a query. See [caching reads](../concepts/read-through-caching.md)
 and [replication](../concepts/replication.md).
 
-> **A good place to stop the first time.** Bookings are safe and searches are fast. The deep dives
-> below are about two stays that block each other, and about selling too many rooms on purpose.
+> **A good place to stop the first time.** Bookings are safe and searches are fast. Try the first
+> questions of the [drill](../quizzes/hotel-booking.md). The deep dives below are about two stays
+> that block each other, and about selling too many rooms on purpose.
 
 ## Deep dive: two stays that cross
 
@@ -199,15 +201,22 @@ Thursday. Suppose the code books one night after another, in any order.
   one of them.
 - **Fix:** everyone takes the nights in date order. Ana and Ben then meet at Tuesday first. One
   gets it, and the other waits while holding nothing that the first one needs.
-- **Cost:** our single statement usually takes the rows in date order, but
-  [Postgres does not promise it](https://www.postgresql.org/docs/current/explicit-locking.html).
-  So first lock the nights with `SELECT … ORDER BY night FOR UPDATE`, which makes others wait for
-  them, and then run the update.
 
 | Nights taken  | Deadlocks | Time for 20 rounds |
 | ------------- | --------- | ------------------ |
 | in any order  | 7,746     | over an hour       |
 | in date order | 0         | 6.3 s              |
+
+## Deep dive: is one statement safe?
+
+Our booking is one `UPDATE` for all nights. Does it take them in date order?
+
+- **What breaks:** usually it does, but
+  [Postgres does not promise it](https://www.postgresql.org/docs/current/explicit-locking.html).
+  A table that has changed a lot may give the rows back in another order.
+- **Fix:** first lock the nights with `SELECT … ORDER BY night FOR UPDATE`, which makes others wait
+  for them. Then run the update in the same transaction.
+- **Cost:** one more statement for each booking.
 
 ## Deep dive: selling more rooms than there are
 
@@ -229,7 +238,8 @@ We replayed 78,999 real bookings of one city hotel in Portugal, of which 32,170 
 | 5%                  | 2,837                   | 1,497                 |
 | 10%                 | 3,808                   | 4,141                 |
 
-A little overbooking helps, and at 10% the hotel sent away more guests than it gained. The right
+Read the second row like this: with 5 rooms more for every 100, the hotel filled 2,837 nights that
+would have stayed empty, and sent guests away for 1,497. At 10% it sent away more than it gained. The right
 number changes with the night, so the hotel sets it and the code only checks it.
 
 ## Other designs that work

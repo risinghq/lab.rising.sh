@@ -69,6 +69,6 @@ questions:
       - text: A delete that only marks. The parts stay for 30 days, and the folder can go back to any day.
         right: true
         why: >-
-          Parts never change, so an old version is only an old list. A job removes parts that no
-          list has used for 30 days.
+          Parts never change, so an old version is only an old list. A job removes a part when
+          the current list does not use it, and no list replaced in the last 30 days does.
 ---

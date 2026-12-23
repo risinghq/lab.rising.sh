@@ -1,6 +1,7 @@
 ---
 title: Large files
 family: storage
+lesson: file-sync
 summary: Keep bytes out of the database and away from your servers. Cut them into parts, name each part by its content, and serve them from near the reader.
 ---
 

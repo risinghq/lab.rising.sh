@@ -318,7 +318,7 @@ flowchart LR
 ## A message
 
 Server 3 stores the message. The store gives it the next number of the
-conversation. Ines sees "sent" now. Then server 3 publishes the message, and
+conversation, and a second copy of the database has it too. Ines sees "sent" now. Then server 3 publishes the message, and
 server 8 writes it to Omar's connection.
 
 The app made an id before the first try. A second try with the same id gets the
@@ -329,12 +329,14 @@ gets the same number twice shows it once.
 ## Coming back
 
 The app connects, subscribes, and asks for everything after the last number it
-has. A live message that arrives in the meantime waits until the gap is closed.
+has. A live message may arrive in the meantime. The app puts messages in order by
+number and shows each one once.
 
 The publishing may lose a message. The next message then shows a gap in the
 numbers. If the lost one was the last of its conversation, nothing follows it.
 So a server whose connection to Redis broke reads the newest numbers of its
-open conversations when the connection is back, and sends what is missing.
+open conversations when the connection is back, and tells its apps. An app that is
+behind asks for what is missing.
 
 ## The first screen
 

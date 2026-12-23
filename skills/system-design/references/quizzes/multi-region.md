@@ -4,22 +4,22 @@ questions:
   - id: distance
     ask: >-
       Your servers are in Virginia. A page in Tokyo makes 6 requests, one after the other. Each
-      needs 160 ms there and back. What helps most?
+      needs 162 ms there and back. What helps most?
     options:
       - text: Faster servers in Virginia.
-        why: The servers need perhaps 20 ms of each request. The other 160 are distance.
+        why: The servers need a few milliseconds of each request. The rest is distance.
       - text: Compress the answers.
-        why: Small answers travel just as far. The 960 ms are six trips and no bytes.
+        why: Small answers travel just as far. The 972 ms are six trips, whatever their size.
       - text: >-
           Answer reads from Tokyo, and join the 6 requests to one where they must go to Virginia.
         right: true
         why: >-
-          A read nearby takes some milliseconds. For the rest, one trip of 160 ms takes the place
+          A read nearby takes some milliseconds. For the rest, one trip of 162 ms takes the place
           of six.
   - id: lost-region
     ask: >-
-      Virginia copies its writes to Ohio, 2 seconds behind. Virginia is gone, and Ohio takes
-      over. What do you tell the owner of the shop?
+      Another shop copies its orders from Virginia to Ohio and does not wait for the copy. Ohio is
+      2 seconds behind when Virginia is lost, and it takes over. What do you tell the owner?
     options:
       - text: Nothing was lost, because there is a copy.
         why: The copy was 2 seconds old. Orders from those seconds are not in Ohio.
@@ -38,12 +38,11 @@ questions:
       Both accept writes to the stock of the same shoes. How do you prevent it?
     options:
       - text: >-
-          Add a third place that votes. A region that cannot reach a majority stops accepting
-          writes.
+          Ask a third place who may sell, and confirm a sale only when a second place has it.
         right: true
         why: >-
-          Only one side can have two votes of three. The other shows the shop without selling,
-          until the link is back.
+          The third place lends the right to one region at a time, so the two never sell at once. And
+          because each sale waited, the region that takes over knows what was already sold.
       - text: Make the link redundant.
         why: It makes the day rarer. GitHub's main data center lost its network for 43 seconds, and that was enough.
       - text: Compare the two lists when the link is back, and the newer entry wins.

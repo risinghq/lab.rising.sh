@@ -20,9 +20,9 @@ questions:
       Marketing sends a newsletter to 3 million people. The workers send 1,000 a second. A
       person waits for a login code in the same queue. How long?
     options:
-      - text: Up to 50 minutes. Codes need a queue and workers of their own.
+      - text: Up to 50 minutes. Codes need their own queue, and the newsletter must leave them some of the limit.
         right: true
-        why: 3,000,000 ÷ 1,000 is 3,000 seconds. A separate queue keeps the code at seconds.
+        why: 3,000,000 ÷ 1,000 is 3,000 seconds. With only a separate queue, the newsletter still uses up the limit of 1,000 a second.
       - text: A moment, because the code is a small message.
         why: The size does not matter. The queue hands out jobs in the order they came.
       - text: Up to 5 minutes, so double the workers.

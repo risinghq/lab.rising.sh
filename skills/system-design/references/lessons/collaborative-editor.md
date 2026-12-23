@@ -105,55 +105,62 @@ flowchart LR
 Each edit has a version: 1, 2, 3, with no holes. The document service reads the latest snapshot,
 applies the edits after it, and returns the text with its version.
 
-**How often?** Write a snapshot every 10,000 edits. A document with 10,000 edits after its snapshot
+**How often?** A small worker writes a snapshot every 10,000 edits. A document with 10,000 edits after its snapshot
 opened in 10 ms, and one with 100,000 in less than 100 ms. More snapshots would gain nothing that a
 reader sees.
 
 ## Design: one server for each document
 
-**What is missing:** two people type in the same moment. If each of them reaches a different
+**What breaks:** two people type in the same moment. If each of them reaches a different
 server, each server puts its own edit first, and the two screens end with different texts.
-Somebody has to decide the order, so give every document one server.
+
+**Fix:** somebody has to decide the order, so give every document one server.
 
 ```mermaid
 flowchart LR
   E[Editors] <-->|WebSocket| LB[Router: one server per document]
   LB <--> C[Collaboration server]
-  C -->|append, then ack| L[(Edit log)]
+  C -->|append| L[(Edit log)]
   classDef new fill:#dbeafe,stroke:#2563eb
   class LB,C new
 ```
 
-The router computes a hash of the document id, so everyone in a document reaches the same server.
-That server gives each edit the next version number, stores it, and sends it to everybody.
+The router turns the document id into a server number, and the same id always gives the same number.
+So everyone in a document meets on one server. That server gives each edit the next version number,
+stores it, and sends it to everybody.
+
+**Cost:** when that server stops, its documents stop too, until another one takes them. A deep dive
+below shows how.
+
+## Design: what the messages say
+
+Mila has the text at version 41. She joins, and adds an "s":
 
 ```text
 editor -> server   join   {session: "mila", fromVersion: 41}
 editor -> server   edit   {base: 41, insert: "s", at: 9}
 server -> editor   edits  [{version: 42, session: "mila", insert: "s", at: 9}]
-both ways          cursor {session, at: 10, version: 42}
 ```
 
-`base` is the last version the editor had seen. Mila gets her own edit back like everybody else, and
-that tells her that it is saved. We call this the acknowledgement, or ack.
-
-> **Common mistake:** naming a sync message without its fields. Write down what
-> the editor sends to say "this is what I have": here, `fromVersion` in `join`
-> and `base` in each `edit`.
+- `fromVersion` says what she has, so the server can send what she missed.
+- `base` is the last version she had seen when she typed. The next section needs it.
+- Mila gets her own edit back, like everybody else. That tells her it is saved. We call this the
+  acknowledgement, or ack.
 
 ## Design: move a late edit past the one it missed
 
-**What breaks:** version 41 reads "The flood", nine characters. Mila adds an "s" at 9 while Omar adds
-a full stop at 9. Put in one after the other, they read "The flood.s".
+Version 41 reads "The flood", nine characters. In the same moment Mila adds an "s" at 9, and Omar
+adds a full stop at 9.
 
-**Fix:** the server moves the later one.
+**What breaks:** put in one after the other as they are, they read "The flood.s".
 
-1. Each editor shows its own change at once.
-2. Mila's edit arrives first. The server stores it as version 42.
-3. Omar's edit was made on 41. The server moves it past 42, so it becomes an
-   insert at 10, and stores it as version 43.
-4. Omar's editor receives 42. His full stop is still waiting for its ack, so the editor
-   applies the same rule and puts the "s" before it.
+**Fix:** the server moves the later one. Mila's edit arrives first and becomes version 42. Omar's
+edit says `base: 41`, so the server knows that he had not seen 42. One letter was put in at or before
+his place, so his place moves by one: insert at 10. That is stored as version 43.
+
+**On Omar's screen** the full stop is already there, because his own typing shows at once. Now 42
+arrives, also at place 9. Both edits want the same place, so there is one more rule: the edit that the
+server has numbered goes first. His editor puts the "s" before the full stop.
 
 Both screens read "The floods." This method is called operational transformation, or OT. See
 [editing one document together](../concepts/real-time-collaboration.md).
@@ -196,35 +203,42 @@ shows when text is inserted before them.
 **What is missing:** without a connection there is no server to order the edits, and a closed
 browser would lose them.
 
+**Fix:** the editor keeps the edits that are not yet acknowledged in the browser's storage.
+
 ```mermaid
 flowchart LR
   E[Editor] --> Q[(Browser storage: pending edits)]
   Q -->|on return: join, then edits| LB[Router: one server per document]
   LB <--> C[Collaboration server]
-  C -->|append, then ack| L[(Edit log)]
+  C -->|append| L[(Edit log)]
   classDef new fill:#dbeafe,stroke:#2563eb
   class Q new
 ```
 
-Lena loses her connection at version 120 and keeps writing. Her edits wait in
-browser storage. When she returns, the others are at 400. She joins from 120,
-receives 121 to 400, and sends her edits. The server moves them past what she
-missed. It is the same rule as live typing with a longer list.
+Lena loses her connection at version 120 and keeps writing. When she returns, the others are at 400.
+She joins from 120, receives 121 to 400, and sends her edits. The server moves them past what she
+missed. It is the same rule as live typing, with a longer list.
 
-A long list can be made short first. All that Lena typed is joined into one edit, and so are
-the 280 edits she missed. The rule then runs once.
+The editor tells her the truth about her text: "Saved" only when every edit is acknowledged, and
+"Saved on this device" until then.
 
-The editor tells her the truth about her text: "Saved" only when every edit is
-acknowledged, and "Saved on this device" until then.
+**Cost:** the server must still have the edits she missed. We keep them for 30 days, and a deep dive
+says what happens after that.
 
 > **A good place to stop the first time.** The editor now does everything the requirements
-> ask on a normal day. Close the page and say it aloud. Each deep dive below breaks one
-> promise and repairs it, and each one stands alone. Take them one at a time.
+> ask on a normal day. Close the page and say it aloud, or try the first questions of the
+> [drill](../quizzes/collaborative-editor.md). Each deep dive below breaks one promise and repairs
+> it, and each one stands alone.
 
 ## Deep dive: open and go live in one step
 
-Mila opens a document at version 41. While her socket connects, other people keep
-typing.
+Mila opens a document at version 41. While she connects, other people keep typing.
+
+- **What breaks:** the server reads the missing edits from the log, and then adds Mila to the people
+  who get live edits. An edit that is stored between the two steps never reaches her. Her copy is
+  wrong from then on.
+- **Fix:** the server keeps the last few thousand edits of an open document in memory. It reads the
+  older ones from the log. Then, in one step, it sends the rest from memory and adds her.
 
 ```mermaid
 sequenceDiagram
@@ -232,7 +246,6 @@ sequenceDiagram
   participant C as Collaboration server
   participant L as Edit log
   A->>C: join from 41
-  Note over C: wait until edits already received are stored
   Note over C: memory has the last edits, from 56
   C->>L: read 42 to 55
   L-->>C: 42 to 55
@@ -241,18 +254,8 @@ sequenceDiagram
   C-->>A: 61, then live edits
 ```
 
-- **What breaks:** the server reads the log first and adds Mila second. An edit stored between the two
-  steps never reaches her, and her copy is wrong from then on.
-- **Fix:** the server keeps the last few thousand edits of an open document in memory. It then takes
-  three steps:
-  1. Wait until the edits it already received are stored.
-  2. Read the older edits from the log.
-  3. In one step, send the rest from memory and add her.
 - **A check:** versions have no holes. If one is missing, her editor joins again.
-- **Cost:** some memory for each open document, and a join waits for one write.
-
-**Why wait in step 1?** Mila's own last edit could still be on its way to the log. It would be missing
-from the answer, so she would send it again, and it would appear twice.
+- **Cost:** some memory for each open document.
 
 ## Deep dive: store an edit before confirming it
 
@@ -264,13 +267,24 @@ A collaboration server crashes with 20,000 documents open.
 - **Cost:** each edit waits for storage. In our build that was 1.2 to 1.4 ms on one
   database, and a second machine adds a trip.
 
-**Who takes over?** The router checks each server every second. After three misses it sends that server's
-documents to the others, so people wait a few seconds. Each editor first waits a random moment, so
-they do not all come back at once.
+## Deep dive: another server takes over
+
+The crashed server is gone, and its documents need a new one.
+
+- **What breaks:** 40,000 people lose their connection. If all of them come back in the same moment,
+  they can bring down the next server.
+- **Fix:** the router checks each server every second. After three misses it gives that server's
+  documents to the others, which read the log. Each editor waits a random moment before it joins.
+- **Cost:** people type on their own for some seconds. We crashed a server with 40,000 people on it,
+  and everyone was back on another one ten seconds later. Noticing the crash comes on top.
 
 ## Deep dive: an edit stored twice
 
-Omar's edit was stored, and the server crashed before the ack.
+Omar adds the word "again". The server stores it as version 44 and crashes before the ack.
+
+- **What breaks:** his editor does not know that it was stored. It sends the edit again, and the text
+  reads "again again".
+- **Fix:** the editor joins first, and looks for its own session in what it receives.
 
 ```mermaid
 sequenceDiagram
@@ -278,7 +292,7 @@ sequenceDiagram
   participant O as Old server
   participant L as Edit log
   participant N as New server
-  B->>O: edit, base 43
+  B->>O: edit "again", base 43
   O->>L: append version 44, session Omar
   Note over O: crashes before the ack
   B->>N: join from 43
@@ -288,13 +302,15 @@ sequenceDiagram
   Note over B: my edit is stored, so I do not send it again
 ```
 
-- **What breaks:** his editor sends the edit again, and the full stop appears twice.
-- **Fix:** the editor joins first and looks for its own session in what it receives. It sends only one
-  edit at a time, so there is one question: is my last edit in the log?
-- **Cost:** what he types while he waits is joined into the next edit.
+An editor sends only one edit at a time. So there is only one question: is my last edit in the log?
 
-We crashed a server with 40,000 people on it. Everyone was back on another one after ten seconds, and no
-edit was lost or stored twice.
+**One more trap:** the line can break while the server still runs. Omar's edit may then be on its way
+to the log when he joins again. So a server that gets a join first waits until every edit it has
+received is stored.
+
+- **Cost:** a join waits for one write, and what he types meanwhile is joined into the next edit.
+
+In our crash with 40,000 people, no edit was lost or stored twice.
 
 ## Deep dive: the old server still writes
 
@@ -318,9 +334,13 @@ The router moved a document because its server did not answer. That server was o
 - **Cost:** up to 50 ms of the 200 ms target. In our build 99% of the edits were
   seen within 70 ms. Collecting for 20 ms made that 22 ms, with 5,000 messages.
 
-One slow phone must not hold the others back. Each connection has a limited
-queue. When it fills, the server closes that connection, and the editor joins
-again from the last version it has.
+## Deep dive: one slow phone
+
+- **What breaks:** a phone reads slower than the document changes. The messages for it pile up in the
+  server's memory.
+- **Fix:** each connection has a queue with a limit. When it is full, the server closes the
+  connection, and the editor joins again from the last version it has.
+- **Cost:** that person sees a short break, and nobody else does.
 
 ## Deep dive: keep 30 days of edits
 

@@ -94,40 +94,55 @@ flowchart LR
 ```
 
 A company with a hundred servers can stop here. They send 5,000 values a second, and a
-chart with a hole after a restart is no disaster. Ours has 10,000 servers, and three things go
-wrong as it grows.
+chart with a hole after a restart is no disaster. Ours has 10,000 servers. The next three
+sections take one problem each.
 
-### The store restarts
+## Design: a queue for the minutes when the store is down
 
-**What breaks:** the readings sent in those minutes are lost, and every chart has a hole.
+**What breaks:** the store restarts. The readings sent in those minutes are lost, and every chart has
+a hole.
 
-**Fix:** put a queue in front, such as Kafka, that keeps the batches on disk. A few collectors take
-the batches from the servers and write them to the queue. A restart now makes the charts late,
-not empty.
-
-### The series outgrow one machine
-
-**What breaks:** a new label multiplies them. With a label for three regions, each series can
-become three.
-
-**Fix:** split the store. A hash of the name and labels picks the half, so all points of one series
-are together.
-
-### A machine dies
-
-**What breaks:** its charts and alarms stop with it.
-
-**Fix:** a second machine reads the same part of the queue and holds the same series.
+**Fix:** put a queue in front of it. A queue keeps the batches on disk, in order, until the store has
+read them. Kafka is a common one. The servers do not write to it themselves. They send to a
+collector, a small program that takes batches from many servers and puts them in the queue.
 
 ```mermaid
 flowchart LR
   S[Servers] --> C[Collectors]
   C --> Q[[Queue]]
-  Q --> A[(Half A, two machines)]
-  Q --> B[(Half B, two machines)]
+  Q --> T[(Store)]
   classDef new fill:#dbeafe,stroke:#2563eb
-  class C,Q,A,B new
+  class C,Q new
 ```
+
+**Cost:** two more things to run. In return, a restart makes the charts late and not empty.
+
+## Design: split the store
+
+**What breaks:** 5 million series do not fit on one machine for long. A new label multiplies them: with
+a label for three regions, each series can become three.
+
+**Fix:** split the store in two halves, and later in more parts. The name and labels of a series
+decide its half, so all points of one series are together, and a chart of it reads one place.
+
+```mermaid
+flowchart LR
+  Q[[Queue]] --> A[(Half A)]
+  Q --> B[(Half B)]
+  classDef new fill:#dbeafe,stroke:#2563eb
+  class A,B new
+```
+
+**Cost:** a chart of many series asks both halves. See [sharding](../concepts/sharding.md).
+
+## Design: a second machine for each half
+
+**What breaks:** one machine dies, and the charts and alarms of its half stop.
+
+**Fix:** a second machine reads the same part of the queue. It holds the same series, so it can answer
+at once.
+
+**Cost:** twice the machines.
 
 ## Design: make each point small
 
@@ -162,9 +177,9 @@ point, so 700 GB a day becomes about 110 GB.
 A team counts requests by country and page. Each mix is a series of its own, so 100
 countries and 50 pages are 5,000 series. Then somebody adds the customer id as a label.
 
-**What breaks:** the newest two hours of every series stay in memory. That is up to 1.9 kB of
-points, and about 0.5 kB for the name, the labels and the map that finds them. A million
-customers active in a day are a million new series, about 2.3 GB, for one number about them.
+**What breaks:** the newest two hours of every series stay in memory. With its points, its name and
+its labels, each series takes about 2.3 kB there. A million customers active in a day are a million
+new series, about 2.3 GB, for one number about them.
 
 **Fix:** use only labels with few values, and put ids in the logs. The store fills up with
 series, not with values.
@@ -180,8 +195,8 @@ it would take two minutes.
 and the count. A year is then 8,760 rows. One series draws in 0.23 ms, and 500 of them in a tenth
 of a second.
 
-**Cost:** 280 kB for each series and year. For our 5 million series that is 1.4 TB. In return, the
-raw points can go after two weeks.
+**Cost:** 280 kB for each series and year, 1.4 TB for all of them. In return, the raw points can go
+after two weeks.
 
 ### Why keep the highest
 
@@ -208,8 +223,9 @@ flowchart LR
 Run two of them. They give an alarm the same key, so the person gets one message.
 
 > **A good place to stop the first time.** The design now takes in every reading, draws
-> a year of it and wakes somebody. The two deep dives are separate problems: one about
-> percentiles, one about too many alarms.
+> a year of it and wakes somebody. Try the first questions of the
+> [drill](../quizzes/metrics.md). The deep dives are two separate problems: a percentile
+> for many servers, and too many alarms.
 
 ## Deep dive: the slowest 1% across servers
 
@@ -221,14 +237,14 @@ Two answers come to mind. We tried both on 13.1 million real calls to 857 servic
 - **The average of the servers' numbers.** A server with ten calls then weighs as much as one with
   ten thousand. For four services in five, the result was more than 10% wrong. It can be too high
   or too low.
-- **The highest of them.** One slow server sets it. In the middle case it was three and a half
-  times the truth, which is no use for an alarm.
+- **The highest of them.** One slow server sets it. For half of the services it was three and a half
+  times the truth or more, which is no use for an alarm.
 
 A percentile depends on every request, so it cannot be worked out from other percentiles.
 
-### Send counts, not percentiles
+## Deep dive: send counts, not percentiles
 
-Let each server count its requests by how long they took. Counts can be added:
+**Fix:** let each server count its requests by how long they took. Counts can be added:
 
 | Server                    | Under 100 ms | 100 to 200 ms | 200 to 400 ms |
 | ------------------------- | ------------ | ------------- | ------------- |

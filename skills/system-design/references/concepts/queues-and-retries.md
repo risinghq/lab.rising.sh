@@ -1,6 +1,7 @@
 ---
 title: Queues, retries and work done twice
 family: load
+lesson: notifications
 summary:
   Move slow work out of the request, survive a worker that dies, and stop a bad
   job from blocking the rest.
@@ -106,7 +107,7 @@ rows that another worker is taking.
 
 ## One order, three services
 
-An order takes the stock, charges the card and books a courier. Three services
+This is a larger topic, and you can leave it for later. An order takes the stock, charges the card and books a courier. Three services
 do this, each with its own database, so no transaction covers them all. A saga
 does the steps one after the other, each as a job, and gives every step an undo.
 If no courier is free, it refunds the card and puts the stock back.

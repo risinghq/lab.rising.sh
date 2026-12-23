@@ -1,6 +1,7 @@
 ---
 title: Copies of a database
 family: storage
+lesson: payments
 summary:
   Keep the data in more than one place, and decide what a reader may see and
   what a crash may lose.
@@ -62,8 +63,11 @@ collect different data. This is called split brain.
 primary that cannot reach a second place must stop accepting writes. Two places are not enough: when the
 link between them breaks, neither side has a majority.
 
-**One guard more.** The old primary may only have been frozen, and wake up later. So each new primary gets
-a higher number, and storage refuses writes with an older one.
+**One guard more.** The old primary may only have been frozen, and wake up later. So each primary gets
+a number, and every write carries it:
+
+1. Primary 7 freezes. The others vote, and the new one is primary 8.
+2. Primary 7 wakes up and sends a write with its 7. The storage has already seen an 8, so it refuses.
 
 ## A copy is not a backup
 
@@ -86,7 +90,9 @@ People in Tokyo want a fast write too. There are three answers:
 - **Ask a majority of regions for each write.** Two changes never conflict,
   and each write waits for the distance.
 
-When the link between two regions breaks, a region can refuse the write, or accept it and disagree with
+## When the link between regions breaks
+
+A region that cannot reach the other can refuse the write, or accept it and disagree with
 the other. It cannot do both. This is what the CAP theorem says. Decide it for each kind of data: a shop
 can merge carts, and still sell its stock from one region.
 

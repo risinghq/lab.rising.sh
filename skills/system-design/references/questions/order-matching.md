@@ -26,7 +26,7 @@ functional:
   - Send the best buy and sell prices of each stock to anyone who follows them.
 nonFunctional:
   - The best price trades first, and at one price the oldest order.
-  - An order is confirmed within a few milliseconds.
+  - An order is confirmed within 20 ms.
   - No confirmed order is lost if a computer dies, and trading goes on within a second.
   - The same orders give the same trades every time.
 outOfScope:
@@ -257,15 +257,15 @@ steps:
 
 A **gateway** checks each order and gives it to the **engine** of its stock.
 The engine writes the order to a **log**, matches it on its **book** in memory
-and confirms it. A **copy** follows the log and can take over. **Feed servers**
-follow it too and send the prices.
+and confirms it once a copy has it too. Two **copies** follow the log and can take
+over. **Feed servers** follow it as well and send the prices.
 
 ```mermaid
 flowchart LR
   Trader --> G[Gateway]
   G --> E[Engine, one thread per book]
   E --> L[(Log)]
-  L --> C[Copy engine]
+  E -->|log records| C[Two copy engines]
   L --> F[Feed servers]
   F --> Screens
   E -->|confirmations, trades| G
@@ -285,7 +285,8 @@ arrived together, and confirms them once the copy holds them too.
 ## The copy
 
 The copy reads the log and matches the same orders on its own book. It takes
-over when the engine falls silent. Because every input is in the log, it ends
+over when the engine falls silent, with a higher number, and the other copy refuses
+records from the old engine. Because every input is in the log, it ends
 with the same book and the same trades.
 
 ## Trade-offs

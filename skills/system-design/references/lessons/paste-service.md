@@ -175,7 +175,8 @@ The price is a second place that holds each text. An ended or deleted paste must
 there too, and the deep dives below deal with that.
 
 > **A good place to stop the first time.** The design now stores a paste, shares it and
-> serves a popular one. Close the page and say it aloud. The deep dives below are about
+> serves a popular one. Close the page and say it aloud. Then try the first questions of the
+> [drill](../quizzes/paste-service.md). The deep dives below are about
 > the links, and about pastes that must go away.
 
 ## Deep dive: links that count up

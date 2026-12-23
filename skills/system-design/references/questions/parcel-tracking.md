@@ -242,7 +242,7 @@ scan was made later, so a late scan never moves it back.
 
 ## The messages
 
-The scan and its message enter one transaction. The relay sends what the
+A scan that moves the state enters its message in the same transaction. The relay sends what the
 outbox holds, deletes what went, and tries the rest again after a wait.
 
 ## Trade-offs

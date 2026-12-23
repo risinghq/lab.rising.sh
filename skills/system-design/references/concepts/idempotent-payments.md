@@ -39,8 +39,8 @@ There are two keys, one for each way that a request can be repeated:
 
 - **From the buyer to the shop.** The app makes a key and sends it as `Idempotency-Key`. The same key
   gets the same payment.
-- **From the shop to the processor.** The shop sends the id of the order. The processor then returns the
-  first charge. If a buyer may try a second card, add the number of the attempt.
+- **From the shop to the processor.** The shop makes an id for each payment and sends it. A retry sends the same
+  id, so the processor returns the first charge. A second card is a new payment with a new id.
 
 ## Write it down before you charge
 
@@ -72,7 +72,7 @@ The call timed out, and no webhook came. So a job asks the processor about every
 `paying` for too long. It is called a reconciler.
 
 - **Charged:** complete the sale.
-- **Refused:** give the seats back.
+- **Refused:** the seats are held for the buyer again, until the hold ends. A second card can be tried.
 - **Still unknown:** cancel the charge with the processor. Give the seats back only when it confirms
   that.
 

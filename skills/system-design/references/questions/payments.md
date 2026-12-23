@@ -323,7 +323,7 @@ transaction sets the state and adds the entries.
 If no answer comes, the state is "unknown". The customer sees "in progress". The
 worker asks again with the same key until there is a result. It does the same for
 a payment that has been "started" for a minute, because its server may have
-crashed. When the key is almost a day old, the worker looks the charge up by our
+crashed. After some hours, long before the card company forgets the key, the worker looks the charge up by our
 payment id, which every charge carries.
 
 ## An event
@@ -335,15 +335,15 @@ late, early or three times, or if the answer to our own call was first.
 
 ## The books
 
-Each movement is at least two entries that sum to zero. Entries are added and
+Each movement is two entries that sum to zero. Entries are added and
 never changed. A refund adds entries in the other direction. The balance of an
 order is a sum. A refund locks the payment before it checks how much is left.
 Otherwise two refunds at the same moment both see enough.
 
 ## When something fails
 
-If the card company is down, new payments stay "in progress" or are refused
-before the call, and customers can read their orders. If a server crashes, the
+If the card company is down, new payments stay "in progress". When the list of those
+gets too long, the shop takes no new orders for a while. Customers can still see theirs. If a server crashes, the
 stored payment tells the worker where to continue. If Postgres is down, nobody
 can pay, because a charge without a trace is worse than no sale. The nightly
 comparison finds what all of this has missed.

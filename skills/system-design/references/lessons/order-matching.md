@@ -126,8 +126,9 @@ about 1 µs or less, and the budget is 10.
 
 ## Design: why not more threads on one book?
 
-It is the tempting fix for a busy stock. We ran one stock's day on one shared book. The threads
-took turns with a lock, or they raced and each matched at once.
+It is the tempting fix for a busy stock. We ran one stock's day on one shared book in two ways. In the
+first, the threads took turns with a lock. In the second they raced: each matched at once, without
+waiting. We then counted the trades that went to the wrong order.
 
 | Threads | Taking turns, a second | Racing, a second | Racing, wrong trades |
 | ------- | ---------------------- | ---------------- | -------------------- |
@@ -175,12 +176,17 @@ flowchart LR
 ```
 
 We need only one thing from a database: a record on disk of every order, in their order. That is a
-file that only grows at its end, a log. The engine adds each order to it and confirms the order
-once it is safe. The book needs no disk, because replaying the log builds it again.
+file that only grows at its end, a log.
 
-**What breaks:** a file write first stays in memory. To make it safe, the program asks the disk to
-finish, which is called a flush, and waits. One flush for each order
-reached 403 orders a second. A log alone is no faster than one connection to Postgres.
+**Fix:** the engine adds each order to the log, and confirms the order once it is safe there. The book
+itself needs no disk, because replaying the log builds it again.
+
+## Design: one flush for many orders
+
+**What breaks:** writing to a file is not yet safe. The data first stays in memory, and a power cut
+loses it. To make it safe, the program asks the disk to finish, which is called a flush, and waits.
+With one flush for each order, we reached 403 orders a second. That is even slower than one
+connection to Postgres.
 
 **Fix:** one flush for all the orders that arrived while the last flush ran. The same disk then took
 over a million orders a second.
@@ -189,7 +195,8 @@ over a million orders a second.
 confirmed in under 7 ms, and we promised 20.
 
 > **A good place to stop the first time.** The engine now matches fast, and a restart loses nothing.
-> What follows asks what happens when the whole machine is lost.
+> Try the first questions of the [drill](../quizzes/order-matching.md). One promise is still open:
+> no confirmed order is lost if the whole computer dies. The next section keeps it.
 
 ## Design: a second computer follows the log
 
@@ -223,12 +230,18 @@ whether they traded, so the copy tells them when it takes over.
 The network stops for 200 ms. The engine still runs, but the copy hears nothing and takes over.
 
 - **What breaks:** two engines now confirm orders for the same stock.
-- **Fix:** a fence. Each engine has a number, and the copy takes a higher one when it takes over.
-  From then on, copies refuse log records with the old number. The old engine confirms nothing
-  without a copy, so it stops.
-- **Cost:** a second copy. With only one, nobody is left to follow the new engine, and it must
-  either stop confirming or go on with one log. So run two copies, wait for the first to answer,
-  and start a new one after a takeover.
+- **Fix:** each engine has a number, and the copy takes a higher one when it takes over. From then on,
+  copies refuse log records with the old number. The old engine confirms nothing without a copy, so
+  it stops. This number is called a fence.
+- **Cost:** one more field in every log record.
+
+## Deep dive: why two copies
+
+- **What breaks:** after a takeover, the only copy is now the engine, and nobody follows it. It must
+  stop confirming, or go on with its orders in one place.
+- **Fix:** run two copies. The engine confirms when the first of them holds the order. After a
+  takeover, the other one follows the new engine, and you start a third.
+- **Cost:** one more computer for each engine. In return, one slow or dead copy holds up nobody.
 
 We built one copy and no fence. See [replication](../concepts/replication.md).
 
@@ -239,7 +252,7 @@ made. The code on both is the same.
 
 - **What breaks:** an order that expires at a set time. If the engine reads
   the machine's clock to expire it, the engine and the copy read different
-  times, and an order expires on one before a take and on the other after it.
+  times. An order then expires before a trade on one, and after it on the other.
 - **Fix:** the engine writes the time on each order as it enters the log, and
   expires orders by that time. Then the log holds every input to a trade.
 - **Cost:** a few bytes on each record. A quiet stock also needs a timer record in
@@ -286,7 +299,7 @@ by one, best price first and the oldest at a price. On a real Nasdaq day that
 ran 16 to 20 million events a second, so one stock never needs a second
 thread, and more threads on one book are slower or wrong. More cores take more
 stocks. Before I confirm an order, I write it to a log, flushing the orders
-that arrived together, and a second computer holds it too. That copy matches
+that arrived together, and the first of two copies holds it too. A copy matches
 the same log and takes over after 100 ms of silence, with a fence so the old
 engine cannot write. Every input, including the time an order expires, is in
 the log, so the copy makes the same trades. Feed servers read the log and send

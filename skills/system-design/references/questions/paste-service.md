@@ -22,7 +22,7 @@ functional:
   - End a paste when its time is up, or when its owner deletes it.
 nonFunctional:
   - Nobody can find a paste without its link.
-  - An ended or deleted paste cannot be read, from the first second.
+  - An ended paste cannot be read, from the first second. A deleted one is gone within seconds.
   - The service keeps years of pastes, and can be restored from a backup.
 outOfScope:
   - Accounts and sign-in.

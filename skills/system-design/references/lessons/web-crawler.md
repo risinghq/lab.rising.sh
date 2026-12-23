@@ -35,7 +35,8 @@ Four questions change the design. Ask them, then state the answer you assume:
 
 ## Non-functional requirements
 
-- A billion fetches in 30 days. Coming back to a page counts too.
+- A billion fetches in 30 days. Coming back to a page counts too, so there are fewer
+  different pages than that.
 - No site gets more than one request at a time, with a pause between them.
 - An endless site does not trap the crawler.
 
@@ -84,7 +85,7 @@ The crawler is internal. Its parts ask each other:
 - `add(addresses)` and `block(site)`: an operator adds starting pages or stops
   a site.
 
-## Design: fetching politely
+## Design: a queue for each site
 
 Start with one queue of addresses. Hundreds of fetchers each take the next one, fetch
 the page, store it and put its links at the end of the queue.
@@ -103,17 +104,20 @@ flowchart LR
   W -->|links| F
 ```
 
-**Which site may be asked now?** Keep the sites sorted by the time each may be asked again. A
-fetcher takes the first one. A heap does this cheaply: it is a list that always has its smallest
-item on top.
+**Some pages are off limits.** A site lists them in a file called robots.txt. The crawler fetches it
+before the first page, keeps it for a day, and drops the addresses it forbids.
 
-**What does the site allow?** Before the first page of a site, the crawler fetches its robots.txt,
-keeps it for a day, and drops the addresses it forbids.
+## Design: which site is next?
+
+**What breaks:** there are millions of queues. A fetcher that looks through all of them for a site whose
+pause is over spends its time looking.
+
+**Fix:** keep the sites sorted by the time each may be asked again, and take the first one. A heap does
+this cheaply: it is a list that always has its smallest item on top.
 
 We ran one crawler process against a made-up web of 20,000 sites, where every page takes 2
 seconds. With 6,400 pages in progress it fetched 3,000 pages a second on about one core, and no
-site was asked too soon. The crawler waits; it barely computes. So the pages in progress set the
-speed, and 386 a second is easy.
+site was asked too soon. The crawler waits; it barely computes. So 386 a second is easy.
 
 ## Design: knowing what was seen
 
@@ -131,8 +135,8 @@ flowchart LR
 ```
 
 The seen list is asked often. The mean page holds 88 links, and 386 pages a second × 88 is
-about 34,000 questions a second. A database on disk is too slow for that, so the list belongs
-in memory.
+about 34,000 questions a second. We tried Postgres. It answered 95,000 a second in one hour and
+3,300 in the next, when it had to wait for its disk. So the list belongs in memory.
 
 **What breaks:** its size. Real addresses took 134 bytes each in a set in memory. A billion of
 them need 134 GB, and the crawl finds many more addresses than it fetches.
@@ -140,7 +144,8 @@ them need 134 GB, and the crawl finds many more addresses than it fetches.
 ## Design: a seen list that fits in memory
 
 **Fix:** a Bloom filter. It does not keep the addresses. It keeps one long row of bits, all 0 at
-the start, that every address shares. Here is a tiny one, with 3 hashes for each address:
+the start, that every address shares. A hash turns an address into the number of one place in that row. Here is a
+tiny one, with 3 hashes for each address:
 
 ```text
 start                 0 0 0 0 0 0 0 0 0 0
@@ -155,8 +160,7 @@ It says "probably", because other addresses may have set those same bits. It nev
 address that it holds, so no page is fetched twice because of it.
 
 **Cost:** now and then a new page looks seen, and is skipped. You choose how often. With 10 bits
-for each address and 7 hashes, it is about 1 new page in 120. Use other hash functions for the
-next crawl, so a different 1 in 120 is skipped.
+for each address and 7 hashes, it is about 1 new page in 120.
 
 | Kept as               | A billion addresses | Ten billion |
 | --------------------- | ------------------- | ----------- |
@@ -166,11 +170,16 @@ next crawl, so a different 1 in 120 is skipped.
 Plan for ten billion, because the filter must hold every address the crawl finds. Past its planned
 size, its mistakes rise fast.
 
-**After a crash.** The queues are saved on disk, and the filter is copied there every few minutes.
-The crawler loads both and fetches a few minutes of pages again.
-
 > **A good place to stop the first time.** The crawler now fetches politely and remembers what it
-> saw. The deep dives below deal with traps, pages that change and more than one machine.
+> saw. Try the first questions of the [drill](../quizzes/web-crawler.md). The deep dives below deal
+> with a crash, traps, pages that change and more than one machine.
+
+## Deep dive: the crawler crashes
+
+- **What breaks:** the filter was in memory. An empty one says "new" for everything, and the crawl starts
+  again from the first page.
+- **Fix:** save the queues on disk, and copy the filter there every few minutes.
+- **Cost:** after a crash, a few minutes of pages are fetched again.
 
 ## Deep dive: a site without end
 
@@ -190,9 +199,10 @@ So far each page is fetched once.
 
 - **What breaks:** a news page changes every hour, and a manual from 2009 never does. One wait
   for all is too long for the first and wasted on the second.
-- **Fix:** give each page its own wait. Keep a hash of its content. When a fetch finds the same
-  content, double the wait. When it finds new content, halve it. Keep the wait between an hour
-  and a month.
+- **Fix:** give each page its own wait. Same content as last time: double the wait. New content:
+  halve it. Keep it between an hour and a month.
+- **What we store:** a row for each page, with its address, its wait, the time of the next fetch and a
+  hash of its content. Hash the main text only, or a new date on the page counts as a change.
 - **Cost:** refetches use up part of the 386 a second. Give them a fixed share, so that new pages
   still get their turn.
 
@@ -200,23 +210,26 @@ This bets that the past predicts the future. We compared 79,367 pages over three
 Of the pages that had changed, 98% changed again. Of those that had stayed the same, 14% did. So
 the bet holds.
 
-**Ask for less.** Most sites give a page an ETag, a short name for its current version. The crawler
-sends back the one it has. If nothing changed, the site answers 304 with no page, and both sides
-save the transfer.
+## Deep dive: a page that did not change
 
-> **Common mistake:** hashing the whole page. A new date or advertisement then counts as a change.
-> Hash the main text only.
+- **What breaks:** we load a whole page only to learn that it is the same.
+- **Fix:** many sites send an ETag with a page, a short name for its current version. The crawler sends
+  back the one it has. If nothing changed, the site answers 304 with no page. Others accept the
+  date of our copy in the same way.
+- **Cost:** some sites send neither, and then we load the page.
 
 ## Deep dive: many machines
 
-One machine held 3,000 pages a second on a made-up web. The real web adds DNS, which turns each site's name into an address, and also
-slow sites and the space to store pages. So the crawler grows to
-several machines. Hash each site's name to pick its machine. All pages of a
-site then live on one machine, and its pause stays a local rule.
+Our test had a made-up web. The real one has slow sites, and each site's name must first be turned into
+an address. So the crawler grows to several machines.
 
-A page on one machine links to sites that others own. The machine batches
-those links and sends them to their owners, which check them against their own
-seen lists. 87% of links point to the same site, so most stay local.
+- **What breaks:** two machines fetch from the same site at once. Each keeps the pause, and the site gets
+  twice the requests.
+- **Fix:** hash the site's name to pick a machine. All pages of a site then live on one, and its pause
+  stays a local rule.
+- **Cost:** a page links to sites that other machines own. Those links travel, so the machine collects them
+  and sends them in groups. The owner checks them against its own seen list. 87% of links point to
+  the same site, so most stay.
 
 ## Other designs that work
 

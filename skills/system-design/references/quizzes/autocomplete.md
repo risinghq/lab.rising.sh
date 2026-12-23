@@ -11,7 +11,7 @@ questions:
         why: That is the number of searches. Each one asks about seven times.
       - text: "About 2,400"
         right: true
-        why: 210 million requests ÷ 86,400 seconds. The busiest hour has perhaps three times as many.
+        why: about 210 million requests ÷ 86,400 seconds. The busiest hour has perhaps three times as many.
       - text: "About 24,000"
         why: Seven letters for 30 million searches are 210 million requests a day. Divide by 86,400.
   - id: precompute
@@ -45,7 +45,7 @@ questions:
       "earth". What do you add?
     options:
       - text: Build all lists every minute.
-        why: It goes over months of searches each time, for a handful of words that changed.
+        why: It goes over all the searches each time, for a handful of words that changed.
       - text: Write each search to the lists as it happens.
         why: Thousands of writes a second then hit the lists that must answer in milliseconds.
       - text: Nothing. The lists are right again tomorrow.

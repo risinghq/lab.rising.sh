@@ -37,7 +37,7 @@ questions:
         why: >-
           A table that says which part lies on which shard makes it a small change. If the
           company outgrows that shard too, split its tasks further, such as by project. A list of
-          the whole company then asks every shard.
+          the whole company then asks each of its shards.
       - text: Use twice as many shards.
         why: A company stays whole on one shard, so this one is as full as before.
       - text: Choose a better hash function.
@@ -68,5 +68,5 @@ questions:
         right: true
         why: >-
           Changes arrive in order, so the marker shows the rest has arrived. Only this part
-          stops, for a few milliseconds. For a way back, send new writes to the old shard too for some days.
+          stops, for a few milliseconds. For a way back, let the changes flow from the new shard to the old one for some days.
 ---

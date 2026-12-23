@@ -104,7 +104,8 @@ oldest first. An index on that time finds them without touching the other 50 mil
 one, it writes a run and moves the job to its next time.
 
 Ask for "before now", and not for "in this second". After ten minutes without a scheduler, the
-jobs that were missed are then the first in the list.
+jobs that were missed are then the first in the list. If a round finds more than it can take, the next
+round starts at once.
 
 **Take many at once.** With one job in each transaction, a scheduler started 615 jobs a second, and
 we need 2,000. With up to 1,000 jobs in one transaction, it started 37,400. A transaction waits
@@ -114,9 +115,8 @@ for the disk once, however many jobs are in it.
 
 **What breaks:** if the only scheduler dies, nothing starts.
 
-**Fix:** run two, and let both work all the time. They must not take the same job. So each one locks
-the rows it takes, and `FOR UPDATE SKIP LOCKED` makes the other pass over them and take the next
-ones.
+**Fix:** run two, and let both work all the time. They must not take the same job, and one clause of
+SQL sees to that:
 
 ```sql
 SELECT id FROM jobs
@@ -126,13 +126,20 @@ LIMIT 1000
 FOR UPDATE SKIP LOCKED;
 ```
 
+- `FOR UPDATE` locks the rows that this scheduler read, until its transaction ends.
+- `SKIP LOCKED` passes over the rows that the other one has locked, and takes the next ones.
+
 We killed schedulers 26 times in the middle of their work. They never started a job twice or
 forgot one.
 
-> **Common mistake:** splitting the jobs over several databases before you have
-> measured one. A single Postgres plans far more jobs than we need.
-
 ## Design: let the table of runs be the queue
+
+**What is missing:** something has to do the work. A job can take two hours, and the scheduler must not
+wait for it.
+
+**Fix:** the scheduler only writes that a run is due. Workers, on other machines, take the runs from
+there. A run that no machine has taken is free, and a worker takes it with the same kind of
+statement.
 
 ```mermaid
 flowchart LR
@@ -142,38 +149,20 @@ flowchart LR
   class W new
 ```
 
-The scheduler only writes that a run is due. A worker takes it from there. So a job
-of two hours holds up nobody.
-
-A run without a machine is free. Workers take free runs with the same kind of
-statement, and each take adds one to the try number.
-
-A separate queue beside the database is not needed. We tried one in Redis, and both ways handed out
-about 10,000 runs a second, because the result is written to Postgres either way. The second
-store would only add one more thing that can fail.
+**Cost:** everything now rests on one Postgres. So a second machine holds a copy of it, and Postgres
+confirms a planned job only when both have it. See [replication](../concepts/replication.md).
 
 ## Design: plan the next run when this one starts
 
 Write the next time in the transaction that starts this run. Then each job has
 exactly one next time, whatever stops in between.
 
-If the last run still works, note that its time came. The next run starts when the old one ends.
+**What if the last run still works?** Note that its time came. The next run starts when the old one
+ends, and ten missed times are one run, not ten.
 
-> **A good place to stop the first time.** Jobs now start on time and keep going. The deep dives
-> below are about machines that die and about midnight.
-
-## Design: plan the next run when this one starts
-
-Write the next time in the transaction that starts this run. Then each job has
-exactly one next time, whatever stops in between.
-
-- **Count from the first time, in the team's time zone.** Some nights have no 2:30,
-  because the clocks go forward. That night the job runs at 3:30, and the night
-  after at 2:30 again.
-- **Count hours in UTC.** A job for "every hour" that counts on the local clock
-  misses one when the clocks change.
-- **If the last run still works, note that its time came.** The next run starts when
-  the old one ends. Ten missed times are one run, not ten.
+> **A good place to stop the first time.** Jobs now start on time and keep going. Try the first
+> questions of the [drill](../quizzes/job-scheduler.md). The deep dives below are about machines that
+> die and about midnight.
 
 ## Deep dive: the machine that went silent
 
@@ -206,6 +195,8 @@ took 18.7 s, almost all of the 20 seconds that a round has. One row for each mac
 
 ## Deep dive: the worker that came back
 
+Every time a run is taken, its try number goes up by one. Here is why.
+
 Machine A was not dead. It froze for two minutes and goes on as if nothing had
 happened. Machine B has the same run by now, and both write a result.
 
@@ -230,6 +221,13 @@ again with the first customer.
   company returns the old result for a key it knows.
 - **Better:** one job makes 80 jobs of 100 customers. A failure repeats 100 at most,
   and many machines share the work.
+
+## Deep dive: a job that always fails
+
+- **What breaks:** a job has a mistake in its code. It fails, starts again and fails again, forever.
+- **Fix:** wait longer before each new try, and stop after five. The team gets a message, and the run
+  stays in the table with its error.
+- **Cost:** somebody has to look at it and start it again by hand.
 
 ## Deep dive: midnight
 
@@ -259,13 +257,14 @@ exact, half of the exact runs of that night started within 0.4 s.
 
 ## Deep dive: keep the promise of five seconds
 
-One exact run in 100 still waited about 20 seconds, and we promised five.
+One exact run in 100 still waited about 20 seconds, and we promised five. One job in ten was exact, so
+that is a line of 40,000.
 
-- **What breaks:** 40,000 exact jobs are still a line. Our workers started 5,000 runs a second, and
-  2,000 of those are the ordinary work. The other 3,000 need 13 seconds for the line.
+- **What breaks:** two things take time. Our workers started 5,000 runs a second, and
+  2,000 of those are the ordinary work. The other 3,000 need 13 seconds for the line. And the
+  schedulers needed 17 to 46 seconds to write down all 400,000.
 - **Fix:** have workers for 10,000 starts a second at midnight, or let fewer jobs be exact. The
-  schedulers must also write the exact runs first. They needed 17 to 46 seconds to write down all
-  400,000.
+  schedulers must also write the exact runs first.
 - **Cost:** machines that are idle for the rest of the day. 10,000 a second is also the most that our
   table gave out, so test it first.
 
@@ -293,11 +292,13 @@ locked, but the scheduler gets slower and slower.
 
 ## Other designs that work
 
-- **A queue with a delay.** Amazon SQS can hold a message back for up to 15 minutes.
+- **A separate queue in Redis for the runs.** We tried it. Both ways handed out about 10,000 runs a
+  second, because the result goes to Postgres either way. It is one more thing that can fail.
+- **A queue with a delay.** Amazon SQS, a queue that you rent, can hold a message back for up to 15 minutes.
   It fits short delays, and it cannot cancel or list what it holds.
 - **A list in Redis, ordered by time.** Pick it for short jobs that may be lost
   when Redis fails. The table of jobs must be elsewhere.
-- **Cron on one machine.** Pick it for a handful of jobs that one team owns. Nobody
+- **Cron on one machine.** This is the scheduler that every Linux has. Pick it for a handful of jobs that one team owns. Nobody
   takes over when the machine is off.
 - **Jobs split by id over several databases.** Two schedulers for each part. Pick it
   when the finished runs, and not the starts, outgrow one machine.

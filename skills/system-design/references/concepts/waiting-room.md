@@ -20,7 +20,7 @@ come within two minutes, it is about 17,000 a second.
 
 Then measure the seat store. One Postgres with 8 processors made about 10,000 holds a
 second in our test. At 5,000 fans a second, 99 of 100 holds took under 50 ms. At
-17,000, a hold took up to 3 seconds, and half of the fans who got a no waited 8 seconds
+17,000, 99 of 100 holds took under 3 seconds, and half of the fans who got a no waited 8 seconds
 or more for it. The waiting room holds the difference between the crowd and what the
 store takes with ease.
 
