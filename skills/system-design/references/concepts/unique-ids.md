@@ -77,9 +77,9 @@ inserts again.
 Messages and events need ids too, and there may be too many for one counter. Then build the id from three
 parts:
 
-| Time in milliseconds | Machine | Counter in this millisecond |
+| Time, in ms | Machine | Counter |
 | --- | --- | --- |
-| 1,760,000,000,000 | 12 | 3 |
+| 1760000000000 | 12 | 3 |
 
 Twitter called this a Snowflake id. Ids made later are larger, but only roughly: the clocks of two
 machines differ a little.
