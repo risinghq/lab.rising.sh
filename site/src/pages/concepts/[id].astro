@@ -5,7 +5,13 @@ import Group from "../../components/ui/Group.astro";
 import Note from "../../components/ui/Note.astro";
 import Row from "../../components/ui/Row.astro";
 import RowList from "../../components/ui/RowList.astro";
-import { acrossPage, conceptPage, CONCEPTS, problemPage, PROBLEMS } from "../../../shared/addresses.ts";
+import {
+  acrossPage,
+  conceptPage,
+  CONCEPTS,
+  problemPage,
+  PROBLEMS,
+} from "../../../shared/addresses.ts";
 import { sortedDrills } from "../../drills/catalog.ts";
 import Article from "../../layouts/Article.astro";
 import { shownAt, START_WITH } from "../../concepts.ts";
@@ -62,7 +68,12 @@ const drills = (await sortedDrills()).filter(
     {next && (
       <Group title="Next concept">
         <RowList>
-          <Row href={conceptPage(next.id)} title={next.data.title} summary={next.data.summary} compact />
+          <Row
+            href={conceptPage(next.id)}
+            title={next.data.title}
+            summary={next.data.summary}
+            compact
+          />
         </RowList>
       </Group>
     )}
