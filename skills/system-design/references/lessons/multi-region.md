@@ -167,7 +167,8 @@ We tried it, and counted the orders that Virginia had confirmed and the copy did
 - **What breaks:** if orders do not wait, those still on the way to the copy are lost. The further
   away the copy is, the more are on the way.
 - **Fix:** every order waits for Iowa or Tokyo, as above. A confirmed order is then in two
-  regions. At a takeover, promote the copy that has more of the orders.
+  regions. At a takeover, promote the copy that has more of the orders. The services in every region then send
+  their orders to its address.
 - **Cost:** about 30 ms on every order. Waiting orders also hold more connections open, as
   [the further page](../further/multi-region.md) works out.
 
@@ -213,13 +214,10 @@ right with an end is called a lease.
 The two never sell at the same time. A region counts its lease from the moment it asked, so it
 always stops before the witness lends the right to the other.
 
-**What still breaks:** 38 units were sold twice. Virginia's last sales had not reached Iowa, so Iowa
-saw those units as still in stock.
-
 ## Deep dive: the new region must know every sale
 
-The lease stops two regions from selling at once. Iowa still has to learn what Virginia sold in its
-last seconds.
+**What still breaks:** with the lease alone, 38 units were sold twice. Virginia's last sales had not
+reached Iowa, so Iowa saw those units as still in stock.
 
 **Fix, second step:** Virginia tells a shopper "ordered" only when another region has the sale. This
 is the wait from above, and it now does a second job. During the split no copy can answer, so
@@ -233,10 +231,15 @@ Virginia confirms nothing that the others do not know.
 
 The first two rows vary: a second run sold 106 and 56 units twice.
 
-**Cost:** while the links are broken, Virginia's shoppers cannot buy. And if the witness itself is
-down, no lease can be renewed, so run three witnesses and let two of them decide.
+**Cost:** while the links are broken, Virginia's shoppers cannot buy.
 
 > **Common mistake:** saying the lease alone stops the double sale. The table shows that it does not.
+
+## Deep dive: the witness can fail too
+
+- **What breaks:** with the witness down, no lease can be renewed. After six seconds nobody sells.
+- **Fix:** run three witnesses in three places, and let two of them decide.
+- **Cost:** two more small servers. We tested with one.
 
 ## Deep dive: before Iowa sells, it catches up
 
@@ -267,8 +270,8 @@ so they need one region in charge.
 
 ## Say it in a minute
 
-"The time in Tokyo is distance, so I count round trips. The page becomes one
-statement, and it reads from a copy in Tokyo. For a few seconds after an order,
+"The time in Tokyo is distance, so I count round trips. The page reads
+from a copy in Tokyo. A page that must read Virginia asks in one statement. For a few seconds after an order,
 that shopper reads from Virginia, so they see it. Virginia owns the stock, and
 each order waits for Iowa or Tokyo, whichever answers first, about 30 ms, so a
 lost Virginia loses no confirmed order. A witness in a third place gives a lease to one region, and

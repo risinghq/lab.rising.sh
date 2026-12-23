@@ -295,8 +295,8 @@ before it goes on. The finished upload is cut into pieces of some seconds. A
 queue of pieces feeds many converters, so the slowest piece sets the time, and
 a dead converter costs one piece. Each video
 is kept in six sizes cut at the same seconds. The player picks each next piece
-from how fast the last ones came, so a weak link makes the picture smaller
-rather than pausing. The CDN keeps the popular pieces near the viewers. Each view is
+from how fast the last ones came, so a weak link makes the picture smaller,
+and it pauses less often than always asking for the best. The CDN keeps the popular pieces near the viewers. Each view is
 an insert in a log that a job adds to the total every few seconds, so no row
 is hot."
 

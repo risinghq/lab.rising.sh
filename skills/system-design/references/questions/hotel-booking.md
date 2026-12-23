@@ -228,7 +228,7 @@ steps:
       - id: cache-popular
         required: false
         text: A short cache for the popular searches.
-        answer: The same city and dates come again and again. A cache of a few seconds in front of the copies answers those without a query.
+        answer: The same city and dates come again and again. A cache of half a second in front of the copies answers those without a query.
         concept: read-through-caching
   - kind: deep-dive
     title: Selling more rooms than there are

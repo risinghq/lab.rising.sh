@@ -5,9 +5,10 @@ import Group from "../../components/ui/Group.astro";
 import Note from "../../components/ui/Note.astro";
 import Row from "../../components/ui/Row.astro";
 import RowList from "../../components/ui/RowList.astro";
-import { acrossPage, CONCEPTS, problemPage } from "../../../shared/addresses.ts";
+import { acrossPage, conceptPage, CONCEPTS, problemPage, PROBLEMS } from "../../../shared/addresses.ts";
 import { sortedDrills } from "../../drills/catalog.ts";
 import Article from "../../layouts/Article.astro";
+import { shownAt, START_WITH } from "../../concepts.ts";
 import { learningPath } from "../../path.ts";
 import { sortedQuestions } from "../../questions.ts";
 
@@ -20,16 +21,17 @@ const { entry } = Astro.props;
 const { Content, headings } = await render(entry);
 const path = await learningPath();
 const best = entry.data.lesson;
-const shownIn = path.find((stop) =>
-  best ? stop.lesson.id === best : stop.introduces.some((c) => c.id === entry.id),
-)?.lesson;
-const taught = path.findIndex((stop) => stop.lesson.id === shownIn?.id);
+const taught = shownAt(path, entry);
+const shownIn = path[taught]?.lesson;
 if (best && !shownIn) throw new Error(`The concept "${entry.id}" names no lesson "${best}".`);
 const using = (await sortedQuestions()).filter((q) => q.data.concepts.includes(entry.id));
 // The lesson above already leads to its own question.
 const questions = using.filter((q) => q.id !== shownIn?.id).slice(0, 3);
-const [first] = path;
-const isLater = taught >= 0 && path[taught]!.level.id !== first!.level.id;
+const isLater = taught >= 0 && path[taught]!.level.id !== path[0]!.level.id;
+// The four concepts to start with lead to each other.
+const inOrder = START_WITH.indexOf(entry.id);
+const nextId = inOrder >= 0 ? START_WITH[inOrder + 1] : undefined;
+const next = (await getCollection("concepts")).find((c) => c.id === nextId);
 // A problem listed above leads to its own drill.
 const drills = (await sortedDrills()).filter(
   (d) => d.concepts.some((c) => c.id === entry.id) && !using.some((q) => q.id === d.id),
@@ -57,8 +59,15 @@ const drills = (await sortedDrills()).filter(
         <MergeDemo />
       </Group>
     )}
+    {next && (
+      <Group title="Next concept">
+        <RowList>
+          <Row href={conceptPage(next.id)} title={next.data.title} summary={next.data.summary} compact />
+        </RowList>
+      </Group>
+    )}
     {shownIn && (
-      <Group title="Next: see it in a design">
+      <Group title={next ? "See it in a design" : "Next: see it in a design"}>
         <RowList>
           <Row
             href={problemPage(shownIn.id, "lesson")}
@@ -69,8 +78,8 @@ const drills = (await sortedDrills()).filter(
         </RowList>
         {isLater && (
           <Note>
-            That is a later lesson. New to system design? Start with{" "}
-            <a href={problemPage(first!.lesson.id, "lesson")}>{first!.lesson.data.title}</a>.
+            That is lesson {taught + 1}. If you are not there yet, go on with your next one in{" "}
+            <a href={PROBLEMS}>the list</a>.
           </Note>
         )}
       </Group>

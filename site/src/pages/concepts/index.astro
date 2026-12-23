@@ -3,11 +3,13 @@ import { getCollection, type CollectionEntry } from "astro:content";
 import { conceptPage, WORD_LIST } from "../../../shared/addresses.ts";
 import Group from "../../components/ui/Group.astro";
 import IndexHeader from "../../components/ui/IndexHeader.astro";
+import Meta from "../../components/ui/Meta.astro";
 import Note from "../../components/ui/Note.astro";
 import Row from "../../components/ui/Row.astro";
 import RowList from "../../components/ui/RowList.astro";
 import Stack from "../../components/ui/Stack.astro";
 import Base from "../../layouts/Base.astro";
+import { shownAt, START_WITH } from "../../concepts.ts";
 import { learningPath } from "../../path.ts";
 
 // In the order the lessons need them.
@@ -16,13 +18,6 @@ const concepts = path.flatMap((stop) => stop.introduces);
 const unused = (await getCollection("concepts")).filter(
   (c) => !concepts.some((x) => x.id === c.id),
 );
-/** The ideas that come back in most designs, in a good order to read them. */
-const START_WITH = [
-  "read-through-caching",
-  "atomic-check-and-set",
-  "queues-and-retries",
-  "dependency-failure",
-];
 /** The part that says what a page is about. The rest of the summary is on the page. */
 const firstSentence = (summary: string) => summary.match(/^.*?[.?!](?=\s|$)/)?.[0] ?? summary;
 const startWith = START_WITH.map((id) => {
@@ -30,6 +25,7 @@ const startWith = START_WITH.map((id) => {
   if (!concept) throw new Error(`The concepts list starts with "${id}", which is no concept.`);
   return concept;
 });
+const levelOf = (entry: CollectionEntry<"concepts">) => path[shownAt(path, entry)]?.level.label;
 const FAMILIES: Record<CollectionEntry<"concepts">["data"]["family"], string> = {
   reads: "Reads and caching",
   counting: "Counting and limits",
@@ -81,7 +77,9 @@ const families = Object.entries(FAMILIES).map(([id, name]) => ({
             title={entry.data.title}
             summary={firstSentence(entry.data.summary)}
             compact
-          />
+          >
+            <Meta>{levelOf(entry)}</Meta>
+          </Row>
         ))}
       </RowList>
     </Group>

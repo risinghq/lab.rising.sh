@@ -36,7 +36,7 @@ Four questions change the design. Ask them, then state the answer you assume:
 ## Non-functional requirements
 
 - A player sees their new place within a second of the match.
-- Equal points always rank in the same order, the earlier one above.
+- Equal points always rank in the same order, the earlier one above, to the second.
 - A lost server does not lose a season of points.
 
 Arithmetic: 2,000 matches of ten players are 20,000 new scores a second and

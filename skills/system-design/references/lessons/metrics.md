@@ -117,38 +117,6 @@ flowchart LR
 
 **Cost:** two more things to run. In return, a restart makes the charts late and not empty.
 
-## Design: split the store
-
-**What breaks:** one machine could just hold it today. The store keeps the newest two hours of every
-series in memory, about 2.3 kB each, so 5 million series take 11.5 GB. But two things grow:
-
-- **A new label multiplies the series.** Count requests by status code, and one number for each
-  server becomes five or more.
-- **A restart takes longer.** Two hours are 3.6 billion values to read back from the queue, and until
-  then the newest part of every chart is missing.
-
-**Fix:** split the store in two halves, and later in more parts. The name and labels of a series
-decide its half, so all points of one series are together, and a chart of it reads one place.
-
-```mermaid
-flowchart LR
-  Q[[Queue]] --> A[(Half A)]
-  Q --> B[(Half B)]
-  classDef new fill:#dbeafe,stroke:#2563eb
-  class A,B new
-```
-
-**Cost:** a chart of many series asks both halves. See [sharding](../concepts/sharding.md).
-
-## Design: a second machine for each half
-
-**What breaks:** one machine dies, and the charts and alarms of its half stop.
-
-**Fix:** a second machine reads the same part of the queue. It holds the same series, so it can answer
-at once. When the first one comes back, it reads its newest two hours from the queue again.
-
-**Cost:** twice the machines.
-
 ## Design: make each point small
 
 At 16 bytes a point the store takes 700 GB a day. Look at four readings of one series:
@@ -182,7 +150,8 @@ point, so 700 GB a day becomes about 110 GB.
 A team counts requests by country and page. Each mix is a series of its own, so 100
 countries and 50 pages are 5,000 series. Then somebody adds the customer id as a label.
 
-**What breaks:** each series costs memory, however few points it has. We worked it out from our test:
+**What breaks:** the store keeps the newest two hours of every series in memory. So each series costs
+memory, however few points it has. We worked it out from our test:
 
 | In memory for one series           | Bytes       |
 | ---------------------------------- | ----------- |
@@ -195,6 +164,38 @@ them.
 
 **Fix:** use only labels with few values, and put ids in the logs. The store fills up with
 series, not with values.
+
+## Design: split the store
+
+**What breaks:** at 2.3 kB each, 5 million series take 11.5 GB of memory. One machine could just hold it
+today, but two things grow:
+
+- **A new label multiplies the series.** Count requests by status code, and one number for each
+  server becomes five or more.
+- **A restart takes longer.** Two hours are 3.6 billion values to read back from the queue, and until
+  then the newest part of every chart is missing.
+
+**Fix:** split the store in two halves, and later in more parts. The name and labels of a series
+decide its half, so all points of one series are together, and a chart of it reads one place.
+
+```mermaid
+flowchart LR
+  Q[[Queue]] --> A[(Half A)]
+  Q --> B[(Half B)]
+  classDef new fill:#dbeafe,stroke:#2563eb
+  class A,B new
+```
+
+**Cost:** a chart of many series asks both halves. See [sharding](../concepts/sharding.md).
+
+## Design: a second machine for each half
+
+**What breaks:** one machine dies, and the charts and alarms of its half stop.
+
+**Fix:** a second machine reads the same part of the queue. It holds the same series, so it can answer
+at once. When the first one comes back, it reads its newest two hours from the queue again.
+
+**Cost:** twice the machines.
 
 ## Design: a chart of a year
 
@@ -210,7 +211,7 @@ of a second.
 **Cost:** 280 kB for each series and year, 1.4 TB for all of them. In return, the raw points can go
 after two weeks.
 
-### Why keep the highest
+## Design: why keep the highest
 
 The sum and the count give the average, and an average hides a short peak. In real processor
 readings, 1,994 hours touched 90% or more. In 875 of those, almost half, the average of the hour
@@ -278,7 +279,7 @@ Such a set of counts is called a histogram.
 - **Fix:** use few ranges, about thirty, and put a border where the alarm needs one, such as at
   500 ms.
 - **Cost:** you know only between which two borders the answer lies. With many narrow ranges, every
-  service in our test came within 2% of the truth.
+  service in our test came within 2% of the truth. We did not measure thirty.
 
 ## Deep dive: the database goes down at 3 in the morning
 

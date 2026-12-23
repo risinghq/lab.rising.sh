@@ -45,6 +45,8 @@ The primary can answer a write at once, or wait until a replica has it too.
 - **After a replica has it** (synchronous). Nothing is lost if that replica takes over. But each write
   waits for the way there and back, and writes stop while the replica is down.
 
+## Where to put the copy you wait for
+
 In one city the wait is about a millisecond. Between Virginia and Frankfurt it is about 90 ms, for every
 write. So a common choice is to wait for a replica in the same city, and let the far one be a little
 behind. Losing a machine then loses nothing. Losing the whole region can lose some seconds of writes.
@@ -67,7 +69,7 @@ Replicas repeat every change, usually within a second, and that includes the
 mistake. Restore one regularly, because only that shows that it works.
 
 > **A good place to stop the first time.** One primary, a replica nearby, a majority that decides, and a
-> backup. The next parts go deeper, and the last two are for a service that writes in several regions.
+> backup. The next parts go deeper, and end with a service that writes in several regions.
 
 ## Say what you may lose as two numbers
 
@@ -99,7 +101,7 @@ loss, for some kinds of data.
 ## When the link between regions breaks
 
 A region that cannot reach the other can refuse the write, or accept it and disagree with
-the other. It cannot do both. This is what the CAP theorem says. Decide it for each kind of data: a shop
+the other. It cannot accept the write and still agree. This is what the CAP theorem says. Decide it for each kind of data: a shop
 can merge carts, and still sell its stock from one region.
 
 ## In the interview

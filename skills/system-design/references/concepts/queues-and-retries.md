@@ -24,11 +24,6 @@ workers gain 1,500 a second and need 400 seconds to catch up.
 A queue does not add capacity. If jobs always arrive faster than workers finish
 them, the queue grows until something breaks.
 
-## A queue that never gets shorter
-
-Give the queue a limit. When it is full, refuse new jobs and tell the sender to slow down. This is
-called backpressure.
-
 ## A worker that dies
 
 The worker takes a job, and the queue hides the job from the others for a set
@@ -54,7 +49,7 @@ works. Long jobs extend their time while they run.
 A short time has a cost, and so has a long one. With one hour, the job of a dead
 worker waits for up to an hour.
 
-## No job runs exactly once
+## A job may run twice
 
 Worker A can finish the work and die before it deletes the job. The queue cannot
 tell this from a worker that did nothing, so it gives the job out again. This is
@@ -88,6 +83,11 @@ the cause and sends the jobs back.
 
 > **A good place to stop the first time.** A queue, a worker that may die, a second run that does no harm,
 > and retries with a limit. The next parts are for larger systems.
+
+## A queue that never gets shorter
+
+Give the queue a limit. When it is full, refuse new jobs and tell the sender to slow down. This is
+called backpressure.
 
 ## When the provider comes back
 

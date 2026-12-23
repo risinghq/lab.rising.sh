@@ -236,18 +236,24 @@ says what happens after that.
 > **A good place to stop the first time.** The editor now does everything the requirements
 > ask on a normal day. Close the page and say it aloud, or try the first questions of the
 > [drill](../quizzes/collaborative-editor.md). Each deep dive below breaks one promise and repairs
-> it, and each one stands alone.
+> it. The four about a failing server are one story, so read those in order.
+
+## Deep dive: the edit that falls between
+
+An editor opens in two steps: it loads a snapshot with the edits after it, and then joins for the live
+edits. While Mila connects, other people keep typing.
+
+- **What breaks:** the server reads the missing edits from the log, and then adds Mila to the people
+  who get live edits. An edit that is stored between the two never reaches her. Her copy is
+  wrong from then on.
+- **How she notices:** versions have no holes. If one is missing, her editor joins again.
+
+Joining again repairs it, but the same gap can open the next time. It is better to close it.
 
 ## Deep dive: open and go live in one step
 
-An editor opens in two steps: it loads a snapshot with the edits after it, and then joins for the live
-edits. Mila gets the document at version 41. While she connects, other people keep typing.
-
-- **What breaks:** the server reads the missing edits from the log, and then adds Mila to the people
-  who get live edits. An edit that is stored between the two steps never reaches her. Her copy is
-  wrong from then on.
-- **Fix:** the server keeps the last few thousand edits of an open document in memory. It reads the
-  older ones from the log. Then, in one step, it sends the rest from memory and adds her.
+**Fix:** the server keeps the last few thousand edits of an open document in memory. It reads the
+older ones from the log. Then, in one step, it sends the rest from memory and adds her.
 
 ```mermaid
 sequenceDiagram
@@ -255,16 +261,14 @@ sequenceDiagram
   participant C as Collaboration server
   participant L as Edit log
   A->>C: join from 41
-  Note over C: memory has the last edits, from 56
-  C->>L: read 42 to 55
+  C->>L: read the older edits
   L-->>C: 42 to 55
   C-->>A: 42 to 55
   Note over C: in one step: send 56 to 60 from memory, and add Mila
   C-->>A: 61, then live edits
 ```
 
-- **A check:** versions have no holes. If one is missing, her editor joins again.
-- **Cost:** some memory for each open document.
+**Cost:** some memory for each open document.
 
 ## Deep dive: store an edit before confirming it
 
@@ -278,7 +282,8 @@ A collaboration server crashes with 20,000 documents open.
 
 ## Deep dive: another server takes over
 
-The crashed server is gone, and its documents need a new one.
+The next four parts are one story: a server fails, and nothing may be lost or stored twice. The crashed
+server is gone, and its documents need a new one.
 
 - **What breaks:** 40,000 people lose their connection. If all of them come back in the same moment,
   they can bring down the next server.

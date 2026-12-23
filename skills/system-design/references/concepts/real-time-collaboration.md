@@ -1,7 +1,7 @@
 ---
 title: Editing one document together
 family: writers
-summary: How many people edit one document at once without losing edits. Who puts the edits in order, how two at one place are joined, and when to say “saved”.
+summary: Several people edit one document at once, and no edit is lost. Who puts the edits in order, how two at one place are joined, and when to say “saved”.
 ---
 
 # Editing one document together
