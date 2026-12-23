@@ -24,7 +24,7 @@ counting the visitors, and say that you left it out.
 
 ## 2. Say how well it must work
 
-These are the **non-functional requirements**. A number makes each one clear:
+These are the **non-functional requirements**. Use a number wherever you can:
 
 - Two links never get the same code.
 - A link opens in less than a tenth of a second.
@@ -73,14 +73,17 @@ design.
 
 Now look for the first thing that goes wrong, and fix only that.
 
-**Two servers choose the same code.** One server is not enough, so you run twenty.
-Two of them might pick the same code at the same moment. Give each server its own
+**Two servers choose the same code.** On an average second, one server could do all the
+work. But a server can stop, and one famous poster can bring fifty times the usual
+visitors at once. So you run twenty. Two of them might pick the same code at the same moment. Give each server its own
 numbers: the first gets 1 to 1,000, the second 1,001 to 2,000. A server makes its
 codes from its own numbers, so two servers never make the same one. When it has used
 them all, it asks for the next thousand.
 
-**The database finds the same row again and again.** Most opens are for a few popular
-links. Put a cache in front of the database, and most of them never reach it.
+**The database finds the same row again and again.** A popular link is opened thousands
+of times. Put a cache in front of the database, and about three opens in four find their
+answer there. The others are for links that few people open, and they still reach the
+database.
 
 ```mermaid
 flowchart LR

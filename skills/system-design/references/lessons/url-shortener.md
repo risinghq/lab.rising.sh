@@ -82,7 +82,8 @@ need its own check against the generated codes, and two checks can disagree.
 The requests the service accepts. A `POST` makes something and a `GET` reads it.
 
 - `POST /urls` with `{url, alias?, expiresAt?}` returns
-  `201 {code, shortUrl, expiresAt}`. The creator comes from the session.
+  `201 {code, shortUrl, expiresAt}`. A `?` marks what may be left out. The creator
+  comes from the session.
 - It returns `400` for a bad URL, alias or date, and `409` when the alias is
   taken.
 - `GET /{code}` sends the browser on to the long URL with a `302`. It answers `404` for an
@@ -146,8 +147,8 @@ These rates come from a model of popularity: the second link gets half the opens
 the first, the third gets a third of them, and so on. A small load test agreed with
 the model.
 
-The answer is a `302`. Browsers may store a `301` without being told to,
-because [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html#section-15.4.2)
+The answer is a `302`, "go there this time". The other choice is a `301`, "go there from
+now on". Browsers may store a `301` without being told to, because [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html#section-15.4.2)
 lets caches keep it by default. A browser that kept the redirect would skip
 our expiry check. A `302` is stored only when the response says so. The cost
 is one request to us for every click.
@@ -181,8 +182,9 @@ The diagram has one expiry check, and both paths pass through it. Two checks,
 one on each path, are two places where a later change can forget the rule.
 
 > **First time here? You can stop at this point.** The design now does everything the
-> requirements ask on a normal day. The deep dives below are for the bad days, and for
-> an interviewer who asks more. Say the design aloud, then try the drill.
+> requirements ask on a normal day. Close the page and say it aloud. The deep dives below
+> are for the bad days. Read them another day, and take the drill after them, because it
+> asks about both.
 
 ## Deep dive: no two links share a code
 
