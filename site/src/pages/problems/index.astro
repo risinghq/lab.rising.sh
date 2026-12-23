@@ -14,6 +14,7 @@ import TextLink from "../../components/ui/TextLink.astro";
 import Base from "../../layouts/Base.astro";
 import { learningLevels } from "../../path.ts";
 import { sortedQuestions } from "../../questions.ts";
+import { readingMinutes } from "../../reading-time.ts";
 
 const levels = await learningLevels();
 const questions = await sortedQuestions();
@@ -26,29 +27,36 @@ const questions = await sortedQuestions();
 >
   <IndexHeader title="Problems">
     For developers who have built a web app with an API and a database. Start with{" "}
-    <a href={problemPage(levels[0].stops[0].question.id, "lesson")}>the first lesson</a>. If you
-    know system design, go to the <a href="#intermediate">intermediate</a> or the{" "}
-    <a href="#advanced">advanced</a> problems. If you have not built one yet,{" "}
-    <a href={START}>read this first</a>.
+    <a href={problemPage(levels[0].stops[0].question.id, "lesson")}>the first lesson</a>. Each
+    problem has a lesson, a short drill and a timed practice.
   </IndexHeader>
   <OpenRun questions={questions} />
-  <p>
-    <TextLink href={FIVE_DAYS}>Interview in a few days? Follow the five-day plan</TextLink>
-  </p>
+  <ul>
+    <li>
+      <TextLink href={FIVE_DAYS}>Interview in a few days? Follow the five-day plan</TextLink>
+    </li>
+    <li>
+      <TextLink href="#advanced">Know system design? Go to the advanced problems</TextLink>
+    </li>
+    <li>
+      <TextLink href={START}>Never built a web app? Read this first</TextLink>
+    </li>
+  </ul>
 
   {levels.map((level) => (
     <Group title={level.label} id={level.id}>
       <Stack>
         <Note>{level.blurb}</Note>
         <RowList>
-          {level.stops.map(({ question }) => (
+          {level.stops.map(({ question, lesson }) => (
             <Row
               href={problemPage(question.id)}
               title={question.data.title}
               summary={question.data.summary}
             >
               <Meta>
-                Practice takes about {totalMinutes(question.data.steps)} min
+                Lesson {readingMinutes(lesson.body ?? "")} min · Practice{" "}
+                {totalMinutes(question.data.steps)} min
                 <Progress question={question.id} />
               </Meta>
             </Row>
@@ -75,7 +83,11 @@ const questions = await sortedQuestions();
 </Base>
 
 <style>
-  p {
+  ul {
+    display: grid;
+    gap: var(--space-2);
     margin-top: var(--space-5);
+    padding: 0;
+    list-style: none;
   }
 </style>

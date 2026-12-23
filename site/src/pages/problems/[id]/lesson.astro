@@ -12,18 +12,20 @@ import Note from "../../../components/ui/Note.astro";
 import Stack from "../../../components/ui/Stack.astro";
 import Base from "../../../layouts/Base.astro";
 import { conceptPage, FIRST_DESIGN, problemPage, WORD_LIST } from "../../../../shared/addresses.ts";
-import { learningPath } from "../../../path.ts";
+import { learningLevels, learningPath } from "../../../path.ts";
 import { readingMinutes } from "../../../reading-time.ts";
 
 export async function getStaticPaths() {
   const path = await learningPath();
-  return path.map((stop, i) => ({
-    params: { id: stop.lesson.id },
-    props: { stop, place: i + 1 },
-  }));
+  const levels = await learningLevels();
+  return path.map((stop, i) => {
+    const below = levels[Math.max(0, levels.findIndex(({ id }) => id === stop.level.id) - 1)]!;
+    const easier = { label: below.label, first: below.stops[0]!.lesson };
+    return { params: { id: stop.lesson.id }, props: { stop, place: i + 1, easier } };
+  });
 }
 
-const { stop, place } = Astro.props;
+const { stop, place, easier } = Astro.props;
 const { lesson: entry, question, level, introduces, buildsOn } = stop;
 const { Content, headings } = await render(entry);
 const steps = headings.filter((heading) => heading.depth === 2);
@@ -59,10 +61,15 @@ const conceptNotes = [
         know the topic, <a href={problemPage(question.id)}>read the question</a> first. A word with
         a dotted line opens its meaning, and the <a href={WORD_LIST}>word list</a> has them all.
       </Note>
-      {place === 1 && (
+      {level.id === "foundation" ? (
         <Note>
           It assumes that you have built an app with an API and a database. For a ten-minute version
           first, see <a href={FIRST_DESIGN}>your first design</a>.
+        </Note>
+      ) : (
+        <Note>
+          It assumes the {easier.label.toLowerCase()} lessons. If you have not read them, start with{" "}
+          <a href={problemPage(easier.first.id, "lesson")}>{easier.first.data.title}</a>.
         </Note>
       )}
     </Stack>

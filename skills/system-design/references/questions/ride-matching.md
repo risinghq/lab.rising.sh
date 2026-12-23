@@ -77,7 +77,7 @@ steps:
         required: true
         text: A time until somebody comes.
         ask: How long may the rider look at a spinning wheel? How many drivers can you ask in that time?
-        answer: Most riders have a driver within 30 seconds. With 12 seconds for each offer that is two or three drivers, so the first choice has to be good.
+        answer: Most riders have a driver within 30 seconds. A driver has 12 seconds to answer, so there is time for about two drivers, so the first choice has to be good.
       - id: one-to-one
         required: true
         text: What must never happen between drivers and rides.

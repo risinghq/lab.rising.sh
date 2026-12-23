@@ -1,5 +1,5 @@
 ---
-import { PROBLEMS } from "../../../../shared/addresses.ts";
+import { acrossPage, PROBLEMS } from "../../../../shared/addresses.ts";
 import BackLink from "../../../components/ui/BackLink.astro";
 import Group from "../../../components/ui/Group.astro";
 import IndexHeader from "../../../components/ui/IndexHeader.astro";
@@ -21,8 +21,9 @@ const exercises = (await sortedExercises()).filter(({ across }) => across);
 >
   <BackLink href={PROBLEMS}>Problems</BackLink>
   <IndexHeader title="Across several problems">
-    Each of these uses ideas from several problems at once. Try them when you know a few of the
-    problems.
+    Start with <a href={acrossPage("outages")}>Famous outages</a>, which needs no lesson. Read the
+    foundation lessons before the others. A drill is a few short decisions with a reason after each.
+    In a design review you look for what is wrong in a finished design.
   </IndexHeader>
   <Group title="Drills and reviews">
     <Stack>

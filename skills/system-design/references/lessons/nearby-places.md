@@ -40,12 +40,8 @@ Four questions change the design. Ask them, then state the answer you assume:
 - An edit shows in search within a few minutes. We aim for seconds.
 - Search keeps working when Postgres is down.
 
-Arithmetic: 500 million searches a day is 5,800 a second on average, so the
-peak is about 3.5 times that. Edits average 1.2 a second, or one for every
-5,000 searches. An index entry holds an id, two coordinates, a category and the
-name. That is 42 bytes in our build, so 200 million entries take 8.4 GB. One
-machine can hold the whole world in memory. With so few edits, searches and
-edits can scale apart.
+Arithmetic: 500 million searches a day are 5,800 a second on average, and the peak is 20,000. Edits
+average 1.2 a second, so there are 5,000 searches for each edit.
 
 ## Core entities
 
@@ -57,12 +53,10 @@ erDiagram
   CELL ||--o{ INDEX_ENTRY : groups
 ```
 
-- **Place:** the name, address, coordinates, category, status and a version that
-  goes up on every edit, so an old copy is easy to spot.
+- **Place:** the name, address, coordinates, category and status.
 - **Owner:** who may edit the place.
 - **Cell:** one square of the map grid.
-- **Index entry:** the few fields a search needs. It is a copy and can be
-  rebuilt from the places.
+- **Index entry:** the few fields a search needs, copied from the place.
 
 ## API
 
@@ -74,9 +68,8 @@ erDiagram
 - `PATCH /places/{id}` returns `200`, `403` when the caller is not the owner, or
   `409` when their version is old.
 
-The search refuses a radius over 5 km and coordinates off the map with `400`.
-The cursor says where the last page stopped, as a distance and an id, and which
-query it belongs to. A cursor sent with a different centre or category gets `400`.
+The search refuses a radius over 5 km and coordinates off the map with `400`. The cursor says where
+the last page stopped.
 
 ## Design: ask the database first
 
@@ -103,8 +96,11 @@ with 90 million places and all of them in memory. Two of our targets fail:
 ## Design: search the cells around a point
 
 **What is missing:** a search that one machine can answer thousands of times a second,
-without Postgres. All 200 million entries fit in memory, so the question is how to
-find the near ones without looking at the rest.
+without Postgres.
+
+**Does it fit in memory?** A search needs an id, two coordinates, a category and the name. That is 42
+bytes in our build, so 200 million places take 8.4 GB. One machine can hold the whole world. The
+question left is how to find the near ones without looking at the rest.
 
 ```mermaid
 flowchart LR
@@ -125,13 +121,10 @@ A search for a pharmacy within 1 km of a point runs like this:
 2. Read that cell and the eight around it, because the point can lie near an edge.
    Keep the pharmacies.
 3. Compute the true distance to each one and drop those beyond 1,000 m.
-4. Sort by distance, then by id. Take 20 and read their names from the index.
+4. Sort by distance, then by id. Take 20.
 
 Step 3 is what makes the radius exact. Cells only narrow the candidates. See
-[geospatial indexes](../concepts/geospatial-indexes.md).
-
-The names are more than half of the index. They are worth it: without them, the
-peak would ask another store for 400,000 names a second.
+[find what is near](../concepts/geospatial-indexes.md).
 
 ## Design: read a place by its id
 
@@ -150,44 +143,45 @@ flowchart LR
 ```
 
 Details come from Redis by id. A place that is not there comes from Postgres, and
-the service keeps it in Redis for 5 minutes, together with its version. Search
-and details share one place service, so the diagram draws it once.
+the service keeps it in Redis for 5 minutes.
 
 ## Design: the index follows the database
 
 **What is missing:** the places now live in Postgres and in the index, and an owner's
 edit has to reach both.
 
+**What breaks:** the service could write both itself. If it crashes between the two writes, the place
+never appears in search.
+
+**Fix:** the service writes only to Postgres. Postgres can send every change it stores to another
+program, in order. This is called its change stream. A small program, the index worker, reads the
+stream and updates every copy of the index.
+
 ```mermaid
 flowchart LR
   O[Owner] --> S[Place service]
-  S -->|1. write| P[(Postgres)]
-  S -->|2. write copy| R[(Redis)]
+  S -->|write| P[(Postgres)]
   P -->|changes| W[Index worker]
   W -->|apply| I[(Index, ×N)]
-  W -->|write copy| R
+  W -->|new details| R[(Redis)]
   classDef new fill:#dbeafe,stroke:#2563eb
   class W new
 ```
 
-The service writes the place to Postgres and raises its version. It puts the new
-details in Redis and answers. It does not write the index itself. If it did, a
-crash between the two writes would leave a place that never appears in search.
+The stream only has to say which place changed. The worker reads that place as it is now, and
+replaces its entry. After a crash Postgres can send a change again. That does no harm, because the
+worker just reads the same place once more.
 
-A worker reads Postgres's
-[change stream](https://www.postgresql.org/docs/current/logicaldecoding-explanation.html)
-and updates every copy of the index. The stream only has to say which place
-changed. The worker then reads that place as it is now, and replaces its entry.
-After a crash Postgres can send recent changes again, and a repeat does no harm:
-the worker reads the same place once more. The index needs no versions, because
-one worker does all its writes. Redis has many writers, so it does need them:
-without a version, a slow server could put
-[the old opening hours](../further/nearby-places.md) back.
+**Cost:** search is a few seconds old. The details in Redis can also be old, and the
+[Go further page](../further/nearby-places.md) shows how opening hours go wrong there.
+
+> **A good place to stop the first time.** Searches are fast, they survive a lost Postgres, and an
+> edit arrives in seconds. The deep dives below are about places the search misses, crowded city
+> centres, and machines that fail.
 
 ## Deep dive: read every cell the circle touches
 
-The first design reads nine cells. In Singapore that is enough. In Helsinki it loses
-places.
+The design above reads nine cells. In Singapore that is almost enough. In Helsinki it loses places.
 
 ```mermaid
 flowchart LR
@@ -206,9 +200,7 @@ flowchart LR
   the places in the circle. Around Singapore they missed 0.006%, so a test there
   would have passed.
 - **Fix:** do not assume nine. Draw the square that contains the circle, list every
-  cell in it, and skip the corner cells that the circle does not reach. Convert metres to
-  degrees at the search's own latitude, and handle a square that crosses the
-  180° line.
+  cell in it, and skip the corner cells that the circle does not reach.
 - **Cost:** the number of cells changes per search. A 5 km search touched 7 to
   12 cells in Singapore and 12 to 16 in Helsinki.
 
@@ -250,45 +242,45 @@ Searches reach 20,000 a second. Then one index machine dies.
 
 - **What breaks:** the machines left take its share. If they were already near
   their limit, they slow down and fail in turn.
-- **Fix:** size the fleet for the peak with machines missing. First measure one
-  machine. Ours answered 36,400 searches a second on 8 CPUs, inside the latency
-  budget and with all 200 million places. So one machine carries the peak. Run
-  one in each of three zones, and the peak still fits when two are lost.
-- **Cost:** two thirds of the fleet is spare, and each machine holds the full
-  8.4 GB. Our load came from the same machine, with no real network and no TLS,
-  so test again on your own servers before you trust one to carry it all.
+- **Fix:** size the fleet for the peak with machines missing. First measure one machine. Ours
+  answered 36,400 searches a second on 8 CPUs, with all 200 million places. So one machine carries
+  the peak. Run one in each of three buildings, and the peak still fits when two are lost.
+- **Cost:** two thirds of the fleet is spare. We tested without a real network, so test again on
+  your own servers.
 
-A guess of 2,000 searches a second would have asked for ten machines, before any
-spare ones. A
-guess can be wrong by 18 times, which is why the test comes first. The order of
-the work counts as well: the same index answered about 8,400 a second when it
-read every cell, and 36,400 when it read the nearest first.
+Without a test, we would have guessed 2,000 searches a second and bought ten machines, before any
+spare ones.
 
 > **Common mistake:** "add replicas" with no number. Say what one machine can
 > do, then how many the peak needs with some of them lost.
 
 ## Deep dive: fill the index before it answers
 
-An index machine restarts empty. On another day the worker stops for an hour.
+An index machine restarts empty.
 
-- **What breaks:** an empty index answers "no places here", which looks like a
-  true answer. A stopped worker makes search quietly old.
-- **Fix:** a machine loads a snapshot that records its position in the change
-  stream. It replays the changes after that position, and joins the load
-  balancer only once it has caught up. The worker stores the changes since the last
-  snapshot, so a new machine can read them. Alert when the worker is more than a
-  minute behind.
-- **Read the whole snapshot before the first search.** If the index is a file
-  mapped into memory, it opens at once but its data is still on the disk. Each
-  search then waits for many small reads. Our first build did this: one machine
-  served about 120 searches a second and failed at every higher rate we tried.
-- **Cost:** Postgres keeps its change log until the worker has read it, so a
-  stopped worker fills the database's disk. Set a limit on the log. A worker
-  that falls past it rebuilds from a new snapshot.
+- **What breaks:** an empty index answers "no places here", which looks like a true answer.
+- **Fix:** the machine first loads a saved copy of the index, called a snapshot. It then applies the
+  changes since that copy. Only then does the load balancer send it searches.
+- **Cost:** somebody has to save a snapshot now and then, and keep the changes since the last one.
 
-If Postgres is down, searches go on, and so do the details of places that Redis still
-holds. A place that nobody opened in the last 5 minutes shows what the list knows: its name,
-category and distance. Edits fail with 503.
+Load all of it into memory before the first search. Our first build left most of it on the disk, and
+one machine served about 120 searches a second.
+
+## Deep dive: the index worker stops
+
+The worker stops for an hour, and nobody notices.
+
+- **What breaks:** search is quietly old. And Postgres keeps every change until the worker has read
+  it, so its disk fills.
+- **Fix:** raise an alarm when the worker is more than a minute behind. Set a limit on the changes
+  that Postgres keeps. A worker that falls past the limit builds the index again.
+- **Cost:** that rebuild reads all 200 million places.
+
+## Deep dive: Postgres is down
+
+- **What still works:** searches, and the details of places that Redis still holds.
+- **What breaks:** a place that nobody opened in the last 5 minutes has no details, and edits fail.
+- **Fix:** show what the list knows: the name, category and distance. Answer an edit with 503.
 
 ## Other designs that work
 
@@ -320,7 +312,7 @@ Search stays up when Postgres is down, and it may be a few seconds old."
 
 We built the search in memory and in PostGIS, and measured it with 90 million
 real places and with copies of them up to 200 million. We did not build the
-details page, the endpoints for owners, Redis, or the split into shards. The
+details page, the endpoints for owners, or Redis. The
 code, the results and the guesses the numbers proved wrong are in the
 [nearby places experiment](../../../../experiments/nearby-places/).
 

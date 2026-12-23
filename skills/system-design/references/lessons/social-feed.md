@@ -39,11 +39,11 @@ Four questions change the design. Ask them, then state the answer you assume:
 - A post that was accepted is never lost.
 - The feed survives the loss of every prepared list.
 
-Arithmetic: 400 million feeds a day are about 4,600 a second, and perhaps 15,000
-in the evening. 10 million posts a day are 116 a second. With 200 followers each,
-they are 2 billion copies a day, or 23,000 a second. People open 40 feeds for
-each post that somebody writes. The average looks easy. The hard number is one
-post of the largest account, which is 20 million copies by itself.
+Arithmetic:
+
+- 400 million feeds a day are about 4,600 a second, and perhaps 15,000 in the evening.
+- 10 million posts a day are 116 a second. So people open 40 feeds for each post that somebody
+  writes.
 
 ## Core entities
 
@@ -51,7 +51,6 @@ post of the largest account, which is 20 million copies by itself.
 erDiagram
   PERSON ||--o{ POST : writes
   PERSON ||--o{ FOLLOW : "follows, is followed"
-  POST ||--o| COPY_JOB : "is copied by"
   PERSON ||--|| FEED_LIST : reads
   POST {
     bigint id PK
@@ -59,19 +58,12 @@ erDiagram
     string text
     boolean deleted
   }
-  COPY_JOB {
-    bigint post_id PK
-    int done_to
-    bigint turn
-  }
 ```
 
 - **Post:** who wrote it and the text. The id begins with the time, so a higher
   id is a newer post.
 - **Follow:** the follower and the author. One index answers "whom does this
   person follow", and the other "who follows this author".
-- **Copy job:** a post that some followers do not have yet. `done_to` is the last
-  follower who got it.
 - **Feed list:** the ids of the newest posts for one reader. It can always be
   built again from the other tables.
 
@@ -102,19 +94,19 @@ flowchart LR
 
 Start with the simple one. The server reads whom the person follows, takes the
 newest posts of each account through the index on `(author, id)`, and keeps the
-newest 20.
+newest 20. This is called fan-out on read: the work happens when somebody reads.
 
-It is right, it stores nothing twice, and a post is in every feed at once. A
-page took 2.5 ms in our test. It also took 2 ms of work in Postgres, because each
-one looks in 200 places.
+It is right, it stores nothing twice, and a post is in every feed at once. For a small app, stop
+here.
 
-Seven cores of Postgres answered 2,500 such pages a second. At 5,000, requests
-came in faster than they left, and the middle answer took 4 seconds. Our evening
-has 15,000.
-
-Say this number before you leave this design. For a small app it is the right one.
+**What breaks:** each page looks in 200 places, which is 2 ms of work in Postgres. Seven cores
+answered 2,500 such pages a second. At 5,000, requests came in faster than they left, and half
+of them waited over 4 seconds. Our evening has 15,000.
 
 ## Design: prepare a list when someone writes
+
+People open 40 feeds for each post. So do the work once, when the post is written: put its id in a
+ready list for every follower. This is called fan-out on write.
 
 ```mermaid
 flowchart LR
@@ -128,38 +120,37 @@ flowchart LR
   class W,L new
 ```
 
-1. The server writes the post and a copy job in one transaction, then answers.
-   A post is then never stored without its job. We killed workers 80 times
-   while they copied, and no feed missed a post.
+1. The server stores the post, and beside it a copy job: "this post must reach the followers".
+   Both are in one transaction, so no post is without its job. Then it answers the author.
 2. A worker takes the job and reads the followers.
 3. It adds the id of the post to the list of every follower.
 4. A reader's server takes the first 20 ids of one list.
 
-Our four servers answered 15,000 pages a second, with a p99 of about 10 ms.
-Postgres worked about half a second in each second, with 2,500 pages as with
-15,000. Redis worked 0.04 ms for a page.
+Our four servers then answered 15,000 pages a second, and 99 of 100 took about 10 ms or less.
 
-Use a plain Redis list. A sorted set looks like the better fit, because it
-refuses an id that is already there. It is five times larger and three times
-slower to fill.
+**Cost:** 116 posts a second with 200 followers each are 23,000 ids to write every second. And one
+post of the largest account is 20 million by itself. A deep dive below deals with that one.
 
-| One reader's list                   | Sorted set | Plain list |
-| ----------------------------------- | ---------- | ---------- |
-| 200 ids                             | 11.4 KB    | 2.1 KB     |
-| Ids that one Redis adds in a second | 160,000    | 480,000    |
+## Design: what one list looks like
 
-A plain list may hold an id twice, when a worker died in the middle and another
-one did its job again. The server sorts the ids and drops the double when it reads.
+Keep 200 ids for each reader, about five days of posts. Whoever scrolls further gets the older
+posts gathered from Postgres, as in the first design.
 
-The worker skips a follower who has been away for a month. Their list is built when
-they return.
+**Which kind of list?** Redis has two that fit. A sorted set keeps its entries in order and refuses
+one that is already there. A plain list only adds at an end.
 
-Keep 200 ids, about five days of posts. They take 105 GB for 50 million readers.
-Whoever scrolls further gets the older posts gathered from Postgres, as in the
-step before.
+| One reader's list                    | Sorted set | Plain list |
+| ------------------------------------ | ---------- | ---------- |
+| 200 ids                              | 11.4 KB    | 2.1 KB     |
+| Ids added in a second, by one worker | 160,000    | 480,000    |
 
-> **Common mistake:** counting 8 bytes for an id in Redis. A sorted set takes 57
-> bytes for each id and a plain list 10. Measure the structure, not the number.
+Take the plain list. For 50 million readers it needs 105 GB, and the sorted set five times that.
+
+**Cost:** it may hold an id twice, when a worker died in the middle and another one did its job
+again. So the server drops doubles when it reads.
+
+**Save the work nobody sees.** The worker skips a follower who has been away for a month. Their
+list is built when they return.
 
 ## Design: take the texts by id
 
@@ -179,18 +170,26 @@ call to a cache. See [caching reads](../concepts/read-through-caching.md).
 - **An edit** changes one row and one cached copy.
 - **A deleted post** has no text. The server leaves its id out and takes the next
   one. No list changes.
-- **An account that the reader no longer follows** still has ids in the list. The
-  server filters them, and they leave the list with time.
-- **A newly followed account** has no ids in the list yet. Drop the list, and the
-  next visit builds it again.
+
+Following works the same way. The server leaves out ids of an account that the reader no longer
+follows. After a new follow it drops the list, and the next visit builds it again.
+
+> **A good place to stop the first time.** A page is now one list and 20 texts. The deep dives below
+> are about very large accounts, and about losing all the lists.
 
 ## Deep dive: one post for 20 million people
 
-A singer with 20 million followers posts. The workers add about 500,000 ids a
-second to the lists, so the last follower gets the post after 40 seconds.
+A singer with 20 million followers posts.
 
-More workers do not help for long. One worker added 410,000 ids a second, and
-eight added 590,000. Redis is the limit.
+- **What breaks:** the promise of a few seconds. The workers together add about 500,000 ids a
+  second, so the last follower gets the post after 40 seconds. More workers hardly help, because
+  one Redis is the limit.
+- **Fix:** do not copy the posts of such accounts. Each server keeps the newest
+  posts of the famous accounts and renews them every second. A page merges in the
+  ones that its reader follows. So a few accounts use fan-out on read, and all others fan-out on
+  write.
+- **Cost:** every page does more work. With 20 famous accounts, the servers worked 50% more for
+  each page.
 
 ```mermaid
 flowchart LR
@@ -203,17 +202,8 @@ flowchart LR
   class M,S new
 ```
 
-- **What breaks:** the promise of a few seconds, for the followers of this one
-  author.
-- **Fix:** do not copy the posts of such accounts. Each server keeps the newest
-  posts of the famous accounts and renews them every second. A page merges the
-  ones that its reader follows.
-- **Cost:** every page does more work. With 20 famous accounts, the middle page
-  took 0.96 ms instead of 0.62, and 50% more work in our servers.
-
-Choose the border with the time you promised. At 500,000 ids a second, 1 million
-followers take two seconds. So copy the posts of accounts below 1 million. With
-four Redis machines the same border takes half a second.
+**Who is famous?** Work it out from the time you promised. At 500,000 ids a second, 1 million
+followers take two seconds. So copy the posts of accounts below 1 million, and merge the rest.
 
 ## Deep dive: let small posts pass a big one
 
@@ -231,8 +221,8 @@ flowchart LR
 
 - **What breaks:** when all workers are busy with posts of famous people, a small
   post waits until one of them has finished.
-- **Fix:** a worker gives a post to its next 1,000 followers. It then writes down
-  the last follower and puts the job behind the others. A small post is done in
+- **Fix:** a worker gives a post to its next 1,000 followers. It then writes the last follower into
+  the copy job and puts the job behind the others. A small post is done in
   its first turn.
 - **Cost:** one more update in Postgres for each 1,000 followers.
 
@@ -258,6 +248,12 @@ see. We did not build this part.
 Redis restarts with empty memory in the evening. Every reader who comes back has no
 list.
 
+- **What breaks:** each page now gathers from 200 accounts, as in the first design.
+  Postgres can do two to three thousand a second, and more arrive.
+- **Fix:** a limit. Each server builds two lists at once, and lets 50 people wait. Anybody
+  else is told to try again soon.
+- **Cost:** many people see "try again" until enough lists are back.
+
 ```mermaid
 flowchart LR
   R[Reader] --> S{List there?}
@@ -269,29 +265,23 @@ flowchart LR
   class G,T new
 ```
 
-- **What breaks:** each page now gathers from 200 accounts, as in the first design.
-  Postgres can do a few thousand a second, and more arrive.
-- **Fix:** each server builds two lists at once, and lets 50 people wait. Anybody
-  else is told to try again soon.
-- **Cost:** until most lists are back, many people see "try again". In our test, with
-  200,000 people, that took between 6 and 44 seconds. One Postgres builds two to
-  three thousand lists a second, so 50 million lists would take hours. Then copies of
-  the lists, or more databases to read from, are worth their price.
-- **What the limit buys:** we deleted every list while 5,000 people a second opened
-  their feed, and did it twice. Without the limit, 99 of 100 waited up to five or six
-  seconds, and in the first run more than half got nothing at the worst moment. With
-  it, they had an answer within 0.3 seconds, and for many that answer was "try
-  again". The feeds were also fast again sooner:
-  after 44 seconds and not 60, and after 6 and not 18.
-- **No list is not an empty list.** A new reader who follows nobody has a list with
-  only an end marker. Without that marker, the server would build it on every visit.
-- **A post can arrive during the build.** The worker adds only to lists that exist,
-  so a build first puts a placeholder there. Posts that arrive meanwhile stay in
-  front of it, and the older ones go behind.
+We deleted every list while 5,000 people a second opened their feed. Without the limit, 99 of 100
+waited up to six seconds, and at the worst moment more than half got nothing. With it, everyone
+had an answer within 0.3 seconds, and the feeds were fast again sooner.
 
-A replica for each Redis makes this evening rare. Keep the limit anyway, because
-the same thing happens when you change the format of the lists. See
-[when a dependency fails](../concepts/dependency-failure.md).
+One Postgres builds 50 million lists in five hours or more. So give each Redis a replica, which
+makes this evening rare. Keep the limit anyway: the same happens when you change the format of
+the lists. See [when a dependency fails](../concepts/dependency-failure.md).
+
+## Deep dive: build a list safely
+
+Two small cases can spoil a list that is being built.
+
+- **A reader follows nobody.** What breaks: their list is empty, which looks like a missing one, so
+  the server builds it on every visit. Fix: store a marker at the end of every list.
+- **A post arrives during the build.** What breaks: workers add only to lists that exist, so the new
+  post is missed. Fix: the build first puts a placeholder there. New posts go in front of it, and
+  the older ones behind.
 
 ## Other designs that work
 
@@ -314,7 +304,7 @@ newest posts of those few accounts and merges them when it reads. Big posts are
 copied in parts, so small ones pass them. The lists can be lost. I build each again
 on the next visit, with a fixed number at once, so Postgres survives the evening."
 
-Now say it yourself in [the practice question](https://lab.rising.sh/problems/social-feed/).
+Now close the page and say it yourself.
 
 ## Built and measured
 

@@ -56,7 +56,7 @@ Server `m_12` reports its processor every 10 seconds:
 | ------------------ | -------- | ----- |
 | `cpu{host="m_12"}` | 10:00:00 | 41    |
 | `cpu{host="m_12"}` | 10:00:10 | 41    |
-| `cpu{host="m_12"}` | 10:00:20 | 42    |
+| `cpu{host="m_12"}` | 10:00:20 | 41    |
 
 `cpu` is the name, and `host` is a label. Together they name one line on a chart, which
 is called a series.
@@ -64,7 +64,6 @@ is called a series.
 ```mermaid
 erDiagram
   SERIES ||--o{ POINT : "one per reading"
-  SERIES ||--o{ HOUR : "one per hour"
   SERIES {
     string name
     map labels
@@ -73,19 +72,10 @@ erDiagram
     int time
     float value
   }
-  HOUR {
-    int start
-    float min
-    float max
-    float sum
-    int count
-  }
 ```
 
 - **Series**: a name and its labels. Every different mix of labels is a new series.
 - **Point**: one reading, a time and a value.
-- **Hour**: a summary of one hour, with its lowest value, its highest, the sum and the
-  count. It is there for the chart of a year.
 
 ## API
 
@@ -104,41 +94,51 @@ flowchart LR
 ```
 
 A company with a hundred servers can stop here. They send 5,000 values a second, and a
-chart with a hole after a restart is no disaster. Ours has 10,000 servers.
+chart with a hole after a restart is no disaster. Ours has 10,000 servers, and three things go
+wrong as it grows.
 
-Three things go wrong as the company grows. Each one adds a part:
+### The store restarts
 
-1. **The store restarts.** The readings sent in those minutes are lost, and every
-   chart has a hole. Put a queue in front, such as Kafka, that keeps the batches on
-   disk. A few collectors take the batches from the servers and write them to the
-   queue. A restart now makes the charts late, not empty.
-2. **The series outgrow one machine.** A new label multiplies them: with a label for three
-   regions, each series can become three. Split the store. A hash of the
-   name and labels picks the node, so all points of one series are on one node.
-3. **A node dies.** Its charts and alarms stop with it. Let a second node read the
-   same part of the queue and hold the same series.
+**What breaks:** the readings sent in those minutes are lost, and every chart has a hole.
+
+**Fix:** put a queue in front, such as Kafka, that keeps the batches on disk. A few collectors take
+the batches from the servers and write them to the queue. A restart now makes the charts late,
+not empty.
+
+### The series outgrow one machine
+
+**What breaks:** a new label multiplies them. With a label for three regions, each series can
+become three.
+
+**Fix:** split the store. A hash of the name and labels picks the half, so all points of one series
+are together.
+
+### A machine dies
+
+**What breaks:** its charts and alarms stop with it.
+
+**Fix:** a second machine reads the same part of the queue and holds the same series.
 
 ```mermaid
 flowchart LR
   S[Servers] --> C[Collectors]
   C --> Q[[Queue]]
-  Q --> A[(Half A, two nodes)]
-  Q --> B[(Half B, two nodes)]
+  Q --> A[(Half A, two machines)]
+  Q --> B[(Half B, two machines)]
   classDef new fill:#dbeafe,stroke:#2563eb
   class C,Q,A,B new
 ```
 
-### Making each point small
+## Design: make each point small
 
-At 16 bytes a point the store takes 700 GB a day, so the size of a point matters more
-than anything else here. Look at four readings of one series:
+At 16 bytes a point the store takes 700 GB a day. Look at four readings of one series:
 
-| Time     | Gap  | Value | What is new             |
-| -------- | ---- | ----- | ----------------------- |
-| 10:00:00 |      | 41    | everything              |
-| 10:00:10 | 10 s | 41    | the gap                 |
-| 10:00:20 | 10 s | 41    | nothing                 |
-| 10:00:30 | 10 s | 42    | the value, by a little  |
+| Time     | Value | What is new            |
+| -------- | ----- | ---------------------- |
+| 10:00:00 | 41    | everything             |
+| 10:00:10 | 41    | the gap of 10 s        |
+| 10:00:20 | 41    | nothing                |
+| 10:00:30 | 42    | the value, by a little |
 
 Most readings say almost nothing new, so write down only what changed:
 
@@ -146,140 +146,124 @@ Most readings say almost nothing new, so write down only what changed:
 - **The value.** If it is the same as the last one, write a single bit. If not, write only
   the bits of the number that differ.
 
-The third reading then takes 2 bits, not 16 bytes. To read one point, the store has to
-start at the first and follow the changes. So it packs two hours of a series into one
-block, writes the block once and reads it whole.
+The third reading then takes 2 bits, not 16 bytes.
 
-The scheme comes from Facebook's Gorilla paper, and Prometheus uses it too. We
-packed real readings from 1,028 of Alibaba's machines, 37.9 million points:
+**Cost:** to read one point, the store has to start at the first and follow the changes. So it
+packs two hours of a series into one block and reads the block whole.
 
-| Way                     | Bytes a point |
-| ----------------------- | ------------- |
-| Plain time and value    | 16            |
-| gzip of the plain bytes | 3.43          |
-| Only what changed       | 2.57          |
+We packed 37.9 million real readings from Alibaba's machines this way. They took 2.57 bytes a
+point, so 700 GB a day becomes about 110 GB.
 
-That is about a sixth of 16, so 700 GB a day becomes about 110 GB. Memory use changes
-slowly and took 2 bytes a point. A noisy number, the memory bandwidth, took 9.
+> **Common mistake:** promising a number without asking how steady the readings are. Memory use
+> changes slowly and took 2 bytes a point. A noisy number took 9.
 
-> **Common mistake:** promising a tenth of 16 bytes without asking how steady the
-> readings are. Our steady year took 1.3 bytes a point. These real readings came
-> at uneven gaps, from 10 s to several minutes, and took 2.6.
-
-### Labels with many values
+## Design: keep ids out of the labels
 
 A team counts requests by country and page. Each mix is a series of its own, so 100
 countries and 50 pages are 5,000 series. Then somebody adds the customer id as a label.
-With 2 million customers there are 10 billion possible series.
 
-We filled a store with a million series of real readings, each with an open
-block of 120 points, and measured its memory:
+**What breaks:** the newest two hours of every series stay in memory. That is up to 1.9 kB of
+points, and about 0.5 kB for the name, the labels and the map that finds them. A million
+customers active in a day are a million new series, about 2.3 GB, for one number about them.
 
-| Series    | Memory a series | Of it, packed points |
-| --------- | --------------- | -------------------- |
-| 100,000   | 651 bytes       | 169 bytes            |
-| 1,000,000 | 633 bytes       | 169 bytes            |
-
-At 120 points, most of the memory is the name, the labels and the map that finds
-them. Our two-hour block holds 720 points, about 1.9 kB at 2.6 bytes each, so a series takes about
-2.3 kB. A million customers active in a day are a million series, about 2.3 GB,
-before a single other label. Keep ids in logs, and only labels with few
-values in metrics. The store fills up with series, not with values.
+**Fix:** use only labels with few values, and put ids in the logs. The store fills up with
+series, not with values.
 
 ## Design: a chart of a year
 
 A year of readings every 10 seconds is 3.15 million points for one series.
 
-| Read                | Bytes  | Time to draw |
-| ------------------- | ------ | ------------ |
-| Every point, packed | 4.1 MB | 256 ms       |
-| Hourly values       | 280 kB | 0.23 ms      |
+**What breaks:** drawing them took 256 ms in our test. A chart of 500 servers reads 500 series, so
+it would take two minutes.
 
-The hourly values are 8,760 rows of four numbers. They are 1,000 times faster
-to draw. A chart of 500 hosts reads 500 series, so the raw points would take
-two minutes, and the hours a tenth of a second.
+**Fix:** for each hour of a series, also keep four numbers: the lowest value, the highest, the sum
+and the count. A year is then 8,760 rows. One series draws in 0.23 ms, and 500 of them in a tenth
+of a second.
+
+**Cost:** 280 kB for each series and year. For our 5 million series that is 1.4 TB. In return, the
+raw points can go after two weeks.
 
 ### Why keep the highest
 
-An hourly average hides a short peak. We counted the hours of real processor
-readings that touched 90% or more: 1,994 of 182,489. In 875 of those, almost
-half, the average stayed under 50%. Without the highest, almost half of the
-peaks are gone from the chart.
+The sum and the count give the average, and an average hides a short peak. In real processor
+readings, 1,994 hours touched 90% or more. In 875 of those, almost half, the average of the hour
+stayed under 50%. A chart of averages would not show them.
 
-Keep raw blocks for two weeks and hours for a year. The hours of a year are
-280 kB a series, so 5 million series take 1.4 TB.
+## Design: a program that asks
 
-> **A good place to stop the first time.** The design now takes in every reading and draws
-> a year of it. The two deep dives are separate problems: one about percentiles, one about
-> alarms.
+**What is missing:** nobody looks at charts at 3 in the morning.
+
+An alarm is a rule, such as "more than 1% of orders failed for five minutes". Every minute, a small
+program asks the store for the numbers of each rule. When a rule is true, it sends a message to
+the person on duty.
+
+```mermaid
+flowchart LR
+  T[(Store)] <-->|every minute| A[Alarm program]
+  A --> P[Person on duty]
+  classDef new fill:#dbeafe,stroke:#2563eb
+  class A new
+```
+
+Run two of them. They give an alarm the same key, so the person gets one message.
+
+> **A good place to stop the first time.** The design now takes in every reading, draws
+> a year of it and wakes somebody. The two deep dives are separate problems: one about
+> percentiles, one about too many alarms.
 
 ## Deep dive: the slowest 1% across servers
 
 Each server knows the time under which 99% of its requests finished, its p99.
 The service has many servers. What is the p99 of the service?
 
-Two answers come to mind: take the average of the servers' numbers, or take the highest.
-We tried both on real calls that Alibaba published: 13.1 million of them, to 857 services
-that each run as ten copies or more. A copy is called a pod there. For each service we
-computed the true p99 of all its calls, and compared:
+Two answers come to mind. We tried both on 13.1 million real calls to 857 services:
 
-| Guess                       | Within 10% of the truth | Too low | Too high | Middle ratio |
-| --------------------------- | ----------------------- | ------- | -------- | ------------ |
-| Average of the pods' p99    | 21% of services         | 54%     | 25%      | 0.86         |
-| Highest pod's p99           | 3%                      | 0%      | 97%      | 3.5          |
-| Added counts, shown below   | 100%                    | 0%      | 0%       | 1.01         |
-
-- **The average** gives a pod with ten calls the same weight as a pod with ten thousand.
-  It was wrong for four services in five.
-- **The highest** is set by one slow pod. In the middle case it was three and a half times
-  the truth, which is no use for an alarm.
+- **The average of the servers' numbers.** A server with ten calls then weighs as much as one with
+  ten thousand. For four services in five, the result was more than 10% wrong. It can be too high
+  or too low.
+- **The highest of them.** One slow server sets it. In the middle case it was three and a half
+  times the truth, which is no use for an alarm.
 
 A percentile depends on every request, so it cannot be worked out from other percentiles.
 
 ### Send counts, not percentiles
 
-Let each pod count its requests by how long they took. Counts can be added:
+Let each server count its requests by how long they took. Counts can be added:
 
-| Pod                       | Under 100 ms | 100 to 200 ms | 200 to 400 ms |
+| Server                    | Under 100 ms | 100 to 200 ms | 200 to 400 ms |
 | ------------------------- | ------------ | ------------- | ------------- |
 | Busy, 1,000 requests      | 998          | 2             | 0             |
 | Quiet and slow, 5         | 0            | 0             | 5             |
 | **Service, 1,005 in all** | **998**      | **2**         | **5**         |
 
 99% of 1,005 requests is 995. The first range already holds 998, so the p99 of the service
-is under 100 ms. Now try the average. If the pods report 90 ms and 300 ms, it says 195 ms,
+is under 100 ms. Now try the average. If the servers report 90 ms and 300 ms, it says 195 ms,
 because of five requests.
 
-Such a set of counts is called a histogram. With ranges that each grow by the same small
-ratio, every service in our test came within 2% of the truth. The cost is more series: thirty
-ranges make thirty series for each pod and page.
+Such a set of counts is called a histogram.
+
+**Cost:** each range is a series of its own, for each server and page. With many narrow ranges,
+every service in our test came within 2% of the truth. With thirty wider ones, you know only
+between which two borders the answer lies. So put a border where the alarm needs one, such as at
+500 ms.
 
 ## Deep dive: the database goes down at 3 in the morning
 
-The busiest database in that file of calls served 363,635 calls in three
-minutes. We looked for every service that calls it, then for every service that calls
-those, and so on:
+In that file of real calls, 2,972 services call the busiest database. Others call those services.
+In all, 6,934 services depend on it, 40% of the company.
 
-| Services                             | Count |
-| ------------------------------------ | ----- |
-| Call it directly                     | 2,972 |
-| Call it, or call a service that does | 6,934 |
-| Share of all 17,142 services         | 40%   |
+- **What breaks:** if each has its own alarm on any error, the person on duty is woken 6,934 times.
+- **Fix:** three rules.
 
-When it stops, up to 6,934 services can see errors, though only 4% of users' requests
-reach it. If each has its own alarm on any error, the person on duty is woken
-6,934 times.
+  1. **Alarm on what users feel.** Failed orders and slow pages. These are a
+     handful, whatever the cause.
+  2. **Group what starts together.** Alarms that fire in the same minute go into
+     one message, with the services as details.
+  3. **Name the cause.** The database is the one they share, and it goes at the
+     top.
 
-- **Alarm on what users feel.** Failed orders and slow pages. These are a
-  handful, whatever the cause.
-- **Group what starts together.** Alarms that fire in the same minute go into
-  one page, with the services as details.
-- **Name the cause.** The database is the one they share, and it goes at the
-  top.
-
-> **Common mistake:** picturing a few hundred services above one database. A
-> real graph had 6,934, two services in five. Grouping is not a nicety at that
-> size.
+- **Cost:** a fault that users do not feel yet wakes nobody. It has to show up as a task for the
+  next morning.
 
 ## Other designs that work
 
@@ -301,12 +285,11 @@ number of series, about 2.3 kB each, so ids stay out of labels. A year of
 one series is 3 million points, so I keep hourly lowest, highest, sum and
 count: 8,760 rows, read in under a millisecond. The highest matters: almost
 half of the hours that touched 90% had an average under 50. The p99 of a
-service comes from merged histograms; the average of the pods' p99s was within
-10% for only one service in five. And one database had 6,934 services above
-it, so alarms page
-on what users feel and group the rest into one message."
+service comes from added counts, never from an average of p99s. A program asks the store every
+minute and wakes someone. One database had 6,934 services above it, so alarms go
+by what users feel, and the rest is grouped into one message."
 
-Now say it yourself in [the practice question](https://lab.rising.sh/problems/metrics/).
+Now close the page and say it yourself.
 
 ## Built and measured
 

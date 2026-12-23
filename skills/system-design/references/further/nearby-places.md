@@ -9,6 +9,12 @@ The [lesson](../lessons/nearby-places.md) finds the nearest places and keeps the
 index on each machine. These parts go past its requirements. Read them when the lesson
 is clear, or when an interviewer has time left.
 
+## Two edges of the map
+
+A degree of longitude is 111 km at the equator and 56 km in Oslo. So turn metres into degrees at the
+latitude of each search. A square that crosses the 180° line, near Fiji, becomes two squares, one on each
+side.
+
 ## Deep dive: refuse the old opening hours
 
 A café changes its closing time from 22:00 to 20:00. The edit is confirmed, and
@@ -44,7 +50,7 @@ sequenceDiagram
   before server A arrives, it has nothing to compare, and the old hours last up
   to 5 minutes.
 
-We did not build this part. The order of the steps is what shows the fault and
+The version is a number in the row that grows by one with each edit. We did not build this part. The order of the steps is what shows the fault and
 the fix, so draw them in an interview.
 
 ## Deep dive: page through a list that changes

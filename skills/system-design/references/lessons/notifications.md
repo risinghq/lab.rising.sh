@@ -68,8 +68,9 @@ erDiagram
   }
 ```
 
-- **Message:** its key is unique, so asking twice makes one message. It holds the template's
-  name and its values. The text is made when it is sent.
+- **Message:** its key is unique, so asking twice makes one message. It holds the name of a
+  template and the values to fill in, such as the order number. The full text is made only when
+  it is sent, so three million newsletters do not store three million copies of it.
 - **Campaign:** one message to many. It remembers how far its list is written, so a restart
   goes on from there.
 
@@ -142,34 +143,38 @@ need.
 
 It is Monday at 9. Three million mails wait. Amira asks for a sign-in code.
 
+- **What breaks:** in one queue, the code stands behind the newsletter for 50 minutes.
+- **First try:** two queues, one for codes and one for the newsletter. Both still share the
+  company's limit of 1,000 mails a second, and the newsletter uses it up every moment. When
+  1,000 people asked for a code at once, the last ones waited 3 seconds.
+- **Fix:** the newsletter must always leave some of the limit unused.
+
+Picture the limit as a bucket that gets 1,000 permits a second. Each mail takes one permit, and a
+mail that finds none waits. A code may take any permit. The newsletter may take one only while
+the bucket holds more than a small reserve.
+
 ```mermaid
 flowchart LR
-  C[Queue: codes] --> B
-  N[Queue: newsletter] -->|only while some is left over| B["One shared limit: 1,000 a second"]
+  C[Queue: codes] -->|any permit| B
+  N[Queue: newsletter] -->|only above the reserve| B["Bucket: 1,000 permits a second"]
   B --> M[Mail company]
   classDef new fill:#dbeafe,stroke:#2563eb
   class C,N,B new
 ```
 
-- **What breaks:** in one queue, the code stands behind the newsletter for 50 minutes. With
-  two queues and one limit, the newsletter still empties the limit every moment, and the codes
-  fight for the rest. That still kept our 5 seconds, with little room for a larger burst.
-- **Fix:** the newsletter may take from the [bucket](../concepts/token-bucket.md) only while
-  a part of it is left. Codes may take the last of it.
-- **Cost:** the newsletter runs a little slower.
+| How they share             | Last code of 1,000 at once | Newsletters a second |
+| -------------------------- | -------------------------- | -------------------- |
+| One queue                  | did not arrive             | 930                  |
+| Two queues, one limit      | 3.0 s                      | 825                  |
+| The newsletter leaves some | 1.25 s                     | 824                  |
 
-We sent 100 codes a second, and then 1,000 codes at once:
+- **Cost:** the newsletter runs a little slower. At 824 a second it takes about an hour, well
+  inside its two hours.
 
-| How codes and newsletter share | Slowest 1% of codes | After 1,000 at once | Newsletters a second |
-| ------------------------------ | ------------------- | ------------------- | -------------------- |
-| One queue                      | none arrived        | none arrived        | 930                  |
-| Two queues, one limit          | 305 ms              | 3.0 s               | 825                  |
-| A fixed part for each          | 120 ms              | 6.3 s               | 760                  |
-| The newsletter leaves some     | 123 ms              | 1.25 s              | 824                  |
+The [token bucket](../concepts/token-bucket.md) page builds this limit step by step.
 
-At 824 a second the newsletter takes about an hour, well inside its two hours.
-
-A fixed part looks safe, but the codes cannot use what the newsletter leaves.
+> **A good place to stop the first time.** The service now accepts a message, sends it and lets
+> the urgent ones go first. The deep dives below ask what happens when something dies.
 
 ## Deep dive: a worker dies in the middle
 
@@ -177,8 +182,8 @@ A worker sends the mail for order 5120. The company accepts it. The worker dies 
 writes "sent".
 
 - **What breaks:** the row looks as if nothing happened. The next worker sends again.
-- **Fix:** send. And give each call the id of the message. A company that remembers the id
-  answers yes and sends nothing.
+- **Fix:** send first, and write "sent" after the company says yes. Give each call the id of the
+  message. A company that remembers the id answers yes and sends nothing.
 - **Cost:** with a company that does not remember, a second copy stays possible.
 
 We killed 94 workers while 15,000 messages went out:
@@ -194,29 +199,35 @@ We killed 94 workers while 15,000 messages went out:
 The text message company was away for 30 seconds. 40,000 messages wait. It comes back, and it
 can take 2,000 a second. Above that it falls again.
 
-| What the workers do                    | Falls | All sent after     |
-| -------------------------------------- | ----- | ------------------ |
-| Try again after a fixed wait           | 24    | not in two minutes |
-| A wait that doubles                    | 3     | not in two minutes |
-| A wait that doubles, and a random part | 2     | 100 s              |
-| One shared limit for all workers       | 0     | 27 s               |
-
-- **What breaks:** waiting does not make the messages fewer. They come back together, or spread
-  out, but still faster than the company can take them.
+- **What breaks:** all the waiting messages go out at once, and the company falls. Longer and
+  random waits spread them out, but they do not make them fewer.
 - **Fix:** a limit that all workers share, below what the company takes.
 - **Cost:** one more thing that all workers must reach, and a number you must know.
 
-A [circuit breaker](../concepts/dependency-failure.md) solves another problem. While the
-company was away, it cut the useless calls from 45,059 to 516. It also saves messages that
-may try only five times. Without it, all 2,000 used up their tries and were dropped. With it,
-none was. It has a cost: together with growing random waits, the company fell 19 times instead
-of 2, and all was sent after 110 seconds instead of 100.
-
-Give up by age: a code after its few minutes, a newsletter after a day. A wrong address fails at
-once.
+| What the workers do                    | Falls | All sent after     |
+| -------------------------------------- | ----- | ------------------ |
+| Try again after a fixed wait           | 24    | not in two minutes |
+| A wait that doubles, and a random part | 2     | 100 s              |
+| One shared limit for all workers       | 0     | 27 s               |
 
 > **Common mistake:** answering "retry with a growing, random wait" and stopping there. It
 > helps, and the company still fell twice. Only the shared limit kept it up.
+
+## Deep dive: stop calling a company that is away
+
+While the company was away, our workers kept calling it.
+
+- **What breaks:** every call fails, and each message may try only five times. In a second test,
+  2,000 messages used up their tries during the outage, and all of them were dropped.
+- **Fix:** a circuit breaker. After several failures in a row it stops all calls to that
+  company. Now and then it lets one through, and when that one works, it opens the way again. No
+  message was dropped then, and failed calls went from 45,059 to 516.
+- **Cost:** it does not replace the shared limit. When the way opens, everything still goes out
+  together.
+
+Decide also when to give up. Give up by age: a code after its few minutes, a newsletter after a
+day. A wrong address fails at once. See
+[dependency failure](../concepts/dependency-failure.md).
 
 ## Deep dive: the list for three million
 
@@ -248,8 +259,9 @@ A photo is popular, and 300 people like it in ten minutes. Nobody wants 300 push
 
 - **A queue product, such as SQS or RabbitMQ.** It takes the lending and the trying again off
   your hands. The choice, the state and "collect the likes" still need a database.
-- **Kafka.** Good when other teams read the same events. One slow message holds up the ones
-  behind it in its partition, so each channel and each hurry needs its own topic.
+- **Kafka.** Good when other teams read the same events. It keeps messages in lines, and one slow
+  message holds up everything behind it. So each channel needs its own line, and so do urgent
+  messages.
 - **A second company for each channel.** Then a company that is away costs a switch and not a
   wait. You pay for two, and the switch must be tried often.
 
@@ -258,12 +270,12 @@ A photo is popular, and 300 people like it in ten minutes. Nobody wants 300 push
 "Teams post a message and get a 202 after one write. Workers take messages from the table, for
 a minute at a time, and mark them sent after the company says yes, with the message id on every
 call. So nothing is lost, and a copy is rare. Codes and newsletters have their own queues, and
-each channel has its own places for open calls. All mails share one bucket, and the newsletter
-may take from it only while some is left. When a company comes back, a shared limit keeps us
+each channel has its own places for open calls. All mails share one limit, and the newsletter
+always leaves some of it for the codes. When a company comes back, a shared limit keeps us
 from pushing it over, and a breaker stops useless calls before that. A campaign is written in
 parts, with its position in the same transaction. The choice is read just before sending."
 
-Now say it yourself in [the practice question](https://lab.rising.sh/problems/notifications/).
+Now close the page and say it yourself.
 
 ## Built and measured
 

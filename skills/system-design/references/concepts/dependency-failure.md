@@ -24,14 +24,17 @@ silent. At 50,000 requests a second, one second of waiting keeps 50,000 requests
 servers run out of connections, and every customer gets errors. The limiter was there to
 protect the API, and now it has stopped it.
 
-## 1. Fail fast
+## 1. Give every call a timeout
 
-**Give every call a timeout.** Start from what the user can wait. Here a request takes 50 ms
+Start from what the user can wait. Here a request takes 50 ms
 and the check may add a tenth, so it gets 5 ms. Then compare that with the normal speed of
 the call. Redis answers 99 of 100 checks in under 2 ms, so 5 ms rarely cuts off a good one.
-If the normal calls came close to 5 ms, the timeout itself would cause failures.
+If the normal calls came close to 5 ms, the timeout itself would cause failures. A card company needs
+seconds, so its timeout is seconds too.
 
-**Then stop asking.** With only a timeout, each request still loses 5 ms, for as long as
+## 2. Stop asking
+
+With only a timeout, each request still loses 5 ms, for as long as
 Redis is away. After many failures in a row, a circuit breaker skips the call. From time to
 time it lets one request try, and it goes back to normal when that one gets an answer.
 
@@ -47,36 +50,22 @@ stateDiagram-v2
   HalfOpen --> Open: still nothing
 ```
 
-## 2. Decide what users get meanwhile
+## 3. Decide what users get meanwhile
 
 Sometimes you have something to give: an older copy, a page without the broken part, or
-"your mail comes later". When the dependency is a check, there are two ways. Let everyone
+"your mail comes later".
+
+When the dependency is a check, there are two ways. Let everyone
 through, which is called failing open. Or refuse everyone, which is failing closed.
 
-For the limiter, each server now decides alone. N is the number of servers:
+- **A rate limiter fails open.** It is there to protect the API, so it must not take it down. Each server
+  can keep a rough limit of its own. The [rate limiter lesson](../lessons/rate-limiter.md) shows how.
+- **A login check may fail closed.** Letting a stranger in is worse than an hour without logins.
 
-| Choice | Users see | Risk |
-| --- | --- | --- |
-| Fail closed: refuse all | the API down | a limiter outage becomes an API outage |
-| Fail open: allow all | the API up | no limit applies until the store returns |
-| Fail open, with limit / N on each server | the API up | a key that lands mostly on one server is refused early |
-| Fail open, with the full limit on each server | the API up | a key that lands on all N servers gets N times its limit |
+## 4. Make the outage shorter
 
-Ask how the load balancer works before you choose between the last two. The
-share of limit / N needs one that spreads each request. If it spreads
-connections, a client with one open connection stays on one server. In our
-[rate limiter build](../lessons/rate-limiter.md) with 30 servers, such a client
-sent half of its limit and 88% of its requests were refused.
-
-For a rate limiter, fail open to a local limit: the limiter exists to protect
-the API, so it must not take it down. A sensitive endpoint, such as login
-attempts, may fail closed instead. Say which, and why.
-
-## 3. Make the outage rarer and shorter
-
-The first two keep your service up while the dependency is down. Also make it come back
-sooner: run a copy that takes over when the first machine stays silent. It is easy to
-forget this third part.
+The first three keep your service up while the dependency is down. Also make it come back
+sooner: run a copy that takes over when the first machine stays silent.
 
 ## Keep one failure from spreading
 

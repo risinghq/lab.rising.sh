@@ -6,7 +6,7 @@ summary: How to write an interview API in minutes, with paths that name things, 
 
 # Resource APIs
 
-The API step takes about five minutes. The interviewer checks four things:
+The API step takes about four minutes. The interviewer checks four things:
 paths name resources, each method fits its job, each endpoint says what it
 takes and where, and each says what it returns.
 
@@ -18,7 +18,7 @@ A path names a resource. The method says what happens to it.
 | --- | --- |
 | `POST /createUrl` | `POST /urls` |
 | `GET /getEvent?id=7` | `GET /events/7` |
-| `POST /bookSeat` | `POST /events/7/bookings` |
+| `POST /bookSeat` | `POST /bookings` |
 
 Ids go in the path. Filters and paging go in the query:
 `GET /places?lat=-12.05&lng=-77.04&radius=1000&category=cafe`.
@@ -35,7 +35,7 @@ Ids go in the path. Filters and paging go in the query:
 
 A payment or a booking is a `POST` with an `Idempotency-Key` header, so a
 retried request does not charge twice. See
-[idempotent payments](idempotent-payments.md).
+[charge a card once](idempotent-payments.md).
 
 ## Say where each input lives
 
@@ -61,7 +61,7 @@ Content-Type: application/json
 { "code": "launch", "shortUrl": "https://sho.rt/launch" }
 
 409 Conflict        alias already taken
-422 Unprocessable   url is not a valid URL
+400 Bad Request     url is not a valid URL
 ```
 
 Other codes interviewers expect: `302` for a redirect, `404` for an unknown
@@ -82,6 +82,6 @@ separate role.
 ## In the interview
 
 Name the resources first. Then give each endpoint its method, inputs, answer and
-errors. "`POST /orders` takes the seats and an idempotency key, and answers 201
-with the order, or 409 if a seat is gone. The user comes from the session, never
+errors. "`POST /bookings` takes the seats and an idempotency key, and answers 201
+with the booking, or 409 if a seat is gone. The user comes from the session, never
 from the body."

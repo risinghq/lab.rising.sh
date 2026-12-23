@@ -214,5 +214,5 @@ was a grant with no end on some path, or an end that fired for the wrong
 holder. For each grant, name who ends it and on which events, including
 failure, expiry and a holder with several grants at once. The concept pages go
 further on [holds](../../skills/system-design/references/concepts/holds-with-expiry.md),
-[idempotent payments](../../skills/system-design/references/concepts/idempotent-payments.md)
+[charging a card once](../../skills/system-design/references/concepts/idempotent-payments.md)
 and the [waiting room](../../skills/system-design/references/concepts/waiting-room.md).

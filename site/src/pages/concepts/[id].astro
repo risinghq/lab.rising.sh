@@ -19,6 +19,7 @@ export async function getStaticPaths() {
 const { entry } = Astro.props;
 const { Content, headings } = await render(entry);
 const path = await learningPath();
+const taught = path.findIndex((stop) => stop.introduces.some((c) => c.id === entry.id));
 const best = entry.data.lesson;
 const shownIn = path.find((stop) =>
   best ? stop.lesson.id === best : stop.introduces.some((c) => c.id === entry.id),
@@ -40,10 +41,17 @@ const drills = (await sortedDrills()).filter(
   back={{ href: CONCEPTS, label: "Concepts" }}
   sections={headings.filter((heading) => heading.depth === 2)}
 >
+  {taught >= 0 && (
+    <Note slot="meta">
+      {path[taught]!.level.label}. Lesson {taught + 1},{" "}
+      <a href={problemPage(path[taught]!.lesson.id, "lesson")}>{path[taught]!.lesson.data.title}</a>
+      , is the first to use it.
+    </Note>
+  )}
   <Content />
   <Fragment slot="after">
     {entry.id === "crdts" && (
-      <Group title="Try it">
+      <Group title="Try it" id="try-it">
         <MergeDemo />
       </Group>
     )}
@@ -60,12 +68,12 @@ const drills = (await sortedDrills()).filter(
       </Group>
     )}
     {questions.length > 0 && (
-      <Group title="Other problems that use it">
+      <Group title={shownIn ? "Read that one? These use it too" : "See it in a design"}>
         <Note>
           {questions.map((q, i) => (
             <Fragment>
               {i > 0 && ", "}
-              <a href={problemPage(q.id)}>{q.data.title}</a>
+              <a href={problemPage(q.id, "lesson")}>{q.data.title}</a>
             </Fragment>
           ))}
         </Note>

@@ -41,11 +41,16 @@ Four questions change the design. Ask them, then state the answer you assume:
 - The largest company does not slow down the others.
 - A new database moves as little data as possible.
 
-Arithmetic: 6 TB and 2 TB a year are 12 TB in three years. A backup, a restore or a
-new index on a few terabytes takes hours, so we want about 2 TB on each database or
-less. That is 6 to 8 databases. 30,000 writes a second over 8 are under
-4,000 each. Replicas do not help here: every replica takes all 30,000 writes and
-holds all 12 TB. Only splitting the rows divides both.
+**How many databases?**
+
+- 6 TB today and 2 TB a year are 12 TB in three years.
+- A backup, a restore or a new index on a few terabytes takes hours. So we want about
+  2 TB on each database. That is 6 to 8 of them.
+- 30,000 writes a second over 8 databases are 3,750 each on average. The one with the
+  largest company gets 9,000, because that company has 30% of everything.
+
+**Why not copies?** A read replica is a full copy of the database that answers reads. Every
+copy must take all 30,000 writes and hold all 12 TB. Only splitting the rows divides both.
 
 ## Core entities
 
@@ -76,49 +81,49 @@ erDiagram
 
 ## Design: split by the company
 
-```mermaid
-flowchart LR
-  U[Person] --> S["Server: hash(company) % 4"]
-  S --> D1[(Shard 1)]
-  S --> D2[(Shard 2)]
-  S --> D3[(Shard 3)]
-  S --> D4[(Shard 4)]
-  classDef new fill:#dbeafe,stroke:#2563eb
-  class D1,D2,D3,D4 new
-```
-
-Every row needs a rule that says which shard has it. Try the three obvious ones:
+Each database now holds a part of the rows. We call it a shard. Every row needs a rule
+that says which shard has it. Try the three obvious ones:
 
 - **By task id.** The rows spread evenly, but every list asks every shard.
 - **By day.** Every new task goes to the newest shard while the others wait.
 - **By company.** Its tasks lie together, so its lists come from one shard and a
   change to several of its tasks stays in one transaction.
 
-The company is the key. The simplest rule turns its id into a number with a hash and
-takes the remainder: with four shards, `hash(company) % 4`.
+The company is the key. Now turn it into a shard number. A hash turns the company's id
+into a number that looks random, so the companies spread out. Then divide by the number of
+shards and take the remainder:
 
-We wrote new tasks as fast as the shards took them. Each shard was one Postgres
-on one core, with waiting for the disk turned off, so only the ratio between the
-rows counts:
+```mermaid
+flowchart LR
+  U[Person] --> S["Server: hash(company) % 8"]
+  S -->|remainder 0| D1[(Shard 1)]
+  S -->|remainder 1| D2[(Shard 2)]
+  S -->|"… to 7"| D8[(Shard 8)]
+  classDef new fill:#dbeafe,stroke:#2563eb
+  class D1,D2,D8 new
+```
 
-| Shards | Writes a second |
-| ------ | --------------- |
-| 1      | 26,706          |
-| 2      | 50,006          |
-| 4      | 87,371          |
+The writes do divide. In our test, four shards took 3.3 times the writes of one.
 
-The writes divide. Four shards took 3.3 times as many as one.
+## Design: adding a shard moves nearly everything
 
-## Design: a ninth shard moves a ninth
+The eight shards fill up, and the tool needs one more. The rule changes from `% 8` to
+`% 9`. Look at three companies whose hashes are 16, 17 and 18:
 
-The tool grows to eight shards, and then it needs one more. The rule changes from
-`% 8` to `% 9`, and nearly every company gets another remainder. Almost all the data
-has to move to add one database.
+| Hash | `% 8` | `% 9`            |
+| ---- | ----- | ---------------- |
+| 16   | 0     | 7                |
+| 17   | 1     | 8, the new shard |
+| 18   | 2     | 0                |
 
-**What is missing:** a step between the company and the shard. Hash each company into
-one of 1,024 parts, and that never changes. A small table says which shard holds each
-part, and every server keeps a copy. A new shard takes whole parts from the fullest
-ones, and only their rows in the table change.
+**What breaks:** all three move, though only one goes to the new shard. We placed 10,000
+companies this way and added a ninth shard. 88% of them had to move, to add one database.
+
+## Design: a step between company and shard
+
+**Fix:** hash each company into one of 1,024 parts. That number never changes. A small table
+says which shard holds each part, and every server keeps a copy of it. A new shard
+takes whole parts from the others, and only their rows in the table change.
 
 ```mermaid
 flowchart LR
@@ -130,120 +135,111 @@ flowchart LR
   class N new
 ```
 
-We placed 10,000 companies both ways and added a ninth shard:
+With the same 10,000 companies, the ninth shard took 113 parts. That is a ninth, and
+11.7% of the companies moved instead of 88%.
 
-| Placing                | Companies moved | Tasks moved |
-| ---------------------- | --------------- | ----------- |
-| `hash % 8`, then `% 9` | 88.5%           | 87.5%       |
-| A table of 1,024 parts | 11.7%           | 11.4%       |
+**Why 1,024?** There must be many more parts than shards will ever be, so that a part is
+small enough to move in minutes. There must be few enough that the table fits in every
+server's memory. Hundreds or thousands both work. Choose once, because changing the
+number moves every company again.
 
-The remainder moved about 8 of every 9 companies. The table moved 113 parts, a
-ninth, and the shards stayed as even as before.
+**Cost:** there is a table to keep, and all servers must agree on it.
 
 ## Design: an id that finds its shard
 
 **What is missing:** a link holds only the task's id, so there is no company to hash.
-If the id says nothing about where the task lives, the server asks every shard and
-keeps the one that answers.
+The server would have to ask every shard and keep the one answer.
 
-| Shards | Id names the part, a second | Id names nothing, a second |
-| ------ | --------------------------- | -------------------------- |
-| 1      | 41,980                      | 42,102                     |
-| 2      | 81,670                      | 42,450                     |
-| 4      | 150,780                     | 38,003                     |
+**What breaks:** each link then costs work on every shard. In our test, four shards
+answered no more links than one.
 
-A request that asks every shard does its work once on each, so more shards add
-nothing to it, and the extra round trips cost a tenth.
+**Fix:** put the part's number in the id. Task `412-90017` is in part 412, so the server looks
+up part 412 in the table and asks one shard. Four shards then answered 3.6 times the links
+of one.
 
-Put the part in the id, such as in its first bits, and a link asks one shard. Do not
-put the shard there. A part can move to another shard, and the link must still work.
-See [sharding](../concepts/sharding.md).
+Do not put the shard's number there. A part can move to another shard, and the link must
+still work. See [sharding](../concepts/sharding.md).
+
+> **A good place to stop the first time.** You can now split a database, find every row and
+> add a shard. The deep dives below move a part while people write to it, and deal with the
+> largest company.
 
 ## Deep dive: move a part while people write
 
 Part 412 moves from shard 2 to shard 9. Its companies keep writing.
+
+- **What breaks if the table changes first:** lists come from a shard that does not have the
+  rows yet. In our test, almost half of them had rows missing.
+- **What breaks if the copy comes first:** the writes made during the copy stay behind.
+  We lost all 3,893 of them.
+
+**Fix:** copy the part, and let the changes follow. Databases have this built in. In Postgres
+it is called logical replication: the old database sends each change to the new one, in
+order.
 
 ```mermaid
 sequenceDiagram
   participant S as Server
   participant A as Shard 2
   participant B as Shard 9
-  A->>B: copy part 412, then every later change
-  Note over S: pause writes to part 412
-  S->>A: write a marker row
+  A->>B: 1. copy part 412, then every later change
+  Note over S: 2. pause writes to part 412
+  S->>A: 3. write a marker row
   A->>B: the marker, after every change before it
-  Note over S: table says shard 9, writes go on
+  Note over S: 4. table says shard 9, writes go on
 ```
 
-- **What breaks:** change the table first, and lists come from a shard that does
-  not have the rows yet. Copy first, and the writes made during the copy stay
-  behind.
-- **Fix:** copy the part and follow its changes with logical replication. When
-  the copy is done, pause writes to this one part, write a marker row on the old
-  shard, and switch when the marker arrives. Changes arrive in order, so the
-  marker proves that the rest did too.
-- **A server that missed the new table:** the old shard refuses writes for the
-  part. The server gets an error, reads the table again and retries.
-- **The way back:** replicate the part from the new shard to the old one for some
-  days. The old rows alone miss every new write.
-- **Cost:** one part waits for a few milliseconds, longer with more servers.
+The marker is an ordinary row that we can recognise. Changes arrive in order, so when it
+arrives, everything before it did too.
 
-We moved a part of 401,034 rows while its companies wrote 1,000 tasks and read
-500 lists a second:
+**Cost:** writes to this one part wait. With one server, the pause took 3 to 6 ms, and no
+write or list was lost. More servers make it longer.
 
-| Order                            | Writes lost    | Short lists    | Pause     |
-| -------------------------------- | -------------- | -------------- | --------- |
-| Switch, then copy                | 0              | 2,128 of 4,645 | none      |
-| Copy, then switch                | 3,893 of 8,950 | 0              | none      |
-| Replicate, pause, marker, switch | 0              | 0              | 3 to 6 ms |
+Three things make the move safe:
 
-Copying first lost every write of the copy's 3.9 seconds. A normal part is
-about 6 GB and copies in minutes. The part of the large company takes hours,
-and so does the loss.
+- **A server that missed the new table.** The old shard refuses writes for the part. The
+  server gets an error, reads the table again and retries.
+- **A mistake in the copy.** Compare the two copies before the pause, while people still
+  write. During the pause, wait only for the marker.
+- **The way back.** Send the part's changes from the new shard to the old one for some days.
+  Without that, the old rows miss every new write.
 
-The marker shows that every change has arrived. A compare of the two copies, run
-before the pause, still finds a mistake in the copy or its filter. One detail keeps the pause short. The
-marker's commit must wait for the disk, because Postgres sends only changes
-that are on the disk. Without that, the pause took 230 to 313 ms.
-
-> **Common mistake:** comparing the two copies while writes are stopped. Compare
-> before the pause. The pause then needs only the marker.
+A normal part is about 4 GB and copies in minutes. The part with the largest company takes
+hours.
 
 ## Deep dive: one company with a third of everything
 
-The large company lives on shard 3 of 4. Its shard is busy and the others idle,
-and every small company on shard 3 is slow too.
+The largest company shares a shard with many small ones. That shard is busy, the others
+are idle, and every small company on it is slow too.
 
 - **What breaks:** more shards do not help. A company stays whole in one part,
   so its shard is as full as before.
-- **Fix:** move the small companies' parts away, so the large company has a
+- **Fix:** move the small companies' parts away, so the largest company has a
   shard of its own. The table of parts makes that a few moves.
-- **Then split it by project.** In three years 30% is 3.6 TB and 9,000 writes a
-  second. The writes fit, but we want about 2 TB on a shard. It needs two or three.
-- **Cost:** a list of the whole company then asks each of its shards.
+- **Cost:** one shard serves one customer, and it still has a limit.
 
-We sent the same requests to three layouts: 80% lists of a company's newest
-tasks and 20% writes. The slowest 1% of each group:
+In our test, the slowest 1% of the largest company's requests went from 23 to 34 ms down to
+4 to 7 ms. Everyone else stayed at 3 to 4 ms.
 
-| Layout                         | Large company | Small companies on its shard | Everyone else |
-| ------------------------------ | ------------- | ---------------------------- | ------------- |
-| Even, by company               | 23 to 34 ms   | 25 to 39 ms                  | 3 ms          |
-| A shard of its own             | 4 to 7 ms     | too few left to measure      | 3 to 4 ms     |
-| Large company split by project | 35 to 41 ms   | 26 to 39 ms                  | 27 to 34 ms   |
+## Deep dive: that company outgrows its shard
 
-A shard of its own fixed it. Splitting by project made everyone slow, because
-each list of the large company's newest tasks asked all four shards, and every
-shard did that work. Split it only when one shard is too small for it, and send
-its requests by project.
+In three years, 30% is 3.6 TB and 9,000 writes a second. The writes fit on one shard, but we
+want about 2 TB on each.
 
-> **Common mistake:** saying that splitting the large company costs it and
-> nobody else. Its company-wide lists then ask every shard, so everyone pays.
+- **Fix:** split this one company by project, over two or three shards. A list of one project
+  still asks one of them.
+- **Cost:** a list of the whole company asks each of its shards. If those shards also hold
+  other companies, everyone pays. In our test, "everyone else" went from 3 ms to about
+  30 ms.
+
+So wait until one shard is too small. Then give the company several shards of its own, and
+send its requests by project.
 
 ## Other designs that work
 
-- **A ring of points instead of a table.** Consistent hashing also moves only a
-  share of the keys, with no table to keep. Moving one company away from a
-  large one is harder.
+- **Consistent hashing.** Shards and companies both hash to points on a circle, and a
+  company belongs to the next shard along it. A new shard takes over only one stretch, and
+  there is no table to keep. Moving one chosen company away is harder.
 - **A database that splits for you.** Citus and Vitess move the parts when you
   tell them to. CockroachDB and Spanner do it alone, and also split a part that
   gets busy. You still choose the key: a large company spreads over servers only
@@ -263,7 +259,7 @@ marker arrives, which took milliseconds in our test with one server. The large
 company gets a shard of its own today. In three years it reaches 3.6 TB and
 9,000 writes a second, so I plan now to split it by project over two or three."
 
-Now say it yourself in [the practice question](https://lab.rising.sh/problems/split-database/).
+Now close the page and say it yourself.
 
 ## Built and measured
 

@@ -14,7 +14,7 @@ screens everywhere show the best prices. Design the engine that matches the
 orders and the way it survives a crash.
 
 - Scale: 9,000 stocks. The busiest stock gets about 2 million orders, trades
-  and cancels in a day, and 100,000 orders a second at the open.
+  and cancels in a day, and 100,000 orders a second when the market opens in the morning.
 - Out of scope: accounts, money and who owns which shares after a trade;
   opening and closing auctions; order types beyond a price limit.
 
@@ -46,12 +46,11 @@ Four questions change the design. Ask them, then state the answer you assume:
 
 Arithmetic:
 
-- 100,000 orders a second on one stock is 10 µs for each order. That is the
-  whole budget for one stock, too little to wait for a disk each time. More threads
-  do not help, because the orders of one stock are matched one after another.
-- On 30 July 2019 Nasdaq's busiest stock, SPY, had 2.2 million adds, takes
-  (a new order trades with a waiting one) and cancels. Its book for the whole day took 53 MB in our build. Every book
-  fits in the memory of one machine.
+- 100,000 orders a second on one stock leave 10 µs for each order. A wait for the disk takes
+  longer than that, so an order cannot have one of its own.
+- On a real day in 2019, the busiest stock on Nasdaq had 2.2 million orders, trades and cancels.
+  All of them took 53 MB of memory in our build. The other stocks are smaller, so one machine
+  can hold many books.
 
 ## Core entities
 
@@ -72,15 +71,39 @@ erDiagram
 
 ## API
 
-- `POST /orders` takes the stock, the side, the price and the shares. It
-  returns `201` with the order id and its sequence number once the order is in
-  the log.
+- `POST /orders` takes the stock, the side, the price, the shares and, if the trader wants
+  one, the time when the order ends. It returns `201` with the order id and its sequence number
+  once the order is safe.
 - `DELETE /orders/{id}` returns `200` with the shares it took off the book. A
   cancel can lose the race with a trade, so 0 is a normal answer.
-- Trades and prices go out over a long-lived connection, each with its
+- Trades and prices go out over a connection that stays open. Each has its
   sequence number, so a client sees a gap and asks for what it missed.
 
 The trader comes from the session, never from the body.
+
+## Design: a book in memory
+
+Here is a small sell side of one book:
+
+| Price  | Waiting, oldest first          |
+| ------ | ------------------------------ |
+| 10.01  | Ana 100 shares, Ben 200 shares |
+| 10.02  | Cy 500 shares                  |
+
+Dana wants to buy 150 shares at 10.02 or better. She gets Ana's 100 at 10.01, because that is the
+best price and Ana came first. Then she gets 50 of Ben's. Ben still waits with 150.
+
+The code is a short loop that does the same:
+
+```ts
+while (shares > 0 && bestPriceAllows(price)) {
+  const resting = oldestAtBestPrice();
+  const traded = Math.min(shares, sharesOf(resting));
+  trade(resting, traded);
+  shares -= traded;
+}
+if (shares > 0) rest(order, shares);
+```
 
 ## Design: one thread for each book
 
@@ -93,100 +116,50 @@ flowchart LR
   class E new
 ```
 
-The gateway checks each order and hands it to the thread that owns the
-stock's book. That thread keeps the book in memory and takes the orders one by
-one. Nothing else touches the book, so nothing locks.
+The gateway checks each order and hands it to the engine. In the engine, one thread owns the book
+of a stock. A thread is one line of work that a processor core runs. It keeps the book in memory
+and takes the orders one by one. Nothing else touches the book, so nothing has to be locked.
 
-The match itself is a short loop. It walks the other side from its best price,
-and at each price takes the waiting orders from the oldest:
+**Is one thread fast enough?** We replayed the eight busiest stocks of that day in 2019. Each one
+ran at 16 to 20 million orders, trades and cancels a second on one thread. 999 of 1,000 took
+about 1 µs or less, and the budget is 10.
 
-```ts
-while (shares > 0 && bestPriceAllows(price)) {
-  const resting = oldestAtBestPrice();
-  const traded = Math.min(shares, sharesOf(resting));
-  trade(resting, traded);
-  shares -= traded;
-}
-if (shares > 0) rest(order, shares);
-```
+## Design: why not more threads on one book?
 
-We replayed a real day of Nasdaq, every order of the eight busiest stocks,
-through a book like this, written in TypeScript on Bun. First we checked the
-rule. Nasdaq's feed shows each trade and the waiting order it hit. At each
-take we asked our book which orders it would trade with. In 126,502 of
-126,673 takes it picked the same orders and the same shares as Nasdaq.
+It is the tempting fix for a busy stock. We ran one stock's day on one shared book. The threads
+took turns with a lock, or they raced and each matched at once.
 
-In the other 171, Nasdaq traded newer orders at a price before an older one we
-held at that price. Each older order traded later, with all its shares. Most
-came in the first 20 seconds after the open. The feed does not say why Nasdaq
-moved them, so we cannot tell you.
+| Threads | Taking turns, a second | Racing, a second | Racing, wrong trades |
+| ------- | ---------------------- | ---------------- | -------------------- |
+| 1       | 16.7 million           | 15.9 million     | 0                    |
+| 8       | 1.9 million            | 1.8 million      | 122,184              |
 
-Then the speed. Each stock's day ran three times on one thread.
+**What breaks:** racing trades with the wrong orders. Taking turns is right, but eight threads are
+nine times slower than one, because they spend their time passing the lock.
 
-| Stock | Events    | Book  | Million events a second | 999 of 1,000 under |
-| ----- | --------- | ----- | ----------------------- | ------------------ |
-| SPY   | 2,201,056 | 53 MB | 18.67 / 17.89 / 18.14   | 930 ns             |
-| QQQ   | 1,905,837 | 47 MB | 18.11 / 18.13 / 18.07   | 990 ns             |
-| AAPL  | 1,333,808 | 33 MB | 16.72 / 16.60 / 16.55   | 970 ns             |
-| MU    | 1,204,255 | 30 MB | 19.83 / 19.49 / 20.12   | 1,050 ns           |
-
-![One thread matches more than 16 million orders a second](../../../../experiments/order-matching/charts/speed.svg)
-
-All eight stocks ran between 16 and 20 million events a second. For SPY, half
-the events took under 80 ns. Every round of a stock made the same trades in
-the same order. The budget was 10 µs. 999 of 1,000 events took about 1 µs or
-less, a tenth of it.
-
-## Design: more threads on one book
-
-The tempting fix for a busy stock is more threads. We ran SPY's day on one
-shared book with 1 to 8 threads, two ways. Racing threads each took the next
-event and matched it at once. Queued threads took turns with a lock. Against
-both, each thread got whole stocks of its own, the eight stocks shared out.
-
-| Threads | Racing, million a second | Racing, wrong events | Taking turns, million a second | Own stocks, million a second |
-| ------- | ------------------------ | -------------------- | ------------------------------ | ---------------------------- |
-| 1       | 15.94                    | 0                    | 16.72                          | 17.78                        |
-| 2       | 4.42                     | 35,065               | 5.35                           | 36.15                        |
-| 4       | 2.57                     | 76,655               | 2.95                           | 61.02                        |
-| 8       | 1.75                     | 122,184              | 1.88                           | 79.32                        |
-
-![More threads on one book give wrong trades or no speed](../../../../experiments/order-matching/charts/threads.svg)
-
-A wrong event traded other shares than it did on one thread. Racing traded
-the wrong orders and got slower too. Taking turns traded right and got slower
-with every thread, because the threads spent their time passing the lock.
-Four were more than five times slower than one.
-
-Stocks with their own threads added speed. Eight threads matched 79 million
-events a second in one sitting and 72 million in the other. The way to use
-more cores is more stocks per machine, never more threads per stock.
-
-> **Common mistake:** saying that threads on one book only wait for the lock
-> one after the other, so they cost nothing. They also lose time passing it,
-> and that cost grows with each thread.
+**What works:** give each thread whole stocks of its own. Eight threads then reached 79 million a
+second in all, against 18 million with one. So use more cores for more stocks, never for one
+stock.
 
 See [hot counters](../concepts/hot-counters.md) for the same choice on a
 single counter.
 
-## Design: not a database per order
+## Design: why not a database?
 
-A database would keep the orders safe. It is the first thing many people
-reach for. We sent each of SPY's first 100,000 events to Postgres 18 as one
-transaction, which wrote the order and its trades.
+**What is missing:** the book is only in memory. When the machine loses power, every waiting order is
+gone, and we confirmed them.
 
-| Connections | Orders a second | Commit, half / 99 of 100 / 999 of 1,000 |
-| ----------- | --------------- | --------------------------------------- |
-| 1           | 708             | 1.39 / 1.96 / 6.6 ms                    |
-| 8           | 3,180           | 2.49 / 3.52 / 8.37 ms                   |
-| 32          | 10,952          | 2.77 / 4.87 / 7.68 ms                   |
+A database would keep them safe, and it is the first thing many people reach for. We stored each
+order in Postgres as one transaction:
 
-The rate grew with connections. But many connections on one book bring back the question of
-who matches first, and 10,952 is a tenth of the open.
+| Connections | Orders a second |
+| ----------- | --------------- |
+| 1           | 708             |
+| 32          | 10,952          |
 
-> **Common mistake:** guessing that a transaction for each order reaches a few
-> thousand a second. One connection reached 708, and it took 32 to pass ten
-> thousand.
+**What breaks:** one connection keeps the orders in their line, and it is far too slow. Many
+connections are faster, but then nobody knows who came first. And 10,952 is still a tenth of what
+we need.
 
 ## Design: a log before the confirmation
 
@@ -195,87 +168,69 @@ flowchart LR
   T[Trader] --> G[Gateway]
   G --> E[Engine]
   E -->|1. append| L[(Log on disk)]
-  L -->|2. flushed| E
+  L -->|2. safe on disk| E
   E -->|3. confirm| G
   classDef new fill:#dbeafe,stroke:#2563eb
   class L new
 ```
 
-The engine keeps what it needs from a database: a record on disk of every
-order, in order. It appends each order to a log and confirms it only once the
-log is flushed. The book itself needs no disk, because the log rebuilds it.
+We need only one thing from a database: a record on disk of every order, in their order. That is a
+file that only grows at its end, a log. The engine adds each order to it and confirms the order
+once it is safe. The book needs no disk, because replaying the log builds it again.
 
-A flush for each order is the slow part. The trick is that a flush takes every
-order that arrived while the one before it ran:
+**What breaks:** a file write first stays in memory. To make it safe, the program asks the disk to
+finish, which is called a flush, and waits. One flush for each order
+reached 403 orders a second. A log alone is no faster than one connection to Postgres.
 
-```ts
-const end = Math.min(received, durable + batch);
-await file.write(bytes, durable * RECORD, (end - durable) * RECORD);
-await file.datasync();
-durable = end;
-confirmUpTo(end);
-```
+**Fix:** one flush for all the orders that arrived while the last flush ran. The same disk then took
+over a million orders a second.
 
-We ran the engine on SPY's orders as fast as it went, and then with 100,000
-orders arriving each second to time the confirmations.
+**Cost:** an order waits for the flush before its own. At 100,000 orders a second, 99 of 100 were
+confirmed in under 7 ms, and we promised 20.
 
-| Way                                            | Orders a second | Confirm at 100,000 a second, half / 99 of 100 / 999 of 1,000 |
-| ---------------------------------------------- | --------------- | ------------------------------------------------------------ |
-| A flush for each order                         | 403             | could not keep up                                            |
-| One flush for the orders that arrived together | 1,142,091       | 4.19 / 6.74 / 11.8 ms                                        |
-
-![A log that flushes orders together keeps 104 times as many as a database](../../../../experiments/order-matching/charts/durable.svg)
-
-The same disk took 403 orders a second one at a time and over a million
-together. At the open's pace, 99 of 100 orders were confirmed in under 7 ms.
+> **A good place to stop the first time.** The engine now matches fast, and a restart loses nothing.
+> What follows asks what happens when the whole machine is lost.
 
 ## Design: a second computer follows the log
+
+**What is missing:** a log on one disk dies with that disk.
 
 ```mermaid
 flowchart LR
   G[Gateway] --> E[Engine]
-  E --> L[(Log)]
-  L -->|streamed| C[Copy engine]
-  C -->|holds it| E
+  E -->|log records| C[Copy engine]
+  C -->|holds them| E
   E -->|confirm| G
   classDef new fill:#dbeafe,stroke:#2563eb
   class C new
 ```
 
-A log on one disk dies with that disk. A second computer reads the log as it
-is written and matches the same orders on its own book. The engine confirms an
-order only once the copy holds it too. When the copy hears nothing from the
-engine for 100 ms, it takes over.
+**Fix:** a second computer receives the log as it is written, and matches the same orders on its own
+book. The engine confirms an order only once the copy holds it too. When the copy hears nothing
+from the engine for 100 ms, it takes over.
 
-When the copy dies instead, the engine must choose: stop confirming, or go on with
-one log. So we would run two copies and wait for the first to answer, and start a
-new copy at once after a takeover. We built one copy.
+**Cost:** 99 of 100 orders were then confirmed in 13.5 ms, still under 20. In our test both ran on
+one machine, so add the network between them.
 
-Waiting for the copy cost half the rate, to 568,673 orders a second, and
-confirmed 99 of 100 in 13.5 ms at the open's pace. Engine and copy ran on one
-machine, so a network between them adds its round trip.
+We killed the engine three times at 100,000 orders a second. The copy took over after about
+101 ms each time. No confirmed order was lost, and the copy had made the same trades.
 
-Then we killed the engine. The engine and its copy matched SPY at 100,000
-orders a second, and after 3 seconds we sent the engine a SIGKILL.
+About 900 orders had reached the copy and were never confirmed. Their traders do not know
+whether they traded, so the copy tells them when it takes over.
 
-| Round | Took over after | Confirmed to traders | Held by the copy | Confirmed and lost | Same trades |
-| ----- | --------------- | -------------------- | ---------------- | ------------------ | ----------- |
-| 1     | 100.5 ms        | 299,085              | 300,026          | 0                  | yes         |
-| 2     | 100.9 ms        | 299,115              | 300,014          | 0                  | yes         |
-| 3     | 101.0 ms        | 299,131              | 300,014          | 0                  | yes         |
+## Deep dive: two engines at once
 
-The 100 ms is the silence we chose. The copy held about 900 orders that the
-engine never confirmed. Their traders do not know if those orders traded, so
-the copy must tell them when it takes over. The requirement was trading again
-within a second, and the copy needed a tenth of one.
+The network stops for 200 ms. The engine still runs, but the copy hears nothing and takes over.
 
-The silence trades speed for safety. If the network stalls for longer than
-100 ms, the copy takes over while the engine still runs, and two engines
-confirm orders. A fence stops that. Each engine has a number, and the copy takes a
-higher one when it takes over. From then on the copies refuse log records with the
-old number. The old engine confirms nothing without a copy, so it stops. We did not
-build this part. See
-[replication](../concepts/replication.md).
+- **What breaks:** two engines now confirm orders for the same stock.
+- **Fix:** a fence. Each engine has a number, and the copy takes a higher one when it takes over.
+  From then on, copies refuse log records with the old number. The old engine confirms nothing
+  without a copy, so it stops.
+- **Cost:** a second copy. With only one, nobody is left to follow the new engine, and it must
+  either stop confirming or go on with one log. So run two copies, wait for the first to answer,
+  and start a new one after a takeover.
+
+We built one copy and no fence. See [replication](../concepts/replication.md).
 
 ## Deep dive: the same log, other trades
 
@@ -290,24 +245,12 @@ made. The code on both is the same.
 - **Cost:** a few bytes on each record. A quiet stock also needs a timer record in
   the log, or its orders expire only when the next order arrives.
 
-We took SPY's 60 seconds from 10:00, 11,388 events. Each of the 4,319 orders
-Nasdaq deleted in that minute instead expired on its own at the same moment.
-We compared each run with a first run on the time written on each order.
+We replayed one busy minute in which 4,319 orders expired. With the time written on each order,
+every run made the same trades. With the machine's clock, one run changed 111 trades and the
+next changed 49.
 
-| Clock                             | Run | Expired | Events that traded differently |
-| --------------------------------- | --- | ------- | ------------------------------ |
-| Time written on the order         | 1   | 4,319   | 0                              |
-| Time written on the order         | 2   | 4,319   | 0                              |
-| Machine clock, at the day's pace  | 1   | 4,318   | 111                            |
-| Machine clock, at the day's pace  | 2   | 4,318   | 49                             |
-| Machine clock, as fast as it goes | 1   | 0       | 1,626                          |
-
-![Only the time written on each order gives the same trades every run](../../../../experiments/order-matching/charts/clock.svg)
-
-The machine's clock changed 111 trades in one run and 49 in the next. A copy
-that replays faster than the day, as every copy catching up does, saw no
-order expire at all. The same holds for a random number or the order in which
-two sockets are read: whatever decides a trade goes in the log.
+The rule is wider than time. Whatever decides a trade goes in the log, such as a random number
+or which of two messages was read first.
 
 ## Deep dive: prices for 50,000 screens
 
@@ -320,24 +263,13 @@ The matching thread must never wait for a screen.
 - **Cost:** a screen misses some prices in a busy second. A firm that trades
   on every change reads the full feed from a server near the engine.
 
-We counted each change of the best buy or sell price, or of the shares at it,
-for every stock.
-
-| Stock | Changes in the day | Half of the busy seconds under | 99 of 100 under | Busiest second |
-| ----- | ------------------ | ------------------------------ | --------------- | -------------- |
-| SPY   | 1,221,190          | 18                             | 234             | 1,213          |
-| QQQ   | 1,117,884          | 13                             | 196             | 1,005          |
-| AAPL  | 504,690            | 12                             | 95              | 728            |
-| MU    | 649,113            | 14                             | 206             | 862            |
-
-Most seconds carry a handful of changes. The busiest carry a thousand, which
-nobody reads. A screen that redraws ten times a second needs the newest price
-ten times a second.
+The best price of the busiest stock changed 1,213 times in its busiest second. Nobody can read
+that. A screen that redraws ten times a second needs only the newest price, ten times a second.
 
 ## Other designs that work
 
 - **A sequencer in front of many engines.** One process stamps every order
-  with a number and multicasts it. Engines, copies and feeds all read the same
+  with a number and sends it to everyone at once. Engines, copies and feeds all read the same
   numbered stream. It is our log, sent over the network instead of read from
   a disk.
 - **Copies in another data centre.** The copy that confirms sits near the
@@ -360,7 +292,7 @@ engine cannot write. Every input, including the time an order expires, is in
 the log, so the copy makes the same trades. Feed servers read the log and send
 prices, and a slow screen gets the newest."
 
-Now say it yourself in [the practice question](https://lab.rising.sh/problems/order-matching/).
+Now close the page and say it yourself.
 
 ## Built and measured
 

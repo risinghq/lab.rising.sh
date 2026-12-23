@@ -49,9 +49,8 @@ Arithmetic:
 - 1 million bookings a day is 12 a second. A Friday evening runs at ten times
   that, about 120 a second. A hundred searches each make 12,000 searches a
   second. The searches are the load.
-- One row for each kind and night is 200,000 × 4 × 365 = 292 million rows. A
-  Postgres row of five integers and a date takes about 52 bytes, and its index
-  entry about 22. That is about 22 GB, which fits one database.
+- One row for each kind and night is 200,000 × 4 × 365 = 292 million rows. At about
+  75 bytes each, they are 22 GB, which fits one database.
 
 ## Core entities
 
@@ -88,6 +87,9 @@ The guest comes from the session, never from the body.
 
 ## Design: count each night
 
+The guest books a kind of room, so the database needs no room numbers. It needs one count for
+each kind and each night: how many the hotel sells, and how many are sold.
+
 ```mermaid
 flowchart LR
   G[Guest] --> B[Booking service]
@@ -115,13 +117,7 @@ code above it did.
 
 ## Design: book the whole stay in one statement
 
-```mermaid
-flowchart LR
-  G[Guest] --> B[Booking service]
-  B -->|one UPDATE for the stay| P[(Primary)]
-  classDef new fill:#dbeafe,stroke:#2563eb
-  class B new
-```
+A stay of three nights changes three rows, and it needs all three or none.
 
 ```sql
 UPDATE inventory SET sold = sold + 1
@@ -130,27 +126,37 @@ WHERE room_type_id = $1
   AND sold < rooms;
 ```
 
-The statement must change one row for each night. If it changed fewer, a
-night was full: the transaction rolls back, the guest holds nothing and gets a
-`409`. The same transaction inserts the booking.
+The statement must change one row for each night. If it changed fewer, a night was full. Then we
+undo everything, the guest holds nothing and gets a `409`. If it changed them all, the same
+transaction stores the booking.
 
-The tempting version reads first, then writes:
+## Design: why not read first?
+
+The tempting version asks first, then writes:
 
 ```sql
 SELECT min(rooms - sold) FROM inventory WHERE …;  -- "1 left"
 UPDATE inventory SET sold = sold + 1 WHERE …;      -- no condition
 ```
 
-Two guests both read "1 left" before either writes, and both get the room. We
-let 64 guests race for one kind with 20 rooms over 14 nights, 20 times. Read
-then write, with no CHECK on the table, sold 10,651 room-nights where there
-were 5,600. It oversold in all 20 rounds. With the
-CHECK, the same code oversold nothing: the table refused 1,546 writes, and the
-guests got an error. The one statement oversold nothing and refused nothing.
+**What breaks:** two guests both read "1 left" before either writes, and both get the room. We let
+64 guests race for the same rooms, 20 times. This version sold 10,651 room-nights where there
+were 5,600. The single statement sold exactly 5,600, because it checks and writes in one step.
 
-![Only a guard in the database stops the double sale](../../../../experiments/hotel-booking/charts/oversold.svg)
+The CHECK on the table also stopped every double sale, but the guest then got an error instead
+of "full". So keep both: the statement for the guest, and the CHECK for the day somebody
+writes other code.
 
-## Design: searches on a copy
+## Design: a copy takes the searches
+
+A search reads the same rows as a booking, and far more of them: every kind of room in a city,
+for every night of the stay. And there are a hundred searches for each booking.
+
+**What breaks:** in our test, bookings alone used 0.14 of a core. With the searches beside them,
+the same database used six. Bookings wait as soon as the cores run out.
+
+**Fix:** a second database that is a copy. The first one, the primary, sends it every change. The
+copy answers the searches, and the primary only sells.
 
 ```mermaid
 flowchart LR
@@ -158,96 +164,50 @@ flowchart LR
   G --> B[Booking service]
   S --> R[(Copy)]
   B --> P[(Primary)]
-  P -->|streams changes| R
+  P -->|sends every change| R
   classDef new fill:#dbeafe,stroke:#2563eb
   class S,R new
 ```
 
-A search reads the same rows as a booking: every kind of room in a city, for
-every night of the stay, with a room free on each. It is far heavier than a
-booking. A copy that streams every change from the primary takes the searches,
-and the primary takes only bookings, cancellations and the hotel's changes.
-More searches mean more copies. Each copy holds every count, so any one can
-answer any search.
+With the searches on the copy, the primary went back to a third of a core.
 
-```sql
-SELECT t.id, sum(i.price) FROM hotels h
-JOIN room_types t ON t.hotel_id = h.id
-JOIN inventory i ON i.room_type_id = t.id
-WHERE h.city = $1 AND i.night >= $2 AND i.night < $2 + $3
-GROUP BY t.id
-HAVING count(*) = $3 AND min(i.rooms - i.sold) > 0;
-```
-
-`count(*)` proves that every night has a row.
-
-The copy is a little behind. A room it shows may be gone, and the booking on
-the primary finds that out and answers `409`. An old search costs a retry and
+**Cost:** the copy is a little behind, usually 10 ms in our test. A room it shows may be gone. The
+booking on the primary finds that out and answers `409`. So an old search costs a retry and
 never a double sale.
 
-We sent 500 bookings a second to the primary for 15 seconds, then added 32
-connections of searches, first on the primary and then on the copy. One search
-in ten booked its first result.
+## Design: how many copies?
 
-| Searches go to | Primary cores | Booking, 99 of 100 under | Copy behind, half / 99 of 100 |
-| -------------- | ------------- | ------------------------ | ----------------------------- |
-| nowhere        | 0.14          | 13 ms                    | 16 ms / 207 ms                |
-| the primary    | 6.03          | 17 ms                    | 9 ms / 211 ms                 |
-| the copy       | 0.35          | 16 ms                    | 8 ms / 225 ms                 |
+One copy answered 4,500 searches a second with 8 cores. We need 12,000 at the busiest moment, so
+three copies, and one spare. Each copy holds every count, so any one can answer any search. Our
+table was 40 times smaller than the real one, so measure again before you buy, and check there
+that a search still takes under 500 ms.
 
-![Searches on a copy leave the primary to bookings](../../../../experiments/hotel-booking/charts/search.svg)
+Many people search for the same city on the same weekend. A cache of a second in front of the
+copies answers those without a query. See [caching reads](../concepts/read-through-caching.md)
+and [replication](../concepts/replication.md).
 
-The searches took six of the primary's cores. Bookings stayed fast only
-because the machine had 24 and nothing else used them. In a second sitting the
-searches took three cores, and 99 of 100 bookings took up to 355 ms. On the
-copy, the primary went back to a third of a core in both. The copy was never a
-third of a second behind. Of 6,741 bookings made from a search on the copy, none found its room
-gone.
-
-The copy answered 4,500 searches a second with 8 cores. 12,000 a second need
-about 21 cores, so three such copies and one spare. Our table was 40 times
-smaller than the real one, so measure again.
-
-> **Common mistake:** calling the copy "a few seconds old". Ours, on the same
-> machine, was usually 10 ms behind. Over a network add the way there. A copy
-> that is seconds behind cannot keep up, and that is worth an alarm.
-
-A cache of a few seconds in front of the copies can answer the popular
-searches, such as one city for next weekend, without a query. See
-[caching reads](../concepts/read-through-caching.md) and
-[replication](../concepts/replication.md).
+> **A good place to stop the first time.** Bookings are safe and searches are fast. The deep dives
+> below are about two stays that block each other, and about selling too many rooms on purpose.
 
 ## Deep dive: two stays that cross
 
-Ana books Monday to Wednesday and Ben books Tuesday to Thursday, one update
-for each night.
+Ana wants the nights of Monday, Tuesday and Wednesday. Ben wants Tuesday, Wednesday and
+Thursday. Suppose the code books one night after another, in any order.
 
-- **What breaks:** if each booking takes its nights in its own order, Ana
-  holds Tuesday and waits for Wednesday while Ben holds Wednesday and waits for
-  Tuesday. Postgres finds the cycle after a second and cancels one of them.
-- **Fix:** take the nights in date order. Ben then starts with Tuesday, which
-  Ana does not need yet, or waits on a night before taking anything Ana wants.
-  With our plan the one statement above walks the index in date order.
-  [Postgres does not promise that order](https://www.postgresql.org/docs/current/explicit-locking.html),
-  so lock the nights first with `SELECT … ORDER BY night FOR UPDATE`, or repeat
-  a booking that ends in a deadlock.
-- **Cost:** one more statement in each booking.
+- **What breaks:** Ana holds Tuesday and waits for Wednesday. Ben holds Wednesday and waits for
+  Tuesday. Neither can go on. This is a deadlock. Postgres notices it after a second and cancels
+  one of them.
+- **Fix:** everyone takes the nights in date order. Ana and Ben then meet at Tuesday first. One
+  gets it, and the other waits while holding nothing that the first one needs.
+- **Cost:** our single statement usually takes the rows in date order, but
+  [Postgres does not promise it](https://www.postgresql.org/docs/current/explicit-locking.html).
+  So first lock the nights with `SELECT … ORDER BY night FOR UPDATE`, which makes others wait for
+  them, and then run the update.
 
-We ran the race above with one update for each night, in a shuffled order and
-in date order. Each guest retried a deadlock three times.
-
-| Nights taken     | Booked | Deadlocks | Gave up | Booking, 99 of 100 under | Time for 20 rounds |
-| ---------------- | ------ | --------- | ------- | ------------------------ | ------------------ |
-| in any order     | 899    | 7,746     | 1,698   | 134 s                    | 3,824 s            |
-| in date order    | 2,287  | 0         | 0       | 251 ms                   | 6.3 s              |
-| in one statement | 2,280  | 0         | 0       | 194 ms                   | 5.2 s              |
-
-![Taking the nights in date order ends the deadlocks](../../../../experiments/hotel-booking/charts/deadlocks.svg)
-
-Twenty rounds took an hour instead of six seconds. Each deadlock waited for
-Postgres to notice it, and every guest behind the cancelled one waited too. No
-guest ever heard "full": every round ran to our two-minute limit, and the 20
-rounds sold 1,903 of their 5,600 room-nights.
+| Nights taken  | Deadlocks | Time for 20 rounds |
+| ------------- | --------- | ------------------ |
+| in any order  | 7,746     | over an hour       |
+| in date order | 0         | 6.3 s              |
 
 ## Deep dive: selling more rooms than there are
 
@@ -261,28 +221,16 @@ sleeps with some of them empty.
 - **Cost:** when all 204 come, four are sent to another hotel, which the hotel
   pays for. The owner weighs that, not the code.
 
-We replayed every booking of one city hotel in Portugal from July 2015 to
-August 2017: 78,999 bookings, of which 32,170 were canceled and 909 never came.
-Half of the cancellations came 58 days or more ahead, and 996 came a day ahead
-or less. We let the hotel have 200 rooms and took each booking only while
-every night of it held fewer than the limit.
+We replayed 78,999 real bookings of one city hotel in Portugal, of which 32,170 were canceled:
 
-| Sold past the rooms | Room-nights slept | More than at 0 | Room-nights sent away |
-| ------------------- | ----------------- | -------------- | --------------------- |
-| 0                   | 124,756           | 0              | 0                     |
-| 1%                  | 125,616           | 860            | 47                    |
-| 2%                  | 126,297           | 1,541          | 232                   |
-| 5%                  | 127,593           | 2,837          | 1,497                 |
-| 10%                 | 128,564           | 3,808          | 4,141                 |
-| 20%                 | 129,052           | 4,296          | 5,954                 |
+| Sold past the rooms | More room-nights filled | Room-nights sent away |
+| ------------------- | ----------------------- | --------------------- |
+| 1%                  | 860                     | 47                    |
+| 5%                  | 2,837                   | 1,497                 |
+| 10%                 | 3,808                   | 4,141                 |
 
-![A little overbooking sells empty rooms; more sends guests away](../../../../experiments/hotel-booking/charts/overbooking.svg)
-
-At 1%, the hotel filled 860 more room-nights and sent guests away for 47. At
-10% it sent away more than it gained. With 180 rooms the shape is the same.
-The right share depends on the night: a fair week has fewer cancellations, and
-the hotel sets a lower limit for it. The code keeps the check, and the hotel
-owns the number.
+A little overbooking helps, and at 10% the hotel sent away more guests than it gained. The right
+number changes with the night, so the hotel sets it and the code only checks it.
 
 ## Other designs that work
 
@@ -290,25 +238,25 @@ owns the number.
   nights for ten minutes, as the
   [ticket booking lesson](ticket-booking.md) does for seats. `sold` becomes
   sold plus held, and a hold carries an end time.
-- **Rows for room numbers with an exclusion constraint.** A hotel that sells
-  named rooms can store each stay as a date range and let Postgres refuse two
-  ranges that overlap on one room. It wastes the gaps that a count fills.
+- **One row for each room number.** A hotel that sells named rooms can store each stay as a range
+  of dates. Postgres can refuse two ranges that overlap on one room, with a rule called an
+  exclusion constraint. It wastes the gaps that a count fills.
 - **One shard per hotel.** Past one database, split by hotel. A stay touches
   one hotel, so a booking never crosses shards. Searches still read copies.
 
 ## Say it in a minute
 
 "I count each kind of room for each night: the hotel's limit and how many are
-sold. A booking is one UPDATE that adds one to every night of the stay where
-sold is below the limit. If it changed fewer rows than nights, it rolls back
-and the guest gets a 409. A CHECK on the table backs it up. I lock the nights
-in date order first, so two stays that cross cannot deadlock. Searches are
+sold. A booking locks its nights in date order, so two stays that cross cannot
+deadlock. Then one UPDATE adds one to every night where sold is below the limit. If it
+changed fewer rows than nights, everything is undone and the guest gets a 409. A CHECK on the
+table backs it up. Searches are
 a hundred times the bookings, so they read copies that stream from the
 primary, a few milliseconds behind, and the booking checks again. Overbooking
 is the hotel's number in the same check: a little fills canceled rooms, and
 at ten percent it sends away more guests than it gains."
 
-Now say it yourself in [the practice question](https://lab.rising.sh/problems/hotel-booking/).
+Now close the page and say it yourself.
 
 ## Built and measured
 

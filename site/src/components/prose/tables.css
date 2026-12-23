@@ -18,4 +18,56 @@
     background: var(--shade);
     font-weight: 600;
   }
+
+  /* One block a row: the first cell names it, and each value has its column's name beside it. */
+  @media (max-width: 700px) {
+    .prose .wide :is(tbody, tr) {
+      display: block;
+    }
+
+    .prose .wide thead {
+      display: none;
+    }
+
+    .prose .wide tr {
+      padding-bottom: var(--space-2);
+      border: 1px solid var(--border);
+    }
+
+    .prose .wide tr + tr {
+      margin-top: var(--space-3);
+    }
+
+    .prose .wide td {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-3);
+      padding-block: var(--space-1);
+      border: 0;
+    }
+
+    .prose .wide td::before {
+      content: attr(data-column);
+      color: var(--fg-muted);
+    }
+
+    .prose .wide td:first-child {
+      margin-bottom: var(--space-2);
+      padding-block: var(--space-2);
+      background: var(--shade);
+      font-weight: 600;
+    }
+
+    .prose .wide td:first-child::before {
+      font-weight: 400;
+    }
+
+    .prose .wide td:first-child[data-column=""] {
+      display: block;
+    }
+
+    .prose .wide td:empty {
+      display: none;
+    }
+  }
 }

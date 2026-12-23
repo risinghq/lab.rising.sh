@@ -19,8 +19,8 @@ Four questions change the design. Ask them, then state the answer you assume:
 
 - **Is a driver assigned or asked?** Asked. A driver may say no, so a match is an
   offer with an end.
-- **How long may a rider wait for a yes?** Most have a driver within 30 seconds. With
-  12 seconds for each offer, that is two or three drivers.
+- **How long may a rider wait for a yes?** Most have a driver within 30 seconds. A
+  driver has 12 seconds to answer, so there is time for about two.
 - **May a driver hold two offers?** No. A driver has one offer or one ride.
 - **What if a position is lost?** Nothing. The next one comes four seconds later.
 
@@ -74,13 +74,11 @@ erDiagram
 
 ## API
 
-- `POST /rides` with `{key, start, destination}` returns `202 {id, state:
-"searching"}`. The same key returns the same ride.
+- `POST /rides` with `{key, start, destination}` returns `202 {id, state: "searching"}`. The app makes
+  the key, so a second tap finds the same ride.
 - `POST /offers/{id}/accept` returns 200 with the ride, or 409 when the offer is over.
 - `POST /offers/{id}/decline` returns 204.
 - `DELETE /rides/{id}` cancels, and returns 409 when the ride has begun.
-- Positions and offers travel over one open connection of the driver's app. See
-  [live delivery](../concepts/live-delivery.md).
 
 ## Design: keep the positions in memory
 
@@ -96,27 +94,21 @@ flowchart LR
 2. A new position replaces the old one. If the driver left the cell, they move to the
    list of another.
 3. A position older than 15 seconds does not count. The phone is off.
-4. Every phone keeps one connection open, so that we can send it an offer. Many servers
-   share these connections, and a table says which server holds which phone. An offer goes
-   to that server, and so does the driver's position for the rider.
 
-We put the same positions into three stores:
-
-| Store                               | Positions a second | One search for 20 drivers |
-| ----------------------------------- | ------------------ | ------------------------- |
-| Memory of the server                | 53 million         | 14 µs                     |
-| Redis, with its commands for places | 1.2 million        | 99 µs                     |
-| Postgres                            | 332,000            | not measured              |
-
-Any of them takes 75,000 a second. Postgres also writes 158 bytes of log for each
-position, which is 12 MB a second for data that nobody reads again. Memory is enough,
-because after a restart every driver has sent a new position within four seconds.
+**Why not a database?** Postgres could take 75,000 positions a second. But it would write 12 MB to the
+disk every second, for data that nobody reads again. Memory is enough, because after a restart every
+driver has sent a new position within four seconds. In our test one server took 53 million positions
+a second, and found the nearest 20 drivers in 14 µs.
 
 ## Design: read rings of cells until there are enough
 
-The nearest driver may stand just across the border of the cell. So read the cells
-around it too. But how many? A fixed size of cell is wrong somewhere: a village has
-two free drivers in a square kilometre, and the centre has a hundred.
+The nearest driver may stand just across the border of the cell. So read the 8 cells around it too.
+
+**What breaks:** a village has two free drivers in a square kilometre, and the centre has a hundred. In
+the village, nine cells of 250 m found the nearest driver in only 64% of the searches.
+
+**Fix:** if nine cells are not enough, read the next ring: the 16 cells around those. Go on until there
+are 10 drivers and no unread cell can hold a nearer one.
 
 ```mermaid
 flowchart LR
@@ -129,24 +121,26 @@ flowchart LR
   class C,D new
 ```
 
-With only nine cells of 250 m and two drivers in a square kilometre, the nearest
-driver was found in 64% of the searches. Rings always find them, and cost between
-4 and 85 µs. See [geospatial indexes](../concepts/geospatial-indexes.md).
+**Cost:** more cells to read where drivers are few. A search took between 4 and 85 µs. See
+[find what is near](../concepts/geospatial-indexes.md).
 
-**Near on the map is not near by road.** A car across the river is 300 m away and ten
-minutes by bridge. So take the nearest few by straight line, and ask the road map for
-the minutes of each:
+**Skip the busy ones.** In the evening most drivers have a passenger. So each position carries the word
+"free" or "busy", and the search counts only free drivers.
+
+## Design: near by road, not on the map
+
+**What breaks:** a car across the river is 300 m away, and ten minutes by bridge.
+
+**Fix:** take the nearest few by straight line, and ask the road map for the minutes of each.
 
 | Drivers asked for their minutes by road | The best driver is among them |
 | --------------------------------------- | ----------------------------- |
 | 1                                       | 72 to 79%                     |
 | 5                                       | 99%                           |
 | 10                                      | 99.7% or more                 |
-| 20                                      | no better than 10             |
 
-The map also has to know who is free. When 95% of the drivers had a passenger, 37% of
-the searches for the nearest 20 found nobody free. So each position carries the word
-"free" or "busy", and the rings skip busy drivers.
+**Cost:** ten questions to the road map for each ride. So take ten, and not twenty: twenty found no
+better driver.
 
 ## Design: offer the ride with one change
 
@@ -174,6 +168,14 @@ this offer is still open. A late yes gets 409, and the app tells the driver that
 ride is gone. No driver ever had two rides, and no ride had two drivers, also while we
 killed the servers.
 
+**How does the offer reach the phone?** Every driver's app keeps one connection open, and many servers
+share these connections. A table says which server holds which phone, and the offer goes to that
+server. See [live delivery](../concepts/live-delivery.md).
+
+> **A good place to stop the first time.** A rider now gets the nearest free driver, and nobody is given
+> away twice. The deep dives below are about a dead server, an evening with too few cars, and an
+> empty map.
+
 ## Deep dive: the server dies between two drivers
 
 A server offers ride 81 to Sefa and will ask the next driver after 14 seconds. The
@@ -199,12 +201,17 @@ sequenceDiagram
   time has come. An offer that ended, a no and a dead server are then the same case.
 - **Cost:** one more index, and a question to the database all the time.
 
-The ride also counts its turns. A server that takes a ride raises the number, and may only
-write while the number is still its own. If it freezes and comes back after another server
-took over, its write changes nothing.
-
 > **Common mistake:** storing the end of the offer with the driver only. The driver is
 > free again, and the rider waits forever.
+
+## Deep dive: a frozen server comes back
+
+Server 1 took ride 81 and then froze. Server 2 went on with the ride. Now server 1 wakes up.
+
+- **What breaks:** it still thinks that ride 81 is its own, and offers it to one more driver.
+- **Fix:** the ride counts its turns. A server that takes the ride raises the number, and may only write
+  while the number is still its own. The late write changes nothing.
+- **Cost:** one number in the row, and one more condition in each write.
 
 ## Deep dive: the busy hour
 
@@ -224,18 +231,14 @@ We simulated an hour with 704 riders, and 150 drivers who could just serve them:
 | ------------------------------------ | --------- | -------------- |
 | Each rider takes the nearest at once | 630 s     | 558            |
 | Every 2 s, least waiting in total    | 329 s     | 674            |
-| Every 2 s, the longest waiting first | 609 s     | 564            |
 
 The wait ends when the car arrives. Riders who got no car are not in the mean.
 
-The shortest wait in total has a loser. A rider at the edge is passed over again and
-again. To serve the longest wait first is fair, and then nearly all of the gain is
-lost. So keep the plan with the least waiting, and limit how often one rider is
-passed over. We did not build that limit.
+**Who loses?** A rider at the edge can be passed over again and again. So limit how often that may
+happen to one person. We did not build that limit.
 
-And it only helps when there are enough cars. After a concert, with 2,000 riders in five
-minutes, the wait was 781 s one by one and 773 s together, and each way served about 177. Those people need an honest line. See
-[waiting room](../concepts/waiting-room.md).
+**When does it not help?** After a concert there are far too few cars, and planning changes almost
+nothing. Those people need an honest line. See [waiting room](../concepts/waiting-room.md).
 
 ## Deep dive: the map is empty
 
@@ -271,7 +274,7 @@ can go on when one dies. A late yes is refused. In a busy hour, when the drivers
 just serve everyone, I collect two seconds of requests and plan them together. After a
 concert there are too few cars, and that does not help."
 
-Now say it yourself in [the practice question](https://lab.rising.sh/problems/ride-matching/).
+Now close the page and say it yourself.
 
 ## Built and measured
 

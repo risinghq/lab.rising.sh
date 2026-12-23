@@ -93,21 +93,21 @@ flowchart LR
   class S,PG new
 ```
 
-1. The message goes over the connection that the app keeps open. If the apps asked for news instead, 5 million of them asking twice a second would be 10
-   million requests a second, nearly all for nothing. See
-   [live delivery](../concepts/live-delivery.md).
+1. The message goes over the connection that the app keeps open.
 2. One transaction raises the conversation's counter and saves the message with that number.
-3. If the only copy is on one disk, a broken machine loses messages that showed as sent. So
-   Postgres answers once a second machine has the message too. That costs one network round
-   trip.
-4. Only then does the app show "sent", and the server passes the message on.
+3. Only then does the app show "sent".
+4. The server passes the message on.
 
-Our test killed chat servers, not the database.
+**Why an open connection?** If the apps asked for news instead, 5 million of them asking twice a
+second would be 10 million requests a second, nearly all for nothing. See
+[live delivery](../concepts/live-delivery.md).
 
-**Why a counter in the conversation's row, and not a sequence?** A sequence leaves a hole when a
-transaction fails, and an app would wait for a message that never existed. The row is locked for a
-moment, so one busy group has a limit. We measured about 700 messages a second in a single group of
-500, and more senders at once only waited longer. No group of 500 people writes that fast.
+**What breaks:** the only copy is on one disk. A broken machine then loses messages that showed as
+sent.
+
+**Fix:** Postgres answers once a second machine has the message too.
+
+**Cost:** one network round trip for each message.
 
 ## Design: find the other servers
 
@@ -135,8 +135,9 @@ does not need to know who listens, or where.
 Redis keeps nothing, so a server that is away at that moment misses the message. That is fine:
 it was saved first and is still in Postgres.
 
-In our test one machine ran all the servers, at 5,000 messages a second. Of 100 messages, 99
-were shown within half a second.
+In our test at 5,000 messages a second, 99 of 100 were shown within half a second. Our average is
+12,000 and the peak 40,000, which we did not test. To carry it, the messages are split over several
+databases, as in [more on chat](../further/chat.md).
 
 ## Design: come back with a number
 
@@ -162,6 +163,9 @@ sequenceDiagram
 3. A message that comes twice has the same number, and is shown once.
 
 The server keeps no list of what each phone has. When the app sees 415 after 413, it asks for 414.
+
+An app with many conversations sends its last numbers together. The server answers with the
+conversations that have something new.
 
 > **A good place to stop the first time.** The app now sends, shows and catches up. Close the
 > page and say it aloud. The deep dives below are for the bad days and the big groups, and each
@@ -208,17 +212,12 @@ We cut the line 14 times at 2,000 messages a second, with 48,000 apps open:
 Redis stops for some seconds. Two things must not happen: "sent" must not wait for it, and people
 must not sit in silence.
 
-- **What breaks:** a client library may keep trying and not report a break. The server then thinks
-  that all is well.
+- **What breaks:** the library that talks to Redis tries again silently. Our code never hears that
+  the line was cut, and thinks that all is well.
 - **Fix:** each server checks its own line. While Redis is away, it asks Postgres every three
   seconds for the newest numbers and tells its apps.
-- **Cost:** messages that are late, and more reads. Postgres used 2.5 cores in that time, where it
-  used 0.2 before.
-
-| While Redis is gone               | Middle wait until shown | Slowest 1% |
-| --------------------------------- | ----------------------- | ---------- |
-| Wait for Redis                    | 3 to 4 s                | 15.7 s     |
-| Tell the newest numbers every 3 s | 0.4 to 0.7 s            | 3 s        |
+- **Cost:** more reads in Postgres, and messages that are late. The middle wait was up to 0.7 s, and
+  1 in 100 took 3 s. Without the fix, it was up to 4 s and 15.7 s.
 
 ## Deep dive: sent twice in a tunnel
 
@@ -233,31 +232,33 @@ sends it again.
 
 We killed a server 80 times under load. No message was lost, shown twice, or out of order.
 
-## Deep dive: fifty thousand come back at once
+## Deep dive: a server restarts for an update
 
-A server restarts for an update, and its 50,000 apps connect somewhere else.
+Its 50,000 apps connect somewhere else.
 
 - **What breaks:** they all connect and all ask what they missed, in the same second.
-- **Fix for a crash:** each app waits a random time, and longer after each failure.
-- **Fix for an update:** the server closes its connections a few hundred at a time. The apps can
-  then come back at once.
-- **One question, not fifty:** the app sends its last numbers together, and the server answers with
-  the conversations that have something new.
+- **Fix:** the server closes its connections a few hundred at a time. Each app can then come back
+  at once. In our test, 99 of 100 were back within 7 ms on the same machine. Over a mobile network,
+  add the time to open a connection.
+- **Cost:** an update takes a minute or two for each server.
 
-We ended four of eight servers, with 24,000 apps on them:
+## Deep dive: a server crashes
 
-| How the server ends           | Back after, middle | Slowest 1% |
-| ----------------------------- | ------------------ | ---------- |
-| Killed, apps wait up to 0.1 s | 0.6 s              | 1.4 s      |
-| Killed, apps wait up to 30 s  | 15 s               | 30 s       |
-| Closes 500 apps a second      | 2 ms               | 7 ms       |
+This time nobody closes the connections one by one.
 
-All of this ran on one machine. Over a mobile network, add the time to open a connection.
+- **What breaks:** 50,000 apps notice in the same moment.
+- **Fix:** each app waits a short random time, and longer only after each failure.
+- **Cost:** that wait is silence for the person.
 
-> **Common mistake:** spreading the apps over "up to 30 seconds". Each person pays for that wait with
-> silence. The four servers that were left took 99 of 100 apps back within 1.4 seconds, and 99 of 100 live
-> messages still arrived within 0.3 seconds. So start with a short wait, and let it grow only after a
-> failure.
+We killed four of eight servers, with 24,000 apps on them:
+
+| The apps wait | Half are back after | 99 of 100 after |
+| ------------- | ------------------- | --------------- |
+| Up to 0.1 s   | 0.6 s               | 1.4 s           |
+| Up to 30 s    | 15 s                | 30 s            |
+
+> **Common mistake:** spreading the apps over "up to 30 seconds" at once. The four servers that were
+> left had no trouble with the short wait.
 
 ## Deep dive: read by everybody
 
@@ -275,40 +276,15 @@ A group has 500 members. One message is read by 499 phones, and each tells all t
 > **Common mistake:** counting only what goes over the connections. Each receipt is also a write, and
 > the writes fill the database as well. The message itself costs Postgres half a millisecond.
 
-## Deep dive: millions of subscriptions
+## Deep dive: many people write in one group
 
-Say each of a server's 50,000 apps has a hundred conversations. With a channel for each one,
-that server holds millions of subscriptions.
+The number of a message comes from a counter in the conversation's row.
 
-- **What breaks:** Redis needs memory for each of them, and a server that starts again must make
-  them all again.
-- **Another way:** keep a list in Redis of which server each person is on. Each server
-  subscribes to one channel, its own. The sender looks up the members and publishes once to
-  each server it needs.
-- **Cost:** the sender does that work for each message, and a large group needs many servers.
-
-| What Redis pays                 | A channel for each conversation | A list of who is where |
-| ------------------------------- | ------------------------------- | ---------------------- |
-| Work, message between two       | 23 µs                           | 35 µs                  |
-| Work, message in a group of 500 | 56 µs                           | 800 µs                 |
-| Memory for an open app          | 4.2 KB                          | 70 bytes               |
-
-The channels are cheaper for each message, above all in large groups. The list is far cheaper to
-keep. You can use both: the list for small conversations, and channels for the large ones.
-
-> **Common mistake:** comparing the two by the messages only, and forgetting the subscriptions.
-
-## Deep dive: a billion a day
-
-A message takes about 350 bytes with its index, so a year is more than 100 TB. One Postgres does not
-hold that.
-
-- Split the messages by conversation. A conversation is on one machine, so its counter still works.
-- Keep the list of conversations for each person in a second table, split by person. It is updated a
-  moment later.
-- Move messages of more than a few months to cheaper storage.
-
-We did not build this part.
+- **What breaks:** each message locks the row for a moment, so a group has a limit. We measured
+  about 700 messages a second in one group. More senders at once only waited longer.
+- **Fix:** none is needed. No group of 500 people writes that fast.
+- **Why not a sequence?** That is a counter which the database keeps by itself. It leaves a hole when
+  a transaction fails, and an app would wait for a message that never existed.
 
 ## Other designs that work
 
@@ -329,10 +305,15 @@ so a second try is harmless. Servers close slowly for an update, and after a cra
 random time. Read receipts are collected for two seconds. And the messages are split by
 conversation."
 
-Now say it yourself in [the practice question](https://lab.rising.sh/problems/chat/).
+Now close the page and say it yourself.
 
 ## Built and measured
 
 We built the design, cut its connections, killed its servers and stopped Redis. The code, the
 results and the guesses the numbers proved wrong are in the
 [chat experiment](../../../../experiments/chat/).
+
+## Go further
+
+[More on chat](../further/chat.md) splits a billion messages a day over many machines, and saves
+Redis from millions of subscriptions.

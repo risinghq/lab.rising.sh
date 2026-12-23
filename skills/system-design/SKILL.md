@@ -40,7 +40,7 @@ Say how well it must work, with a number for each quality:
 Then do the sums, because they decide the design:
 
 > People open 100 million links a day. A day has 86,400 seconds, so that is about 1,160
-> opens a second, and we plan for 20,000 in a busy hour. 1 billion links of 500 bytes are
+> opens a second. We plan for 20,000 a second in the busiest hour. 1 billion links of 500 bytes are
 > 500 GB. One database can hold that. The reads are the hard part.
 
 Use the problem's own figures. A smaller number that is easier to work with gives you a
@@ -79,9 +79,7 @@ Check four things:
   happens to it.
 - **What does the client do with each error?**
 - **What if the client sends it twice?** A retry must not charge a card again. Take an
-  `Idempotency-Key`, and answer a repeated key with the first result.
-
-If parts inside your system call each other, give those calls the same way.
+  key that the client makes for each order, and answer a repeated key with the first result.
 
 **Complete when:** somebody could write a client from this section alone.
 
@@ -92,7 +90,7 @@ through, and what is read or written. Draw only those parts. Then take the next
 requirement, and add to the same diagram.
 
 > **Open a link:** the browser sends the code, the server reads the row in Postgres, and
-> answers with a redirect. In a busy hour that is 20,000 reads a second, many for the same
+> answers with a redirect. In the busiest hour that is 20,000 reads a second, many for the same
 > links. So now we add a cache.
 
 Every time you store something, say three things:
@@ -100,10 +98,6 @@ Every time you store something, say three things:
 - **Where it lives,** and who writes it.
 - **How readers learn that it changed:** a message, a copy that expires, or both.
 - **When it goes away.** Without an answer, the store grows forever.
-
-If you give somebody something scarce for a while, such as a seat, say what ends it:
-success, failure, time running out, or a person who walks away. When one person can have
-several, say which one ends. See [holds with an expiry](references/concepts/holds-with-expiry.md).
 
 **Complete when:** every requirement has a path through the diagram, and everything stored
 has a writer, a way to stay fresh and an end.
@@ -113,27 +107,18 @@ has a writer, a way to stay fresh and an end.
 Pick the two or three situations that threaten your numbers most. For each one, say what
 happens, what breaks first and why, and then the fix and its cost:
 
-> One link gets 50,000 opens a second. Its copy is on one Redis machine, so that machine
-> breaks first, and more machines do not help. Each server keeps the link in memory for a
+> One link gets 50,000 opens a second. Its copy is on one Redis machine. That machine
+> gets half of all it can answer, so every other link on it slows down, and more machines do not help. Each server keeps the link in memory for a
 > few seconds. The cost is that a change arrives a few seconds late.
 
-Four situations come back in almost every system:
+Five situations come back in almost every system. When you cannot think of a deep dive, look for these:
 
-- **Two people change the same thing.** Both read the old value, and both think they won.
-  Check and write in one step, in the store that owns the value. See
-  [atomic check-and-set](references/concepts/atomic-check-and-set.md).
-- **Something you depend on goes silent.** Stop waiting after a few milliseconds, and after
-  some failures stop asking. Decide what users get meanwhile. Then make the outage shorter,
-  with a copy that takes over. An answer needs all three. See
-  [when a dependency fails](references/concepts/dependency-failure.md).
-- **One key, user or row gets most of the work.** More machines do not help it. Keep its
-  copies close to the reader, or [collect its writes](references/concepts/hot-counters.md)
-  and store them together.
-- **You call another company, and it does not answer.** The card may be charged or not.
-  Write down what you are about to do before the call, send the same key each time, and ask
-  later about calls that never answered. Two confirmations can come for one result, so check
-  that it was not applied before. See
-  [idempotent payments](references/concepts/idempotent-payments.md).
+- Two people change the same thing: [check and write in one step](references/concepts/atomic-check-and-set.md).
+- A service you call stops answering: [when a dependency fails](references/concepts/dependency-failure.md).
+- One row or key gets most of the work: [hot counters](references/concepts/hot-counters.md) and
+  [hot keys](references/concepts/read-through-caching.md).
+- A payment may or may not have happened: [charge a card once](references/concepts/idempotent-payments.md).
+- Somebody holds something scarce and walks away: [hold a seat for ten minutes](references/concepts/holds-with-expiry.md).
 
 **Complete when:** each deep dive names what breaks first, why, the fix and its cost.
 
@@ -147,12 +132,13 @@ End with a few claims that a test could prove wrong, each with a number.
 Watch for what each server does on its own. A cache, a counter or a retry on 20 servers
 happens 20 times.
 
-If you will build it, build the smallest version that tests the claims first: the real
-decisions, with a pretend store, clock and network. A claim that turns out wrong is the most
-useful result. Write it down next to the claim.
+**Complete when:** each claim has a number.
 
-**Complete when:** each claim has a number, and a measured one beside it once you have
-built it.
+## If you build it
+
+Build the smallest version that tests the claims first: the real decisions, with a pretend store, clock
+and network. A claim that turns out wrong is the most useful result. Write the measured number next to
+the claim.
 
 ## Worked lessons
 
@@ -228,32 +214,32 @@ The concepts behind the deep dives, each with diagrams and worked numbers:
   to requests a second to CPU for each request, and the limits that are not CPU.
 - [Hot counters and batched writes](references/concepts/hot-counters.md): why one
   popular row stops a write path, and how to store the waiting writes together.
-- [Token bucket and window counters](references/concepts/token-bucket.md):
+- [Ways to count for a limit](references/concepts/token-bucket.md):
   how a limit counts, and what a burst can do under each scheme.
-- [Atomic check-and-set](references/concepts/atomic-check-and-set.md): why a
-  shared counter lets extra requests through, and the one-step fix.
+- [Check and write in one step](references/concepts/atomic-check-and-set.md): how two
+  people take one seat, and the atomic check-and-set that stops it.
 - [When a dependency fails](references/concepts/dependency-failure.md): stop
   waiting, decide what users get meanwhile, and make the outage shorter.
-- [Per-node caches and invalidation](references/concepts/per-node-caches.md):
-  push plus TTL, and multiplying every per-node claim by N.
-- [Holds with an expiry](references/concepts/holds-with-expiry.md): reserve a
+- [A copy in every server](references/concepts/per-node-caches.md): small, busy values
+  in memory, and how a change reaches every copy.
+- [Hold a seat for ten minutes](references/concepts/holds-with-expiry.md): reserve a
   scarce item for a while, and keep a slow payment or a late worker from
   selling it twice.
-- [Idempotent payments and webhooks](references/concepts/idempotent-payments.md):
+- [Charge a card once](references/concepts/idempotent-payments.md):
   one key from the client to the processor, and what to do when nobody
   answers.
 - [Waiting room](references/concepts/waiting-room.md): admit a crowd in a fair
-  order at the rate the hold path can take.
+  order, no faster than the database can hold seats.
 - [Unique ids at scale](references/concepts/unique-ids.md): short ids from
   many servers that never collide, without a lock on every request.
 - [Caching reads and hot keys](references/concepts/read-through-caching.md):
   a cache that serves most reads, stays fresh, and survives one hot key.
-- [Geospatial indexes](references/concepts/geospatial-indexes.md): narrow
+- [Find what is near](references/concepts/geospatial-indexes.md): narrow
   millions of places to a few thousand, with cells that cover the whole circle.
-- [Real-time collaboration](references/concepts/real-time-collaboration.md):
-  many editors on one document, with a sequencer, transforms or CRDTs.
-- [CRDTs](references/concepts/crdts.md): copies that were changed apart and
-  merge in any order, what they cost, and when to choose them.
+- [Editing one document together](references/concepts/real-time-collaboration.md):
+  who puts the edits in order, and how two at one place are joined.
+- [Merging without a server](references/concepts/crdts.md): copies that were changed
+  apart and become the same again (CRDTs), and what that costs.
 - [Resource APIs](references/concepts/resource-apis.md): paths that name
   things, methods that fit, and status codes, written in minutes.
 - [Feeds and fan-out](references/concepts/feed-fan-out.md): copy a post to
@@ -262,7 +248,7 @@ The concepts behind the deep dives, each with diagrams and worked numbers:
   key that decides which queries stay cheap, and how to add a shard.
 - [Queues, retries and work done twice](references/concepts/queues-and-retries.md):
   workers that die, jobs that run twice and jobs that always fail.
-- [Replicas, regions and failover](references/concepts/replication.md): copies of
+- [Copies of a database](references/concepts/replication.md): copies of
   a database, what a late copy shows, and what a failover can lose.
 - [Large files](references/concepts/large-files.md): uploads in parts, object
   storage and delivery through a CDN.

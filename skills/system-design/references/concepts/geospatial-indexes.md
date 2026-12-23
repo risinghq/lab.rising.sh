@@ -1,27 +1,27 @@
 ---
-title: Geospatial indexes
+title: Find what is near (geospatial indexes)
 family: reads
 summary: How a nearby search narrows millions of places to a few thousand. Cut the map into cells, read the ones a circle touches, and handle crowded areas.
 ---
 
-# Geospatial indexes
+# Find what is near
 
-A nearby search asks for cafés within 1 km of a point, out of 200 million
-places. A scan computes 200 million distances per search. An index must narrow
-the candidates first.
+Somebody asks for cafés within 1 km, and you store 200 million places. To compute 200 million distances
+for one search is far too slow. An index must first cut the list down to the few that can be near.
 
 ## Why two plain indexes fail
 
-An index on latitude and one on longitude each return a band around the
-world. Their intersection is small, but each band holds millions of rows
-before it is intersected. A spatial index groups places that are near each
-other in space.
+An index on latitude finds the places at the right height on the map. That is a band around the whole
+world, with millions of places in it. An index on longitude finds a second band, from pole to pole. The
+places you want are where the bands cross, but the database must read a whole band to find them.
 
-## Geohash cells
+So we need an index that keeps places together when they are near in both directions.
 
-A geohash splits the world into a grid and names each cell with a string.
-Every extra character splits the cell into 32 smaller ones. Places in one cell
-share a prefix, so a prefix lookup in an ordinary sorted index finds them.
+## Cut the map into cells
+
+A geohash cuts the world into a grid and gives each cell a short text. Every extra
+character cuts the cell into 32 smaller ones. Places in one cell share the start of their text, so an
+ordinary sorted index finds them together.
 
 | Length | Cell size, roughly |
 | --- | --- |
@@ -30,14 +30,10 @@ share a prefix, so a prefix lookup in an ordinary sorted index finds them.
 | 6 | 1.2 km × 0.6 km |
 | 7 | 153 m × 153 m |
 
-Other indexes do the same job: a quadtree splits busy areas further, Google's
-S2 uses cells on a sphere, and PostGIS uses an R-tree over shapes.
+## Read every cell that the circle touches
 
-## The edge problem
-
-A searcher near the edge of a cell has neighbours in the next cell. Reading
-only their own cell misses them. Draw the square around the circle, read every
-cell that the circle touches, then filter by true distance.
+Somebody who stands near the edge of a cell has neighbours in the next one. Reading
+only their own cell misses them. So:
 
 ```mermaid
 flowchart LR
@@ -46,15 +42,20 @@ flowchart LR
   L --> D[True distance to each place]
 ```
 
-A common shortcut always reads nine cells: the one with the person in it, and
-the ring around it. Nine cells cover the whole circle only when each cell is at
-least as wide and as tall as the radius. The table gives sizes at the equator. Cells keep their height but
-get narrower towards the poles: a length-5 cell is 4.9 km wide in Singapore,
-4.0 km in Tokyo and 2.4 km in Helsinki.
+The last step is needed because cells are square. They only bring candidates, and the true distance
+decides.
 
-We measured the share of places that nine cells miss, with 90 million real
-places. The numbers come from the
-[nearby places experiment](../../../../experiments/nearby-places/).
+> **A good place to stop the first time.** Cells, then the true distance: most nearby searches need no
+> more. The next parts are about a shortcut that fails, and about crowded cities.
+
+## A shortcut that misses places
+
+Many designs always read nine cells: the one with the person in it, and the eight around it. That covers
+the circle only when a cell is at least as wide and as tall as the radius.
+
+Cells get narrower towards the poles. The table above is for the equator. A length-5 cell is 4.9 km wide
+in Singapore, and 2.4 km in Helsinki. We searched 90 million real places and counted what nine cells
+miss:
 
 | Cells | Radius | Singapore | Helsinki |
 | --- | --- | --- | --- |
@@ -62,12 +63,12 @@ places. The numbers come from the
 | Length 5 | 5 km | 0.006% | 8.5% |
 | Length 6 | 1 km | 5% | 12% |
 
-A test in Singapore would have passed. At 1 km the circle touches at most four
-length-5 cells, so the list is shorter than nine as well as complete.
+A test in Singapore with length-5 cells would have passed. The numbers come from the
+[nearby places experiment](../../../../experiments/nearby-places/).
 
-## Dense cells
+## Crowded cells
 
-A 5 km search in central Tokyo touches ten length-5 cells, which hold 231,000
+A 5 km search in central Tokyo touches ten length-5 cells, and they hold 231,000
 places. Two changes cut that:
 
 - **Stop early.** Read the nearest cells first. Stop when you have 20 results
@@ -75,25 +76,27 @@ places. Two changes cut that:
 - **Use smaller cells.** An early stop still reads the whole first cell. With
   length-6 cells, the same search reads one cell of 4,000 places.
 
-A quadtree makes cells small only where places are dense, by splitting any square
-that holds more than, say, 500 places.
+An early stop does not help a rare category. The search never finds 20, so it reads every cell in the
+circle.
 
-An early stop does not help a category with few places. The search never finds
-20, so it reads every cell in the circle.
+## Start in Postgres
 
-## Where the index lives
+PostGIS is an extension that teaches Postgres about places. It has an index of this kind, and it can stop
+early too. Edits and searches share one database, so a new place is found at once. With 90 million
+places and 8 CPUs, ours answered 2,181 searches a second.
 
-Start with PostGIS. Edits and searches share one database, and an edit is
-searchable when it commits. `ORDER BY position <-> center LIMIT 20` makes its
-index stop early too. With 90 million places and 8 CPUs it answered 2,181 searches
-a second, and about 700 when it sorted the whole circle by distance.
+## When that is too slow
 
-When the peak needs more than a few replicas, keep Postgres as the source of truth
-and search an in-memory index (Redis `GEOSEARCH`, Elasticsearch, or a service of
-your own that holds the cells). Ours answered 45,000 a second on the same places
-and the same CPUs. Postgres can send out each change it commits. A worker follows
-that stream and copies the changes to the index, so a new place appears within
-seconds.
+Search an index in memory, and keep Postgres as the source of truth. Redis has one built in, and so
+does Elasticsearch, or you write a small service that holds the cells. Ours answered 45,000 searches a
+second on the same places and the same CPUs.
+
+Postgres can send out each change that it stores. A small program reads them and updates the index, so a
+new place appears within seconds.
+
+**Other names you will hear:** a quadtree cuts only the busy squares into smaller ones. S2, from Google,
+puts cells on a sphere. PostGIS uses an R-tree. They all do the same job: few candidates, then the true
+distance.
 
 ## In the interview
 
