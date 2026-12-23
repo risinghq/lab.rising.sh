@@ -38,13 +38,17 @@ import Button from "../ui/Button.astro";
       this.querySelector("[data-begin]")!.addEventListener("click", () => this.begin());
       back.addEventListener("click", () => this.move(-1));
       skip.addEventListener("click", () => this.move(1));
-      end.addEventListener("click", () => openChecklist(session.view as number));
-      primary.addEventListener("click", () => {
+      end.addEventListener("click", ({ detail }) => {
+        // The second click of a double click on "Ask me about it" lands here.
+        if (detail < 2) openChecklist(session.view as number);
+      });
+      primary.addEventListener("click", ({ detail }) => {
         const index = session.view as number;
         const stage = stageOf(session.attempt.steps[index]!);
         if (stage === "answer") void startInterview(index);
-        else if (stage === "questions") openChecklist(index);
-        else if (index === last) session.finish();
+        else if (stage === "questions") {
+          if (detail < 2) openChecklist(index);
+        } else if (index === last) session.finish();
         else this.move(1);
       });
 

@@ -1,4 +1,5 @@
-import { stamp } from "../../shared/records.ts";
+import { isObject, stamp } from "../../shared/records.ts";
+import { read, write } from "../storage.ts";
 import type { Settings } from "./sim.ts";
 
 export interface DrillRecord {
@@ -17,12 +18,19 @@ export interface DrillRecord {
 const KEY = "lab.drills.v1";
 const CHANGED = "drills:change";
 
+/** Another program or an old version can leave anything under the key. */
+const isDrill = (value: unknown): value is DrillRecord =>
+  isObject(value) &&
+  Array.isArray(value.stars) &&
+  isObject(value.picks) &&
+  Object.values(value.picks).every(Array.isArray);
+
 export function loadDrills(): Record<string, DrillRecord> {
-  try {
-    return JSON.parse(localStorage.getItem(KEY) ?? "{}") as Record<string, DrillRecord>;
-  } catch {
-    return {};
-  }
+  const all = read(KEY);
+  if (!isObject(all)) return {};
+  return Object.fromEntries(
+    Object.entries(all).filter((entry): entry is [string, DrillRecord] => isDrill(entry[1])),
+  );
 }
 
 export function loadDrill(id: string): DrillRecord {
@@ -45,7 +53,7 @@ export function deleteDrill(id: string): void {
 }
 
 function store(all: Record<string, DrillRecord>): void {
-  localStorage.setItem(KEY, JSON.stringify(all));
+  write(KEY, all);
   window.dispatchEvent(new Event(CHANGED));
 }
 

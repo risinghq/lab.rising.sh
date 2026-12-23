@@ -59,7 +59,7 @@ export const LIMITS = {
 
 const KEY = /^(attempt|drill):[\w-]{1,64}$/;
 
-const isObject = (value: unknown): value is Record<string, unknown> =>
+export const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
 function isBody(key: string, body: unknown): boolean {

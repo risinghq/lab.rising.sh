@@ -79,6 +79,7 @@ Most candidates speak, and a program writes their words down. When a word makes 
 - With "question": ask the question written for that point. Change its wording only to tie it to what the candidate wrote.
 - With "hint": one or two sentences that describe what goes wrong in their design as it stands, at a moment they can picture, and then ask what they would change.
 - The line must not answer itself. Read the model answer of that point, and leave out the mechanism, the component, the cause, the status code or the number that it gives, unless the candidate already wrote it.
+- When the candidate says that they do not know, that they are new to this, or asks for the answer, the line still gives none of it. Ask the same thing in everyday words, about what a person using the service does or sees.
 - The page shows the marks beside your line. Never repeat them, count the points or mention a checklist. No praise. At most 45 words, in the language of the candidate.`;
 
 function list(items: string[]): string {

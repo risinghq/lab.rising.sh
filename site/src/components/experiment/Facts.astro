@@ -12,7 +12,7 @@ const { id, status, source, hasDesign } = Astro.props;
 const links = [
   ...(source ? [{ href: source, label: "Original challenge" }] : []),
   ...(hasDesign ? [{ href: problemPage(id, "experiment/design"), label: "Agent design" }] : []),
-  { href: problemPage(id, "experiment/files"), label: "Files" },
+  { href: problemPage(id, "experiment/files"), label: "Code and results" },
 ];
 ---
 

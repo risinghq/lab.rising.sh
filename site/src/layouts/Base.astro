@@ -3,6 +3,7 @@ import CrayonFilters from "../components/art/CrayonFilters.astro";
 import Footer from "../components/site/Footer.astro";
 import Head from "../components/site/Head.astro";
 import Header from "../components/site/Header.astro";
+import NotSaved from "../components/account/NotSaved.astro";
 import SkipLink from "../components/site/SkipLink.astro";
 import { KINDS, type Kind } from "../kinds.ts";
 import { isSearched } from "../share/pages.ts";
@@ -32,6 +33,7 @@ const searched = isSearched(Astro.url.pathname) ? { "data-pagefind-body": "" } :
     <SkipLink />
     <div class="sheet">
       <Header />
+      <NotSaved />
       <main
         id="main"
         class={measure}

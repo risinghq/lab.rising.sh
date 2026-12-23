@@ -18,7 +18,13 @@ export const METHOD = `${PROBLEMS}method/`;
 export const FIVE_DAYS = `${PROBLEMS}five-days/`;
 /** The exercises on several problems at once. No problem can take this id either. */
 export const ACROSS = `${PROBLEMS}across/`;
+/** What a reader needs who has never met a server. No problem can take this id either. */
+export const START = `${PROBLEMS}start/`;
+/** The technical words, each with its meaning. No concept can take this id. */
+export const WORD_LIST = `${CONCEPTS}words/`;
 export const ACCOUNT = "/account/";
+export const ABOUT = "/about/";
+export const SEARCH = "/search/";
 
 export const problemPage = (id: string, part?: Part) =>
   part ? `${PROBLEMS}${id}/${part}/` : `${PROBLEMS}${id}/`;

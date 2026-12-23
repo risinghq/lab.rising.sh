@@ -58,7 +58,7 @@ const level = LEVELS.find((l) => l.id === q.level)!;
       </RowList>
     </Group>
 
-    <Group title="What the rubric checks">
+    <Group title="How your answer is checked">
       <Note>
         A run meets the bar when every required point is met. Each design step follows one situation
         through your system, and each deep dive gives you one hard problem. You see them in the run.
@@ -69,7 +69,7 @@ const level = LEVELS.find((l) => l.id === q.level)!;
     <Group title="Example design" id="example">
       <TryFirst
         question={entry.id}
-        reason="Try it first. The requirements and the design open when you finish a practice run. Reading them first makes the run a memory test."
+        reason="Try it first. The requirements and the design open when you finish a practice run. If you read them first, you only repeat what you read."
       >
         <div class="requirements">
           <Requirements title="Functional" items={q.functional} />

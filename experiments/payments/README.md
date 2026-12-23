@@ -68,8 +68,8 @@ through the design step by step, with diagrams.
 
 Every test ran twice on a 24-core server (AMD EPYC 7B13). The tables show the
 first time. The second agreed, except where the text says so. Postgres and the
-service are real. The card company is a program that we can make slow, deaf or
-dead.
+service are real. The card company is a program that we can make slow, silent or
+stopped.
 
 | Claim in our first text | Measured |
 | --- | --- |

@@ -79,6 +79,8 @@ need its own check against the generated codes, and two checks can disagree.
   taken.
 - `GET /{code}` returns `302` with the long URL in `Location`, `404` for an
   unknown code and `410` for an expired one.
+- These numbers are status codes. The 200s mean it worked, the 300s send the browser
+  on, the 400s say what is wrong with the request, and the 500s say that we failed.
 
 Two checks belong at creation. Accept only `http` and `https` URLs, so nobody
 shortens a `javascript:` link. Refuse aliases that match the site's own paths,
@@ -215,7 +217,8 @@ flowchart LR
 - **Fix:** each server keeps the hottest links in its own memory for 5 seconds.
   Twenty servers then ask Redis for this code 4 times a second in total. When
   many requests miss at once, one fetches and the others wait for its answer.
-- **Cost:** a changed link can show its old address for up to 5 seconds. Expiry is not affected, because each open checks the time.
+- **Cost:** a link that we take down, such as one to a fake bank, can still open
+  for up to 5 seconds. Expiry is not affected, because each open checks the time.
 
 At 50,000 opens a second, each server handles 2,500. One server of ours did that
 over HTTP with a p99 of 3 ms. Redis saw the 4 reads a second this design
@@ -240,7 +243,8 @@ Twenty servers with 4 reads each use 80 of them.
 > Ten reads on each of twenty servers is 200 connections, and Postgres refuses
 > the extra ones.
 
-The cap decides who pays. We emptied Redis under 20,000 opens a second:
+The cap decides who gets an error and who waits. We emptied Redis under 20,000
+opens a second:
 
 | Postgres | With the cap                   | Without it                              |
 | -------- | ------------------------------ | --------------------------------------- |

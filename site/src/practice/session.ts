@@ -7,6 +7,7 @@ import {
   attemptsFor,
   isBlank,
   isCurrent,
+  isStarted,
   loadAttempts,
   newAttempt,
   onAttemptsChange,
@@ -30,6 +31,8 @@ class Session {
   readingBrief: boolean;
   #listeners: (() => void)[] = [];
   #deleted = false;
+  /** The address holds the id of the attempt. */
+  #isNamed = false;
 
   constructor(question: PracticeQuestion, attempt: Attempt) {
     this.question = question;
@@ -79,7 +82,12 @@ class Session {
   }
 
   save(): void {
-    if (!this.#deleted) saveAttempt(this.attempt);
+    if (this.#deleted || !isStarted(this.attempt)) return;
+    saveAttempt(this.attempt);
+    if (this.#isNamed) return;
+    this.#isNamed = true;
+    // A reload must reopen this attempt, not start another.
+    history.replaceState(null, "", `?attempt=${this.attempt.id}`);
   }
 
   #commit(): void {
@@ -90,6 +98,7 @@ class Session {
 
   /** Takes in what the reader did to this attempt in another tab or on another device. */
   #takeIn(): void {
+    if (!isStarted(this.attempt)) return;
     const stored = loadAttempts().find(({ id }) => id === this.attempt.id);
     if (!stored) return this.#leave();
     const merged = mergeAttempts(this.attempt, stored);
@@ -140,8 +149,6 @@ function openSession(): Session {
   const question: PracticeQuestion = JSON.parse(document.getElementById("question")!.textContent!);
   const session = new Session(question, pickAttempt(question));
   session.save();
-  // A reload must reopen this attempt, not start another.
-  history.replaceState(null, "", `?attempt=${session.attempt.id}`);
   return session;
 }
 

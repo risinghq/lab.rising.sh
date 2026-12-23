@@ -1,6 +1,6 @@
 ---
 import { getCollection } from "astro:content";
-import { CONCEPTS, FIVE_DAYS, problemPage, PROBLEMS } from "../../shared/addresses.ts";
+import { CONCEPTS, FIVE_DAYS, problemPage, PROBLEMS, START } from "../../shared/addresses.ts";
 import BudgetChart from "../components/art/BudgetChart.astro";
 import Clipboard from "../components/art/Clipboard.astro";
 import Flask from "../components/art/Flask.astro";
@@ -45,13 +45,13 @@ const scenes = [
   <Scenes>
     <Opening id="start" next="#learn">
       <Flask slot="art" />
-      Read how a system is designed, number by number. Then answer an interview question against the
-      clock, and check it point by point.
+      System design is deciding which parts a service needs, and how it keeps working when millions
+      of people use it. Read how it is done, then practise the interview.
       <Actions slot="actions" align="center">
         <Button href={problemPage("url-shortener", "lesson")} size="lg">
           Start learning
         </Button>
-        <TextLink href={problemPage("url-shortener")}>Read the first question</TextLink>
+        <TextLink href={START}>New to servers and databases? Start here</TextLink>
       </Actions>
       <OpenRun slot="actions" questions={questions} />
     </Opening>
@@ -63,7 +63,7 @@ const scenes = [
       art="right"
       aside="What breaks, the fix, and its cost."
     >
-      One method for every question. {lessons.length} designs worked from a blank page.{" "}
+      One method for every question. {lessons.length} designs explained from the start.{" "}
       {concepts.length} concepts with their diagrams.
       <TextLink slot="actions" href={CONCEPTS}>
         See the concepts

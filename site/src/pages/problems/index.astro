@@ -1,5 +1,5 @@
 ---
-import { ACROSS, FIVE_DAYS, METHOD, problemPage } from "../../../shared/addresses.ts";
+import { ACROSS, FIVE_DAYS, METHOD, problemPage, START } from "../../../shared/addresses.ts";
 import { totalMinutes } from "../../../shared/steps.ts";
 import OpenRun from "../../components/attempts/OpenRun.astro";
 import Progress from "../../components/question/Progress.astro";
@@ -25,10 +25,10 @@ const questions = await sortedQuestions();
   measure="index"
 >
   <IndexHeader title="Problems">
-    New to system design? Start with{" "}
-    <a href={problemPage(levels[0].stops[0].question.id, "lesson")}>the first lesson</a>. Each
-    lesson leads to the next. If you know it, go to the <a href="#intermediate">intermediate</a> or
-    the <a href="#advanced">advanced</a> problems.
+    New to servers and databases? <a href={START}>Start here</a>. If you can program, start with{" "}
+    <a href={problemPage(levels[0].stops[0].question.id, "lesson")}>the first lesson</a>. If you
+    know system design, go to the <a href="#intermediate">intermediate</a> or the{" "}
+    <a href="#advanced">advanced</a> problems.
   </IndexHeader>
   <OpenRun questions={questions} />
   <p>

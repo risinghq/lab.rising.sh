@@ -16,8 +16,12 @@ export function chosenScheme(): Scheme {
 }
 
 export function chooseScheme(scheme: Scheme) {
-  if (scheme === "system") localStorage.removeItem(KEY);
-  else localStorage.setItem(KEY, scheme);
+  try {
+    if (scheme === "system") localStorage.removeItem(KEY);
+    else localStorage.setItem(KEY, scheme);
+  } catch {
+    // A browser that keeps nothing still changes the colours of this page.
+  }
   apply(scheme);
 }
 

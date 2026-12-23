@@ -19,7 +19,7 @@ The site has these sections:
 
 - **Learn.** The design method, worked lessons, and concept pages with diagrams
   and numbers.
-- **Practise.** Interview questions worked step by step against the clock, with
+- **Practise.** Interview questions worked step by step with a time limit, with
   a live diagram, an interviewer's questions on each answer, a checklist and an
   example design. Past attempts stay in the history.
 - **Drills.** Five questions on each design. Some also have a small system

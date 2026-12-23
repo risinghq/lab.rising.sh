@@ -209,7 +209,7 @@ searches a second, and failed at every higher rate we tried.
 
 ## Comparison
 
-A reviewer marked our first design, which searched in PostGIS. It praised the scope, the
+An AI grader on another practice site marked our first design, which searched in PostGIS. It praised the scope, the
 endpoints and a search that covers the whole circle. It marked down the capacity
 figures: "add replicas" did not say how many.
 

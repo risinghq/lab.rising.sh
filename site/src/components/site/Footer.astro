@@ -1,10 +1,13 @@
 ---
-import { METHOD } from "../../../shared/addresses.ts";
+import { ABOUT, METHOD } from "../../../shared/addresses.ts";
+import { REPO, reportLink } from "../../report.ts";
 import SchemeSwitch from "./SchemeSwitch.astro";
 
 const links = [
   { href: METHOD, label: "The method" },
-  { href: "https://github.com/risinghq/lab.rising.sh", label: "Source" },
+  { href: ABOUT, label: "About" },
+  { href: REPO, label: "Code on GitHub" },
+  { href: reportLink(Astro.url.pathname), label: "Report a mistake" },
 ];
 ---
 
@@ -33,10 +36,12 @@ const links = [
 
   .links {
     display: flex;
-    gap: var(--space-5);
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-5);
   }
 
   a {
+    padding-block: 2px;
     text-decoration: none;
   }
 
@@ -46,7 +51,7 @@ const links = [
 
   @media (pointer: coarse) {
     a {
-      margin-block: -12px;
+      margin-block: -8px;
       padding-block: 12px;
     }
   }

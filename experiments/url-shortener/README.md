@@ -9,9 +9,9 @@ lesson: Keep the answer "expired" in the cache. Dropping a link when it expires 
 
 ## Brief
 
-The question asks for the link service behind a marketing platform. Customers
-paste a long URL and share a short one. They can choose the code themselves,
-and a campaign's links often stop working on a set date.
+A city prints posters for its events and wants short links on them. It gives a
+long URL and gets a short one. It can choose the code itself, and the links of
+an event often stop working on a set date.
 
 The scale is 1 billion stored links, 100 million opens a day, and 100 opens for
 every link created.
@@ -149,15 +149,16 @@ once to write. No open failed in either run.
 
 ## Comparison
 
-A reviewer marked our design and passed every step. Their notes were about the
-diagrams: one showed two sources of ids, and another drew the expiry check twice.
+An AI grader on another practice site marked our design and passed every step.
+Its notes were about the diagrams: one showed two sources of ids, and another
+drew the expiry check twice.
 
-A reference design has the same shape: a shared counter written in base62,
-Postgres, Redis in front of it, a 302, and a 410 after expiry. It accepts that a
+The example answer of that site has the same shape: a shared counter written in
+base62, Postgres, Redis in front of it, a 302, and a 410 after expiry. It accepts that a
 cached link can redirect for a moment after it expires. This design checks the
 clock on every open.
 
-The reviewer praised two ideas that the build then broke: ending a cache entry at
+The grader praised two ideas that the build then broke: ending a cache entry at
 the link's expiry, and caching "not found" against a bot. Both sound right in an
 interview. The load showed where they stop working.
 

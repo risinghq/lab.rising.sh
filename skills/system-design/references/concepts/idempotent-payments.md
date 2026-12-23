@@ -3,7 +3,7 @@ title: Idempotent payments and webhooks
 family: writes
 summary:
   A retry must return the first charge, a repeated webhook must change nothing,
-  and a lost answer must not leave a fan charged with nothing.
+  and a lost answer must not leave a customer who paid and received nothing.
 ---
 
 # Idempotent payments and webhooks

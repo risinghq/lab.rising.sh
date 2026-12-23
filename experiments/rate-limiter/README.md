@@ -179,7 +179,7 @@ of the runaway key's load.
 
 ## Comparison
 
-A reference design is simpler:
+The example answer of another practice site is simpler:
 
 - A fixed one-minute counter per key.
 - Limits refreshed from Postgres every minute, with no push.
@@ -188,7 +188,7 @@ A reference design is simpler:
 It names its own costs. A burst at the minute edge can pass twice the limit.
 A change takes up to a minute. No limit applies while Redis is down.
 
-A reviewer also marked our design. It had left out three things:
+The AI grader of that site also marked our design. We had left out three things:
 
 - where the API key is read from;
 - how buckets are cleaned up;

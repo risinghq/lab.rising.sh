@@ -1,0 +1,33 @@
+---
+// Warns when the browser refuses to keep the reader's work.
+---
+
+<not-saved role="status">
+  <p hidden>
+    <strong>This browser is not saving your work.</strong> Its storage is full or turned off. Copy
+    what you want to keep before you close this page.
+  </p>
+</not-saved>
+
+<script>
+  import { onKeeping } from "../../storage.ts";
+
+  class NotSaved extends HTMLElement {
+    connectedCallback() {
+      const warning = this.querySelector("p")!;
+      onKeeping((keeping) => (warning.hidden = keeping));
+    }
+  }
+  customElements.define("not-saved", NotSaved);
+</script>
+
+<style>
+  p {
+    margin: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border: 1.5px solid var(--terracotta-ink);
+    border-radius: var(--radius-sm);
+    background: var(--canvas-sheet);
+    font-size: var(--text-sm);
+  }
+</style>

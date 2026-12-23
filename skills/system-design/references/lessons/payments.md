@@ -45,6 +45,7 @@ right after a failure is.
 ```mermaid
 erDiagram
   ORDER ||--o{ PAYMENT : "is paid by"
+  PAYMENT ||--o{ REFUND : "is returned by"
   PAYMENT ||--o{ ENTRY : "is booked in"
   PAYMENT ||--o{ EVENT : "is reported by"
   PAYMENT {
@@ -54,6 +55,12 @@ erDiagram
     bigint amount "smallest unit"
     string currency
     string state "started, unknown, paid, refused"
+  }
+  REFUND {
+    bigint id PK
+    uuid key "from the page, unique"
+    bigint amount
+    string state "started, done"
   }
   ENTRY {
     bigint id PK
@@ -69,6 +76,7 @@ erDiagram
 
 - **Payment:** the amount is a whole number of the smallest unit, beside its currency.
   5,000 yen are 5,000, because the yen has no cents.
+- **Refund:** money that goes back, all of it or a part. One payment can have several.
 - **Entry:** one movement on one account. Entries are added and never changed.
 - **Event:** what the card company told us, stored before we say thank you.
 
@@ -157,6 +165,10 @@ less than a tenth of the work of a payment.
 A refund of 12 dollars adds entries in the other direction, and the 40 stay. Lock the
 payment before you count what is left. When two refunds came together and each looked
 first, too much went back in all of 1,000 cases. With the lock, in none.
+
+The card company may not answer a refund either. The refund is written down before the
+call, with its own key. A worker asks again with that key until the answer comes, so the
+money goes back once.
 
 ## Deep dive: thirty seconds of silence
 

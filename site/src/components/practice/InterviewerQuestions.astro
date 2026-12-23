@@ -14,8 +14,8 @@ const { index, questions } = Astro.props;
 <interviewer-questions data-index={index} hidden>
   <h2 tabindex="-1">Questions about your answer</h2>
   <Note>
-    The AI interviewer is not available now. Add what your answer leaves out. Pass over a question
-    it already covers.
+    The AI interviewer is not available now. Add what your answer leaves out. Skip a question it
+    already covers.
   </Note>
   <DashList items={questions} />
   <CopyPrompt step={index}>Copy this step for an AI interviewer</CopyPrompt>

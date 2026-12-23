@@ -1,4 +1,6 @@
 import type { Interview } from "../../shared/interview.ts";
+import { isObject } from "../../shared/records.ts";
+import { read, write } from "../storage.ts";
 import type { Places } from "./layout.ts";
 
 export interface StepWork {
@@ -51,13 +53,31 @@ interface RubricStep {
 const KEY = "lab.attempts.v1";
 const CHANGED = "attempts:change";
 
+const isStep = (step: unknown): step is StepWork =>
+  isObject(step) &&
+  typeof step.text === "string" &&
+  typeof step.edges === "string" &&
+  typeof step.seconds === "number" &&
+  Array.isArray(step.ticked);
+
+/** Another program or an old version can leave anything under the key. */
+const isAttempt = (value: unknown): value is Attempt =>
+  isObject(value) &&
+  typeof value.id === "string" &&
+  typeof value.question === "string" &&
+  typeof value.startedAt === "number" &&
+  typeof value.seconds === "number" &&
+  Array.isArray(value.steps) &&
+  value.steps.every(isStep) &&
+  value.steps[value.current as number] !== undefined;
+
+/** The reader did something in it. A run that was only opened is not worth keeping. */
+export const isStarted = ({ changedAt, finishedAt, steps }: Attempt): boolean =>
+  Boolean(changedAt ?? finishedAt) || !steps.every(isBlank);
+
 export function loadAttempts(): Attempt[] {
-  try {
-    const raw = localStorage.getItem(KEY);
-    return raw ? (JSON.parse(raw) as Attempt[]) : [];
-  } catch {
-    return [];
-  }
+  const all = read(KEY);
+  return Array.isArray(all) ? all.filter(isAttempt).filter(isStarted) : [];
 }
 
 export function saveAttempt(attempt: Attempt): void {
@@ -71,7 +91,7 @@ export function deleteAttempt(id: string): void {
 }
 
 function store(all: Attempt[]): void {
-  localStorage.setItem(KEY, JSON.stringify(all));
+  write(KEY, all);
   window.dispatchEvent(new Event(CHANGED));
 }
 

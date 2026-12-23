@@ -1,0 +1,49 @@
+/* The first use of a technical word, and the meaning it opens (markdown/words.ts). */
+@layer prose {
+  .prose .word {
+    display: inline;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: inherit;
+    text-decoration: underline dotted var(--fg-muted) 1.5px;
+    text-underline-offset: 0.22em;
+    cursor: help;
+  }
+
+  .prose .word:hover {
+    color: var(--blue-ink);
+  }
+
+  .prose .meaning {
+    /* Where the browser cannot place it by the word, it sits at the foot of the screen. */
+    inset: auto var(--space-4) var(--space-4);
+    max-width: 340px;
+    margin: 0 auto;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--canvas-sheet);
+    box-shadow: var(--shadow-sheet);
+    color: var(--fg);
+    font-size: var(--text-sm);
+    font-weight: 400;
+    line-height: 1.5;
+    text-align: left;
+  }
+
+  @supports (position-area: bottom) {
+    .prose .meaning {
+      inset: auto;
+      margin: var(--space-2);
+      position-area: bottom span-right;
+      position-try-fallbacks:
+        flip-inline,
+        flip-block,
+        flip-block flip-inline;
+    }
+  }
+}

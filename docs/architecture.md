@@ -40,6 +40,7 @@ the skill reads what the site shows.
 | `experiments/ID/README.md` | `/problems/ID/experiment/` |
 | `references/concepts/ID.md` | `/concepts/ID/` |
 | `references/plans/five-days.md` | `/problems/five-days/`, a route through five of the problems |
+| `references/primers/start.md` | `/problems/start/`, what to know before the first lesson |
 | `SKILL.md` | `/problems/method/` |
 
 One id names one problem everywhere: `url-shortener` is a lesson, a question, a
@@ -55,6 +56,11 @@ same tabs on each page of a problem. A page without the tabs starts with a link
 to the page above it, named after that page. A concept serves many problems, so
 it has its own section. [`shared/addresses.ts`](../site/shared/addresses.ts) owns every
 address: the pages, the links in Markdown and the Worker take them from there.
+
+[`words.ts`](../site/src/words.ts) holds the technical words and their meanings.
+`/concepts/words/` lists them, the search shows the meaning of one, and
+[`markdown/words.ts`](../site/src/markdown/words.ts) makes the first use of each
+word in a lesson or a concept a button that opens it.
 
 The lesson list in [`SKILL.md`](../skills/system-design/SKILL.md) is the
 learning path. [`path.ts`](../site/src/path.ts) reads its order, takes each
