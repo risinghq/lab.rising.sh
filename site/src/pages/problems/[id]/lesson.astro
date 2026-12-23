@@ -11,7 +11,7 @@ import Eyebrow from "../../../components/ui/Eyebrow.astro";
 import Note from "../../../components/ui/Note.astro";
 import Stack from "../../../components/ui/Stack.astro";
 import Base from "../../../layouts/Base.astro";
-import { conceptPage, problemPage } from "../../../../shared/addresses.ts";
+import { conceptPage, problemPage, START } from "../../../../shared/addresses.ts";
 import { learningPath } from "../../../path.ts";
 import { readingMinutes } from "../../../reading-time.ts";
 
@@ -55,9 +55,16 @@ const conceptNotes = [
         </Note>
       ))}
       <Note>
-        About {readingMinutes(entry.body ?? "")} min to read. The lesson gives the answer away, so
-        if you know the topic, <a href={problemPage(question.id)}>read the question</a> first.
+        About {readingMinutes(entry.body ?? "")} min to read. The lesson shows the answer, so if you
+        know the topic, <a href={problemPage(question.id)}>read the question</a> first. A word with
+        a dotted line opens its meaning.
       </Note>
+      {place === 1 && (
+        <Note>
+          Never worked with servers and databases? <a href={START}>Read this first</a>. It takes
+          five minutes.
+        </Note>
+      )}
     </Stack>
     <LessonArt slot="art" lesson={entry.id} />
   </LessonIntro>

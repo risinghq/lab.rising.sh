@@ -31,14 +31,14 @@ test("a handheld out of signal sends its scans together, and a resend repeats th
     expect(arrivedAt).toBeGreaterThan(Math.max(...times));
   }
 
-  const counts = new Map<number, number>();
-  for (const upload of arriving) for (const { scanId } of upload.scans) counts.set(scanId, (counts.get(scanId) ?? 0) + 1);
-  expect(scans.every(({ scanId }) => counts.has(scanId))).toBe(true);
-  const twice = scans.filter(({ scanId }) => counts.get(scanId) === 2);
+  const uploadsOf = new Map<number, typeof arriving>();
+  for (const upload of arriving)
+    for (const { scanId } of upload.scans) uploadsOf.set(scanId, [...(uploadsOf.get(scanId) ?? []), upload]);
+  expect(scans.every(({ scanId }) => uploadsOf.has(scanId))).toBe(true);
+  const twice = [...uploadsOf.values()].filter((sent) => sent.length === 2);
   expect(twice.length).toBeGreaterThan(0);
   const ids = (upload: (typeof arriving)[number]) => upload.scans.map(({ scanId }) => scanId).join();
-  for (const { scanId } of twice) {
-    const [first, second] = arriving.filter((upload) => upload.scans.some((scan) => scan.scanId === scanId));
+  for (const [first, second] of twice) {
     expect(ids(second!)).toBe(ids(first!));
     expect(second!.arrivedAt - first!.arrivedAt).toBeCloseTo(UPLOADS.resendAfterSeconds);
   }

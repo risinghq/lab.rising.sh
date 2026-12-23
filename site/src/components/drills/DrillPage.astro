@@ -39,7 +39,10 @@ const review = (await sortedReviews()).find((each) => problemOf(each) === id);
     <h1>{title}</h1>
     <Stack>
       <Deck>{summary}</Deck>
-      <Note>Every choice, right or wrong, tells you the reason. You need no reading first.</Note>
+      <Note>
+        Every choice, right or wrong, tells you the reason, so a wrong one teaches as much.
+        {problem && " The ideas come from the lesson."}
+      </Note>
       <StarRow drill={drill} />
     </Stack>
     {problem && <LessonArt slot="art" lesson={id} />}
@@ -71,19 +74,21 @@ const review = (await sortedReviews()).find((each) => problemOf(each) === id);
     </NextProblem>
   )}
 
-  <Group title="Go deeper">
-    <RowList>
-      {drill.concepts.map((concept) => (
-        <Row
-          href={conceptPage(concept.id)}
-          title={concept.data.title}
-          summary={concept.data.summary}
-          compact
-        />
-      ))}
-      {drill.sources.map((source) => (
-        <Row href={source.url} title={source.title} compact />
-      ))}
-    </RowList>
-  </Group>
+  {drill.concepts.length + drill.sources.length > 0 && (
+    <Group title="Go deeper">
+      <RowList>
+        {drill.concepts.map((concept) => (
+          <Row
+            href={conceptPage(concept.id)}
+            title={concept.data.title}
+            summary={concept.data.summary}
+            compact
+          />
+        ))}
+        {drill.sources.map((source) => (
+          <Row href={source.url} title={source.title} compact />
+        ))}
+      </RowList>
+    </Group>
+  )}
 </Base>

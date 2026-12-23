@@ -1,0 +1,61 @@
+---
+import { conceptPage, CONCEPTS } from "../../../shared/addresses.ts";
+import BackLink from "../../components/ui/BackLink.astro";
+import Group from "../../components/ui/Group.astro";
+import IndexHeader from "../../components/ui/IndexHeader.astro";
+import Base from "../../layouts/Base.astro";
+import { WORDS, wordId } from "../../words.ts";
+---
+
+<Base
+  title="Words"
+  description="The technical words of system design, each in one or two plain sentences."
+  measure="index"
+>
+  <BackLink href={CONCEPTS}>Concepts</BackLink>
+  <IndexHeader title="Words">
+    The technical words that the lessons use, each in one or two sentences.
+  </IndexHeader>
+  {WORDS.map(({ title, words }) => (
+    <Group title={title}>
+      <dl>
+        {words.map(({ word, meaning, concept }) => (
+          <div>
+            <dt id={wordId(word)}>{word}</dt>
+            <dd>
+              {meaning} {concept && <a href={conceptPage(concept)}>Read more</a>}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </Group>
+  ))}
+</Base>
+
+<style>
+  dl {
+    max-width: 680px;
+  }
+
+  div {
+    padding-block: var(--space-4);
+    border-top: 1px solid var(--border);
+  }
+
+  dt {
+    font-weight: 600;
+  }
+
+  dt::first-letter {
+    text-transform: uppercase;
+  }
+
+  dt:target {
+    background: var(--selection);
+  }
+
+  dd {
+    margin-top: var(--space-1);
+    color: var(--fg-muted);
+  }
+</style>

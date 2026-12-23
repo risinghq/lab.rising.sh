@@ -11,6 +11,6 @@ export const diagrams = defineMdastPlugin({
   code(node) {
     if (node.lang !== "mermaid") return;
     const source = node.value.replace(/[&<>]/g, (char) => ENTITIES[char]!);
-    return { type: "html", value: `<pre class="mermaid">${source}</pre>` };
+    return { type: "html", value: `<pre class="mermaid" data-pagefind-ignore>${source}</pre>` };
   },
 });

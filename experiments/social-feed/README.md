@@ -72,7 +72,7 @@ Where the two sittings differ, the table gives both.
 | The workers add 100,000 ids a second. | **Wrong.** One worker adds more than 400,000. Redis is full at 510,000 to 630,000, and two workers reach that. |
 | Keep 800 ids for each person. | **More than needed.** 200 ids are the last five days. They take a quarter of the memory. |
 | Nobody above 100,000 followers may be spread, or everybody else waits. | **Wrong.** When posts take turns, the others do not wait. The border is a question of work, and can be a million. |
-| Gathering a page from 200 accounts is too slow. | **Not slow, but dear.** It takes 2.4 to 2.8 ms. Postgres gives 2,500 pages a second and not 5,000. |
+| Gathering a page from 200 accounts is too slow. | **Not slow, but expensive.** It takes 2.4 to 2.8 ms. Postgres gives 2,500 pages a second and not 5,000. |
 | A lost list is built on the next visit, a fixed number at once. | **Yes.** The limit saves the others from waiting, and the feeds are fast again sooner. |
 | A worker that dies loses no post. | **Yes.** 80 workers were killed, and 2,000 feeds had every post once. |
 

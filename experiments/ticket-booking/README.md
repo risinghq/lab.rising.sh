@@ -178,7 +178,8 @@ while the crowd is still there.
 
 ## Comparison
 
-A reviewer marked our design and passed all 16 steps. Three of them had gaps:
+An AI grader on another practice site marked our design and passed all 16 steps.
+Three of them had gaps:
 
 - **Scale.** The design sized the burst at 50,000 fans for 5,000 seats. The
   question has about 2 million fans for tens of thousands of seats.
@@ -187,7 +188,7 @@ A reviewer marked our design and passed all 16 steps. Three of them had gaps:
 - **API.** The pay endpoint takes no idempotency key from the client. Our answer
   also did not say that the fan comes from the session.
 
-A reference design differed in three places. We built the first two on
+The example answer of that site differed in three places. We built the first two on
 Postgres:
 
 - **Seats move to `paying` before the charge.** Our design let the hold run on and

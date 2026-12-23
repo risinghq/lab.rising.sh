@@ -13,11 +13,15 @@ import LineField from "../ui/LineField.astro";
       type="search"
       name="q"
       enterkeyhint="search"
-      placeholder="idempotency key"
+      placeholder="cache"
       autofocus
     />
   </form>
   <div role="status" data-status>
+    <p class="meaning" data-meaning hidden>
+      <strong></strong>
+      <span></span>
+    </p>
     <Note />
   </div>
   <ol data-pages></ol>
@@ -39,6 +43,7 @@ import LineField from "../ui/LineField.astro";
 <script>
   import { loadPagefind, type Page } from "../../search/pagefind.ts";
   import { isMatch, searchWords } from "../../search/words.ts";
+  import { findWord } from "../../words.ts";
 
   const BATCH = 8;
   const PARTS = 3;
@@ -64,6 +69,7 @@ import LineField from "../ui/LineField.astro";
       const address = words ? `?q=${encodeURIComponent(words)}` : location.pathname;
       history.replaceState(history.state, "", address);
       const asked = searchWords(words);
+      this.#explain(words);
       try {
         const pagefind = await loadPagefind();
         // An empty search still has to replace the one that is waiting.
@@ -79,6 +85,16 @@ import LineField from "../ui/LineField.astro";
       } catch {
         this.#say("The search did not load. Check your connection and try again.");
       }
+    }
+
+    /** A reader who looks up one word wants its meaning before the pages that use it. */
+    #explain(words: string) {
+      const word = findWord(words);
+      const line = this.querySelector<HTMLElement>("[data-meaning]")!;
+      line.hidden = !word;
+      if (!word) return;
+      line.querySelector("strong")!.textContent = `${word.word}: `;
+      line.querySelector("span")!.textContent = word.meaning;
     }
 
     #matched(asked: string[], pages: Page[]): boolean {
@@ -146,7 +162,7 @@ import LineField from "../ui/LineField.astro";
     }
 
     #say(text: string) {
-      this.querySelector("[data-status] p")!.textContent = text;
+      this.querySelector("[data-status] p:not([data-meaning])")!.textContent = text;
     }
 
     get #field() {
@@ -174,6 +190,10 @@ import LineField from "../ui/LineField.astro";
   [data-status] {
     min-height: 1.5em;
     margin-top: var(--space-4);
+  }
+
+  .meaning {
+    margin-bottom: var(--space-3);
   }
 
   [data-pages] {

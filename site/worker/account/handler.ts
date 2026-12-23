@@ -171,8 +171,8 @@ export async function account(request: Request, env: Env, route: string): Promis
     return refuse(403, "Other sites cannot call this");
   }
 
-  const door = DOORS[route];
-  const room = ROOMS[route];
+  const door = Object.hasOwn(DOORS, route) ? DOORS[route] : undefined;
+  const room = Object.hasOwn(ROOMS, route) ? ROOMS[route] : undefined;
   if (!door && !room) return refuse(404, "No such route");
   if (Number(request.headers.get("content-length")) > MAX_BYTES) return refuse(413, "Too large");
   const body = await request.json<Body>().catch(() => undefined);

@@ -135,8 +135,9 @@ flowchart LR
 3. It adds the id of the post to the list of every follower.
 4. A reader's server takes the first 20 ids of one list.
 
-The same page now costs Postgres 0.03 ms of work and Redis 0.04 ms. Our four
-servers answered 15,000 a second, with a p99 of about 10 ms.
+Our four servers answered 15,000 pages a second, with a p99 of about 10 ms.
+Postgres worked about half a second in each second, with 2,500 pages as with
+15,000. Redis worked 0.04 ms for a page.
 
 Use a plain Redis list. A sorted set looks like the better fit, because it
 refuses an id that is already there. It is five times larger and three times
@@ -228,8 +229,8 @@ flowchart LR
   class Q new
 ```
 
-- **What breaks:** a worker that finishes one post before the next makes everybody
-  wait for the largest one.
+- **What breaks:** when all workers are busy with posts of famous people, a small
+  post waits until one of them has finished.
 - **Fix:** a worker gives a post to its next 1,000 followers. It then writes down
   the last follower and puts the job behind the others. A small post is done in
   its first turn.
@@ -272,8 +273,10 @@ flowchart LR
   Postgres can do a few thousand a second, and more arrive.
 - **Fix:** each server builds two lists at once, and lets 50 people wait. Anybody
   else is told to try again soon.
-- **Cost:** until most lists are back, many people see "try again". That took between
-  6 and 44 seconds.
+- **Cost:** until most lists are back, many people see "try again". In our test, with
+  200,000 people, that took between 6 and 44 seconds. One Postgres builds two to
+  three thousand lists a second, so 50 million lists would take hours. Then copies of
+  the lists, or more databases to read from, are worth their price.
 - **What the limit buys:** we deleted every list while 5,000 people a second opened
   their feed, and did it twice. Without the limit, 99 of 100 waited up to five or six
   seconds, and in the first run more than half got nothing at the worst moment. With

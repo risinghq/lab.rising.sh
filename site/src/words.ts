@@ -1,0 +1,279 @@
+// The words that a lesson uses before it explains them, in the order a new
+// reader needs them. /concepts/words/ lists them, and markdown/words.ts opens
+// the meaning where a page first uses the word.
+
+export interface Word {
+  word: string;
+  meaning: string;
+  /** Other forms in the text that mean the same. */
+  also?: string[];
+  /** The concept page that explains it in full. */
+  concept?: string;
+}
+
+export const WORDS: { title: string; words: Word[] }[] = [
+  {
+    title: "The parts of a service",
+    words: [
+      {
+        word: "server",
+        also: ["servers"],
+        meaning: "A computer that waits for requests over the network and answers them.",
+      },
+      {
+        word: "database",
+        also: ["databases"],
+        meaning: "A program that keeps data on disk, so it is still there after a restart.",
+      },
+      {
+        word: "Postgres",
+        meaning: "A widely used, free database that keeps data in tables of rows and columns.",
+      },
+      {
+        word: "cache",
+        also: ["cached", "caches"],
+        meaning:
+          "A copy of an answer, kept where it is quick to read, so the slow source is asked less often.",
+        concept: "read-through-caching",
+      },
+      {
+        word: "Redis",
+        meaning:
+          "A program that keeps data in memory. It answers much faster than a database, and can lose data when it stops. Many teams use it as a cache.",
+      },
+      {
+        word: "load balancer",
+        also: ["load balancers"],
+        meaning:
+          "The machine in front of many servers. It gives each request to one of them, and stops using a server that does not answer.",
+      },
+      {
+        word: "queue",
+        also: ["queues"],
+        meaning: "A list of work that waits. One program adds jobs, and others take them later.",
+        concept: "queues-and-retries",
+      },
+      {
+        word: "worker",
+        also: ["workers"],
+        meaning:
+          "A program that takes jobs from a queue and does them, while nobody waits at a screen.",
+        concept: "queues-and-retries",
+      },
+      {
+        word: "replica",
+        also: ["replicas"],
+        meaning:
+          "A copy of a database on another machine. It follows the changes of the main one, called the primary.",
+        concept: "replication",
+      },
+      {
+        word: "node",
+        also: ["nodes"],
+        meaning: "One machine in a group that does a job together.",
+      },
+      {
+        word: "CDN",
+        meaning:
+          "A company's servers in many cities that keep copies of your files, so each visitor gets them from nearby.",
+      },
+      {
+        word: "key-value store",
+        also: ["key-value stores"],
+        meaning:
+          "A database that finds a value by its exact name, the key. It is quick, and it can answer few other questions.",
+      },
+    ],
+  },
+  {
+    title: "Asking and answering",
+    words: [
+      {
+        word: "API",
+        meaning:
+          "The list of requests that a service accepts from other programs, and what it answers to each.",
+        concept: "resource-apis",
+      },
+      {
+        word: "GET",
+        meaning:
+          "The kind of web request that reads something. POST is the kind that makes something new.",
+        concept: "resource-apis",
+      },
+      {
+        word: "POST",
+        meaning:
+          "The kind of web request that makes something new. GET is the kind that only reads.",
+        concept: "resource-apis",
+      },
+      {
+        word: "redirect",
+        also: ["redirects"],
+        meaning:
+          "An answer that sends the browser on to another address. The visitor sees only the last page.",
+      },
+      {
+        word: "status code",
+        also: ["status codes"],
+        meaning:
+          "A number at the start of each web answer. 200s mean it worked, 300s look elsewhere, 400s the request is wrong, 500s the server failed.",
+        concept: "resource-apis",
+      },
+      {
+        word: "session",
+        meaning: "What a service remembers about a visitor who has signed in.",
+      },
+      {
+        word: "connection",
+        also: ["connections"],
+        meaning:
+          "An open line between two programs. A database accepts a limited number at the same time.",
+      },
+      {
+        word: "timeout",
+        also: ["time out"],
+        meaning: "How long a program waits for an answer before it gives up.",
+        concept: "dependency-failure",
+      },
+    ],
+  },
+  {
+    title: "How well it works",
+    words: [
+      {
+        word: "functional requirements",
+        meaning: "What people can do with the service.",
+      },
+      {
+        word: "non-functional requirements",
+        meaning:
+          "How well the service must do it: how fast, for how many, and what may never go wrong.",
+      },
+      {
+        word: "p99",
+        meaning:
+          "The time that 99 of 100 requests stay under. It shows how bad the slow ones are, which an average hides.",
+      },
+      {
+        word: "scale",
+        meaning: "How much there is of everything: people, requests a second and stored data.",
+      },
+      {
+        word: "dependency",
+        also: ["dependencies"],
+        meaning: "Another program that yours needs, such as its database.",
+        concept: "dependency-failure",
+      },
+      {
+        word: "load test",
+        also: ["load tests"],
+        meaning: "Sending a service as many requests as a busy day would, to see what breaks.",
+      },
+    ],
+  },
+  {
+    title: "Storing data",
+    words: [
+      {
+        word: "index",
+        also: ["indexes"],
+        meaning:
+          "A sorted list that a database keeps beside a table, so it finds a row without reading them all.",
+      },
+      {
+        word: "unique constraint",
+        also: ["unique constraints"],
+        meaning:
+          "A rule in the database: two rows can never have the same value there. The second one is refused.",
+      },
+      {
+        word: "transaction",
+        also: ["transactions"],
+        meaning: "Several changes to a database that all happen, or none of them does.",
+      },
+      {
+        word: "atomic",
+        meaning: "Done in one step that nobody can interrupt or see half finished.",
+        concept: "atomic-check-and-set",
+      },
+      {
+        word: "lock",
+        also: ["locks"],
+        meaning: "A sign that says “in use”. Others who want the same thing wait until it is gone.",
+      },
+      {
+        word: "hash",
+        meaning:
+          "A number worked out from a text. The same text always gives the same number, and similar texts give very different ones.",
+      },
+      {
+        word: "shard",
+        also: ["shards", "sharding"],
+        meaning: "One part of data that is too big for a single database.",
+        concept: "sharding",
+      },
+      {
+        word: "sequence",
+        meaning: "A counter in a database that gives out the next number each time it is asked.",
+        concept: "unique-ids",
+      },
+    ],
+  },
+  {
+    title: "Caches and promises that end",
+    words: [
+      {
+        word: "cache hit",
+        also: ["hit rate"],
+        meaning:
+          "The cache has the answer. When it does not, that is a miss, and the slow source is asked.",
+        concept: "read-through-caching",
+      },
+      {
+        word: "on a miss",
+        meaning: "When the cache does not have the answer, so the slow source is asked.",
+        concept: "read-through-caching",
+      },
+      {
+        word: "time to live",
+        also: ["TTL"],
+        meaning: "How long a copy is kept before it is thrown away. Also written TTL.",
+        concept: "read-through-caching",
+      },
+      {
+        word: "lease",
+        also: ["leases", "leased"],
+        meaning:
+          "Something lent for one user alone. Nobody else may use it until it is given back or its time ends.",
+      },
+      {
+        word: "base62",
+        meaning:
+          "A way to write a number with 62 signs, 0 to 9, a to z and A to Z, so it gets short.",
+        concept: "unique-ids",
+      },
+      {
+        word: "idempotent",
+        also: ["idempotency key"],
+        meaning:
+          "Safe to repeat. Asking twice has the same effect as asking once. An idempotency key is the name that lets a server see the repeat.",
+        concept: "idempotent-payments",
+      },
+    ],
+  },
+];
+
+export const wordId = (word: string) => word.toLowerCase().replace(/\W+/g, "-");
+
+const forms = new Map(
+  WORDS.flatMap(({ words }) =>
+    words.flatMap((entry) =>
+      [entry.word, ...(entry.also ?? [])].map((form) => [form.toLowerCase(), entry] as const),
+    ),
+  ),
+);
+
+export const findWord = (text: string): Word | undefined => forms.get(text.trim().toLowerCase());
+
+/** Every form, the longest first, so "cache hit" wins over "cache". */
+export const FORMS = [...forms.keys()].sort((a, b) => b.length - a.length);

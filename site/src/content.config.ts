@@ -208,6 +208,12 @@ const plans = defineCollection({
   }),
 });
 
+// What to know before the first lesson.
+const primers = defineCollection({
+  loader: glob({ base: "../skills/system-design/references/primers", pattern: "*.md" }),
+  schema: z.object({ title: z.string(), summary: z.string() }),
+});
+
 export const collections = {
   experiments,
   concepts,
@@ -219,4 +225,5 @@ export const collections = {
   reviews,
   method,
   plans,
+  primers,
 };

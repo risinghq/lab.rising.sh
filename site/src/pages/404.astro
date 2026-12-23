@@ -1,6 +1,6 @@
 ---
 import Actions from "../components/ui/Actions.astro";
-import { CONCEPTS, PROBLEMS } from "../../shared/addresses.ts";
+import { PROBLEMS, SEARCH } from "../../shared/addresses.ts";
 import Button from "../components/ui/Button.astro";
 import Deck from "../components/ui/Deck.astro";
 import Stack from "../components/ui/Stack.astro";
@@ -10,11 +10,11 @@ import Base from "../layouts/Base.astro";
 
 <Base title="Not found" description="This address is wrong, or the page moved.">
   <Stack>
-    <h1>Nothing lives here.</h1>
+    <h1>This page does not exist</h1>
     <Deck>The address is wrong, or the page moved.</Deck>
     <Actions>
       <Button href={PROBLEMS}>See the problems</Button>
-      <TextLink href={CONCEPTS}>See the concepts</TextLink>
+      <TextLink href={SEARCH}>Search the lab</TextLink>
     </Actions>
   </Stack>
 </Base>

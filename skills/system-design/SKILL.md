@@ -272,7 +272,7 @@ The concepts behind the deep dives, each with diagrams and worked numbers:
 
 ## Practise
 
-To practise alone, answer a question against the clock, take a drill or find the
+To practise alone, answer a question with a time limit, take a drill or find the
 faults in a design at [lab.rising.sh/problems](https://lab.rising.sh/problems/).
 
 With an interview in a few days, follow

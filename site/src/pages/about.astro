@@ -1,0 +1,63 @@
+---
+import { ACCOUNT } from "../../shared/addresses.ts";
+import Article from "../layouts/Article.astro";
+import { REPO } from "../report.ts";
+---
+
+<Article
+  title="About the lab"
+  deck="Who makes this site, what it keeps about you, and where its numbers come from."
+>
+  <h2>Who it is for</h2>
+  <p>
+    System design is deciding which parts a service needs, and how they keep working when many
+    people use it. Engineers are asked about it in job interviews. The lab teaches it with lessons,
+    then lets you practise the interview.
+  </p>
+  <p>
+    It is free, and it shows no ads. <a href="https://rising.sh">Rising</a> makes it. All of the
+    text and the code is <a href={REPO}>public on GitHub</a>, under the MIT licence.
+  </p>
+
+  <h2>What it keeps about you</h2>
+  <ul>
+    <li>
+      <strong>Without an account:</strong> your answers and your stars stay in this browser. If you
+      clear its data, they are gone.
+    </li>
+    <li>
+      <strong>With an account:</strong> your answers are also stored on our server, so you can go on
+      with them on another device. You sign in with a passkey, GitHub or GitLab. We keep no name, no
+      email address and no password.
+    </li>
+    <li>
+      <strong>To leave:</strong> the <a href={ACCOUNT}>account page</a> lets you download your
+      answers and delete the account.
+    </li>
+  </ul>
+
+  <h2>What the AI services receive</h2>
+  <p>
+    When you ask the interviewer, your answer and your diagram go to Claude, a model made by
+    Anthropic. When you speak, the sound goes to ElevenLabs or Cloudflare, which turn it into text.
+    The answers you save are stored as described above, and we keep no other copy. Please leave
+    secrets of your employer out of your answers.
+  </p>
+  <p>
+    The AI interviewer can be wrong. The checklist and the example answers were written before you
+    came, so trust them more than its opinion.
+  </p>
+
+  <h2>Where the numbers come from</h2>
+  <p>
+    We build most of the designs and measure them. Each experiment page says what we ran, on which
+    machine, and which of our guesses were wrong. An assumption is called an assumption, and facts
+    about other companies link to their source.
+  </p>
+
+  <h2>When something is wrong</h2>
+  <p>
+    Almost every page has a “Report a mistake” link at the bottom. It opens a form on GitHub, where
+    you need a free account.
+  </p>
+</Article>

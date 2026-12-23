@@ -1,7 +1,7 @@
 ---
 title: Five days to the interview
 summary:
-  One problem a day, from the first lesson to a hard question answered cold.
+  One problem a day, from the first lesson to a hard question without reading first.
 days:
   - problem: url-shortener
     first: lesson

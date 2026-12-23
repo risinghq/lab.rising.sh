@@ -22,9 +22,11 @@ const image = new URL(shareImage(Astro.url.pathname), Astro.site);
 </style>
 {/* Runs before the first paint, so a saved colour scheme never flashes. scheme.ts saves it. */}
 <script is:inline>
-  {
+  try {
     const scheme = localStorage.getItem("lab.scheme");
     if (scheme) document.documentElement.dataset.scheme = scheme;
+  } catch {
+    // A browser that blocks storage has no saved scheme.
   }
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1" />

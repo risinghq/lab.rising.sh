@@ -1,6 +1,6 @@
 ---
 import { getCollection, type CollectionEntry } from "astro:content";
-import { conceptPage, problemPage } from "../../../shared/addresses.ts";
+import { conceptPage, problemPage, WORD_LIST } from "../../../shared/addresses.ts";
 import Group from "../../components/ui/Group.astro";
 import IndexHeader from "../../components/ui/IndexHeader.astro";
 import Row from "../../components/ui/Row.astro";
@@ -33,6 +33,7 @@ const families = Object.entries(FAMILIES).map(([id, name]) => ({
   <IndexHeader title="Concepts">
     Each concept fixes one thing that breaks in real systems. Come here to look one up. To learn
     them in order, start with <a href={problemPage(first.lesson.id, "lesson")}>the first lesson</a>.
+    A word you do not know may be in the <a href={WORD_LIST}>word list</a>.
   </IndexHeader>
 
   {families.map((family) => (
