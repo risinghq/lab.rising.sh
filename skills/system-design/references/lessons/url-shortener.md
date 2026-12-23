@@ -141,7 +141,7 @@ ends. The cost of a `302` is one request to us for every click.
 ## Design: give each server its own numbers
 
 **What is missing:** one server can stop, and it cannot take 50,000 opens a second.
-So we run twenty behind a load balancer. Each then gets 2,500 opens a second at the worst, and a few of
+So we run twenty behind a load balancer. Together with the busy hour, that is 70,000 opens a second, or 3,500 for each. A few of
 them can be missing. Now all of them make codes, and two must never count to the same number.
 
 They could share one counter in the database. That is correct, and each create then
@@ -277,13 +277,13 @@ flowchart LR
   reads a second. This link takes half of that and slows every link beside it.
 - **Fix:** each server keeps the hottest links in its own memory for 5 seconds.
   Twenty servers then ask Redis for this code 4 times a second in total.
-- **When the 5 seconds end,** many opens on a server can find the entry gone in the
-  same moment. Let the first one ask Redis, and let the others wait for its answer.
-- **Cost:** a link now lives in more places. When we take one down, such as a link to
-  a fake bank, the copies in Redis and in every server still answer. "Go further" shows
-  how to stop them. Expiry is not affected, because each open checks the time.
+- **Cost:** a link now lives in more places. If we take one down, these copies still answer for a moment.
+  [Go further](../further/url-shortener.md) shows how to stop them.
 
-At 50,000 opens a second, each server handles 2,500. One server of ours did that
+**What breaks next:** when the 5 seconds end, many opens on a server find the entry gone in the same
+moment, and all of them ask Redis. **Fix:** the first one asks, and the others wait for its answer.
+
+Of these 50,000 opens a second, each server handles 2,500. One server of ours did that
 over HTTP with a p99 of 3 ms. Redis saw the 4 reads a second this design
 predicts.
 
@@ -301,7 +301,7 @@ codes.
 
 How many connections? Postgres accepts 100 by default. Divided by twenty servers that
 is 5 each. Take 4. That uses 80, and leaves 20 for the
-service that hands out codes and for a person who has to look inside.
+creates, for the service that hands out codes and for a person who has to look inside.
 
 > **Common mistake:** choosing a number for one server and forgetting to multiply.
 > Ten connections on each of twenty servers is 200, and Postgres refuses the extra
@@ -336,8 +336,10 @@ This is worse than a Redis that is gone, because no error comes back.
 ## Deep dive: let a new link replace "not found"
 
 A poster has a typo, so thousands of people open a code that does not exist.
-Each open misses the cache and reaches Postgres. The usual fix is to cache "not
-found". It creates a new bug:
+Each open misses the cache and reaches Postgres. The usual fix is to keep "not found" in Redis too, for 5
+seconds. Then only the first open reads Postgres.
+
+That fix brings a new bug, when somebody creates the link in just that moment:
 
 ```mermaid
 sequenceDiagram

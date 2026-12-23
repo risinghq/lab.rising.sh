@@ -324,7 +324,7 @@ copied.
 ## A feed
 
 The server reads 20 ids from the member's list. It adds the newest posts of the
-famous accounts that the member follows, and the member's own. It sorts them by
+famous accounts that the member follows, from a copy in its own memory, and the member's own. It sorts them by
 time, then takes the texts by id from the cache. An id without a text is a
 deleted post, so the server leaves it out.
 
@@ -343,7 +343,7 @@ cache hold, and nobody can post.
 
 - Copying on write costs 2 billion small writes a day. It saves 80 billion reads.
 - Famous accounts make every read a little slower, because their posts are
-  merged in. In our test this made a page cost about half as much again. A copy of
-  the famous posts in each server keeps that low.
+  merged in. In our test, a page cost over half as much again, even with a copy of
+  the famous posts in each server.
 - A member who stops following an account still has its ids in the list. The
   server filters them on read until the list has moved on.

@@ -242,14 +242,14 @@ steps:
         answer: A small list of blocked texts checked when each answer is served. It works within seconds, with no rebuild.
 ---
 
-Each night a job counts the day's searches and stores the **five best for every
+Each night a job counts how many people made each search that day, and stores the **five best for every
 beginning**. A key reads one stored row. The **last hour** is counted every
 minute, and searches that rise in it are mixed into the answer.
 
 ```mermaid
 flowchart LR
   B[Search box] -->|GET /suggestions?q=ca| S[Suggestion server]
-  S -->|one row| L[(Lists per beginning)]
+  S -->|one row, if not in memory| L[(Lists per beginning)]
   S -->|risers| H[(Last hour counts)]
   Q[Searches made] --> D[(Day counts)]
   Q --> H
@@ -264,7 +264,8 @@ sorted twice.
 
 ## Serving a key
 
-The server reads one row. Past 20 letters no row exists, and the few matches
+Each server keeps the 10,000 busiest beginnings in memory, which answers about two thirds of the keys. For
+the others it reads one row. Past 20 letters no row exists, and the few matches
 are sorted live. Before it answers, it drops every text that is on a short block
 list, so a bad suggestion is gone within seconds.
 

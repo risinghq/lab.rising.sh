@@ -214,11 +214,11 @@ clocks of 30 servers differ a little. See
 
 **What is missing:** we have not checked that one Redis can do this.
 
-Memory is no problem: a million buckets of 124 bytes are 124 MB. The work is. Redis runs scripts one
-after another, on one core. We measured 50,000 a second, and they used 88% of that core. The slowest 1%
-of the checks took 5.7 ms, which misses our 5 ms.
+Memory is no problem: a million buckets need 124 MB. The work is. Redis runs scripts one
+after another, on one core. At 50,000 a second that core was nearly full, and the slowest 1%
+of the checks took 5.7 ms. That misses our 5 ms.
 
-So we use two, called shards. A hash of the key picks the shard. Every server works out
+So we use two, called shards, with about 25,000 checks a second on each. A hash of the key picks the shard. Every server works out
 the same hash, so all requests of one key still meet at one bucket. With two shards,
 the slowest 1% took 1.6 ms.
 
@@ -339,8 +339,8 @@ A copy of Redis that takes over makes the outage short. You still need the timeo
 
 Redis is still away, and every request still pays 5 ms to find that out.
 
-**Fix:** after several timeouts in a row, the server stops calling Redis. This is called a circuit
-breaker. With it, the wait fell to 0.07 ms.
+**Fix:** after several timeouts in a row, the server stops calling that Redis machine. This is called a
+circuit breaker, and there is one for each shard. With it, the wait fell to 0.07 ms.
 
 ```mermaid
 stateDiagram-v2
@@ -374,17 +374,13 @@ The breaker has cut Redis off, and requests keep coming. Each server must decide
 
 ## Deep dive: how large is the bucket on each server?
 
-It depends on the load balancer:
+Our load balancer hands each request to any server. So the requests of one key spread over all 30, and
+each bucket gets a thirtieth of the limit, and at least one token. In our test, 1% of the requests of
+good customers were refused.
 
-- **It hands out each request.** A key's requests spread over all servers, so each bucket gets a
-  thirtieth of the limit, and at least one token. In our test, 1% of the requests of good customers
-  were refused.
-- **It hands out each connection.** A client that keeps one connection open stays on one server, so each
-  bucket gets the full limit. A key that reaches all 30 servers can then use 30 times its limit. We did
-  not measure this version.
-
-> **Common mistake:** a thirtieth in the second case. We tried it with a client on one connection. It
-> sent only half of its limit, and 88% of its requests were refused.
+> **Common mistake:** using a thirtieth when the load balancer hands out connections instead. A client
+> that keeps one connection open then stays on one server. In our test it sent only half of its limit,
+> and 88% of its requests were refused. There, give each bucket the full limit.
 
 ## Other designs that work
 
@@ -407,7 +403,7 @@ It depends on the load balancer:
 ## Say it in a minute
 
 "A caller is an API key, or an address when there is no key. 30 servers must share one
-count, so it lives in Redis. A counter for each minute is the simplest, but it lets
+count, so it lives in Redis, on two machines split by a hash of the key. A counter for each minute is the simplest, but it lets
 twice the limit through when the minute changes. So each key has a token bucket. A
 script in Redis refills it and takes one token as a single step, so two servers cannot
 spend the same one. A costly call has a second bucket, and the script takes from both or

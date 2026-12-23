@@ -8,7 +8,7 @@ questions:
     options:
       - text: The whole file, because files are stored as a whole.
         why: Each save then costs 800 MB. On a home connection that is several minutes.
-      - text: The one part of about 64 KB that changed, and a new list of parts.
+      - text: The one part that changed, about 64 KB on average, and a new list of parts.
         right: true
         why: >-
           The file is cut into parts that are named by their content. All other parts keep their
@@ -27,22 +27,6 @@ questions:
       - text: Every byte moved, so every part has new content. Cut where the content has a pattern.
         right: true
         why: The borders then move together with the text. One or two parts change.
-  - id: conflict
-    ask: >-
-      Ana and Ben both change the same spreadsheet on two flights. Both land and connect. What
-      does the service do?
-    options:
-      - text: It keeps both. One gets the name, and the other is saved beside it as a conflicted copy.
-        right: true
-        why: >-
-          The service cannot read the meaning of a spreadsheet. Two files are a nuisance, and no
-          work is lost.
-      - text: The later one wins.
-        why: One of them loses hours of work and is not even told.
-      - text: It locks the file while somebody has it open.
-        why: A laptop on a flight cannot ask for the lock. Online it helps, and here it came too late.
-      - text: It merges the bytes of both.
-        why: The result of mixing two spreadsheets byte by byte does not open any more.
   - id: noticed
     ask: >-
       Ten million computers are online. A folder changes on 1 in 1,000 of them each minute. How
@@ -59,6 +43,22 @@ questions:
         why: >-
           A computer may be on a train, or may have the parts already. It should decide what to
           load and when.
+  - id: conflict
+    ask: >-
+      Ana and Ben both change the same spreadsheet on two flights. Both land and connect. What
+      does the service do?
+    options:
+      - text: It keeps both. One gets the name, and the other is saved beside it as a conflicted copy.
+        right: true
+        why: >-
+          The service cannot read the meaning of a spreadsheet. Two files are a nuisance, and no
+          work is lost.
+      - text: The later one wins.
+        why: One of them loses hours of work and is not even told.
+      - text: It locks the file while somebody has it open.
+        why: A laptop on a flight cannot ask for the lock. Online it helps, and here it came too late.
+      - text: It merges the bytes of both.
+        why: The result of mixing two spreadsheets byte by byte does not open any more.
   - id: deleted
     ask: A program deletes all 9,000 files of a person, and the sync removes them everywhere. What do you need?
     options:

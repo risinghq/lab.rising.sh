@@ -34,7 +34,7 @@ Four questions change the design. Ask them, then state the answer you assume:
   and when.
 - A customer sees the parcel's state now and every scan before it.
 - A customer gets one message when the parcel is out for delivery and one
-  when it arrives.
+  when it arrives. A message that is already out of date is not sent.
 
 ## Non-functional requirements
 
@@ -94,7 +94,7 @@ of them showed an old state.
 scans were then stored twice, and the customer would see each of them twice.
 
 **Fix:** the handheld makes an id for each scan at the moment it scans. A resend carries the same
-id. The id is the key of the table, and the insert skips one it already has:
+id. The id is the key of the table, and the insert skips one it already has. The service then does nothing more with that scan:
 
 ```sql
 INSERT INTO scans (scan_id, parcel_id, kind, scanned_at, arrived_at)
@@ -156,7 +156,8 @@ flowchart LR
   class DB new
 ```
 
-**Cost:** every scan is written a second time, 113 MB on disk instead of 81. A late scan changes the
+**Cost:** every scan is written a second time. That takes 40% more disk, so 90 days need about 2.2 TB
+and not 1.6. A late scan changes the
 story and still leaves the state alone.
 
 > **Is it worth it?** Only a little. At 7,000 pages a second, both ways answered 99 of 100 pages in
@@ -171,8 +172,8 @@ service.
 stopped the message service for 10 seconds. 5,000 messages were lost, and the courier at the
 door waited up to 2 seconds for each scan.
 
-**Fix:** a list of messages still to send, in our own database. It is called an outbox. The scan and
-its row in the outbox go in one transaction. A small program, the relay, reads the rows, sends
+**Fix:** a list of messages still to send, in our own database. It is called an outbox. If a scan
+moves the state, the scan and its message go in one transaction. A small program, the relay, reads the rows, sends
 them, and deletes the ones that went. A failed one is tried again after a wait.
 
 ```mermaid
@@ -196,8 +197,8 @@ scan, once the service was back.
 > there. Stored first and queued after, a crash between the two loses the
 > message. The outbox writes the scan and the message in one transaction.
 
-> **A good place to stop the first time.** The page is right, and no message is lost. Try the first
-> questions of the [drill](../quizzes/parcel-tracking.md). The deep dives
+> **A good place to stop the first time.** The page is right, and no message is lost. Take the
+> [drill](../quizzes/parcel-tracking.md). The deep dives
 > below are about messages that come twice, and scans that come late.
 
 ## Deep dive: a message sent twice
@@ -220,14 +221,15 @@ scan, once the service was back.
 
 - **What breaks:** the "out for delivery" scan arrives after the "delivered" one. The customer already
   has the parcel, and now gets "it is on its way".
-- **Fix:** write a message to the outbox only when the scan moved the state. The update above tells us:
-  it changed one row or none.
-- **Cost:** some customers never get the first message. Our build does not do this check.
+- **Fix:** the rule from the outbox, that only a scan which moves the state writes a message. The update
+  tells us: it changed one row or none.
+- **Cost:** this customer never gets the first message, and does not need it. The service that we built
+  and measured leaves this check out.
 
 ## Other designs that work
 
 - **A log of scans and a reader that builds the rows.** The scans go to a log
-  such as Kafka. A reader builds the parcel rows and the outbox from it. It
+  such as Kafka, a list on disk that only grows and that many programs can read. A reader builds the parcel rows and the outbox from it. It
   is one more system to run. The scans can be read again from the log to
   rebuild the rows.
 - **One shard per range of parcel numbers.** Past one database, split by
@@ -240,7 +242,7 @@ scan, once the service was back.
 skipped. The parcel row moves only to a scan made later than the one it
 shows, so a late scan joins the story without moving the state back. The scan
 service keeps the page's answer in that row, so a page open is one read by
-key. The message goes into an outbox in the same transaction as the scan, and
+key. A scan that moves the state puts its message into an outbox in the same transaction, and
 a relay sends it and tries again, so an outage delays messages and loses
 none. A relay that dies can send one twice, so the message carries the scan
 and the phone drops a copy."

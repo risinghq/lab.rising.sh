@@ -24,7 +24,7 @@ questions:
         why: A scheduler that hangs for a minute looks dead. Then it wakes up, and both run.
       - text: Each claims a job with one change that works only while the job is unclaimed.
         right: true
-        why: The second change finds the job claimed and changes nothing. Both work all day, and either can fail.
+        why: The second scheduler passes over a claimed job and takes the next one. Both work all day, and either can fail.
   - id: lease
     ask: >-
       A claim lasts 60 seconds. One job needs 5 minutes. What happens, and what do you do?
@@ -55,7 +55,7 @@ questions:
         why: Customer 8,000 waits for a person, every time a worker dies.
   - id: midnight
     ask: >-
-      400,000 daily jobs are set to midnight, and the rest of the day is quiet. What do you
+      400,000 daily jobs are set to midnight, and an ordinary second has 2,000 jobs. What do you
       suggest?
     options:
       - text: Enough workers to run them all at midnight.

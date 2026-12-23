@@ -182,7 +182,7 @@ steps:
         required: true
         text: Skips or closes a slow viewer.
         ask: What does the server do instead?
-        answer: A viewer with more than 1 MB waiting is slow. Skip their frames but still send removals until they catch up, or close them and let the app reconnect. Measured, skipping held the 200 to 262 MB, and closing them to 37 MB.
+        answer: A viewer with more than a set amount waiting is slow, such as 50 KB, about 40 seconds of the sample. Skip their frames but still send removals until they catch up, or close them and let the app reconnect. Measured, skipping held the 200 to 262 MB, and closing them to 37 MB.
   - kind: deep-dive
     title: Removing a message
     minutes: 4

@@ -14,6 +14,7 @@ const PAGES: [RegExp, string][] = [
   [/^skills\/system-design\/references\/questions\/([\w-]+)\.md$/, problemPage("$1")],
   [/^skills\/system-design\/references\/lessons\/([\w-]+)\.md$/, problemPage("$1", "lesson")],
   [/^skills\/system-design\/references\/further\/([\w-]+)\.md$/, problemPage("$1", "further")],
+  [/^skills\/system-design\/references\/quizzes\/([\w-]+)\.md$/, problemPage("$1", "drill")],
   [/^skills\/system-design\/references\/plans\/five-days\.md$/, FIVE_DAYS],
   [/^skills\/system-design\/references\/primers\/start\.md$/, START],
   [/^skills\/system-design\/references\/primers\/first-design\.md$/, FIRST_DESIGN],

@@ -29,7 +29,7 @@ Four questions change the design. Ask them, then state the answer you assume:
 - A person sends a message to a conversation.
 - An open app shows new messages at once.
 - An app that comes back gets what it missed.
-- The sender sees who has read the message.
+- The sender sees how many people have read the message, and can look up who.
 
 ## Non-functional requirements
 
@@ -39,8 +39,8 @@ Four questions change the design. Ask them, then state the answer you assume:
 
 Arithmetic: 1 billion a day are 12,000 messages a second, and perhaps 40,000 at the peak. Each
 open app keeps a connection to a server, so that the server can send it a message at any
-moment. In our [editor test](collaborative-editor.md) one server held 48,000 of them. At
-50,000 a server, 5 million apps need 100 servers. The two people of a conversation are then
+moment. In the test for [another lesson](collaborative-editor.md), one server held 48,000 of them. At
+50,000 a server, 5 million apps need 100 servers, and a few more for when one stops. The two people of a conversation are then
 nearly always on two servers.
 
 ## Core entities
@@ -98,8 +98,8 @@ flowchart LR
 3. Only then does the app show "sent".
 4. The server passes the message on.
 
-**Why an open connection?** If the apps asked for news instead, 5 million of them asking twice a
-second would be 10 million requests a second, nearly all for nothing. See
+**Why an open connection?** If the apps asked for news instead, 5 million of them asking every
+second would be 5 million requests a second, nearly all for nothing. See
 [live delivery](../concepts/live-delivery.md).
 
 **What breaks:** the only copy is on one disk. A broken machine then loses messages that showed as
@@ -132,17 +132,25 @@ Use one channel for each conversation. Server 8 subscribes to Omar's conversatio
 connects. Server 3 saves message 413 and publishes it to the channel of the conversation. It
 does not need to know who listens, or where.
 
-**And if Omar's app is closed?** No server has a connection to him. So the server asks the push service
-of his phone's maker to show a note. When he opens the app, it fetches the messages.
-
 Redis keeps nothing, so a server that is away at that moment misses the message. That is fine:
 it was saved first and is still in Postgres.
 
 In our test at 5,000 messages a second, 99 of 100 were shown within half a second.
 
+## Design: when the app is closed
+
+**What is missing:** Omar closed his app. No server has a connection to him, and server 3 does not know
+that, because it only publishes.
+
+**Fix:** a separate program, the worker, looks at each new message after it is saved. The servers keep a
+list of who is connected. If Omar is not on it, the worker asks the push service of his phone's maker to
+show a note. When he opens the app, it fetches the messages.
+
+**Cost:** the list can be a few seconds old. Then a note comes for a message that he has already seen.
+
 ## Design: split the messages by conversation
 
-**What breaks:** the peak is 40,000 messages a second, and one Postgres does not store that many. We
+**What breaks:** the peak is 40,000 messages a second, and we do not expect one Postgres to store that many. We
 tested only 5,000.
 
 **Fix:** several databases, each with a share of the conversations. The conversation's id decides which
@@ -181,7 +189,7 @@ An app with many conversations sends its last numbers together. The server answe
 conversations that have something new.
 
 > **A good place to stop the first time.** The app now sends, shows and catches up. Close the
-> page and say it aloud, or try the first questions of the [drill](../quizzes/chat.md). The deep dives below are for the bad days and the big groups, and each
+> page and say it aloud, or try the first four questions of the [drill](../quizzes/chat.md). The deep dives below are for the bad days and the big groups, and each
 > one stands alone.
 
 ## Deep dive: the last message has no next one
@@ -282,7 +290,8 @@ We killed four of eight servers, with 24,000 apps on them:
 A group has 500 members. One message is read by 499 phones, and each tells all the others. That is
 250,000 small messages for one real one.
 
-- **Fix:** collect them for two seconds. Save them in one write, and send one count.
+- **Fix:** collect them for two seconds. Save them in one write, and send one count. The names come from
+  `read_to`, when the sender taps the count.
 - **Cost:** the count is two seconds late.
 
 | Receipts in groups of 500 | Postgres work for a message | Middle wait until a message is shown |

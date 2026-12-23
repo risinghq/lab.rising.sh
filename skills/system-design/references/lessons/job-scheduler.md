@@ -161,7 +161,7 @@ exactly one next time, whatever stops in between.
 ends, and ten missed times are one run, not ten.
 
 > **A good place to stop the first time.** Jobs now start on time and keep going. Try the first
-> questions of the [drill](../quizzes/job-scheduler.md). The deep dives below are about machines that
+> two questions of the [drill](../quizzes/job-scheduler.md). The deep dives below are about machines that
 > die and about midnight.
 
 ## Deep dive: the machine that went silent
@@ -184,7 +184,7 @@ sequenceDiagram
 
 - **What breaks:** the run belongs to a machine that will never finish it.
 - **Fix:** each machine is alive until a time in its row. It moves that time every 20
-  seconds to 60 seconds from now. When the time passes, the row goes and all its
+  seconds to 60 seconds from now. When the time passes, a scheduler deletes the row, and all its
   runs are free. See [queues and retries](../concepts/queues-and-retries.md).
 - **Cost:** a job waits up to a minute before it starts again. A shorter limit takes
   jobs from machines that were only slow.
@@ -236,10 +236,16 @@ The reminders for 0:01 start late every night.
 
 - **What breaks:** the workers cannot take that many at once. Ours could start 5,000 runs a
   second, so a line of 400,000 forms, and the urgent ones stand in it like the rest.
-- **Fix:** ask the team. A job says if its time is exact or if it may wait. Schedulers
-  and workers take the exact ones first. Spread the others over an hour, at a minute
-  worked out from the id of the job.
-- **Cost:** the jobs that may wait start up to an hour late.
+- **Fix:** make the line shorter. Ask the team whether a job is exact or may wait. Spread the ones that may
+  wait over an hour, at a minute worked out from the id of the job.
+- **Cost:** those jobs start up to an hour late.
+
+## Deep dive: exact jobs first
+
+**What is left:** some jobs that may wait are still in the line, in front of exact ones.
+
+**Fix:** give the exact runs a line of their own. The workers take from the other line only when nothing
+exact waits.
 
 ```mermaid
 flowchart LR
@@ -252,27 +258,35 @@ flowchart LR
   class E,L new
 ```
 
-Half of all runs waited over a minute before this. After it, with one midnight job in ten
-exact, half of the exact runs of that night started within 0.4 s.
+We tested this second fix alone, with one midnight job in ten exact. Before it, half of all runs waited
+over a minute. After it, half of the exact runs of that night started within 0.4 s.
 
 ## Deep dive: keep the promise of five seconds
 
 One exact run in 100 still waited about 20 seconds, and we promised five. One job in ten was exact, so
-that is a line of 40,000.
+40,000 exact runs stood in line at midnight.
 
-- **What breaks:** two things take time. Our workers started 5,000 runs a second, and
-  2,000 of those are the ordinary work. The other 3,000 need 13 seconds for the line. And the
-  schedulers needed 17 to 46 seconds to write down all 400,000.
-- **Fix:** have workers for 10,000 starts a second at midnight, or let fewer jobs be exact. The
-  schedulers must also write the exact runs first.
+- **What breaks:** the workers are too few.
+
+| At midnight                 | Runs a second |
+| --------------------------- | ------------- |
+| Our workers can start       | 5,000         |
+| The ordinary work needs     | 2,000         |
+| Left for the 40,000 exact   | 3,000         |
+
+- That takes 13 seconds.
+- **Fix:** have workers for 10,000 starts a second at midnight, or let fewer jobs be exact.
 - **Cost:** machines that are idle for the rest of the day. 10,000 a second is also the most that our
   table gave out, so test it first.
+
+**The schedulers are a second line.** They needed 17 to 46 seconds to write down all 400,000 runs, because
+the workers used the same database at that moment. So the schedulers must also write the exact runs first.
 
 ## Deep dive: the night the clocks change
 
 A report runs every day at 2:30. One night in spring, the clock jumps from 2:00 to 3:00.
 
-- **What breaks:** 2:30 does not exist that night. In autumn, it happens twice.
+- **What breaks:** 2:30 does not exist that night. In autumn, it happens twice, and the report should run once.
 - **Fix:** store the rule with the team's time zone, and work out each run from the first planned
   time. The spring run starts at 3:30, and the night after it is 2:30 again.
 - **Every hour is different.** A rule such as "every hour" counts in UTC, the clock that never

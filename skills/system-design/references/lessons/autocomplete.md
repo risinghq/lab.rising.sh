@@ -166,9 +166,6 @@ answered 68% of the requests in our test, without asking Postgres. See
 > questions of the [drill](../quizzes/autocomplete.md). The deep dives below bring in the news, keep
 > bad suggestions out and save requests.
 
-> **A good place to stop the first time.** The box now answers before the next key. The deep
-> dives below bring in the news, keep bad suggestions out and save requests.
-
 ## Deep dive: the news at 14:00
 
 The lists are built at night. At 14:00 a name is in the news, and people start

@@ -76,12 +76,11 @@ erDiagram
 
 ## API
 
-The crawler is internal. Its parts ask each other:
+The crawler is internal. Two parts talk to each other: the frontier, which is the list of addresses
+still to fetch, and the fetchers.
 
-- `next()`: the fetcher asks the frontier, the list of addresses still to
-  fetch, for one whose site may be asked now.
-- `done(address, result, links)`: the fetcher reports a page and its links.
-- `seen(links)`: the frontier asks which links are new.
+- `next()`: a fetcher asks the frontier for an address whose site may be asked now.
+- `done(address, result)`: the fetcher reports a page.
 - `add(addresses)` and `block(site)`: an operator adds starting pages or stops
   a site.
 
@@ -159,8 +158,12 @@ ask shop.com/a        places 1, 4, 7: all are 1         probably seen
 It says "probably", because other addresses may have set those same bits. It never says new for an
 address that it holds, so no page is fetched twice because of it.
 
-**Cost:** now and then a new page looks seen, and is skipped. You choose how often. With 10 bits
-for each address and 7 hashes, it is about 1 new page in 120.
+**Cost:** now and then a new page looks seen, and is skipped.
+
+## Design: how large is the filter?
+
+You choose how often it is wrong. More bits for each address mean fewer mistakes. With 10 bits and 7
+hashes, it skips about 1 new page in 120. That is good enough for a search engine.
 
 | Kept as               | A billion addresses | Ten billion |
 | --------------------- | ------------------- | ----------- |
@@ -171,7 +174,7 @@ Plan for ten billion, because the filter must hold every address the crawl finds
 size, its mistakes rise fast.
 
 > **A good place to stop the first time.** The crawler now fetches politely and remembers what it
-> saw. Try the first questions of the [drill](../quizzes/web-crawler.md). The deep dives below deal
+> saw. Try the first three questions of the [drill](../quizzes/web-crawler.md). The deep dives below deal
 > with a crash, traps, pages that change and more than one machine.
 
 ## Deep dive: the crawler crashes
@@ -187,11 +190,12 @@ A calendar site links each month to the next, for ever.
 
 - **What breaks:** every month has a new address, so the seen list does not help. At one page
   every 3 seconds, the calendar gives 860,000 pages in a month, and none is worth having.
-- **Fix:** two limits, and neither needs to recognise a calendar. A new site stops at 500 pages,
-  and the limit rises with the number of other sites that link to it. A link more than 16 steps
-  from its starting page is dropped. So each site gets a count of its pages, and each address
-  a count of its steps.
-- **Cost:** pages of a good, large site that few others link to are missed.
+- **Fix:** two limits, and neither needs to recognise a calendar. A new site stops at 500 pages. Each
+  other site that links to it raises the limit, so the well-known shop from the start can have all its
+  50,000. And a link more than 16 steps from its starting page is dropped.
+- **What we store:** a count of pages for each site, and a count of steps for each address.
+- **Cost:** pages of a good, large site that few others link to are missed. We tested the fixed limit of
+  500, and not how fast it should rise.
 
 ## Deep dive: fetching again
 
@@ -220,8 +224,8 @@ the bet holds.
 
 ## Deep dive: many machines
 
-Our test had a made-up web. The real one has slow sites, and each site's name must first be turned into
-an address. So the crawler grows to several machines.
+Our test had a made-up web. The real one has slow sites, and each site's name must first be looked up, to find
+its server. So the crawler grows to several machines.
 
 - **What breaks:** two machines fetch from the same site at once. Each keeps the pause, and the site gets
   twice the requests.

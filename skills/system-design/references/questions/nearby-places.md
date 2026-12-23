@@ -313,6 +313,7 @@ flowchart LR
   S -->|corrections, misses| PG[(Postgres: places)]
   PG -->|changes| W[Worker]
   W -->|replace entry| I
+  W -->|new details| R
 ```
 
 ## A search
@@ -325,14 +326,14 @@ nearer one. The index has the names too, so the list needs no other store.
 ## One place
 
 The full entry comes from Redis by id, or from Postgres the first time. Each copy
-has the version of its place. A correction writes the new copy, and Redis refuses
+has the version of its place. After a correction, the worker writes the new copy, and Redis refuses
 one that is older than what it holds. So a server that read the place just before
 the correction cannot put the old hours back.
 
 ## A correction
 
 The server writes to Postgres and answers. A worker follows the changes, reads
-the place again and replaces its entry in all three copies. It may do the same
+the place again and replaces its entry in Redis and in all three indexes. It may do the same
 change twice, and the result is the same.
 
 ## When something fails
