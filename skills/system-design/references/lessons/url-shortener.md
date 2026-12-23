@@ -27,11 +27,15 @@ Four questions change the design. Ask them, then state the answer you assume:
 
 ## Functional requirements
 
+What people can do:
+
 - A creator turns a long URL into a short one.
 - A visitor opens a short URL and lands on the original.
 - A creator can choose the code themselves, and a date when the link stops.
 
 ## Non-functional requirements
+
+How well it must work:
 
 - 99 of 100 redirects take under 100 ms, measured at our servers. That time is
   called the p99.
@@ -49,6 +53,8 @@ assumption for a viral link, and it shapes more of the design than the averages
 do.
 
 ## Core entities
+
+The things the service stores. `PK` marks the primary key, which finds one row.
 
 ```mermaid
 erDiagram
@@ -73,11 +79,13 @@ need its own check against the generated codes, and two checks can disagree.
 
 ## API
 
+The requests the service accepts. A `POST` makes something and a `GET` reads it.
+
 - `POST /urls` with `{url, alias?, expiresAt?}` returns
   `201 {code, shortUrl, expiresAt}`. The creator comes from the session.
 - It returns `400` for a bad URL, alias or date, and `409` when the alias is
   taken.
-- `GET /{code}` returns `302` with the long URL in `Location`, `404` for an
+- `GET /{code}` sends the browser on to the long URL with a `302`. It answers `404` for an
   unknown code and `410` for an expired one.
 - These numbers are status codes. The 200s mean it worked, the 300s send the browser
   on, the 400s say what is wrong with the request, and the 500s say that we failed.
@@ -97,10 +105,15 @@ flowchart LR
   class U,A,P new
 ```
 
+Twenty servers make links at once, and two of them must never make the same code.
+So the id allocator, a counter that all of them share, gives each server its own
+block of 1,000 numbers. A server then makes codes without asking anybody.
+
 1. The service checks the URL and the expiry date.
-2. It takes the next number from a block it leased earlier.
-3. It shuffles the number with a keyed one-to-one function and writes the
-   result in base62. The codes stay unique and stop running in order.
+2. It takes the next number from its block.
+3. It turns that number into another one, by a secret rule. Two different numbers
+   never give the same result, so the codes stay unique, and they no longer run in
+   order. It writes the result in base62, which makes it short.
 4. It inserts the link, then answers 201.
 
 Seven base62 characters give 62^7, about 3.5 trillion codes. That is 3,500
@@ -129,8 +142,9 @@ second for Postgres. It is not higher because opens spread over many links that
 few people share, and a link opened once a week has left a one-day cache before
 its next open. A 30-day entry reaches 90% and needs about twelve times the
 memory.
-These rates come from a model in which the link at rank _n_ gets 1/_n_ of the
-opens of the first. A small load test agreed with the model.
+These rates come from a model of popularity: the second link gets half the opens of
+the first, the third gets a third of them, and so on. A small load test agreed with
+the model.
 
 The answer is a `302`. Browsers may store a `301` without being told to,
 because [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html#section-15.4.2)
@@ -165,6 +179,10 @@ its normal day, Redis answered them and Postgres saw none.
 
 The diagram has one expiry check, and both paths pass through it. Two checks,
 one on each path, are two places where a later change can forget the rule.
+
+> **First time here? You can stop at this point.** The design now does everything the
+> requirements ask on a normal day. The deep dives below are for the bad days, and for
+> an interviewer who asks more. Say the design aloud, then try the drill.
 
 ## Deep dive: no two links share a code
 

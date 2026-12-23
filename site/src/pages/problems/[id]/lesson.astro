@@ -11,7 +11,7 @@ import Eyebrow from "../../../components/ui/Eyebrow.astro";
 import Note from "../../../components/ui/Note.astro";
 import Stack from "../../../components/ui/Stack.astro";
 import Base from "../../../layouts/Base.astro";
-import { conceptPage, problemPage, START } from "../../../../shared/addresses.ts";
+import { conceptPage, FIRST_DESIGN, problemPage } from "../../../../shared/addresses.ts";
 import { learningPath } from "../../../path.ts";
 import { readingMinutes } from "../../../reading-time.ts";
 
@@ -29,7 +29,7 @@ const { Content, headings } = await render(entry);
 const steps = headings.filter((heading) => heading.depth === 2);
 
 const conceptNotes = [
-  { label: "New here", concepts: introduces },
+  { label: "Ideas it teaches", concepts: introduces },
   { label: "Builds on", concepts: buildsOn },
 ].filter((note) => note.concepts.length > 0);
 ---
@@ -61,8 +61,8 @@ const conceptNotes = [
       </Note>
       {place === 1 && (
         <Note>
-          Never worked with servers and databases? <a href={START}>Read this first</a>. It takes
-          five minutes.
+          Never designed a service? <a href={FIRST_DESIGN}>Start with a smaller one</a>, then come
+          back.
         </Note>
       )}
     </Stack>

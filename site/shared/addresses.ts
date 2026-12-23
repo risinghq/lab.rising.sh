@@ -20,6 +20,7 @@ export const FIVE_DAYS = `${PROBLEMS}five-days/`;
 export const ACROSS = `${PROBLEMS}across/`;
 /** What a reader needs who has never met a server. No problem can take this id either. */
 export const START = `${PROBLEMS}start/`;
+export const FIRST_DESIGN = `${START}design/`;
 /** The technical words, each with its meaning. No concept can take this id. */
 export const WORD_LIST = `${CONCEPTS}words/`;
 export const ACCOUNT = "/account/";

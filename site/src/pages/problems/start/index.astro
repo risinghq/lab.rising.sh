@@ -1,0 +1,33 @@
+---
+import { getEntry, render } from "astro:content";
+import { FIRST_DESIGN, PROBLEMS, WORD_LIST } from "../../../../shared/addresses.ts";
+import Group from "../../../components/ui/Group.astro";
+import Row from "../../../components/ui/Row.astro";
+import RowList from "../../../components/ui/RowList.astro";
+import Article from "../../../layouts/Article.astro";
+
+const entry = await getEntry("primers", "start");
+const next = await getEntry("primers", "first-design");
+if (!entry || !next) throw new Error("A page is missing in references/primers/");
+const { Content, headings } = await render(entry);
+---
+
+<Article
+  title={entry.data.title}
+  deck={entry.data.summary}
+  back={{ href: PROBLEMS, label: "Problems" }}
+  sections={headings.filter((heading) => heading.depth === 2)}
+>
+  <Content />
+  <Group slot="after" title="Next">
+    <RowList>
+      <Row href={FIRST_DESIGN} title={next.data.title} summary={next.data.summary} compact />
+      <Row
+        href={WORD_LIST}
+        title="Words"
+        summary="Look up a technical word that you forgot."
+        compact
+      />
+    </RowList>
+  </Group>
+</Article>
