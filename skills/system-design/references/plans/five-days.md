@@ -6,9 +6,8 @@ days:
   - problem: url-shortener
     first: lesson
     why:
-      See a whole design built from one server and one table. The method then lists
-      the same steps, and every later day follows them. Read the lesson to its end,
-      because the practice asks about the deep dives too.
+      See a whole design built from one server and one table. Read the lesson to
+      its end, because the practice asks about the deep dives too.
   - problem: rate-limiter
     first: lesson
     why:
@@ -21,8 +20,7 @@ days:
   - problem: chat
     first: practice
     why:
-      From today, practise first, as in the interview. Then read the lesson for
-      what you missed.
+      From today, practise first, as in the interview.
   - problem: ticket-booking
     first: practice
     why:

@@ -6,13 +6,15 @@ import Group from "../ui/Group.astro";
 import Row from "../ui/Row.astro";
 import RowList from "../ui/RowList.astro";
 
-/** What to do after a page of a problem: practise it, or go to the next one. */
+/** What to do after a page of a problem, the nearest thing first. */
 interface Props {
   problem: string;
-  /** Leads from a lesson to the next lesson, for a reader who takes them in order. */
+  /** Leads from a lesson to its drill, then to the next lesson. */
   lesson?: boolean;
+  /** Off where the page already has a button for the practice. */
+  practise?: boolean;
 }
-const { problem, lesson = false } = Astro.props;
+const { problem, lesson = false, practise = true } = Astro.props;
 const path = await learningPath();
 const next = path[path.findIndex((stop) => stop.question.id === problem) + 1];
 const following = next && (lesson ? next.lesson : next.question).data;
@@ -22,37 +24,29 @@ const day = days.findIndex((each) => each.problem.question.id === problem);
 const tomorrow = days[day + 1]?.problem.question.data.title;
 ---
 
-{lesson && (
-  <Group title="Next">
-    <RowList>
+<Group title="Next">
+  <RowList>
+    {lesson && (
       <Row
         href={problemPage(problem, "drill")}
         title="Take the drill"
-        summary="A few short questions on this lesson. Each choice tells you the reason."
+        summary="A few short questions on this lesson."
         compact
       />
-    </RowList>
-  </Group>
-)}
-
-<Group title={lesson ? "After the drill" : "Next"}>
-  <RowList>
-    <Row
-      href={problemPage(problem, "practice")}
-      title="Practise this question"
-      summary="Design it yourself in timed steps, with an interviewer who asks more questions."
-      compact
-    />
+    )}
+    {practise && (
+      <Row
+        href={problemPage(problem, "practice")}
+        title="Practise this question"
+        summary="Design it yourself, in timed steps."
+        compact
+      />
+    )}
     <slot />
-  </RowList>
-</Group>
-
-<Group title={day >= 0 ? "Or move on" : "Then"}>
-  <RowList>
     {following ? (
       <Row
         href={problemPage(next.question.id, lesson ? "lesson" : undefined)}
-        title={`In order: ${following.title}`}
+        title={`Next ${lesson ? "lesson" : "problem"}: ${following.title}`}
         summary={following.summary}
         compact
       />
@@ -67,11 +61,10 @@ const tomorrow = days[day + 1]?.problem.question.data.title;
     {day >= 0 && (
       <Row
         href={FIVE_DAYS}
-        title="On the five-day plan?"
-        summary={
+        title={
           tomorrow
-            ? `Day ${day + 2} is ${tomorrow}.`
-            : "This is the last day. The plan lists what it leaves out."
+            ? `Five-day plan: day ${day + 2} is ${tomorrow}`
+            : "Five-day plan: what it leaves out"
         }
         compact
       />

@@ -17,6 +17,7 @@ import Base from "../../layouts/Base.astro";
 import { ACROSS, conceptPage, problemPage } from "../../../shared/addresses.ts";
 import ProblemTabs from "../problem/ProblemTabs.astro";
 import { furtherReading, problemOf, reviewStars } from "../../drills/reviews.ts";
+import { firstSentence } from "../../summary.ts";
 
 /** A finished design with faults to find, of one problem or across several. */
 interface Props {
@@ -47,11 +48,10 @@ const { Content } = await render(review);
     </Stack>
   </LessonIntro>
 
-  <Group title="The design" note={`${faults} faults`}>
+  <Group title="The design">
     <Stack>
       <Note>
-        Exactly {faults} of these sentences would fail in real use. Mark them. The others are sound,
-        and after the check each sentence tells you why.
+        Mark the {faults} sentences that would fail in real use. The check then tells you why.
       </Note>
       <Review record={stars.id} sections={sections} faults={faults}>
         <Prose>
@@ -75,7 +75,7 @@ const { Content } = await render(review);
         <Row
           href={conceptPage(concept.id)}
           title={concept.data.title}
-          summary={concept.data.summary}
+          summary={firstSentence(concept.data.summary)}
           compact
         />
       ))}

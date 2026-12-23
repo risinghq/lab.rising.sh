@@ -13,6 +13,7 @@ import Stack from "../../components/ui/Stack.astro";
 import Base from "../../layouts/Base.astro";
 import { fiveDays } from "../../plan.ts";
 import { readingMinutes } from "../../reading-time.ts";
+import { firstSentence } from "../../summary.ts";
 
 const { plan, days, leftOut } = await fiveDays();
 const { Content } = await render(plan);
@@ -84,13 +85,15 @@ const hours = Math.round(route.reduce((sum, day) => sum + day.minutes, 0) / 30) 
 
   <Group title="What this leaves out">
     <Stack>
-      <Note>
-        The five problems do not use these concepts. Read the ones that fit the company you are
-        meeting. Each takes a few minutes.
-      </Note>
+      <Note>Read the ones that fit the company you are meeting.</Note>
       <RowList>
         {leftOut.map(({ id, data }) => (
-          <Row href={conceptPage(id)} title={data.title} summary={data.summary} compact />
+          <Row
+            href={conceptPage(id)}
+            title={data.title}
+            summary={firstSentence(data.summary)}
+            compact
+          />
         ))}
       </RowList>
     </Stack>

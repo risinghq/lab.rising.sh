@@ -1,6 +1,6 @@
 ---
 import { getCollection } from "astro:content";
-import { CONCEPTS, FIVE_DAYS, problemPage, PROBLEMS, START } from "../../shared/addresses.ts";
+import { CONCEPTS, FIVE_DAYS, problemPage, PROBLEMS } from "../../shared/addresses.ts";
 import BudgetChart from "../components/art/BudgetChart.astro";
 import Clipboard from "../components/art/Clipboard.astro";
 import Flask from "../components/art/Flask.astro";
@@ -45,14 +45,12 @@ const scenes = [
   <Scenes>
     <Opening id="start" next="#learn">
       <Flask slot="art" />
-      System design is deciding which parts a service needs, and how it keeps working when millions
-      of people use it. For developers who have built a web app and never had to make it that big.
-      Read how it is done, then practise the interview.
+      System design is choosing the parts of a service so that it keeps working when millions of
+      people use it. For developers who have built a web app.
       <Actions slot="actions" align="center">
         <Button href={problemPage("url-shortener", "lesson")} size="lg">
           Start learning
         </Button>
-        <TextLink href={START}>Never built an app with a database? Read this first</TextLink>
       </Actions>
       <OpenRun slot="actions" questions={questions} />
     </Opening>
@@ -64,8 +62,8 @@ const scenes = [
       art="right"
       aside="What breaks, the fix, and its cost."
     >
-      One method for every question. {lessons.length} designs explained from the start.{" "}
-      {concepts.length} concepts, most with a diagram.
+      {lessons.length} designs, each built up from one server. {concepts.length} concepts behind
+      them.
       <TextLink slot="actions" href={CONCEPTS}>
         See the concepts
       </TextLink>
@@ -97,8 +95,8 @@ const scenes = [
     </Scene>
 
     <Scene id="measured" title="Built, then measured" tone="blue" art="left">
-      A worked design is a guess until it runs. We build the designs, measure them and publish the
-      numbers, the code and what we got wrong. The newest:
+      A design is a guess until it runs. We publish the numbers, the code and what we got wrong. The
+      newest:
       <ExperimentLinks slot="actions" experiments={experiments.slice(0, 3)} />
       <BudgetChart slot="art" />
     </Scene>
@@ -110,10 +108,10 @@ const scenes = [
       art="right"
       aside="The clock starts when you do."
     >
-      Start with the URL shortener. You need no account.
+      You need no account.
       <Actions slot="actions">
         <Button href={problemPage("url-shortener")} size="lg">
-          Try the first question
+          Try the URL shortener
         </Button>
         <TextLink href={PROBLEMS}>All {questions.length} problems</TextLink>
         <TextLink href={FIVE_DAYS}>Interview in five days? Follow the plan</TextLink>
