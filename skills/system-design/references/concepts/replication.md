@@ -1,7 +1,7 @@
 ---
 title: Copies of a database
 family: storage
-lesson: payments
+lesson: multi-region
 summary:
   Keep the data in more than one place, and decide what a reader may see and
   what a crash may lose.
@@ -49,9 +49,6 @@ In one city the wait is about a millisecond. Between Virginia and Frankfurt it i
 write. So a common choice is to wait for a replica in the same city, and let the far one be a little
 behind. Losing a machine then loses nothing. Losing the whole region can lose some seconds of writes.
 
-**Say it as two numbers.** How much data may be lost is the recovery point. How long you may be down is
-the recovery time.
-
 ## When the primary stops answering
 
 Is it dead, or is only the network between you broken? A replica cannot tell.
@@ -63,12 +60,6 @@ collect different data. This is called split brain.
 primary that cannot reach a second place must stop accepting writes. Two places are not enough: when the
 link between them breaks, neither side has a majority.
 
-**One guard more.** The old primary may only have been frozen, and wake up later. So each primary gets
-a number, and every write carries it:
-
-1. Primary 7 freezes. The others vote, and the new one is primary 8.
-2. Primary 7 wakes up and sends a write with its 7. The storage has already seen an 8, so it refuses.
-
 ## A copy is not a backup
 
 Replicas repeat every change, usually within a second, and that includes the
@@ -76,19 +67,34 @@ Replicas repeat every change, usually within a second, and that includes the
 mistake. Restore one regularly, because only that shows that it works.
 
 > **A good place to stop the first time.** One primary, a replica nearby, a majority that decides, and a
-> backup. The last part is for a service that writes in several regions.
+> backup. The next parts go deeper, and the last two are for a service that writes in several regions.
+
+## Say what you may lose as two numbers
+
+How much data may be lost is the recovery point. How long you may be down is the recovery time. "At most
+a second of orders, and at most five minutes" tells you whether to wait for the copy, and how fast it has
+to take over.
+
+## An old primary wakes up
+
+**What breaks:** the old primary was only frozen. The others chose a new one, and now the old one goes on
+writing.
+
+**Fix:** each primary gets a number, and every write carries it. Primary 7 freezes, and the new one is
+primary 8. When 7 wakes up and sends a write, the storage has already seen an 8 and refuses.
 
 ## Write in every region
 
 People in Tokyo want a fast write too. There are three answers:
 
-- **Give each person a home region.** All their writes go there. It works when
-  people mostly change their own data.
-- **Let every region write, and merge later.** Two regions can then change the same thing.
-  "The latest clock wins" throws one change away without telling anybody. That may be fine for a profile
-  picture, and never for a balance. A [CRDT](crdts.md) merges without loss, for some kinds of data.
-- **Ask a majority of regions for each write.** Two changes never conflict,
-  and each write waits for the distance.
+| Way                              | What it costs                                     |
+| -------------------------------- | ------------------------------------------------- |
+| Each person has a home region    | Data that many people change has no good home     |
+| Every region writes, merge later | Two changes to one thing: one may be thrown away  |
+| A majority of regions agrees     | Each write waits for the distance                 |
+
+Merging later is fine for a profile picture, and never for a balance. A [CRDT](crdts.md) merges without
+loss, for some kinds of data.
 
 ## When the link between regions breaks
 

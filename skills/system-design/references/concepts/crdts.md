@@ -22,17 +22,23 @@ and measured it, so the numbers below are ours unless a source is named.
 
 "Insert at position 9" goes wrong as soon as someone else types before position 9.
 So each letter gets a name that never changes: who typed it, and how many letters
-they had typed before. Lena wrote "The flood", so its last letter is `lena-8`.
+they had typed before, counting from 0. Lena wrote "The flood". That is nine letters with
+the space, so its last one is `lena-8`.
 
-An insert names the letters on both sides of it:
+An insert then says "after `lena-8`". It means the same place on every copy, whatever else
+was typed in between.
+
+## Two inserts at one place
+
+Mila adds an "s" and Omar a full stop, and both name the same letter on their left:
 
 ```text
 mila-0  "s"  left: lena-8  right: nothing
 omar-0  "."  left: lena-8  right: nothing
 ```
 
-Both inserts name the same place. Every copy sees the same two names and applies the
-same rule to them, so every copy chooses the same order: "The floods."
+Which goes first? One fixed rule decides, for example the author whose name sorts first. Every copy
+sees the same two names and applies the same rule, so every copy reads "The floods."
 
 ```mermaid
 flowchart LR
@@ -61,13 +67,10 @@ in a drawer, nobody can know that. So most systems keep them all.
 - **It does not keep rules about the whole.** Two copies can each sell the last seat.
   Both are correct alone, and the merge has sold it twice. That needs one place that
   decides, as in [atomic check and set](atomic-check-and-set.md).
-- **It does not check who may write.** A copy that takes every update also takes one
-  from someone who lost their access yesterday.
 
 ## When to choose one
 
-Choose a CRDT when people work offline for long, when copies talk to each other
-directly, or when each region must accept writes on its own.
+Choose a CRDT when offline work is the main use, or when copies must merge without your server.
 
 With one server that is always there, let it
 [put the edits in order](real-time-collaboration.md). It stores less, and the history
@@ -75,6 +78,16 @@ is a numbered list.
 
 > **A good place to stop the first time.** You know what a CRDT is, what it cannot do and when to take
 > one. The rest is about building one.
+
+## Simpler data needs less
+
+You do not need names for every letter when the data is not a text:
+
+- **Last write wins.** Keep the value with the latest time. The other one is lost, so use it for a title
+  and never for a balance.
+- **A set that only grows.** The merge is everything that is in either copy.
+- **A count for each author.** Each author adds only to their own number, and the total is the sum. So two
+  people who add one at the same moment never change the same number.
 
 ## What the names cost
 
@@ -100,18 +113,8 @@ So an insert names the letters on both sides of it. The "i" of "milk" then belon
 nothing of Omar's comes between. The [Fugue paper](https://arxiv.org/abs/2305.00583) shows which older
 methods mix words, and gives a rule that avoids it.
 
-## Simpler data needs less
-
-You do not need names for every letter when the data is not a text:
-
-- **Last write wins.** Keep the value with the latest time. The other one is lost, so use it for a title
-  and never for a balance.
-- **A set that only grows.** The merge is everything that is in either copy.
-- **A count for each author.** The total is the sum, so two copies that add one at the
-  same moment never write the same count.
-
 ## In the interview
 
 Say who puts the edits in order. Most products have a server that can. "All edits
 pass through my server, so it orders them and I need no CRDT. I would take one if
-people edit offline for days, or if several regions accept writes."
+offline work were the main use, or if copies had to merge without my server."

@@ -21,11 +21,15 @@ export async function getStaticPaths() {
   return path.map((stop, i) => {
     const below = levels[Math.max(0, levels.findIndex(({ id }) => id === stop.level.id) - 1)]!;
     const easier = { label: below.label, first: below.stops[0]!.lesson };
-    return { params: { id: stop.lesson.id }, props: { stop, place: i + 1, easier } };
+    // The lessons that first explain the ideas this one builds on.
+    const explainedIn = path.filter((other) =>
+      other.introduces.some((c) => stop.buildsOn.some((needed) => needed.id === c.id)),
+    );
+    return { params: { id: stop.lesson.id }, props: { stop, place: i + 1, easier, explainedIn } };
   });
 }
 
-const { stop, place, easier } = Astro.props;
+const { stop, place, easier, explainedIn } = Astro.props;
 const { lesson: entry, question, level, introduces, buildsOn } = stop;
 const { Content, headings } = await render(entry);
 const steps = headings.filter((heading) => heading.depth === 2);
@@ -68,8 +72,23 @@ const conceptNotes = [
         </Note>
       ) : (
         <Note>
-          It assumes the {easier.label.toLowerCase()} lessons. If you have not read them, start with{" "}
-          <a href={problemPage(easier.first.id, "lesson")}>{easier.first.data.title}</a>.
+          {explainedIn.length > 0 ? (
+            <Fragment>
+              You do not need every lesson before this one. These explain what it builds on:{" "}
+              {explainedIn.slice(0, 3).map((other, i) => (
+                <Fragment>
+                  {i > 0 && ", "}
+                  <a href={problemPage(other.lesson.id, "lesson")}>{other.lesson.data.title}</a>
+                </Fragment>
+              ))}
+              .
+            </Fragment>
+          ) : (
+            <Fragment>
+              It assumes the {easier.label.toLowerCase()} lessons. If you have not read them, start
+              with <a href={problemPage(easier.first.id, "lesson")}>{easier.first.data.title}</a>.
+            </Fragment>
+          )}
         </Note>
       )}
     </Stack>

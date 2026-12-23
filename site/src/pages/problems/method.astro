@@ -28,8 +28,8 @@ const [first] = await learningPath();
   <Fragment slot="meta">
     <div class="reader">
       <Note>
-        Use it as a checklist after your first lesson. To see the steps at work first, read{" "}
-        <a href={FIRST_DESIGN}>your first design</a>, which takes ten minutes.
+        Use it as a checklist after your first lesson. New to this? Read{" "}
+        <a href={FIRST_DESIGN}>your first design</a> first, which takes ten minutes.
       </Note>
     </div>
     <Group title="In a 45-minute interview">
@@ -40,15 +40,15 @@ const [first] = await learningPath();
   <Group slot="after" title="Use it on a design">
     <RowList>
       <Row
-        href={problemPage(first.lesson.id, "lesson")}
-        title={first.lesson.data.title}
-        summary="The first lesson works every section on one design."
+        href={problemPage(first.question.id, "practice")}
+        title="Practise this question"
+        summary="Design the URL shortener yourself, section by section, with a time limit."
         compact
       />
       <Row
-        href={problemPage(first.question.id, "practice")}
-        title="Practise the same question"
-        summary="Answer it section by section, with a time limit."
+        href={problemPage(first.lesson.id, "lesson")}
+        title={first.lesson.data.title}
+        summary="The lesson works every section on the same design."
         compact
       />
     </RowList>

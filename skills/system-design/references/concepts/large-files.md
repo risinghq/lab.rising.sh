@@ -45,7 +45,8 @@ the file as ready only after it has looked at the object.
 ## Cut it into parts
 
 A phone loses its connection at 1.9 GB of 2. In one piece, it starts again at
-zero. In parts of 8 MB, it repeats one part out of 250.
+zero. In parts of 8 MB, it repeats one part out of 250. (Smaller parts, such as 4 MB, suit files that change
+often.)
 
 The server now signs one address for each part, and the storage joins them at the end.
 Parts can also go at the same time, and the client can ask the server which
@@ -68,14 +69,14 @@ the signature and does not need to ask you.
 A hash is a short text worked out from the bytes. The same bytes always give the same hash, and other
 bytes give another one. Take it as the name of a part. Then:
 
-- The same part is stored once, however many people upload it.
+- The same part is stored once in an account, however often it is uploaded.
 - A part never changes, so every cache may keep it for ever.
 - A changed file needs only its changed parts. The new version is a new list of
   names.
 
 ## One byte at the front
 
-Cut parts every 8 MB, and one byte added at the front shifts every part after it. All names change.
+Cut parts at a fixed size, and one byte added at the front shifts every part after it. All names change.
 
 **Fix:** cut where the content has a certain pattern. The cuts then move with the content, and an added
 byte changes one part or two.

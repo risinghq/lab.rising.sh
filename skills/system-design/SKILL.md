@@ -108,7 +108,7 @@ Pick the two or three situations that threaten your numbers most. For each one, 
 happens, what breaks first and why, and then the fix and its cost:
 
 > One link gets 50,000 opens a second. Its copy is on one Redis machine. That machine
-> gets half of all it can answer, so every other link on it slows down, and more machines
+> can answer about 100,000 a second, so half of it goes to one link, so every other link on it slows down, and more machines
 > do not help. Each server keeps the link in memory for a few seconds. The cost is that a
 > change arrives a few seconds late.
 
@@ -139,7 +139,7 @@ Five situations come back in almost every system. Look for these:
 
 ## If you build it
 
-Build the smallest version that tests the claims first: the real decisions, with a pretend store, clock
+Build the smallest version that tests the claims first: the real decisions, with a simulated store, clock
 and network. A claim that turns out wrong is the most useful result. Write the measured number next to
 the claim.
 

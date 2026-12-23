@@ -56,12 +56,13 @@ stateDiagram-v2
   held --> paying: pay, in time
   paying --> sold: bank says yes
   paying --> held: bank says no
-  paying --> free: payment cancelled
+  paying --> free: payment canceled
   sold --> [*]
 ```
 
 **Cost:** a slow payment blocks the seat. So give `paying` its own limit, for example 15 minutes. Then
-cancel the charge with the bank, and free the seat only when the bank confirms that.
+cancel the charge with the bank, and free the seat when the bank confirms that. If the bank cannot be
+reached, free the seat anyway, and refund a yes that comes late.
 
 **The other answer is a refund.** Let the hold end on time, and give the money back if the seat is gone.
 Seats come back sooner, but some fans pay and get nothing. We tried it with short holds of 4
@@ -76,8 +77,10 @@ paid and were refunded. With `paying`, there were none.
 A fan who asks for seats 7 and 8 wants both or none. So take them in one transaction. If one is gone, undo
 the other.
 
+## Two fans block each other
+
 **What breaks:** one fan has 7 and waits for 8, while another has 8 and waits for 7. Neither can go on.
-This is called a deadlock, and the database ends it by cancelling one of them.
+This is called a deadlock, and the database ends it by canceling one of them.
 
 **Fix:** always lock the seats in the order of their numbers, with `ORDER BY seat_id FOR UPDATE`. In a
 test, 64 connections took and freed the same 40 seats for ten seconds. In the order of the clicks, 2 holds

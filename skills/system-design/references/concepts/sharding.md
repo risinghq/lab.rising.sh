@@ -84,14 +84,13 @@ server keeps a copy.
 
 ## The shard that gets too much
 
-An even split of keys is not an even split of work. One customer can be larger
-than a whole shard.
+An even split of keys is not an even split of work. One customer can be larger than all others on a
+shard. Try these in order:
 
-- Give a huge customer a shard of their own. The table of parts makes it easy.
-- Split that customer's rows further, such as by customer and project, only
-  when one shard is too small for them. A query that names no project then asks
-  every shard, and every shard does its work.
-- When the problem is many reads of one key, use a cache.
+1. **Many reads of one key?** Use a cache.
+2. **A huge customer?** Give them a shard of their own. The table of parts makes it easy.
+3. **Too large for one shard?** Split that customer's rows further, such as by project. A query that names
+   no project then asks several shards.
 
 ## What you give up
 
@@ -105,19 +104,17 @@ than a whole shard.
 
 ## Move a part while people write
 
-1. Copy the part to its new shard, and keep sending it the changes made after the copy
-   began. Postgres can do this; it is called logical replication.
-2. When the copy has caught up, stop writes to this one part.
-3. Write a marker row on the old shard. Changes arrive in order, so when the
-   marker is on the new shard, every change before it is there too.
-4. Change the table and let writes go on.
+Copy the part to its new shard while the old one still takes the writes, and send every later change
+after it. When the copy has caught up, stop the writes to this one part for a moment, let the last
+changes arrive, and change the table.
 
 In [our build](../../../../experiments/split-database/) this paused one part for 3 to 6 ms, and the rest
-of the data noticed nothing.
+of the data noticed nothing. The [lesson](../lessons/split-database.md) goes through each step.
 
 ## A name you will hear: consistent hashing
 
-It has the same effect as the table of parts, without a table. Picture the hashes as numbers
+You can skip this and lose only the name. It has the same effect as the table of parts, without a
+table. Picture the hashes as numbers
 on a clock face. Each shard sits at some places on it, and a key belongs to the next shard
 clockwise:
 

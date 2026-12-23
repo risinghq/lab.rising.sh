@@ -81,18 +81,12 @@ lists all the time, so a copy in each server answers nearly all of them.
 **Where is the border?** Choose it by how late a post may be. At 500,000 writes a second, a post
 for 1 million followers is in all lists after two seconds.
 
-## Details that matter
+## Keep the lists small
 
-- **Cut the lists.** Nobody scrolls back 5,000 posts. Keep the newest 200 ids,
-  and gather older posts from the authors. In a Redis list, 200 ids take
-  2.1 KB, so 50 million readers need 105 GB before copies. A sorted set takes
-  five times as much.
-- **Skip people who are away.** Do not write to the list of someone who has not
-  opened the app for a month. Build it on read when they return.
-- **Page by the last post seen.** Page 2 as "skip 20" shows a post twice when a
-  new one arrives. "Older than this id" does not.
-- **Show authors their own post at once.** Add it in the reply, because the copy
-  in the list may take a moment.
+- **Cut them.** Nobody scrolls back 5,000 posts. Keep the newest 200 ids, and gather older posts from the
+  authors. In a Redis list, 200 ids take 2.1 KB, so 50 million readers need 105 GB before copies.
+- **Skip people who are away.** Do not write to the list of someone who has not opened the app for a
+  month. Build it on read when they return.
 
 ## In the interview
 

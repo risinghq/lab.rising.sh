@@ -1,10 +1,15 @@
 ---
-import { conceptPage, CONCEPTS } from "../../../shared/addresses.ts";
+import { conceptPage, CONCEPTS, problemPage } from "../../../shared/addresses.ts";
 import BackLink from "../../components/ui/BackLink.astro";
 import Group from "../../components/ui/Group.astro";
 import IndexHeader from "../../components/ui/IndexHeader.astro";
+import Row from "../../components/ui/Row.astro";
+import RowList from "../../components/ui/RowList.astro";
 import Base from "../../layouts/Base.astro";
+import { learningPath } from "../../path.ts";
 import { WORDS, wordId } from "../../words.ts";
+
+const [first] = await learningPath();
 ---
 
 <Base
@@ -36,6 +41,16 @@ import { WORDS, wordId } from "../../words.ts";
       </dl>
     </Group>
   ))}
+  <Group title="See them in use">
+    <RowList>
+      <Row
+        href={problemPage(first.lesson.id, "lesson")}
+        title={first.lesson.data.title}
+        summary="The first lesson uses many of these words on one design."
+        compact
+      />
+    </RowList>
+  </Group>
 </Base>
 
 <style>

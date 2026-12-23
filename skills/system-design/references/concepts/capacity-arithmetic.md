@@ -49,7 +49,7 @@ These are costs from our [front page test](../lessons/front-page.md):
 | Work | CPU |
 | --- | --- |
 | Answer from a page kept in memory | 24 µs on the server |
-| Read the page from Postgres | up to 190 µs on the server, and 200 µs in Postgres |
+| Read the page from Postgres | about 200 µs on the server, and 200 µs in Postgres |
 | Count 50,000 likes for each post | 57,000 µs in Postgres |
 
 So on 8 cores, reading every page from Postgres is just over the budget. Counting likes on each page is far
@@ -65,19 +65,20 @@ progress at once. This is Little's law:
 
 > 20,000 reads a second × 1 ms each = 20 reads in progress
 
-So a pool of a few dozen database connections carries 20,000 reads a second. If
+A server keeps some database connections open and lends one to each request. This is a pool. A few dozen
+connections then carry 20,000 reads a second. If
 the same read slows to 50 ms, it needs 1,000 connections. The pool runs out, and
 requests queue for a connection.
 
-## Limits that are not CPU
+## Too many open connections
 
-A server can stop while its cores are free:
+A server can stop while its cores are free. Each connection takes memory and an open file, and both have
+a limit. A connection that sends nothing took about 4 KB in our test, so a million of them need 4 GB.
 
-- **Connections.** Each one takes memory and an open file, and both have a limit. A connection that sends
-  nothing took about 4 KB in our test, so a million of them need 4 GB.
-- **Waiting for the disk.** A commit waits until its data is on disk. One commit
-  at a time gives hundreds of commits a second, whatever the CPU does. See
-  [hot counters](hot-counters.md).
+## Waiting for the disk
+
+A commit waits until its data is on disk. One commit at a time gives hundreds of commits a second,
+whatever the CPU does. See [hot counters](hot-counters.md).
 
 ## In the interview
 
