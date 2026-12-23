@@ -70,7 +70,7 @@ erDiagram
 
 - **Plan:** the normal limit of a key.
 - **Override:** another limit for one key, set by support. Delete it, and the plan
-  applies again. Each change leaves an audit record.
+  applies again. Each change leaves an audit record, so support can see who raised a limit, and when.
 - **Recent use:** what we remember about a key's last minute. It changes with every
   request, and losing it does little harm. The others change rarely and must not be
   lost.

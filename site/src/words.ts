@@ -143,6 +143,13 @@ export const WORDS: { title: string; words: Word[] }[] = [
           "An open line between two programs. A database accepts a limited number at the same time.",
       },
       {
+        word: "WebSocket",
+        also: ["WebSockets"],
+        meaning:
+          "A connection between an app and a server that stays open, so either side can send at any moment.",
+        concept: "live-delivery",
+      },
+      {
         word: "timeout",
         also: ["time out"],
         meaning: "How long a program waits for an answer before it gives up.",

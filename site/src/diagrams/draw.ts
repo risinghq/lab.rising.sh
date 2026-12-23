@@ -7,7 +7,11 @@ import { boxesAndColumns, narrowConfig, narrowSources, type Table } from "./narr
 const READABLE_SCALE = 0.8;
 
 /** No drawing shrinks below this. Its box scrolls sideways instead. */
-const SMALLEST_SCALE = 0.75;
+const SMALLEST_SCALE = 0.7;
+
+// Mermaid draws every block itself, in its own colours, when the page has loaded. This
+// module waits for the fonts, so on a slow phone that came first.
+mermaid.initialize({ startOnLoad: false });
 
 const KINDS: [RegExp, string][] = [
   [/^erDiagram/m, "Entity diagram"],
@@ -154,7 +158,6 @@ function render(source: string, config: MermaidTheme) {
 async function draw(source: string, config: MermaidTheme): Promise<Drawing | undefined> {
   mermaid.initialize({
     ...config,
-    startOnLoad: false,
     securityLevel: "strict",
     suppressErrorRendering: true,
   });

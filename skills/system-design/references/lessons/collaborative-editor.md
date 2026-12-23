@@ -42,9 +42,10 @@ Four questions change the design. Ask them, then state the answer you assume:
 - Opening takes about a second.
 
 Arithmetic: 2 million open documents with 2 or 3 people each is about 5 million
-connections. At 50,000 connections a server, that is 100 servers. If one person in
+connections. One server of ours held 48,000. At 50,000 a server, that is 100 servers. If one person in
 ten types five keys a second, each server takes 25,000 edits a second. Our build took
-64,000 in a good run and 21,668 in one where the disk paused, so leave some room.
+64,000 in a good run. In a run where the disk paused it took 21,668, which is too few. So
+start with more servers, such as 150.
 
 ## Core entities
 
@@ -70,7 +71,8 @@ erDiagram
 
 - `POST /docs` returns `201 {id}`.
 - `GET /docs/{id}` returns `200 {content, version}`, `403` or `404`.
-- `WebSocket /docs/{id}/live` carries these messages:
+- `WebSocket /docs/{id}/live` is a connection that stays open, so both sides can send at any
+  moment. It carries these messages:
 
 ```text
 editor -> server   join   {session: "mila", fromVersion: 41}
@@ -120,7 +122,7 @@ The document service reads the latest snapshot, applies the edits after it, and
 returns the text with its version. Snapshots are files, so they go to object storage. The
 edit log is a database. At the peak all documents together make 2.5 million edits a second,
 which is too much for one. Split it by document id: between 40 databases, by our best run,
-and 115, by our worst.
+and 116, by our worst.
 
 ## Design: one server orders the edits
 

@@ -23,7 +23,8 @@ Four questions change the design. Ask them, then state the answer you assume:
 - **What must every region agree on?** The stock. A product page may be a
   moment old. A unit may not be sold twice.
 - **How many orders may a lost region take with it?** Agree on a number with
-  the owner before the day comes. Zero costs a round trip on every order.
+  the owner before the day comes. Losing none has a price: each order must wait until
+  another region has it too.
 - **Is there a third place to ask?** When two regions lose each other, someone else must say
   which one goes on. A small server in Amsterdam can, as the last deep dive shows.
 
@@ -114,7 +115,7 @@ waits for the one before.
 - **Fix two:** read from the copy in Tokyo. It costs none.
 - **Fix three:** keep a pool of open connections in every region. A new
   connection to Virginia pays several round trips before the first query, for
-  the TCP handshake and the login. That is the gap between 983 ms and 2,290 ms.
+  opening the connection and for the login. That is the gap between 983 ms and 2,290 ms.
 - **Cost:** the copy may be a moment behind Virginia.
 
 ## Design: reading your own order
@@ -174,9 +175,9 @@ have.
 - **Fix:** make every order wait for Iowa or Tokyo, whichever answers first. A
   confirmed order is then in two regions, and sales go on if Iowa dies. At a
   takeover, promote the copy that is furthest ahead.
-- **After it:** the front door sends orders to Iowa. When Virginia returns, it
+- **After it:** orders now go to Iowa. When Virginia returns, it
   drops the rows Iowa never got, lists them for support, and joins as a copy.
-- **Cost:** 29 ms on every order. The copy was promoted in 106 ms; deciding
+- **Cost:** about 30 ms on every order. The copy was promoted in 106 ms; deciding
   that Virginia is gone takes longer than that.
 
 Waiting orders also keep their database connections busy, so the shop needs more of them.
@@ -252,7 +253,7 @@ username are not, because both sides cannot keep what they did.
 "The time in Tokyo is distance, so I count round trips. The page becomes one
 statement, and it reads from a copy in Tokyo. For a few seconds after an order,
 that shopper reads from Virginia, so they see it. Virginia owns the stock, and
-each order waits for Iowa or Tokyo, whichever answers first, about 29 ms, so a
+each order waits for Iowa or Tokyo, whichever answers first, about 30 ms, so a
 lost Virginia loses no confirmed order. A witness in a third place gives a lease to one region, and
 only the holder sells. When the network splits, Virginia stops when its lease
 runs out, and Iowa starts only then. Every confirmed sale is in Iowa or Tokyo, so it
