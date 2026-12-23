@@ -3,7 +3,8 @@ import type { Element, ElementContent, RootContent } from "hast";
 import { conceptPage } from "../../shared/addresses.ts";
 import { findWord, FORMS, wordId, type Word } from "../words.ts";
 
-const TAUGHT = /\/references\/(?:lessons|further|concepts)\/([^/]+)\.md$/;
+const TAUGHT =
+  /\/skills\/system-design\/(?:SKILL|references\/(?:lessons|further|concepts)\/([^/]+))\.md$/;
 /** A word in these is code, a name or already something to press. */
 const LEFT_ALONE = new Set(["a", "button", "code", "pre", "h1", "h2", "h3", "h4", "th"]);
 const WORD = new RegExp(`(?<![\\w-])(${FORMS.join("|")})(?![\\w-])`, "gi");
@@ -13,8 +14,9 @@ const WORD = new RegExp(`(?<![\\w-])(${FORMS.join("|")})(?![\\w-])`, "gi");
  * new reader need not leave the page and an experienced one is not told twice.
  */
 export function words({ fileURL }: PluginFactoryContext) {
-  const [, page] = fileURL?.pathname.match(TAUGHT) ?? [];
-  if (!page) return null;
+  const taught = fileURL?.pathname.match(TAUGHT);
+  if (!taught) return null;
+  const page = taught[1] ?? "";
   return defineHastPlugin({
     name: "words",
     after(root, ctx) {
@@ -38,27 +40,30 @@ function split(text: string, met: Set<Word>, page: string): ElementContent[] {
   let from = 0;
   for (const match of text.matchAll(WORD)) {
     const word = findWord(match[0])!;
-    // The page of a concept explains its own words.
-    if (met.has(word) || word.concept === page) continue;
+    if (met.has(word)) continue;
     // "GET" is a request and "get" is a verb.
     if (/^[A-Z]+$/.test(word.word) && match[0] !== match[0].toUpperCase()) continue;
     met.add(word);
-    out.push({ type: "text", value: text.slice(from, match.index) }, ...entry(match[0], word));
+    out.push(
+      { type: "text", value: text.slice(from, match.index) },
+      ...entry(match[0], word, page),
+    );
     from = match.index + match[0].length;
   }
   return [...out, { type: "text", value: text.slice(from) }];
 }
 
-function entry(form: string, { word, meaning, concept }: Word): Element[] {
+function entry(form: string, { word, meaning, concept }: Word, page: string): Element[] {
   const id = `word-${wordId(word)}`;
   const button = element(
     "button",
     { type: "button", className: ["word"], popoverTarget: id },
     form,
   );
-  const more: ElementContent[] = concept
-    ? [{ type: "text", value: " " }, element("a", { href: conceptPage(concept) }, "Read more")]
-    : [];
+  const more: ElementContent[] =
+    concept && concept !== page
+      ? [{ type: "text", value: " " }, element("a", { href: conceptPage(concept) }, "Read more")]
+      : [];
   const note = element(
     "span",
     { id, className: ["meaning"], popover: "", dataPagefindIgnore: "" },

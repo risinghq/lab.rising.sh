@@ -1,9 +1,9 @@
 ---
-title: Before the first lesson
-summary: What happens when you open a link, one part at a time. It takes five minutes, and you need no programming.
+title: What happens when you open a link
+summary: The parts of a web service, one at a time. It takes five minutes, and you need no programming.
 ---
 
-# Before the first lesson
+# What happens when you open a link
 
 A city prints a poster with a short address, `sho.rt/x7Kp2qR`. You type it into
 your phone, and the page of a concert opens. That takes less than a second. This
@@ -66,7 +66,7 @@ changes, the copy is old. Most lessons decide how old a copy may be.
 
 One server can answer only so many requests a second. So a big service runs many
 servers that all do the same job. A **load balancer** stands in front of them and
-gives each request to one that is free.
+gives each request to one of them.
 
 ```mermaid
 flowchart LR
@@ -80,7 +80,7 @@ flowchart LR
 ```
 
 Now a new kind of problem appears. If two servers make a link at the same moment,
-they might choose the same code. The first lesson shows how to prevent that.
+they might choose the same code. Your first design, the next page, prevents that.
 
 ## Every part stops one day
 
@@ -95,13 +95,3 @@ A machine breaks, or a cable is cut. Then the other parts need a plan:
 **System design** is these choices: which parts a service needs, how they talk, and
 what people notice when one of them stops. Each choice has a price, and there is
 often more than one good answer.
-
-## How to read the lessons
-
-A lesson works one design from the beginning to the end. In your first one:
-
-- Read **the problem**, the **requirements** and the first two **designs**. That is
-  enough to follow the idea.
-- The parts called **deep dive** are what an experienced engineer is asked. Come back
-  to them later.
-- A word with a dotted line under it opens its meaning.

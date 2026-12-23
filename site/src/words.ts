@@ -107,6 +107,12 @@ export const WORDS: { title: string; words: Word[] }[] = [
         concept: "resource-apis",
       },
       {
+        word: "pub/sub",
+        meaning:
+          "Short for publish and subscribe. One program sends a message to a named channel, and every program that listens there gets it.",
+        concept: "live-delivery",
+      },
+      {
         word: "redirect",
         also: ["redirects"],
         meaning:
@@ -165,6 +171,13 @@ export const WORDS: { title: string; words: Word[] }[] = [
         concept: "dependency-failure",
       },
       {
+        word: "circuit breaker",
+        also: ["circuit breakers"],
+        meaning:
+          "A switch in a program. After many failed calls to another program, it stops calling for a while, so nobody waits for an answer that will not come.",
+        concept: "dependency-failure",
+      },
+      {
         word: "load test",
         also: ["load tests"],
         meaning: "Sending a service as many requests as a busy day would, to see what breaks.",
@@ -179,6 +192,10 @@ export const WORDS: { title: string; words: Word[] }[] = [
         also: ["indexes"],
         meaning:
           "A sorted list that a database keeps beside a table, so it finds a row without reading them all.",
+      },
+      {
+        word: "primary key",
+        meaning: "The column that finds one row of a table. No two rows may share its value.",
       },
       {
         word: "unique constraint",

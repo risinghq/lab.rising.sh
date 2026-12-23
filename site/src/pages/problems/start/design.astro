@@ -1,0 +1,37 @@
+---
+import { getEntry, render } from "astro:content";
+import { problemPage, START } from "../../../../shared/addresses.ts";
+import Group from "../../../components/ui/Group.astro";
+import Row from "../../../components/ui/Row.astro";
+import RowList from "../../../components/ui/RowList.astro";
+import Article from "../../../layouts/Article.astro";
+import { learningPath } from "../../../path.ts";
+
+const entry = await getEntry("primers", "first-design");
+const parts = await getEntry("primers", "start");
+if (!entry || !parts) throw new Error("A page is missing in references/primers/");
+const { Content, headings } = await render(entry);
+const [first] = await learningPath();
+---
+
+<Article
+  title={entry.data.title}
+  deck={entry.data.summary}
+  back={{ href: START, label: parts.data.title }}
+  sections={headings
+    .filter((heading) => heading.depth === 2)
+    // The list numbers its entries, and the steps carry their own number.
+    .map(({ slug, text }) => ({ slug, text: text.replace(/^\d+\. /, "") }))}
+>
+  <Content />
+  <Group slot="after" title="Next">
+    <RowList>
+      <Row
+        href={problemPage(first.lesson.id, "lesson")}
+        title={`The first lesson: ${first.lesson.data.title}`}
+        summary="The same service, at the level of an interview."
+        compact
+      />
+    </RowList>
+  </Group>
+</Article>

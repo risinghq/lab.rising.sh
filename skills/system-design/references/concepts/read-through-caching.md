@@ -32,8 +32,8 @@ sequenceDiagram
 ```
 
 A few links get most of the traffic, but the rest adds up. The hit rate depends
-on how long an entry lives. This model has 1 billion links, and the link at rank
-_n_ gets 1/_n_ of the opens of the first:
+on how long an entry lives. This model has 1 billion links. The second link gets
+half the opens of the first, the third gets a third of them, and so on:
 
 | Entry lives | Hit rate | Database reads a second | Entries in the cache |
 | ----------- | -------- | ----------------------- | -------------------- |

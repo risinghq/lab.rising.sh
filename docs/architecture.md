@@ -40,7 +40,8 @@ the skill reads what the site shows.
 | `experiments/ID/README.md` | `/problems/ID/experiment/` |
 | `references/concepts/ID.md` | `/concepts/ID/` |
 | `references/plans/five-days.md` | `/problems/five-days/`, a route through five of the problems |
-| `references/primers/start.md` | `/problems/start/`, what to know before the first lesson |
+| `references/primers/start.md` | `/problems/start/`, the parts of a web service, for a new reader |
+| `references/primers/first-design.md` | `/problems/start/design/`, a small design to read before the first lesson |
 | `SKILL.md` | `/problems/method/` |
 
 One id names one problem everywhere: `url-shortener` is a lesson, a question, a
