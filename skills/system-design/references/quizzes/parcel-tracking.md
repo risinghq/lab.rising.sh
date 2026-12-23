@@ -44,10 +44,10 @@ questions:
         why: They take several days for their 12 scans. It is about 1,400 a second, far fewer than the reads.
       - text: The storage of the scans for a year.
         why: A scan is some 145 bytes. A year of them fits on a few disks.
-      - text: The reads, about 2,300 a second and 7,000 at the peak. A state that is a minute old is fine.
+      - text: The reads, about 2,300 a second and 7,000 at the peak. A state that is a few seconds old is fine.
         right: true
         why: >-
-          20 million × 30 ÷ 86,400. Nearly all show the same state as before, so keep the finished
+          20 million × 10 ÷ 86,400 is about 2,300, and the evening has three times as many. Nearly all show the same state as before, so keep the finished
           answer and renew it when a scan arrives.
   - id: tell
     ask: The app must tell people when the parcel is delivered. Who sends that message?

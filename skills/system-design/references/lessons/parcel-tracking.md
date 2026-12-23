@@ -1,6 +1,6 @@
 ---
 title: Parcel tracking
-summary: Keep every scan once, let the time of the scan decide the state, keep the page's answer in one row, and lose no message when a provider is down.
+summary: Couriers scan each parcel about a dozen times. The scans arrive late, twice and out of order, and the customer still wants to know where the parcel is.
 ---
 
 # Worked example: parcel tracking
@@ -20,8 +20,8 @@ when it arrives.
 
 Four questions change the design. Ask them, then state the answer you assume:
 
-- **Does a handheld always have signal?** No. One courier day in twenty has an
-  hour or more without it, and the handheld keeps its scans until it can send
+- **Does the courier's scanner always have signal?** No. One courier day in twenty has an
+  hour or more without it. The scanner, called a handheld, keeps its scans until it can send
   them.
 - **Can a scan arrive twice?** Yes. A handheld that gets no answer sends
   again.
@@ -118,20 +118,34 @@ made later than the one it shows:
 ```sql
 UPDATE parcels SET kind = $2, scanned_at = $3
 WHERE parcel_id = $1
-  AND (scanned_at, kind) < ($3, $2);
+  AND scanned_at < $3;
 ```
 
 The 9:00 scan that arrives after the one from 9:30 is stored with the others and leaves the state
 alone.
 
-**Why `kind` as well?** Many handhelds note only the minute, and a courier can take a parcel and hand
-it over in the same minute. `kind` is a number for the step of the journey, and "delivered" is
-larger than "out for delivery". So at equal times, the later step wins.
+**What still breaks:** many handhelds note only the minute. A courier can take a parcel and hand it over
+in the same minute, and then neither scan is later.
+
+**Fix:** give each step of the journey a number, so that "delivered" is larger than "out for delivery".
+At equal times, the later step wins. The last line becomes:
+
+```sql
+  AND (scanned_at, kind) < ($3, $2);
+```
+
+The database compares the times first, and looks at `kind` only when they are equal.
 
 In the same replay, no parcel was wrong and no scan was stored twice. The database took 5,710 scans a
 second, and our peak is 4,000.
 
 ## Design: the page reads one row
+
+The page can read every scan of the parcel and sort them. That is correct, but it
+repeats the same work each time a customer opens the page.
+
+**Fix:** the scan service keeps the finished list in the parcel row, as JSON. We call it the story. Each
+new scan is added to it, and a page open reads one row by its key.
 
 ```mermaid
 flowchart LR
@@ -142,23 +156,11 @@ flowchart LR
   class DB new
 ```
 
-The page can read every scan of the parcel and sort them. That is correct, but it
-repeats the same work each time a customer opens the page.
+**Cost:** every scan is written a second time, 113 MB on disk instead of 81. A late scan changes the
+story and still leaves the state alone.
 
-Instead, the scan service can keep the finished list in the parcel row, as JSON. We
-call it the story. Each new scan is added to it, and a page open reads one row by its key. A late
-scan then has to change the story and still leave the state alone.
-
-**Is it worth it?** At 7,000 pages a second, both ways answered 99 of 100 pages in under 1 ms. The
-story used 19% less of the processor. It writes every scan a second time, so it took 113 MB on
-disk instead of 81.
-
-Either is a good answer. We keep the story, because pages are opened more often than parcels are
-scanned.
-
-A customer opens the same page again and again on delivery day. A cache of a
-few seconds in front of the database answers those without a query. See
-[caching reads](../concepts/read-through-caching.md).
+> **Is it worth it?** Only a little. At 7,000 pages a second, both ways answered 99 of 100 pages in
+> under 1 ms, and the story used 19% less of the processor. Reading the scans is a good answer too.
 
 ## Design: messages from an outbox
 
@@ -194,7 +196,8 @@ scan, once the service was back.
 > there. Stored first and queued after, a crash between the two loses the
 > message. The outbox writes the scan and the message in one transaction.
 
-> **A good place to stop the first time.** The page is right, and no message is lost. The deep dives
+> **A good place to stop the first time.** The page is right, and no message is lost. Try the first
+> questions of the [drill](../quizzes/parcel-tracking.md). The deep dives
 > below are about messages that come twice, and scans that come late.
 
 ## Deep dive: a message sent twice
@@ -207,15 +210,19 @@ scan, once the service was back.
 
 ## Deep dive: a handheld an hour late
 
-- **What breaks:** the page shows "in the depot" while the parcel is already
-  on the truck. The company does not know yet.
-- **Fix:** nothing on the server. The page is right about what has arrived.
-  When the late scans come, they join the story in their place, and the state
-  moves only if one of them is newer.
-- **Cost:** the customer sees an hour-old state. A message sent on the late
-  "out for delivery" scan arrives late too. Write the message only when the
-  scan is the parcel's newest, so the customer never hears "on its way" after
-  "delivered". Our build does not do this check.
+- **What breaks:** the page shows "in the depot" while the parcel is already on the truck. The
+  company does not know yet.
+- **Fix:** nothing on the server. The page is right about what has arrived. When the late scans come,
+  they join the story in their place, and the state moves only if one of them is newer.
+- **Cost:** the customer sees an hour-old state.
+
+## Deep dive: a message that comes too late
+
+- **What breaks:** the "out for delivery" scan arrives after the "delivered" one. The customer already
+  has the parcel, and now gets "it is on its way".
+- **Fix:** write a message to the outbox only when the scan moved the state. The update above tells us:
+  it changed one row or none.
+- **Cost:** some customers never get the first message. Our build does not do this check.
 
 ## Other designs that work
 

@@ -48,10 +48,10 @@ questions:
       One computer needs 2 hours to convert a film of 2 hours. The author wants it online in
       about 5 minutes. What do you do?
     options:
-      - text: Cut it into pieces of 10 seconds and convert them on many computers at once.
+      - text: Cut it into pieces of 4 seconds and convert them on many computers at once.
         right: true
         why: >-
-          The film has 720 pieces, and they do not depend on each other. If a computer dies, one
+          The film has 1,800 pieces, and they do not depend on each other. If a computer dies, one
           piece is done again.
       - text: Buy the fastest computer there is.
         why: It may be four times as fast, which makes 30 minutes. It also stands idle between films.
@@ -65,10 +65,10 @@ questions:
       - text: Exact at every moment, with one update of the row for each view.
         why: The views of one video wait in line for one row. It manages some hundreds a second.
       - text: It need not be shown, because nobody trusts such numbers.
-        why: Authors are paid by it. They need a right number, and it may be some minutes old.
-      - text: Write each view to a log, and add the sums to the total every minute.
+        why: Authors are paid by it. They need a right number, and it may be a minute old.
+      - text: Write each view to a log, and add the sums to the total every few seconds.
         right: true
         why: >-
-          A log takes 20,000 small entries a second with ease. The total is a minute old, and
+          A log takes 20,000 small entries a second with ease. The total is a few seconds old, and
           one job adds the views to it in one update.
 ---

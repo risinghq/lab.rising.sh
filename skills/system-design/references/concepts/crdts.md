@@ -100,9 +100,9 @@ So an insert names the letters on both sides of it. The "i" of "milk" then belon
 nothing of Omar's comes between. The [Fugue paper](https://arxiv.org/abs/2305.00583) shows which older
 methods mix words, and gives a rule that avoids it.
 
-## Not only text
+## Simpler data needs less
 
-Simpler data needs less:
+You do not need names for every letter when the data is not a text:
 
 - **Last write wins.** Keep the value with the latest time. The other one is lost, so use it for a title
   and never for a balance.

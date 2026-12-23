@@ -77,7 +77,7 @@ steps:
         required: true
         text: A time until somebody comes.
         ask: How long may the rider look at a spinning wheel? How many drivers can you ask in that time?
-        answer: Most riders have a driver within 30 seconds. A driver has 12 seconds to answer, so there is time for about two drivers, so the first choice has to be good.
+        answer: Most riders have a driver within 30 seconds. A driver has 12 seconds to answer, so there is time for about two drivers. The first choice has to be good.
       - id: one-to-one
         required: true
         text: What must never happen between drivers and rides.
@@ -334,13 +334,14 @@ a restart the index is complete again in 4 seconds, and until then it answers
 
 The service reads the cell of the rider and the cells around it. It takes the 10
 nearest free drivers, asks for the minutes by road, and begins with the fewest.
-It reads further cells if there are too few. The index knows who is free, so a
+It reads further cells until it has ten and no unread cell can hold a nearer one. The index knows who is free, so a
 busy evening does not fill the ten places with drivers who cannot come.
 
 ## The offer
 
 One change turns the driver from free to offered, only if they are still free,
-and stores the end of the offer. The driver's app shows it for 12 seconds. A yes
+and stores the end of the offer. The driver's app shows it for 12 seconds, and the
+service waits 14, so a yes at the last moment still arrives. A yes
 sets the ride to accepted and the driver to busy in one transaction. After a no,
 or after the end, the search runs again without the drivers who were asked.
 
@@ -353,8 +354,8 @@ drivers as riders. With far too few drivers, no way of matching helps, and the
 riders need an honest line.
 
 The shortest wait in total is not fair to everybody: a rider at the edge can be
-passed over again and again. Serving the longest wait first is fair, but then most
-of the gain is lost.
+passed over again and again. So there is a limit on how often that may happen to one
+person. Serving the longest wait first would be fair, but then most of the gain is lost.
 
 ## When something fails
 

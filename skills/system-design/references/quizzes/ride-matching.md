@@ -25,7 +25,7 @@ questions:
         why: A large cell has an edge too. A person beside it has the same problem.
       - text: The driver is in the next cell. Search the cells around the person too.
         right: true
-        why: A border can run between any two cars. The eight cells around cover the nearby ones.
+        why: A border can run between any two cars. Read the eight cells around too, and further ones where drivers are few.
   - id: best
     ask: Four drivers are near. Whom do you ask first?
     options:
@@ -58,7 +58,7 @@ questions:
       - text: After 12 seconds the offer ends by itself, and the next driver gets it.
         right: true
         why: >-
-          The limit is stored with the offer, so it ends even if your server dies. Another server
+          The end is stored with the driver and with the ride, so it counts even if your server dies. Another server
           finds the ride and asks the next driver. A late "yes" finds that the offer is over.
       - text: The ride is given to the driver, who will see it after the tunnel.
         why: Nobody knows whether the driver wants it, or whether the phone still has power.

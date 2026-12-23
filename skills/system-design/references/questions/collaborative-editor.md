@@ -398,7 +398,7 @@ about ordering. The trade-offs compare the two.
 flowchart LR
   E[Writers] <-->|live| R[Router: article id]
   R <--> A[Article servers, ×100]
-  A -->|store| L[(Log of changes)]
+  A -->|store| L[(Log of changes, split by article)]
   E -->|open| D[Open service]
   D -->|newer| L
   D -->|latest| S[(Saved texts)]
@@ -423,7 +423,8 @@ Omar's full stop moves from place 9 to 10, and both screens read "The floods."
 
 Changes wait in the browser. On return, the screen joins from its last version,
 receives what it missed and sends its own. If one of its own is in what it
-received, that one was stored before the line broke.
+received, that one was stored before the line broke. The log keeps 30 days. After a
+longer time, the text becomes a separate copy that a person puts in place.
 
 ## When a server stops
 

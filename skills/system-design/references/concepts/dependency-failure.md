@@ -50,6 +50,8 @@ stateDiagram-v2
   HalfOpen --> Open: still nothing
 ```
 
+
+
 ## 3. Decide what users get meanwhile
 
 Sometimes you have something to give: an older copy, a page without the broken part, or
@@ -61,6 +63,9 @@ through, which is called failing open. Or refuse everyone, which is failing clos
 - **A rate limiter fails open.** It is there to protect the API, so it must not take it down. Each server
   can keep a rough limit of its own. The [rate limiter lesson](../lessons/rate-limiter.md) shows how.
 - **A login check may fail closed.** Letting a stranger in is worse than an hour without logins.
+
+> **A good place to stop the first time.** Do not wait long, stop asking, and give the user something.
+> The rest makes outages shorter and keeps them small.
 
 ## 4. Make the outage shorter
 

@@ -392,5 +392,6 @@ for seats that are gone becomes a refund.
 - One database row per seat makes the rule easy to check, and it limits how many
   holds a second one concert can take. The waiting room keeps the crowd under
   that limit.
-- A random order before noon means that coming early gives nothing. People who
-  waited an hour will not like it, but the alternative rewards scripts.
+- Everybody who came before the sale opened gets a random place, so coming early gives
+  nothing. People who waited an hour will not like it, but the alternative rewards
+  scripts.

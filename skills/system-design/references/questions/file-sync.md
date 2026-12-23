@@ -247,7 +247,7 @@ server** tells the other devices to ask for the folder's **changes**.
 ```mermaid
 flowchart LR
   A[Laptop] -->|missing parts| O[(Object storage)]
-  A -->|new list| M[Metadata service]
+  A -->|new list| M[File service]
   M --> L[(Versions and change log)]
   M -->|folder changed| N[Notify servers]
   N -->|ask now| B[Phone]

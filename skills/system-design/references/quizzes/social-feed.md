@@ -27,7 +27,7 @@ questions:
         right: true
         why: >-
           Otherwise the last follower gets the post after 40 seconds. There are few such
-          accounts, so the merge stays cheap.
+          accounts, so the merge costs each page only a little more.
       - text: Use ten times as many workers.
         why: >-
           The post still costs 20 million writes, and the lists' storage must take them. The

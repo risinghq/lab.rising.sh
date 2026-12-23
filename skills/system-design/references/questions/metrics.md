@@ -214,13 +214,14 @@ steps:
 Servers send readings to **collectors**, which put them in a **queue**. The
 store reads the queue, packs the points in **blocks**, and keeps **hourly
 values** beside them. Charts read hours for long ranges and points for short
-ones. Alarms read the same store.
+ones. Alarms read the same store. Each part of the store and the alarm program run
+twice, so one dead machine stops nothing.
 
 ```mermaid
 flowchart LR
   S[10,000 servers] -->|batches| C[Collectors]
   C --> Q[[Queue]]
-  Q --> T[(Time-series store)]
+  Q --> T[(Time-series store, split by series)]
   T -->|every hour| H[(Hourly values)]
   D[Charts] --> T
   D --> H

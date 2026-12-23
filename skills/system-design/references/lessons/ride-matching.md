@@ -74,6 +74,8 @@ erDiagram
 
 ## API
 
+- `PUT /drivers/me/position` with `{latitude, longitude}` returns `204`. The driver's app sends it every
+  four seconds.
 - `POST /rides` with `{key, start, destination}` returns `202 {id, state: "searching"}`. The app makes
   the key, so a second tap finds the same ride.
 - `POST /offers/{id}/accept` returns 200 with the ride, or 409 when the offer is over.
@@ -107,8 +109,8 @@ The nearest driver may stand just across the border of the cell. So read the 8 c
 **What breaks:** a village has two free drivers in a square kilometre, and the centre has a hundred. In
 the village, nine cells of 250 m found the nearest driver in only 64% of the searches.
 
-**Fix:** if nine cells are not enough, read the next ring: the 16 cells around those. Go on until there
-are 10 drivers and no unread cell can hold a nearer one.
+**Fix:** if nine cells are not enough, read the next ring: the 16 cells around those. Stop when you have
+10 drivers, and every cell you have not read is further away than the tenth of them.
 
 ```mermaid
 flowchart LR
@@ -124,14 +126,22 @@ flowchart LR
 **Cost:** more cells to read where drivers are few. A search took between 4 and 85 µs. See
 [find what is near](../concepts/geospatial-indexes.md).
 
-**Skip the busy ones.** In the evening most drivers have a passenger. So each position carries the word
-"free" or "busy", and the search counts only free drivers.
+## Design: count only free drivers
+
+**What breaks:** in the evening most drivers have a passenger. The nearest ten may all be busy, and the
+search then finds nobody who can come.
+
+**Fix:** each position carries the word "free" or "busy", and the search counts only free drivers.
+
+**Cost:** the word is as old as the position, up to four seconds. So a driver on the list may have
+just taken a ride. The offer below checks again.
 
 ## Design: near by road, not on the map
 
 **What breaks:** a car across the river is 300 m away, and ten minutes by bridge.
 
-**Fix:** take the nearest few by straight line, and ask the road map for the minutes of each.
+**Fix:** take the nearest few by straight line. Then ask a road map service, which returns the driving
+minutes for each. The driver with the fewest minutes is asked first.
 
 | Drivers asked for their minutes by road | The best driver is among them |
 | --------------------------------------- | ----------------------------- |
@@ -139,10 +149,19 @@ flowchart LR
 | 5                                       | 99%                           |
 | 10                                      | 99.7% or more                 |
 
-**Cost:** ten questions to the road map for each ride. So take ten, and not twenty: twenty found no
+**Cost:** ten questions to that service for each ride. So take ten, and not twenty: twenty found no
 better driver.
 
 ## Design: offer the ride with one change
+
+Sefa is a free driver, and the nearest for two riders who ask in the same moment. Each request is
+handled by a matching server, the program that picks a driver. Both servers pick Sefa.
+
+**What breaks:** each server looks whether Sefa is free, and then sends an offer. We let two servers
+fight for one driver 2,000 times, and both offered in 1,997 cases.
+
+**Fix:** look and write in one statement: set Sefa to offered, only if Sefa is free. One server changes
+a row. The other changes none, and takes its next driver.
 
 ```mermaid
 flowchart LR
@@ -150,30 +169,30 @@ flowchart LR
   M2[Matching server 2] -->|"Sefa: free to offered, ride 82"| PG
   PG -->|1 row| M1
   PG -->|0 rows| M2
-  M2 -->|next driver| PG
   classDef new fill:#dbeafe,stroke:#2563eb
   class M1,M2,PG new
 ```
 
-Two servers choose Sefa in the same moment. Each runs one statement: set Sefa to
-offered, only if Sefa is free. One changes a row. The other changes none, and takes
-its next driver.
+With the condition in the write, both offered in none of the 2,000. See
+[check and write in one step](../concepts/atomic-check-and-set.md).
 
-We let two servers fight for one driver 2,000 times. When they looked first and wrote
-afterwards, both offered in 1,997 cases. With the condition in the write, in none.
-See [atomic check and set](../concepts/atomic-check-and-set.md).
+## Design: the driver says yes
 
-The yes is one transaction. The ride becomes accepted and the driver busy, only if
-this offer is still open. A late yes gets 409, and the app tells the driver that the
-ride is gone. No driver ever had two rides, and no ride had two drivers, also while we
-killed the servers.
+**How does the offer reach the phone?** Every driver's app keeps one connection open, the same one that
+carries the positions. Many servers share these connections. A table says which server holds which
+phone, and the offer goes to that server. See [live delivery](../concepts/live-delivery.md).
 
-**How does the offer reach the phone?** Every driver's app keeps one connection open, and many servers
-share these connections. A table says which server holds which phone, and the offer goes to that
-server. See [live delivery](../concepts/live-delivery.md).
+**The yes is one transaction.** The ride becomes accepted and the driver busy, only if this offer is
+still open. A late yes gets 409, and the app tells the driver that the ride is gone.
+
+**After the yes,** the rider's app gets the driver's position every four seconds over a connection
+of its own. If one side cancels, one transaction ends the ride and sets the driver to free again.
+
+No driver ever had two rides in our test, and no ride had two drivers, also while we killed the
+servers.
 
 > **A good place to stop the first time.** A rider now gets the nearest free driver, and nobody is given
-> away twice. The deep dives below are about a dead server, an evening with too few cars, and an
+> away twice. Try the first questions of the [drill](../quizzes/ride-matching.md). The deep dives below are about a dead server, an evening with too few cars, and an
 > empty map.
 
 ## Deep dive: the server dies between two drivers
@@ -190,8 +209,8 @@ sequenceDiagram
   Note over S: dies
   Note over P: 14 s pass, Sefa is free again
   T->>P: which rides need a look?
-  P->>T: ride 81, turn 5
-  T->>P: offer 81 to Kiri, only as turn 5
+  P->>T: ride 81
+  T->>P: offer 81 to Kiri, look again in 14 s
 ```
 
 - **What breaks:** the end of the offer frees Sefa. But the one who wanted to ask the
@@ -218,8 +237,9 @@ Server 1 took ride 81 and then froze. Server 2 went on with the ride. Now server
 The drivers can just serve everyone who asks. Each request takes its nearest driver at
 once, and the next rider finds that driver gone.
 
-- **What breaks:** the best choice for each rider is not the best for all. The first
-  one had three cars just as near.
+- **What breaks:** the best choice for each rider is not the best for all. Ana has two cars near her,
+  and takes the one that is 10 seconds closer. It was the only car near Ben, who now waits ten
+  minutes.
 - **Fix:** one process for the area collects the requests of two seconds, and plans
   all riders and drivers together.
 - **Cost:** two seconds more for everybody, so do it only where riders want the same

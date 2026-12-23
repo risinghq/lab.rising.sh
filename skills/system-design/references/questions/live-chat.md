@@ -17,7 +17,7 @@ scale:
     label: messages a second at the peak
   - figure: 100 bytes
     label: a typical message
-  - figure: 1 second
+  - figure: 1 to 2 seconds
     label: for a message to show
 functional:
   - Viewers see the chat of the stream as it happens.
@@ -212,7 +212,7 @@ flowchart LR
   M[Moderator] -->|removal| A
   A -->|publish| C[Stream channel]
   C -->|once each| S1[Chat server 1]
-  C -->|once each| S2[Chat server 40]
+  C -->|once each| S2[Chat server 5]
   S1 -->|bundle each half second| V1[Viewers]
   S2 -->|bundle each half second| V2[Viewers]
 ```
@@ -230,7 +230,8 @@ same and costs a small part of the bytes.
 ## Slow viewers
 
 A server never waits on one viewer. It skips the lines of a viewer whose
-connection is full, or closes it, and removals always go through.
+connection is full, but still sends the removals. If that does not help, it closes
+the viewer, who comes back to the newest lines without the removed ones.
 
 ## Trade-offs
 

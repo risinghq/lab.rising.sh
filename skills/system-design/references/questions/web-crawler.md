@@ -13,8 +13,8 @@ brief: >-
 scale:
   - figure: 1 billion
     label: pages a month
-  - figure: 100 KB
-    label: a typical page
+  - figure: 185 KB
+    label: a page on average
   - figure: 2 seconds
     label: for a slow site to answer
   - figure: 1 request
@@ -80,7 +80,7 @@ steps:
         required: true
         text: Works out the storage and the bandwidth.
         ask: How much is a billion pages, and how fast does it arrive?
-        answer: At 100 KB a page it is 100 TB a month and 39 MB a second, about 310 Mbit. The real mean we measured is 185 KB, which gives 185 TB, about 40 TB compressed, and 570 Mbit.
+        answer: At 185 KB a page it is 185 TB a month, about 40 TB compressed. That arrives at 71 MB a second, or 570 Mbit.
         concept: capacity-arithmetic
   - kind: entities
     minutes: 3
@@ -246,13 +246,15 @@ flowchart LR
 
 ## Politeness
 
-One page at a time for each site, and a pause after it. The crawler reaches its
+One page at a time for each site, and a pause after it. The site's robots.txt says
+which pages are off limits. The crawler reaches its
 rate by working on many sites at once.
 
 ## The seen list
 
-A Bloom filter of 10 bits an address holds a billion in 1.25 GB, and wrongly
-says "seen" for under 1% of new ones.
+A Bloom filter of 10 bits an address wrongly says "seen" for under 1% of new ones. A
+crawl finds many more addresses than it fetches, so it is made for ten billion:
+12.5 GB.
 
 ## Traps
 

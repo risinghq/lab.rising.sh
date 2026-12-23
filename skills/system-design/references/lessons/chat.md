@@ -112,32 +112,45 @@ sent.
 ## Design: find the other servers
 
 **What is missing:** one server holds 50,000 connections, and we need 100 servers. Ines is on
-server 3, and Omar is on server 7. Server 3 has the message, and only server 7 can reach him.
+server 3, and Omar is on server 8. Server 3 has the message, and only server 8 can reach him.
 
 ```mermaid
 flowchart LR
   I[Ines] --> S3[Server 3]
   S3 -->|1. save| PG[(Postgres)]
   S3 -->|2. publish| R[(Redis)]
-  R --> S7[Server 7]
-  S7 -->|3. message 413| O[Omar]
+  R --> S8[Server 8]
+  S8 -->|3. message 413| O[Omar]
   classDef new fill:#dbeafe,stroke:#2563eb
-  class R,S7 new
+  class R,S8 new
 ```
 
 Redis can pass messages between servers. A server subscribes to a named channel, and gets
 whatever another server publishes there. This is called pub/sub.
 
-Use one channel for each conversation. Server 7 subscribes to Omar's conversations when his app
+Use one channel for each conversation. Server 8 subscribes to Omar's conversations when his app
 connects. Server 3 saves message 413 and publishes it to the channel of the conversation. It
 does not need to know who listens, or where.
+
+**And if Omar's app is closed?** No server has a connection to him. So the server asks the push service
+of his phone's maker to show a note. When he opens the app, it fetches the messages.
 
 Redis keeps nothing, so a server that is away at that moment misses the message. That is fine:
 it was saved first and is still in Postgres.
 
-In our test at 5,000 messages a second, 99 of 100 were shown within half a second. Our average is
-12,000 and the peak 40,000, which we did not test. To carry it, the messages are split over several
-databases, as in [more on chat](../further/chat.md).
+In our test at 5,000 messages a second, 99 of 100 were shown within half a second.
+
+## Design: split the messages by conversation
+
+**What breaks:** the peak is 40,000 messages a second, and one Postgres does not store that many. We
+tested only 5,000.
+
+**Fix:** several databases, each with a share of the conversations. The conversation's id decides which
+one. All messages of a conversation are then together, so its numbers and its history still come from
+one place.
+
+**Cost:** the list of a person's conversations is spread over all of them. It needs a table of its own,
+split by person. [More on chat](../further/chat.md) shows it.
 
 ## Design: come back with a number
 
@@ -146,7 +159,7 @@ Omar's phone was off for a day. Its last message in this conversation is 412.
 ```mermaid
 sequenceDiagram
   participant O as Omar's app
-  participant S as Server 7
+  participant S as Server 8
   participant P as Postgres
   O->>S: open the connection
   Note over O,S: new messages arrive from now on
@@ -168,27 +181,27 @@ An app with many conversations sends its last numbers together. The server answe
 conversations that have something new.
 
 > **A good place to stop the first time.** The app now sends, shows and catches up. Close the
-> page and say it aloud. The deep dives below are for the bad days and the big groups, and each
+> page and say it aloud, or try the first questions of the [drill](../quizzes/chat.md). The deep dives below are for the bad days and the big groups, and each
 > one stands alone.
 
 ## Deep dive: the last message has no next one
 
-Server 7 loses its line to Redis for two seconds. Message 413 is published in that time. Then it
+Server 8 loses its line to Redis for two seconds. Message 413 is published in that time. Then it
 is quiet in the conversation.
 
 ```mermaid
 sequenceDiagram
   participant S3 as Server 3
   participant R as Redis
-  participant S7 as Server 7
+  participant S8 as Server 8
   participant O as Omar's app
-  Note over R,S7: the line is cut
+  Note over R,S8: the line is cut
   S3->>R: message 413
-  Note over S7,O: nothing arrives, and nothing shows a gap
-  S7->>R: the line is back
-  S7->>O: the newest number is 413
-  O->>S7: what came after 412?
-  S7-->>O: 413
+  Note over S8,O: nothing arrives, and nothing shows a gap
+  S8->>R: the line is back
+  S8->>O: the newest number is 413
+  O->>S8: what came after 412?
+  S8-->>O: 413
 ```
 
 - **What breaks:** a gap shows when the next number arrives. After 413 no number arrives. Omar
@@ -215,9 +228,13 @@ must not sit in silence.
 - **What breaks:** the library that talks to Redis tries again silently. Our code never hears that
   the line was cut, and thinks that all is well.
 - **Fix:** each server checks its own line. While Redis is away, it asks Postgres every three
-  seconds for the newest numbers and tells its apps.
-- **Cost:** more reads in Postgres, and messages that are late. The middle wait was up to 0.7 s, and
-  1 in 100 took 3 s. Without the fix, it was up to 4 s and 15.7 s.
+  seconds for the newest numbers and tells its apps. An app that is behind asks for the rest.
+- **Cost:** more reads in Postgres, and messages that are late:
+
+| While Redis was away | Half of the messages came within | 99 of 100 within |
+| -------------------- | -------------------------------- | ---------------- |
+| Without the fix      | 4 s                              | 15.7 s           |
+| With the fix         | 0.7 s                            | 3 s              |
 
 ## Deep dive: sent twice in a tunnel
 

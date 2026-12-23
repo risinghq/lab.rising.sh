@@ -18,13 +18,13 @@ scale:
   - figure: Minutes
     label: until a search in the news shows
 functional:
-  - Show the five most searched beginnings of what was typed, after each letter.
+  - After each letter, show the five most searched texts that begin with what was typed.
   - Rank suggestions by how often people searched for them.
   - Show a search that rises in the news within minutes.
 nonFunctional:
   - The answer arrives before the next key, well under a usual pause of 240 ms.
   - The box keeps working at the busiest hour of the day.
-  - A suggestion that should not show can be removed at once.
+  - A suggestion that should not show can be removed within seconds.
 outOfScope:
   - The search results page itself.
   - Spelling correction.
@@ -80,7 +80,7 @@ steps:
           part of it, so the server should answer in a few milliseconds.
       - id: removal
         required: false
-        text: Takes a suggestion down at once.
+        text: Takes a suggestion down within seconds.
         answer: An insult or a private name must leave every list within seconds, without waiting for a rebuild.
   - kind: entities
     minutes: 3
@@ -265,11 +265,13 @@ sorted twice.
 ## Serving a key
 
 The server reads one row. Past 20 letters no row exists, and the few matches
-are sorted live.
+are sorted live. Before it answers, it drops every text that is on a short block
+list, so a bad suggestion is gone within seconds.
 
 ## The news
 
-A search rises when its last hour runs at three times its pace over the day.
+A search rises when its last hour runs at three times its pace over the day, and
+has at least 100 searches.
 Its hour is weighed as a day of such hours and merged with the nightly five.
 
 ## Trade-offs

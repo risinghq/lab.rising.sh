@@ -331,7 +331,7 @@ counts on UTC. If the last run is still working, the new one waits.
 ## When something fails
 
 If one scheduler stops, the other does all the work. If both stop, jobs start
-late, and none is lost. If a worker dies, its job starts again after a minute at
+late, and none is lost. The database has a copy on a second machine, which takes over. If a worker dies, its job starts again after a minute at
 most. A job that fails five times stops, and its team hears about it. An alarm
 watches how late the oldest due job is.
 

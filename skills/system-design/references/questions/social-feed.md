@@ -343,6 +343,7 @@ cache hold, and nobody can post.
 
 - Copying on write costs 2 billion small writes a day. It saves 80 billion reads.
 - Famous accounts make every read a little slower, because their posts are
-  merged in. There are few of them, so it is a few lookups.
+  merged in. In our test this made a page cost about half as much again. A copy of
+  the famous posts in each server keeps that low.
 - A member who stops following an account still has its ids in the list. The
   server filters them on read until the list has moved on.

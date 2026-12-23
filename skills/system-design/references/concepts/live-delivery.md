@@ -28,7 +28,7 @@ service of its maker can reach it.
 
 ## Find the right server
 
-A million open lines need several servers. Ana is on server 3 and Ben on
+One server holds perhaps 50,000 lines, so a million need twenty. Ana is on server 3 and Ben on
 server 8. Two ways to get the message across:
 
 ```mermaid
@@ -79,10 +79,12 @@ an id of its own. The server finds the id and does not store the message a secon
 
 ## When a server goes away
 
-A deploy closes 20,000 lines at once. All 20,000 apps reconnect in the same
-second, and each asks for its missed messages. Let the app wait a random time
-first, longer after each failure. Let the server close its lines a few at a time
-before it stops.
+A crash closes 50,000 lines at once. All 50,000 apps reconnect in the same
+second, and each asks for its missed messages. So let the app wait a random time
+first, longer after each failure.
+
+A deploy is easier, because you choose the moment. The server closes a few hundred
+lines at a time, and stops when none are left.
 
 ## A room that is too busy to read
 

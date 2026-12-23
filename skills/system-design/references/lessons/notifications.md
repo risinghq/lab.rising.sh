@@ -126,20 +126,20 @@ neither is. A worker of the team sends the message to us until we accept it. It 
 twice, and the key makes the second one the same message. This table is called an
 [outbox](../concepts/queues-and-retries.md).
 
-## Design: a place for each channel
+## Design: a limit on open calls for each channel
 
 Each worker can have only so many calls open. Say 100. The mail company becomes slow, and
 each mail takes 20 seconds.
 
-- **One set of places for all:** after a moment, mails fill all 100. In our test
+- **One limit for all:** after a moment, mails fill all 100 calls. In our test
   196 of 2,000 text messages arrived in time.
-- **Places for each channel:** 1,996 of 2,000 arrived, half of them within 80 ms.
+- **A limit for each channel:** 1,996 of 2,000 arrived, half of them within 80 ms.
 
-Give mail, text and push their own places for open calls. This is a
+Give mail, text and push a limit of their own. This is called a
 [bulkhead](../concepts/dependency-failure.md): a full mail side cannot take what the others
 need.
 
-## Deep dive: a code on newsletter day
+## Design: a code on newsletter day
 
 It is Monday at 9. Three million mails wait. Amira asks for a sign-in code.
 
@@ -147,7 +147,13 @@ It is Monday at 9. Three million mails wait. Amira asks for a sign-in code.
 - **First try:** two queues, one for codes and one for the newsletter. Both still share the
   company's limit of 1,000 mails a second, and the newsletter uses it up every moment. When
   1,000 people asked for a code at once, the last ones waited 3 seconds.
-- **Fix:** the newsletter must always leave some of the limit unused.
+
+Three seconds is inside our target, but it leaves little room. A bigger rush, or a slow moment at the
+mail company, would push the codes past it.
+
+## Design: keep some of the limit for the codes
+
+**Fix:** the newsletter must always leave some of the limit unused.
 
 Picture the limit as a bucket that gets 1,000 permits a second. Each mail takes one permit, and a
 mail that finds none waits. A code may take any permit. The newsletter may take one only while
@@ -168,10 +174,17 @@ flowchart LR
 | Two queues, one limit      | 3.0 s                      | 825                  |
 | The newsletter leaves some | 1.25 s                     | 824                  |
 
-- **Cost:** the newsletter runs a little slower. At 824 a second it takes about an hour, well
-  inside its two hours.
+All workers must see the same bucket, so it lives in Redis. Orders and likes can have a third queue,
+between the two.
+
+**Cost:** the newsletter runs a little slower. At 824 a second it takes about an hour, well inside
+its two hours.
 
 The [token bucket](../concepts/token-bucket.md) page builds this limit step by step.
+
+> **A good place to stop the first time.** The service now accepts a message, sends it and lets
+> the urgent ones go first. Try the first questions of the [drill](../quizzes/notifications.md). The
+> deep dives below ask what happens when something dies.
 
 > **A good place to stop the first time.** The service now accepts a message, sends it and lets
 > the urgent ones go first. The deep dives below ask what happens when something dies.
@@ -204,6 +217,8 @@ can take 2,000 a second. Above that it falls again.
 - **Fix:** a limit that all workers share, below what the company takes.
 - **Cost:** one more thing that all workers must reach, and a number you must know.
 
+We tried three ways to send the messages that waited:
+
 | What the workers do                    | Falls | All sent after     |
 | -------------------------------------- | ----- | ------------------ |
 | Try again after a fixed wait           | 24    | not in two minutes |
@@ -215,18 +230,24 @@ can take 2,000 a second. Above that it falls again.
 
 ## Deep dive: stop calling a company that is away
 
-While the company was away, our workers kept calling it.
+While the text message company was away for 30 seconds, our workers kept calling it.
 
 - **What breaks:** every call fails, and each message may try only five times. In a second test,
   2,000 messages used up their tries during the outage, and all of them were dropped.
 - **Fix:** a circuit breaker. After several failures in a row it stops all calls to that
   company. Now and then it lets one through, and when that one works, it opens the way again. No
-  message was dropped then, and failed calls went from 45,059 to 516.
+  message was dropped then. In the outage with 40,000 messages, failed calls went from 45,059 to 516.
 - **Cost:** it does not replace the shared limit. When the way opens, everything still goes out
   together.
 
-Decide also when to give up. Give up by age: a code after its few minutes, a newsletter after a
-day. A wrong address fails at once. See
+## Deep dive: when to give up
+
+Some messages can never arrive, and some arrive too late to help.
+
+- **Give up by age:** a code after its few minutes, a newsletter after a day.
+- **A wrong address** fails at once. Trying again cannot help.
+
+Put the messages that failed on a list, so a person can look at them. See
 [dependency failure](../concepts/dependency-failure.md).
 
 ## Deep dive: the list for three million
@@ -270,7 +291,7 @@ A photo is popular, and 300 people like it in ten minutes. Nobody wants 300 push
 "Teams post a message and get a 202 after one write. Workers take messages from the table, for
 a minute at a time, and mark them sent after the company says yes, with the message id on every
 call. So nothing is lost, and a copy is rare. Codes and newsletters have their own queues, and
-each channel has its own places for open calls. All mails share one limit, and the newsletter
+each channel has its own limit on open calls. All mails share one limit, and the newsletter
 always leaves some of it for the codes. When a company comes back, a shared limit keeps us
 from pushing it over, and a breaker stops useless calls before that. A campaign is written in
 parts, with its position in the same transaction. The choice is read just before sending."

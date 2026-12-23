@@ -26,7 +26,7 @@ Four questions change the design. Ask them, then state the answer you assume:
   the owner before the day comes. Losing none has a price: each order must wait until
   another region has it too.
 - **Is there a third place to ask?** When two regions lose each other, someone else must say
-  which one goes on. A small server in Amsterdam can, as the last deep dive shows.
+  which one goes on. A small server in Amsterdam can, as the deep dives show.
 
 ## Functional requirements
 
@@ -126,121 +126,124 @@ copy in Tokyo.
 
 > **A good place to stop the first time.** Pages are fast in Tokyo, and shoppers see their
 > orders. The rest is about bad days: Virginia is lost, or the regions cannot reach each
-> other.
+> other. The first questions of the [drill](../quizzes/multi-region.md) cover what you have read.
 
-> **A good place to stop the first time.** Pages are fast in Tokyo, and shoppers see their
-> orders. The rest is about bad days: Virginia is lost, or the regions cannot reach each
-> other.
+## Design: what an order waits for
 
-## Design: what a commit waits for
+A database commits an order when it has stored it for good. Only then may the shop tell the
+shopper "ordered". Stored where?
 
-A database commits an order when it has stored it for good, and only then may the shop tell
-the shopper "ordered". Stored where? Virginia can answer once the order is on its own disk.
-If Virginia then burns down, the order is gone. Or it can wait until a copy has it too, and
-pay for the distance. One connection placing orders one after another:
+- **On Virginia's disk only.** The answer is quick. If Virginia burns down, the order is gone.
+- **On a copy in another region too.** The order survives, and it waits for the distance.
 
-| Virginia waits for       | Median commit |
-| ------------------------ | ------------- |
-| No copy                  | 2.3 ms        |
-| Iowa                     | 33.5 ms       |
-| Tokyo                    | 170 ms        |
-| Either of Iowa and Tokyo | 33.5 ms       |
-| Both                     | 170 ms        |
+One connection placed orders one after another:
 
-A commit that waits pays the round trip to the copy. So wait for a near one that does not fail together
-with Virginia, and that is Iowa. "Either" costs about the same, because Iowa is always first to answer.
-It also lets sales go on when Iowa is lost.
+| Virginia waits for | Median wait of an order |
+| ------------------ | ----------------------- |
+| No copy            | 2.3 ms                  |
+| Iowa               | 33.5 ms                 |
+| Tokyo              | 170 ms                  |
 
-A commit can even wait until Tokyo can show the order. Shoppers there then always see their own orders,
-but every order in the shop takes 333 ms. In Postgres this is `synchronous_commit = remote_apply`.
+A waiting order pays the round trip to the copy. So wait for a near one that does not fail
+together with Virginia, and that is Iowa.
+
+**And if Iowa is the one that is lost?** Then every order would wait for nothing. So let an order
+wait for Iowa or Tokyo, whichever answers first. That also took 33.5 ms, because Iowa is nearly
+always first. When Iowa is gone, sales go on, at Tokyo's 170 ms.
 
 ## Deep dive: Virginia is gone
 
 Orders arrive at 1,000 a second, and Virginia goes dark. A copy has to take over: it stops
-following and starts to take orders itself. This is called promoting the copy. We tried it,
-and counted the orders that Virginia had confirmed to a shopper and that the copy does not
-have.
+following and starts to take orders itself. This is called promoting the copy.
+
+We tried it, and counted the orders that Virginia had confirmed and the copy did not have:
 
 | Copy that takes over          | Confirmed orders lost |
 | ----------------------------- | --------------------- |
 | Iowa, Virginia does not wait  | 17                    |
-| Iowa, Virginia waits for it   | 0                     |
 | Tokyo, Virginia does not wait | 85                    |
+| Iowa, Virginia waits for it   | 0                     |
 
-- **What breaks:** a copy that does not hold up commits loses the orders still
-  on the way to it. The further away, the more are on the way: 17 ms of orders
-  for Iowa, 85 ms for Tokyo.
-- **Fix:** make every order wait for Iowa or Tokyo, whichever answers first. A
-  confirmed order is then in two regions, and sales go on if Iowa dies. At a
-  takeover, promote the copy that is furthest ahead.
-- **After it:** orders now go to Iowa. When Virginia returns, it
-  drops the rows Iowa never got, lists them for support, and joins as a copy.
-- **Cost:** about 30 ms on every order. The copy was promoted in 106 ms; deciding
-  that Virginia is gone takes longer than that.
+- **What breaks:** if orders do not wait, those still on the way to the copy are lost. The further
+  away the copy is, the more are on the way.
+- **Fix:** every order waits for Iowa or Tokyo, as above. A confirmed order is then in two
+  regions. At a takeover, promote the copy that has more of the orders.
+- **Cost:** about 30 ms on every order.
 
-Waiting orders also keep their database connections busy, so the shop needs more of them.
-[More on several regions](../further/multi-region.md) works out how many.
+The promotion itself took 106 ms. Deciding that Virginia is really gone takes longer, and the
+next deep dive shows why that is hard.
 
-The orders that a copy loses are not gone from the world. The payment provider
-has them. Write down before the bad day how they are found and entered again.
+## Deep dive: Virginia comes back
+
+Orders now go to Iowa. A day later Virginia starts again, and it still thinks that it is in charge.
+
+- **What breaks:** it may hold orders that Iowa never got. Nobody told those shoppers "ordered", but
+  the payment provider may have charged them.
+- **Fix:** Virginia drops those rows, lists them for support, and joins as a copy.
+- **Before the bad day:** write down how such orders are found in the payment provider's list, and
+  who enters them again. If you chose not to wait for a copy, the lost orders are found the same way.
+
+Then practise it. Move the sales to Iowa on purpose twice a year, on a quiet day. That is how you
+find out that a login or a key only existed in Virginia.
 
 ## Deep dive: the network splits
 
 Now Virginia is not dead. Only its links to every other place are broken, for 30 seconds.
-Shoppers near Virginia and near Iowa both keep buying the last units of 100 items. From
-Iowa, this looks exactly like a dead Virginia: no answer.
 
-We tried three rules for when Iowa may take over. Each one repairs the one before.
+- **What breaks:** from Iowa, this looks exactly like a dead Virginia: no answer. So Iowa takes over
+  after six seconds of silence. But Virginia is still selling. Both regions sell the last units of
+  100 items, and we counted 63 units sold twice.
 
-### Rule 1: take over when Virginia is silent
+So silence is not enough to take over. The next two sections repair this in two steps, and it needs
+both.
 
-Iowa asks Virginia every second whether it is
-there, and takes over after six missing answers. But Virginia is still selling. Both regions
-sell the same units.
+## Deep dive: only one region may sell
 
-### Rule 2: ask a third place
+**Fix, first step:** ask a third place. A small server in Amsterdam, the witness, says who may sell.
+It lends that right to one region for six seconds, and the region renews it every second. Such a
+right with an end is called a lease.
 
-A small server in Amsterdam, the witness, says who may sell.
-It lends that right to one region for six seconds. This is a lease, and the region renews it
-every second:
+| Seconds after the split | Virginia                                    | Iowa                           |
+| ----------------------- | ------------------------------------------- | ------------------------------ |
+| 0                       | Cannot reach the witness, still has a lease | Asks for the lease, is refused |
+| Up to 6                 | Its lease runs out, and it stops selling    | Still refused                  |
+| Just after 6            | Stopped                                     | Gets the lease and starts      |
 
-| Seconds after the split | Virginia                                    | Iowa                             |
-| ----------------------- | ------------------------------------------- | -------------------------------- |
-| 0                       | Cannot reach the witness, still has a lease | Asks for the lease, is refused   |
-| Up to 6                 | Its lease runs out, and it stops selling    | Still refused                    |
-| Just after 6            | Stopped                                     | Gets the lease and starts        |
+The two never sell at the same time. A region counts its lease from the moment it asked, so it
+always stops before the witness lends the right to the other.
 
-Now they never sell at the same time. A region counts its lease from the moment it asked, so
-it always stops before the witness lends the right to the other. Yet units were still sold
-twice. Virginia's last sales had not reached Iowa, so Iowa saw those units as still in stock.
+**What still breaks:** 38 units were sold twice. Virginia's last sales had not reached Iowa, so Iowa
+saw those units as still in stock.
 
-### Rule 3: the lease, and each sale waits
+## Deep dive: the new region must know every sale
 
-Virginia tells a shopper "ordered" only when Iowa has the sale. During the split Iowa cannot answer, so
-Virginia confirms nothing that Iowa does not know.
+**Fix, second step:** Virginia tells a shopper "ordered" only when another region has the sale. This
+is the wait from above, and it now does a second job. During the split no copy can answer, so
+Virginia confirms nothing that the others do not know.
 
-### What each rule did
-
-| Rule                             | Units sold twice | Confirmed orders lost |
-| -------------------------------- | ---------------- | --------------------- |
-| 1. When Virginia is silent       | 63               | 173                   |
-| 2. The lease                     | 38               | 124                   |
-| 3. The lease, and the sale waits | 0                | 0                     |
+| Rule                                 | Units sold twice | Confirmed orders lost |
+| ------------------------------------ | ---------------- | --------------------- |
+| Take over when Virginia is silent    | 63               | 173                   |
+| The lease                            | 38               | 124                   |
+| The lease, and each sale waits       | 0                | 0                     |
 
 The first two rows vary: a second run sold 106 and 56 units twice.
 
-- **Cost:** while the links are broken, Virginia's shoppers cannot buy.
+**Before Iowa sells, it catches up.** A sale waits for Iowa or Tokyo, so the last ones may be only
+in Tokyo. Iowa first fetches those. We tested with Iowa alone and did not build this step.
 
-We tested rule 3 with Iowa alone. The full design waits for Iowa or Tokyo, whichever answers first. So
-if only the link to Iowa breaks, sales go on. And Iowa needs one more step before it sells: it first
-catches up with Tokyo, if Tokyo is ahead.
+**Cost:** while the links are broken, Virginia's shoppers cannot buy.
 
 > **Common mistake:** saying the lease alone stops the double sale. It stops two
 > regions selling at once. It does not tell Iowa what Virginia sold in its last seconds.
 
-Some data can be changed in every region and merged later. A cart is one: if
-both regions add a product, the cart has both. Stock, a gift card balance and a
-username are not, because both sides cannot keep what they did.
+## Deep dive: data that needs none of this
+
+Some data can be changed in every region and merged later. A cart is one: if both regions add a
+product, the cart has both.
+
+Stock, a gift card balance and a username are not like that. Both sides cannot keep what they did,
+so they need one region in charge.
 
 ## Other designs that work
 

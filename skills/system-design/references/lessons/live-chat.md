@@ -40,7 +40,8 @@ Four questions change the design. Ask them, then state the answer you assume:
 
 Arithmetic: every viewer getting every line is 1,500 × 200,000 = 300 million
 deliveries a second. A line takes about 116 bytes on the wire, so that is 174 KB a second for each
-viewer and 35 GB a second in all. Storing 1,500 lines a second is easy. The work is in
+viewer and 35 GB a second in all. We assume 50,000 connections on a server, so 4 servers hold the viewers, and
+a fifth covers for one that fails. Storing 1,500 lines a second is easy. The work is in
 sending them.
 
 ## Core entities
@@ -137,12 +138,18 @@ gets hot.
   friends who watch together.
 
 > **A good place to stop the first time.** Every viewer now gets a chat they can read, and the servers
-> keep up. The deep dives below are about a viewer who stops reading, and a line that must go.
+> keep up. Try the first questions of the [drill](../quizzes/live-chat.md). The deep dives below are about a viewer who stops reading, and a line that must go.
 
 ## Deep dive: a viewer who cannot keep up
 
-In a smaller test with 5,000 viewers, 200 more are on connections that take nothing. The server keeps writing to
-them.
+In a smaller test with 5,000 viewers, 200 more are on connections that take nothing. The server
+keeps writing to them.
+
+- **What breaks:** every line that a viewer does not take waits in the server's memory. In 57
+  seconds the 200 added 1,519 MB, about 7.6 MB each, and it never stops growing.
+- **Fix:** a viewer with more than 1 MB waiting is slow. First skip their frames. If they have not
+  caught up after, say, 30 seconds, close the connection and let the app reconnect.
+- **Cost:** a skipped viewer misses lines, and a closed one has to come back.
 
 | The server                         | Memory the 200 added |
 | ---------------------------------- | -------------------- |
@@ -152,21 +159,15 @@ them.
 
 ![A viewer who takes nothing grows the server until it is cut off](../../../../experiments/live-chat/charts/slow.svg)
 
-- **What breaks:** every line a viewer does not take waits in the server's
-  memory. In 57 seconds the 200 added 1,519 MB, about 7.6 MB each, and nothing
-  bounds it.
-- **Fix:** a viewer with more than 1 MB waiting is slow. Skip their frames
-  first. Close them when they have not caught up after, say, 30 seconds, and let
-  the app reconnect.
-- **Cost:** a skipped viewer misses lines. A closed one must reconnect and gets
-  only the newest lines. Each server keeps the last 50 in memory for that,
-  without the removed ones, and sends them to every viewer who opens the stream.
-
 With the 200 closed, the servers held 355 MB in all for the other 5,000
 viewers.
 
-> **Common mistake:** saying nothing about a viewer who stops reading. A fast
-> design for readers still runs out of memory on the viewers who do not read.
+## Deep dive: what a returning viewer sees
+
+- **What breaks:** the app reconnects to an empty chat, and nobody knows what the talk is about.
+- **Fix:** each server keeps the last 50 lines of a stream in memory, without the removed ones. It sends
+  them to every viewer who opens the stream.
+- **Cost:** the lines of the break are gone for that viewer. In a chat this fast, nobody reads back.
 
 ## Deep dive: removing a line
 
@@ -174,9 +175,9 @@ A moderator removes an insult. It is on 200,000 screens already.
 
 - **Fix:** send the removal down the same path as a line, by its id. The
   sample never drops a removal, and a skipped viewer is still sent every
-  removal. In every run but one, every reading viewer saw all 17 removals. When
-  each line went on its own at 200 a second, they saw 2 of 17, because the
-  servers were 12 seconds behind.
+  removal. With frames, every reading viewer saw all 17 removals. In one run without
+  frames, each line went on its own at 200 a second. The servers fell 12 seconds
+  behind, and those viewers saw 2 of 17.
 - **A removal missed in a break:** when an app reconnects, or its server gets
   Redis back, the app clears its chat and loads the newest lines without the
   removed ones.

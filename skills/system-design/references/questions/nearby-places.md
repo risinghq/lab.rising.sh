@@ -240,7 +240,7 @@ steps:
         required: true
         text: Says what is different in the north.
         ask: How wide is one cell in Singapore, and how wide in Helsinki?
-        answer: Geohash cells get narrower away from the equator. A cell of five characters is 4.9 km wide in Singapore and 2.5 km in Helsinki, so nine of them do not cover the circle.
+        answer: Geohash cells get narrower away from the equator. A cell of five characters is 4.9 km wide in Singapore and 2.4 km in Helsinki, so nine of them do not cover the circle.
         concept: geospatial-indexes
       - id: count-the-cells
         required: true

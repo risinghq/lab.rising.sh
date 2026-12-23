@@ -73,10 +73,10 @@ erDiagram
 
 ```http
 POST /uploads                      {size} -> 201 {id, partSize}
-PUT  /uploads/{id}/parts/{n}       bytes, x-sha256 -> 201, or 422 on a bad hash
+PUT  /uploads/{id}/parts/{n}       bytes and their hash -> 201, or 422 if they do not match
 GET  /uploads/{id}                 -> the parts that arrived
 POST /uploads/{id}/complete        -> 202, the conversion starts
-GET  /videos/{id}/manifest         -> a list of the sizes and the address of each piece
+GET  /videos/{id}/manifest         -> what the player can choose from: sizes and pieces
 POST /videos/{id}/views            -> 204
 ```
 
@@ -127,8 +127,8 @@ minutes are 45 TB a day and 16 PB a year.
 
 ## Design: convert pieces on many machines
 
-**What breaks:** one machine needs about as long as the film to make all sizes. A film of 2 hours is
-then online after 2 hours, and we promised minutes.
+**What breaks:** six sizes take one machine a long time. Suppose it needs as long as the film
+itself. A film of 2 hours is then online after 2 hours, and we promised minutes.
 
 **Fix:** cut the film into pieces of 4 seconds. They do not depend on each other, so many machines
 convert them at once. Each piece and size is a job in a queue.
@@ -167,7 +167,8 @@ This works because a piece never changes. The server only sends files.
 whole trip.
 
 **Fix:** every size is cut at the same seconds, so the player can change the size at any piece. It
-first loads the list of pieces, which is called the manifest. Then it fetches one piece at a time.
+first loads the list of sizes and pieces, which is called the manifest. Then it fetches one piece
+at a time.
 
 ```mermaid
 flowchart LR
@@ -178,13 +179,17 @@ flowchart LR
   class P,C new
 ```
 
-The player fetches ahead of what is on the screen. The seconds it already has are its buffer. While
-the buffer has something, the picture runs on through a slow moment. When it is empty, the film
-pauses. Ours holds 30 seconds.
+**A fast start:** the first piece comes in a small size, so it arrives soon. The film begins with it,
+and the next pieces are sharper. That is how we meet the 2 seconds.
 
-**Which size next?** Look at how fast the last three pieces came, and take the largest size that this
-speed can carry. We played a film over 86 real trips by bus, train and ferry, with a slow phone
-link:
+**A buffer:** the player fetches ahead of what is on the screen. The seconds it already has are its
+buffer. While the buffer has something, the picture runs on through a slow moment. When it is empty,
+the film pauses. Ours holds 30 seconds.
+
+## Design: which size next?
+
+The player can look at how fast the last three pieces came, and take the largest size that this speed
+can carry. We played a film over 86 real trips by bus, train and ferry, with a slow phone link:
 
 | Rule                            | Trips with a pause | Mean picture |
 | ------------------------------- | ------------------ | ------------ |
@@ -192,8 +197,10 @@ link:
 | Always the smallest             | 52                 | 196 kbit/s   |
 | By the speed of the last pieces | 58                 | 754 kbit/s   |
 
-So pick by speed. It paused almost as rarely as the smallest size, with a far sharper picture. The
-pauses that are left come from tunnels, where the link is gone for longer than the buffer lasts.
+So pick by speed. It paused on few more trips than the smallest size, with a far sharper picture.
+
+**Cost:** it cannot remove every pause. The ones that are left come from tunnels, where the link is
+gone for longer than the buffer lasts.
 
 ## Design: count views in a log
 
@@ -217,8 +224,19 @@ flowchart LR
 
 The log took 25,294 views a second.
 
-**Cost:** the count is a few seconds old, and we allowed a minute. The job must also not count a view
-twice when it dies halfway. So it deletes the rows and adds them to the total in one transaction:
+**Cost:** the count is a few seconds old, and we allowed a minute. See
+[hot counters](../concepts/hot-counters.md) for more ways to do this.
+
+> **A good place to stop the first time.** A video now goes from a phone to every screen. Try the
+> first questions of the [drill](../quizzes/video.md). The deep dives are short, and all of them ask
+> what happens on a bad day.
+
+## Deep dive: the counting job dies halfway
+
+- **What breaks:** the job added the views to the total and died before it emptied the log. The next
+  one counts them again.
+- **Fix:** do both in one transaction. It takes the rows out of the log and adds their number to each
+  video, or it does nothing at all:
 
 ```sql
 WITH moved AS (DELETE FROM view_log RETURNING video)
@@ -227,16 +245,13 @@ FROM (SELECT video, count(*) AS n FROM moved GROUP BY video) c
 WHERE id = c.video;
 ```
 
-See [hot counters](../concepts/hot-counters.md) for more ways to do this.
-
-> **A good place to stop the first time.** A video now goes from a phone to every screen. The two deep
-> dives are short, and both ask what happens on a bad day.
+- **Cost:** none that we saw. The log and the totals must be in the same database.
 
 ## Deep dive: a converter dies
 
-- **What breaks:** a machine takes piece 812 of the 1080p size and dies.
-- **Fix:** the job has a lease. When it ends with no result, the job goes back
-  to the queue and another machine converts that piece.
+- **What breaks:** a machine takes piece 812 of the full HD size and dies.
+- **Fix:** a machine gets each job for a limited time, which is called a lease. When the time ends
+  with no result, the job goes back to the queue and another machine converts that piece.
 - **Cost:** one piece is done twice. A piece written twice is the same file,
   so a late second copy does no harm.
 
@@ -270,7 +285,7 @@ See [hot counters](../concepts/hot-counters.md) for more ways to do this.
 hash. A drop costs the part in flight, and the app asks which parts arrived
 before it goes on. The finished upload is cut into pieces of some seconds. A
 queue of pieces feeds many converters, so the slowest piece sets the time, and
-a dead converter costs one piece. On one machine pieces help only a little. Each video
+a dead converter costs one piece. Each video
 is kept in six sizes cut at the same seconds. The player picks each next piece
 from how fast the last ones came, so a weak link makes the picture smaller
 rather than pausing. The CDN keeps the popular pieces near the viewers. Each view is

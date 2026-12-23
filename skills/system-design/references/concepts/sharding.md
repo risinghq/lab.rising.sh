@@ -48,8 +48,11 @@ Take orders as the example:
 - **Customer id.** New orders are spread, and "my orders" asks one shard. This is the best of the three.
   One huge customer can still be a problem.
 
-A query by order id still has to find its shard. Put the shard number in the
+A query by order id still has to find its shard. Put a short hash of the customer in the
 order id, or keep a small table that maps one to the other.
+
+> **A good place to stop the first time.** You can say when to split and by which key. The next parts are
+> about where each key lives, what you lose, and how to move data.
 
 ## Place the keys
 
@@ -99,9 +102,6 @@ than a whole shard.
   email.
 - **Totals over everybody.** Send a copy of the data to a system made for
   reports.
-
-> **A good place to stop the first time.** You can say when to split, by which key, and what it costs. The
-> last two parts are about moving data, and a name you will hear.
 
 ## Move a part while people write
 

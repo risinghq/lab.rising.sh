@@ -42,7 +42,7 @@ flowchart LR
   L --> D[True distance to each place]
 ```
 
-The last step is needed because cells are square. They only bring candidates, and the true distance
+The last step is needed because a cell is not a circle. They only bring candidates, and the true distance
 decides.
 
 > **A good place to stop the first time.** Cells, then the true distance: most nearby searches need no

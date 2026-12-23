@@ -293,7 +293,8 @@ time goes back. The video is ready when every piece of every size is.
 ## The playback
 
 The manifest lists the sizes and their pieces. The player fetches one piece at
-a time and picks its size from how full its buffer is. The CDN keeps the
+a time. It picks the size from how fast the last pieces came, and begins with a small
+one so that the film starts soon. The CDN keeps the
 popular pieces near the viewers.
 
 ## The count
@@ -304,6 +305,6 @@ seconds and empties it in the same transaction.
 ## Trade-offs
 
 - Pieces make a conversion fast across machines and a file a little bigger.
-- The player plays safe when the buffer is low, so the picture is sometimes
-  less sharp than the link allows.
+- The player follows the speed of the last pieces, so the picture is sometimes less
+  sharp than the link allows. In a long tunnel it still pauses.
 - The count on the page is some seconds old, so no row is hot.

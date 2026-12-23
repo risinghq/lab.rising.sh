@@ -45,6 +45,8 @@ How well it must work:
 - Redirects keep working when Redis fails, and popular ones when Postgres
   fails.
 
+## How much load is that?
+
 Turn the daily figures into load:
 
 - **Opens:** 100 million ÷ 86,400 seconds is about 1,160 a second on average. We
@@ -117,7 +119,7 @@ Begin with the service you would build at work.
 This works, and an average day fits on it. Two choices are left: the code, and the redirect. The next
 sections then add a part only when something fails without it.
 
-### Where does the code come from?
+## Design: where does the code come from?
 
 Count the links, and write the number with the 62
 letters and digits instead of the 10 digits. That is called base62: 125 becomes
@@ -128,7 +130,7 @@ A plain count has a flaw. Whoever gets `21` can type `22` and see the next
 person's link. So we shuffle the number first, with a fixed rule that never turns
 two numbers into the same one. The codes stay unique and stop running in order.
 
-### Which redirect?
+## Design: which redirect?
 
 The answer to an open is a `302`, "go there this time". The other choice is a
 `301`, "go there from now on". A browser may remember a `301`, because
@@ -222,7 +224,7 @@ link was found.
 
 > **A good place to stop the first time.** The design now does everything the
 > requirements ask on a normal day. Close the page and say it aloud. Then try the first
-> questions of the drill, which are about this part. The deep dives below are for the bad
+> questions of the [drill](../quizzes/url-shortener.md), which are about this part. The deep dives below are for the bad
 > days, and each one stands alone.
 
 ## Deep dive: a new code meets an alias
@@ -298,23 +300,26 @@ codes.
 - **Cost:** some visitors see an error while the cache fills.
 
 How many connections? Postgres accepts 100 by default. Divided by twenty servers that
-is 5 each. Take 4, which uses 80 and leaves some for the id allocator and for us.
+is 5 each. Take 4. That uses 80, and leaves 20 for the
+service that hands out codes and for a person who has to look inside.
 
 > **Common mistake:** choosing a number for one server and forgetting to multiply.
 > Ten connections on each of twenty servers is 200, and Postgres refuses the extra
 > ones.
 
+## Deep dive: refuse, or let them wait?
+
 Must the extra opens be refused? They could also stand in line inside the server until
 a connection is free. We tried both. Each server had 4 connections in both cases, and
 we emptied Redis under 20,000 opens a second:
 
-| Postgres | Extra opens are refused        | Extra opens stand in line               |
-| -------- | ------------------------------ | --------------------------------------- |
-| Healthy  | about 1% refused, p99 of 30 ms | none refused, p99 of 60 ms              |
-| Slow     | 21% refused, p99 of 90 ms      | none refused, p99 of 24 seconds or more |
+| With a slow Postgres | Extra opens are refused | Extra opens stand in line |
+| -------------------- | ----------------------- | ------------------------- |
+| Refused              | 21%                     | none                      |
+| p99                  | 90 ms                   | 24 seconds or more        |
 
-The figures are from runs where the test machine was quiet. A healthy Postgres
-needs neither. With a slow one, refuse: few visitors wait 24 seconds for a redirect.
+So refuse: few visitors wait 24 seconds for a redirect. With a healthy Postgres it hardly matters. The
+p99 was 30 ms with refusals, about 1% of the opens, and 60 ms with the line.
 
 ## Deep dive: Redis takes calls and never answers
 

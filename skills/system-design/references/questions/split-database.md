@@ -1,7 +1,7 @@
 ---
 title: Split a database
 level: advanced
-summary: One database no longer holds the tasks of 10,000 companies. Split it, find every row again, and keep the largest customer from filling a shard.
+summary: One database no longer holds the tasks of 10,000 companies. Split it, find every row again, and keep the largest customer from filling one database.
 brief: >-
   A tool where companies keep their tasks has grown out of its one database.
   The disk is nearly full and the writes at the busiest hour are more than one
@@ -224,7 +224,7 @@ steps:
         required: true
         text: Splits the giant itself when one database is too small for it.
         ask: How large is this company in three years? Does it still fit in one database?
-        answer: It has 30% of 12 TB, which is 3.6 TB, and 9,000 of the 30,000 writes a second. That is more than one database, so its tasks are split by project over two or three. A list of the whole company then asks each of them.
+        answer: It has 30% of 12 TB, which is 3.6 TB, and 9,000 of the 30,000 writes a second. The writes would fit on one database, but we want about 2 TB on each. So its tasks are split by project over two or three. A list of the whole company then asks each of them.
 ---
 
 Every server has the **table of parts**. A request names the company, or a task
@@ -249,7 +249,7 @@ shard without asking all of them.
 
 ## Adding a shard
 
-A new shard takes whole parts from the fullest shards. With 8 shards and a
+A new shard takes whole parts from the others, the fullest first. With 8 shards and a
 ninth, about 113 parts move, and the rest stays.
 
 ## Moving a part
@@ -262,14 +262,14 @@ table changes and writes go on. In our build the pause took 3 to 6 ms.
 ## The largest company
 
 The large company keeps a shard to itself, and the parts of the small companies
-move away from it. In three years it reaches 3.6 TB and 9,000 writes a second, more
-than one shard takes. Its tasks are then split by project over two or three, and
-its requests name the project. A list of the whole company asks each of them.
+move away from it. In three years it reaches 3.6 TB, more than we want on one shard,
+because a restore would take too long. Its tasks are then split by project over two or three, and
+its requests name the project. A list of the whole company asks each of its shards.
 
 ## Trade-offs
 
 - A transaction across two companies is not possible. Nothing in the tool needs
   one.
 - Reports over all companies run on a copy of the data.
-- Every server must take the new table of parts before writes to a moved part
-  go on. The pause has to cover that, so it grows with the number of servers.
+- Every server needs the new table of parts, so the pause grows with the number of
+  servers. The old shard refuses writes from one that missed it.

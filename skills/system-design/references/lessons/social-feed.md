@@ -99,8 +99,8 @@ newest 20. This is called fan-out on read: the work happens when somebody reads.
 It is right, it stores nothing twice, and a post is in every feed at once. For a small app, stop
 here.
 
-**What breaks:** each page looks in 200 places, which is 2 ms of work in Postgres. Seven cores
-answered 2,500 such pages a second. At 5,000, requests came in faster than they left, and half
+**What breaks:** each page looks in 200 places, and a page took 2.4 to 2.8 ms in Postgres. Seven
+cores answered 2,500 such pages a second. At 5,000, requests came in faster than they left, and half
 of them waited over 4 seconds. Our evening has 15,000.
 
 ## Design: prepare a list when someone writes
@@ -111,25 +111,40 @@ ready list for every follower. This is called fan-out on write.
 ```mermaid
 flowchart LR
   A[Author] -->|post| S[Feed servers]
-  S -->|post and copy job| PG[(Postgres: posts, follows, copy jobs)]
-  PG -->|jobs| W[Workers]
-  W -->|add the id| L[(Redis: one list for each reader)]
+  S -->|add the id| L[(Redis: one list for each reader)]
   R[Reader] -->|open| S
   S -->|newest 20 ids| L
   classDef new fill:#dbeafe,stroke:#2563eb
-  class W,L new
+  class L new
+```
+
+A reader's server now takes the first 20 ids of one list. Our four servers then answered 15,000 pages
+a second, and 99 of 100 took about 10 ms or less.
+
+**Cost:** 116 posts a second with 200 followers each are 23,000 ids to write every second. And one
+post of the largest account is 20 million by itself. A deep dive below deals with that one.
+
+## Design: copy after the answer
+
+**What is missing:** the author waits while the server writes to every list. If the server dies in
+the middle, some followers never get the post.
+
+```mermaid
+flowchart LR
+  A[Author] -->|post| S[Feed servers]
+  S -->|post and copy job| PG[(Postgres: posts, follows, copy jobs)]
+  PG -->|jobs| W[Workers]
+  W -->|add the id| L[(Redis: one list for each reader)]
+  classDef new fill:#dbeafe,stroke:#2563eb
+  class W new
 ```
 
 1. The server stores the post, and beside it a copy job: "this post must reach the followers".
    Both are in one transaction, so no post is without its job. Then it answers the author.
-2. A worker takes the job and reads the followers.
-3. It adds the id of the post to the list of every follower.
-4. A reader's server takes the first 20 ids of one list.
+2. A worker takes the job, reads the followers and adds the id to each list.
+3. If the worker dies, another one does the job again.
 
-Our four servers then answered 15,000 pages a second, and 99 of 100 took about 10 ms or less.
-
-**Cost:** 116 posts a second with 200 followers each are 23,000 ids to write every second. And one
-post of the largest account is 20 million by itself. A deep dive below deals with that one.
+**Cost:** a post reaches the feeds a moment after the author has the answer.
 
 ## Design: what one list looks like
 
@@ -149,8 +164,10 @@ Take the plain list. For 50 million readers it needs 105 GB, and the sorted set 
 **Cost:** it may hold an id twice, when a worker died in the middle and another one did its job
 again. So the server drops doubles when it reads.
 
-**Save the work nobody sees.** The worker skips a follower who has been away for a month. Their
-list is built when they return.
+## Design: skip people who are away
+
+Many accounts have not opened the app for a month. Writing to their lists is work nobody sees. So the
+worker skips them, and their list is built when they return.
 
 ## Design: take the texts by id
 
@@ -171,11 +188,16 @@ call to a cache. See [caching reads](../concepts/read-through-caching.md).
 - **A deleted post** has no text. The server leaves its id out and takes the next
   one. No list changes.
 
-Following works the same way. The server leaves out ids of an account that the reader no longer
-follows. After a new follow it drops the list, and the next visit builds it again.
+## Design: follow and unfollow
 
-> **A good place to stop the first time.** A page is now one list and 20 texts. The deep dives below
-> are about very large accounts, and about losing all the lists.
+Both change which posts belong in a list.
+
+- **Unfollow:** the server leaves out the ids of that account when it reads the list.
+- **Follow:** the server drops the list, and the next visit builds it again.
+
+> **A good place to stop the first time.** A page is now one list and 20 texts. Try the
+> first questions of the [drill](../quizzes/social-feed.md). The deep dives below are about very large accounts, and
+> about losing all the lists.
 
 ## Deep dive: one post for 20 million people
 
@@ -267,9 +289,10 @@ flowchart LR
 
 We deleted every list while 5,000 people a second opened their feed. Without the limit, 99 of 100
 waited up to six seconds, and at the worst moment more than half got nothing. With it, everyone
-had an answer within 0.3 seconds, and the feeds were fast again sooner.
+had an answer within 0.3 seconds, though for some it was "try again", and the feeds were fast again
+sooner.
 
-One Postgres builds 50 million lists in five hours or more. So give each Redis a replica, which
+**A replica makes this rare.** One Postgres builds 50 million lists in five hours or more. So give each Redis a replica, which
 makes this evening rare. Keep the limit anyway: the same happens when you change the format of
 the lists. See [when a dependency fails](../concepts/dependency-failure.md).
 

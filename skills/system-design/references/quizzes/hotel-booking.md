@@ -45,7 +45,7 @@ questions:
         why: B also begins with Monday, waits there and holds nothing that A needs.
   - id: search
     ask: >-
-      For one booking, people do 500 searches such as "Lisbon, 3 nights, 2 persons". Where do
+      For one booking, people do 100 searches such as "Lisbon, 3 nights, 2 persons". Where do
       the searches go?
     options:
       - text: To a copy that streams the changes and is a moment behind. The booking checks again.
@@ -54,7 +54,7 @@ questions:
           A search may be slightly wrong, and a booking may not. The copy takes the load, and the
           real counts decide at the end.
       - text: To the same tables as the bookings, so that the results are always right.
-        why: The 500 searches slow down the one booking that earns money. A result is old anyway after a minute of reading.
+        why: The 100 searches slow down the one booking that earns money. A result is old anyway after a minute of reading.
       - text: To a cache that keeps each search for a day.
         why: A day is too long. On a busy weekend, most results would be sold out on the next click.
   - id: overbook

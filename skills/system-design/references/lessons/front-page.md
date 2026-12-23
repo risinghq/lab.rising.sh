@@ -40,13 +40,16 @@ Four questions change the design. Ask them, then state the answer you assume:
 - Counts are at most 1 second old.
 - 1 million connections stay open at once.
 
-Arithmetic: 1 million people ÷ 25 seconds is 40,000 pages a second, half of them
-the front page. One like per 15 pages adds 2,667 likes a second, so the total is
-about 42,700 requests a second.
+## How much work may one request cost?
 
-**How much work may one request cost?** Suppose we rent a server with 8 cores. Each second, they
-can work for 8 seconds in total. Divide that by 42,700 requests, and each request may use
-187 µs of processor. A second machine for Postgres gives each request another 187 µs there.
+- **Pages:** 1 million people ÷ 25 seconds is 40,000 a second, half of them the front page.
+- **Likes:** one for every 15 pages is 2,667 a second.
+- **Together:** about 42,700 requests a second.
+- **Work we can do:** suppose we rent a server with 8 cores. In each second they work for 8 seconds in
+  total.
+- **Budget:** 8 seconds ÷ 42,700 is 187 µs of processor for each request.
+
+A second machine for Postgres gives each request another 187 µs there.
 
 We check every step below against those two numbers. They already rule something out: no page that
 counts 50,000 likes one by one fits in 187 µs. See
@@ -122,14 +125,14 @@ is first the next time the page is read. Nothing else has to change.
 All three features now work, and every count is exact. Next we look for what fails
 when a million people arrive.
 
-## Deep dive: store the total, do not count
+## Design: store the total, do not count
 
 The design so far counts the likes of every post for every page.
 
 - **What breaks:** a popular post has 50,000 likes, and the front page shows 20 such
   posts. One front page makes Postgres walk a million index entries. We
-  measured 57 ms of Postgres CPU for an average request. Eight cores carried
-  3,000 people.
+  measured 57 ms of Postgres CPU for an average request. Eight cores then manage about
+  140 requests a second, which is 3,000 people.
 - **Fix:** keep the total on the post. The transaction that inserts a like also adds
   one to it, and adds nothing when the like already exists. People read 15 pages for
   each like they give, so it pays to do the work at the like.
@@ -143,7 +146,7 @@ A test with new, empty posts hides this. With 4 likes on each post, the same
 code carried 50 times more people. Test with the data you will have after a good
 week.
 
-## Deep dive: write likes in groups
+## Design: one like at a time is too slow
 
 A post takes off, and more than a quarter of all likes go to it. That is about
 740 likes a second on one row.
@@ -160,9 +163,12 @@ sequenceDiagram
   P-->>B: lock, add 1
 ```
 
-- **What breaks:** each like holds the post's row until its commit is on disk.
-  One post took about 700 likes a second in our test. Long before that, the likes
-  that wait hold the database connections, so pages wait too.
+**What breaks:** each like holds the post's row until its commit is on disk. One post took about 700
+likes a second in our test. Long before that, the likes that wait hold the database connections, so
+pages wait too.
+
+## Design: write likes in groups
+
 - **Fix:** each process sends one transaction at a time. The likes that arrive
   meanwhile wait, and go together in the next one. The row is locked once for
   the whole group.
@@ -178,10 +184,10 @@ people instead of 440,000.
 See [hot counters](../concepts/hot-counters.md) for the details that make a batch
 safe.
 
-## Deep dive: keep the finished page for a second
+## Design: keep the finished page for a second
 
-770,000 people is still short of a million. Postgres spends about 200 µs on each request, and the
-budget is 187. Nearly all of that work reads the same 20 posts again.
+770,000 people is still short of a million. Postgres now spends about 200 µs on each request, more than
+the budget of 187, and our test machine reached its limit a little before the sum says. Nearly all of that work reads the same 20 posts again.
 
 ```mermaid
 flowchart LR
@@ -211,8 +217,8 @@ This is the whole way so far, with the same two machines:
 Do not skip the earlier steps because this one is so large. It does nothing for likes. A million
 people still send the top post 740 likes a second, and without groups it takes about 700.
 
-> **A good place to stop the first time.** One server now carries a million people. The two deep
-> dives below ask what else can fail.
+> **A good place to stop the first time.** One server and its database now carry a million people. Try
+> the first questions of the [drill](../quizzes/front-page.md). The two deep dives below ask what else can fail.
 
 ## Deep dive: raise the limits on connections
 
@@ -269,7 +275,7 @@ and may be a second old, so each process keeps the compressed page for one
 second, and Postgres sees a few reads. Likes are the hard part. 2,700 a second
 is easy, but a quarter go to one post, and each would lock that row until its
 commit is on disk. I keep a total on the post and store the waiting likes in one
-transaction, so a confirmed like is always on disk. One server carries this, and
+transaction, so a confirmed like is always on disk. One server and its database carry this, and
 I run two so one can fail. Then I check the limits that are not CPU: open files,
 the firewall's table and 4 KB of memory for each connection."
 

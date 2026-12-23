@@ -65,8 +65,8 @@ erDiagram
 - `GET /places/{id}` returns the details, or `404`.
 - `POST /places` returns `201` with the new place. The owner comes from the
   session.
-- `PATCH /places/{id}` returns `200`, `403` when the caller is not the owner, or
-  `409` when their version is old.
+- `PATCH /places/{id}` returns `200`, or `403` when the caller is not the owner. It returns `409` when
+  somebody else changed the place after the caller read it.
 
 The search refuses a radius over 5 km and coordinates off the map with `400`. The cursor says where
 the last page stopped.
@@ -93,14 +93,17 @@ with 90 million places and all of them in memory. Two of our targets fail:
   spare ones.
 - Search has to keep working when Postgres is down.
 
-## Design: search the cells around a point
+## Design: keep the places in memory
 
 **What is missing:** a search that one machine can answer thousands of times a second,
 without Postgres.
 
 **Does it fit in memory?** A search needs an id, two coordinates, a category and the name. That is 42
-bytes in our build, so 200 million places take 8.4 GB. One machine can hold the whole world. The
-question left is how to find the near ones without looking at the rest.
+bytes in our build, so 200 million places take 8.4 GB. One machine can hold the whole world.
+
+## Design: cut the map into cells
+
+**What is missing:** the machine must find the near places without looking at the rest.
 
 ```mermaid
 flowchart LR
@@ -110,7 +113,7 @@ flowchart LR
   class I new
 ```
 
-Cut the map into cells, and keep a list of the places in each. We use geohash. It
+Cut the map into cells, like squared paper, and keep a list of the places in each. We use geohash. It
 gives every cell a short text, and each added character cuts the cell into 32
 smaller ones. Five characters make a cell about 4.9 km wide in Singapore. The index
 is then a map in memory, from a cell's text to its places.
@@ -169,14 +172,14 @@ flowchart LR
 ```
 
 The stream only has to say which place changed. The worker reads that place as it is now, and
-replaces its entry. After a crash Postgres can send a change again. That does no harm, because the
-worker just reads the same place once more.
+replaces its entry in the index and in Redis.
 
 **Cost:** search is a few seconds old. The details in Redis can also be old, and the
 [Go further page](../further/nearby-places.md) shows how opening hours go wrong there.
 
 > **A good place to stop the first time.** Searches are fast, they survive a lost Postgres, and an
-> edit arrives in seconds. The deep dives below are about places the search misses, crowded city
+> edit arrives in seconds. Try the first questions of the [drill](../quizzes/nearby-places.md). The deep
+> dives below are about places the search misses, crowded city
 > centres, and machines that fail.
 
 ## Deep dive: read every cell the circle touches
@@ -195,7 +198,7 @@ flowchart LR
 
 - **What breaks:** nine cells cover the circle only while a cell is at least as wide
   as the radius. Geohash cells narrow away from the equator. A five-character cell
-  is 4.9 km wide in Singapore and 2.5 km wide in Helsinki, so nine cells there do
+  is 4.9 km wide in Singapore and 2.4 km wide in Helsinki, so nine cells there do
   not cover a 5 km circle. We measured it: searches around Helsinki missed 8.5% of
   the places in the circle. Around Singapore they missed 0.006%, so a test there
   would have passed.
@@ -203,6 +206,15 @@ flowchart LR
   cell in it, and skip the corner cells that the circle does not reach.
 - **Cost:** the number of cells changes per search. A 5 km search touched 7 to
   12 cells in Singapore and 12 to 16 in Helsinki.
+
+## Deep dive: the same change comes twice
+
+The index worker crashes, starts again, and Postgres sends it a change that it already had.
+
+- **What breaks:** a worker that applied the change itself could put back something older.
+- **Fix:** the worker uses the change only to learn which place to read. It reads the place as it is
+  now, so doing it twice gives the same result.
+- **Cost:** one more read by id for every change.
 
 ## Deep dive: read the nearest cells first
 
@@ -225,13 +237,16 @@ flowchart TB
   Stop when the 20th result is nearer than the closest edge of any unread cell.
   Nothing left can beat it. In central Tokyo the search then reads one cell and
   4,000 places.
-- **Cost:** a rare category never fills 20 results, so the search reads every
-  cell. The worst case is a rare category in a crowded area. In Manhattan it
-  reads 166 cells and 255,000 places.
+- **Cost:** a rare category never fills 20 results. The next section is about it.
 
-Ship this first. If rare categories are too slow, key the index by cell and
-category, so a pharmacy search never reads a hotel. That makes more and smaller
-lists to maintain.
+## Deep dive: a rare category in a crowded area
+
+Someone looks for a locksmith in Manhattan. There are not 20 of them near, so the search never stops
+early.
+
+- **What breaks:** it reads 166 cells and 255,000 places.
+- **Fix:** key the index by cell and category, so the search never reads a hotel.
+- **Cost:** more and smaller lists to maintain. Do it only when rare categories are too slow.
 
 > **Common mistake:** listing several fixes for a crowded area at once. Pick the
 > one that ships first, say what it saves, then name the next.
@@ -247,9 +262,6 @@ Searches reach 20,000 a second. Then one index machine dies.
   the peak. Run one in each of three buildings, and the peak still fits when two are lost.
 - **Cost:** two thirds of the fleet is spare. We tested without a real network, so test again on
   your own servers.
-
-Without a test, we would have guessed 2,000 searches a second and bought ten machines, before any
-spare ones.
 
 > **Common mistake:** "add replicas" with no number. Say what one machine can
 > do, then how many the peak needs with some of them lost.
