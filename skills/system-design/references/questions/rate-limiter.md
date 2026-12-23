@@ -423,9 +423,9 @@ message uses the old one for up to 60 seconds.
 
 ## When Redis is down
 
-A check waits 5 ms at most. After repeated failures the servers stop asking, and
-each uses its own small bucket with a thirtieth of the limit. One of them tries
-Redis again every few seconds.
+A check waits 5 ms at most. After several failures in a row, a server stops asking.
+This is called a circuit breaker. The server then uses a small bucket of its own, with
+a thirtieth of the limit, and lets one request try Redis again every few seconds.
 
 ## A million requests a second
 

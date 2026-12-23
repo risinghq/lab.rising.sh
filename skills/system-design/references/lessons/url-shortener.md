@@ -45,12 +45,15 @@ How well it must work:
 - Redirects keep working when Redis fails, and popular ones when Postgres
   fails.
 
-Arithmetic: 100 million opens over 86,400 seconds is about 1,160 a second on
-average. One create per 100 opens is 12 creates a second. At 500 bytes a link,
-1 billion links is 500 GB before indexes and replicas. The averages are small.
-The hard number is the 50,000 opens a second on one code, which is our own
-assumption for a viral link, and it shapes more of the design than the averages
-do.
+Turn the daily figures into load:
+
+- **Opens:** 100 million ÷ 86,400 seconds is about 1,160 a second on average. We
+  assume that a busy hour reaches 20,000.
+- **Creates:** one for every 100 opens, so about 12 a second.
+- **Disk:** 1 billion links of 500 bytes are 500 GB, before indexes and replicas.
+
+One database can hold that and write it. The hard number is the 50,000 opens a
+second on one code, our assumption for a viral link. A deep dive below is about it.
 
 ## Core entities
 
@@ -59,7 +62,6 @@ The things the service stores. `PK` marks the primary key, which finds one row.
 ```mermaid
 erDiagram
   CREATOR ||--o{ LINK : creates
-  ID_BLOCK ||--o{ LINK : "supplies codes for"
   LINK {
     string code PK
     string long_url
@@ -71,7 +73,6 @@ erDiagram
 
 - **Link:** the code, the long URL, who made it and an optional expiry.
 - **Creator:** the owner, taken from the session.
-- **Id block:** a range of numbers that one server may turn into codes.
 
 An alias is a code the creator chose. It sits in the same column as generated
 codes, so one unique constraint covers both. A separate table of aliases would
@@ -95,7 +96,52 @@ Two checks belong at creation. Accept only `http` and `https` URLs, so nobody
 shortens a `javascript:` link. Refuse aliases that match the site's own paths,
 such as `urls` or `login`.
 
-## Design: make codes from leased numbers
+## Design: start with one server and one table
+
+```mermaid
+flowchart LR
+  C[Creator] -->|POST /urls| U[URL service]
+  V[Visitor] -->|GET /code| U
+  U -->|insert, read by code| P[(Postgres: links)]
+  classDef new fill:#dbeafe,stroke:#2563eb
+  class U,P new
+```
+
+Begin with the service you would build at work.
+
+- **Create:** check the URL, make a code, insert the row, then answer 201. The row
+  is saved before the creator sees the link, because a poster may be printed a
+  minute later.
+- **Open:** read the row by its primary key, then answer with a redirect.
+
+Where does the code come from? Count the links, and write the number with the 62
+letters and digits instead of the 10 digits. That is called base62: 125 becomes
+`21`. Seven characters are enough for 62^7, about 3.5 trillion codes, or 3,500
+for each link we store.
+
+A plain count has a flaw. Whoever gets `21` can type `22` and see the next
+person's link. So we shuffle the number first, with a fixed rule that never turns
+two numbers into the same one. The codes stay unique and stop running in order.
+
+The answer to an open is a `302`, "go there this time". The other choice is a
+`301`, "go there from now on". A browser may remember a `301`, because
+[RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html#section-15.4.2) allows it by
+default. It would then skip us on the next click, and miss the day when the link
+ends. The cost of a `302` is one request to us for every click.
+
+This works, and an average day fits on it. The next sections add a part only when
+something fails without it.
+
+## Design: give each server its own numbers
+
+**What is missing:** one server can stop, and it cannot take 50,000 opens a second.
+So we run twenty behind a load balancer. Now all of them make codes, and two must
+never count to the same number.
+
+They could share one counter in the database. That is correct, and each create then
+makes one more call before its insert. Instead, a server takes 1,000 numbers in one
+call and uses them up by itself. The first server gets 1 to 1,000, the second 1,001
+to 2,000. This is called leasing a block.
 
 ```mermaid
 flowchart LR
@@ -103,27 +149,22 @@ flowchart LR
   U -->|lease 1,000 numbers| A[(Id allocator)]
   U -->|insert link| P[(Postgres: links)]
   classDef new fill:#dbeafe,stroke:#2563eb
-  class U,A,P new
+  class LB,A new
 ```
 
-Twenty servers make links at once, and two of them must never make the same code.
-So the id allocator, a counter that all of them share, gives each server its own
-block of 1,000 numbers. A server then makes codes without asking anybody.
+The counter that gives out blocks is the id allocator. A Postgres sequence can do
+it. A server that crashes loses the rest of its block. That leaves gaps, which
+nobody sees.
 
-1. The service checks the URL and the expiry date.
-2. It takes the next number from its block.
-3. It turns that number into another one, by a secret rule. Two different numbers
-   never give the same result, so the codes stay unique, and they no longer run in
-   order. It writes the result in base62, which makes it short.
-4. It inserts the link, then answers 201.
-
-Seven base62 characters give 62^7, about 3.5 trillion codes. That is 3,500
-times the links we store. See [unique ids at scale](../concepts/unique-ids.md).
-
-The allocator is the only source of numbers. A second one, such as a database
-sequence next to it, could hand out a number the first already gave.
+At 12 creates a second, the shared counter would also keep up. Random codes work
+too, as the section on other designs shows. We take blocks because a create then
+needs nothing but its insert. See [unique ids at scale](../concepts/unique-ids.md).
 
 ## Design: ask Redis first, then Postgres
+
+**What is missing:** in a busy hour, all 20,000 opens a second read Postgres, and many
+of them ask for the same popular links. A link never changes, so a copy of it is
+never wrong. We keep copies in Redis.
 
 ```mermaid
 flowchart LR
@@ -136,24 +177,21 @@ flowchart LR
 
 The service asks Redis first. On a miss it reads Postgres and stores the link
 in Redis with a time to live of one day. See
-[read-through caching](../concepts/read-through-caching.md).
+[caching reads](../concepts/read-through-caching.md).
 
-Expect about 75% of opens to find their link in Redis, which leaves 290 reads a
-second for Postgres. It is not higher because opens spread over many links that
-few people share, and a link opened once a week has left a one-day cache before
-its next open. A 30-day entry reaches 90% and needs about twelve times the
-memory.
-These rates come from a model of popularity: the second link gets half the opens of
-the first, the third gets a third of them, and so on. A small load test agreed with
-the model.
+Expect about three opens in four to find their link in Redis. On an average day that
+leaves 290 reads a second for Postgres. The rest are for links that few people
+open: a link opened once a week has left a one-day cache before its next open.
 
-The answer is a `302`, "go there this time". The other choice is a `301`, "go there from
-now on". Browsers may store a `301` without being told to, because [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html#section-15.4.2)
-lets caches keep it by default. A browser that kept the redirect would skip
-our expiry check. A `302` is stored only when the response says so. The cost
-is one request to us for every click.
+Could entries live longer? With 30 days, nine opens in ten find their link, and
+Redis needs about twelve times the memory. One day is enough here. Both rates come
+from a model in which a few links get most of the opens, and a small load test
+agreed with it.
 
-## Design: check the expiry on every open
+## Design: chosen codes and end dates
+
+**What is missing:** the creator can also choose the code, called an alias, and a day
+when the link ends.
 
 ```mermaid
 flowchart LR
@@ -165,31 +203,29 @@ flowchart LR
   class E new
 ```
 
-An alias goes straight into the insert. If the code is taken, Postgres refuses
+**The alias** goes straight into the insert. If the code is taken, Postgres refuses
 the row and the service answers 409. Looking first and inserting second would
 leave a gap where two creators both see the alias free.
 
-The cached entry holds `expiresAt`, and every open compares it with the clock,
-on a cache hit as well as a miss.
+**The end date** is stored in Redis with the link. Every open compares it with the
+clock, wherever the link was found. One check serves both paths, so a later change
+cannot forget one of them.
 
-Do not end the cache entry when the link expires. People keep opening a
-campaign's links after the campaign ends. Without an entry, each of those opens
-reads Postgres to learn that the link is over. In our test, 2,000 opens a second
-on expired links sent 1,340 reads a second to Postgres. With the entry kept for
-its normal day, Redis answered them and Postgres saw none.
+You might let the Redis entry end together with the link. Don't: people keep opening
+a campaign's links after it ends, and each open would then read Postgres to learn
+that the link is over. In our test, 2,000 such opens a second sent 1,340 reads a
+second to Postgres. With the entry kept for its normal day, Postgres saw none.
 
-The diagram has one expiry check, and both paths pass through it. Two checks,
-one on each path, are two places where a later change can forget the rule.
+> **A good place to stop the first time.** The design now does everything the
+> requirements ask on a normal day. Close the page and say it aloud. Then try the first
+> questions of the drill, which are about this part. The deep dives below are for the bad
+> days, and each one stands alone.
 
-> **First time here? You can stop at this point.** The design now does everything the
-> requirements ask on a normal day. Close the page and say it aloud. The deep dives below
-> are for the bad days. Read them another day, and take the drill after them, because it
-> asks about both.
+## Deep dive: a new code meets an alias
 
-## Deep dive: no two links share a code
-
-Twenty servers create links at once. A creator also asks for the alias
-`SprSale`, which the generator will reach next week.
+Blocks keep the servers' codes apart. An alias comes from a person, so it can be any
+code. A creator takes the alias `SprSale` today, and next week a server's number
+turns into `SprSale` too.
 
 ```mermaid
 sequenceDiagram
@@ -202,18 +238,16 @@ sequenceDiagram
   P-->>S: stored
 ```
 
-- **What breaks:** random seven-character codes would start to collide after
-  about 2 million links. Generated codes can also meet an alias.
-- **Fix:** each server leases a block of 1,000 numbers with one atomic
-  increment, so generated codes never meet each other. The unique constraint
-  catches an alias, and the service tries the next number. A creator who asked
-  for an alias gets the 409 instead.
-- **Cost:** a server that crashes loses the rest of its block. The numbers have
-  gaps, which nobody sees.
+- **What breaks:** one code would lead to two pages.
+- **Fix:** both kinds of code share one column, and its primary key accepts a code
+  once. When a generated code is refused, the service inserts again with its next
+  number. A creator who asked for an alias gets the 409 instead.
+- **Cost:** now and then, a create needs a second insert.
 
-A Postgres sequence can be the allocator. Its values are distinct but
-[not gapless](https://www.postgresql.org/docs/current/sql-createsequence.html),
-which is all we need.
+The same rule protects you from a colleague who replaces the blocks with random
+codes. Random codes meet each other sooner than you expect: every new one can match
+any older one, so a first match is likely after about 2 million links. The primary
+key refuses it.
 
 ## Deep dive: keep a viral link in each server
 
@@ -231,14 +265,17 @@ flowchart LR
   class U1,U2 new
 ```
 
-- **What breaks:** Redis spreads codes over many nodes, but one code lives on
-  one node. Adding nodes does not help it. We plan for about 100,000 simple reads
-  a second on a node, so this link takes half of it and slows its neighbours.
+- **What breaks:** a busy Redis runs on several machines, called nodes, and each code
+  lives on one of them. More nodes help when there are many links. This is one link,
+  so one node gets all 50,000 opens. We assume that a node answers about 100,000 simple
+  reads a second. This link takes half of that and slows every link beside it.
 - **Fix:** each server keeps the hottest links in its own memory for 5 seconds.
-  Twenty servers then ask Redis for this code 4 times a second in total. When
-  many requests miss at once, one fetches and the others wait for its answer.
-- **Cost:** a link that we take down, such as one to a fake bank, can still open
-  for up to 5 seconds. Expiry is not affected, because each open checks the time.
+  Twenty servers then ask Redis for this code 4 times a second in total.
+- **When the 5 seconds end,** many opens on a server can find the entry gone in the
+  same moment. Let the first one ask Redis, and let the others wait for its answer.
+- **Cost:** a link now lives in more places. When we take one down, such as a link to
+  a fake bank, the copies in Redis and in every server still answer. "Go further" shows
+  how to stop them. Expiry is not affected, because each open checks the time.
 
 At 50,000 opens a second, each server handles 2,500. One server of ours did that
 over HTTP with a p99 of 3 ms. Redis saw the 4 reads a second this design
@@ -251,35 +288,38 @@ codes.
 
 - **What breaks:** opens that Redis absorbed all reach Postgres. It slows down,
   requests pile up, and creates fail with it.
-- **Fix:** Redis calls time out after 5 ms. Each server may run only 4 Postgres
-  reads at once. Local caches keep answering the hottest links. Requests over
-  the cap get `503` with `Retry-After`.
+- **Fix:** give each server a few connections to Postgres, and refuse the opens that
+  find none free. They get `503` with `Retry-After`. The hottest links still come from
+  each server's memory.
 - **Cost:** some visitors see an error while the cache fills.
 
-Count the cap across all servers. Postgres accepts 100 connections by default.
-Twenty servers with 4 reads each use 80 of them.
+How many connections? Postgres accepts 100 by default. Divided by twenty servers that
+is 5 each. Take 4, which uses 80 and leaves some for the id allocator and for us.
 
-> **Common mistake:** choosing a cap for one server and forgetting to multiply.
-> Ten reads on each of twenty servers is 200 connections, and Postgres refuses
-> the extra ones.
+> **Common mistake:** choosing a number for one server and forgetting to multiply.
+> Ten connections on each of twenty servers is 200, and Postgres refuses the extra
+> ones.
 
-The cap decides who gets an error and who waits. We emptied Redis under 20,000
-opens a second:
+Must the extra opens be refused? They could also stand in line inside the server until
+a connection is free. We tried both. Each server had 4 connections in both cases, and
+we emptied Redis under 20,000 opens a second:
 
-| Postgres | With the cap                   | Without it                              |
+| Postgres | Extra opens are refused        | Extra opens stand in line               |
 | -------- | ------------------------------ | --------------------------------------- |
 | Healthy  | about 1% refused, p99 of 30 ms | none refused, p99 of 60 ms              |
 | Slow     | 21% refused, p99 of 90 ms      | none refused, p99 of 24 seconds or more |
 
 The figures are from runs where the test machine was quiet. A healthy Postgres
-hardly needs the cap. A slow one does, because few visitors wait 24 seconds for
-a redirect.
+needs neither. With a slow one, refuse: few visitors wait 24 seconds for a redirect.
 
-Keep the timeout short when Redis hangs instead of failing. An open that misses
-calls Redis twice, to read and then to write, so it pays the timeout twice.
+**Redis can also hang.** It then takes calls and never answers, and each open waits for
+it. So give up on a Redis call after a few milliseconds and read Postgres. We use 5 ms.
+An open that misses calls Redis twice, to read and then to write, so it pays the wait
+twice. With a limit of 50 ms, the slowest opens took over 100 ms, which breaks our
+target.
 
-If Postgres fails, cached links still redirect until their time to live ends.
-Creates fail with 503. A replica that takes over shortens that window.
+**Postgres can fail too.** Links in Redis still redirect until their day is over, and
+creates answer 503. A copy of the database that takes over makes this short.
 
 ## Deep dive: let a new link replace "not found"
 
@@ -311,15 +351,9 @@ sequenceDiagram
 - **Cost:** one extra Redis write per create. If that write fails, a new link
   can answer 404 for up to 5 seconds.
 
-Sharing one lookup has the same gap. A visitor can join a lookup that began
-before the link was stored, and receive its "not found". When a joined lookup
-finds nothing, the server looks once more.
-
-This does not stop a bot that invents a new code for every request. Nobody asks
-for those codes twice, so a cached answer is never used. In our test, 20,000
-opens of one unknown code cost 23 Postgres reads, and 20,000 different codes
-cost 20,000. Limit how many opens one client may make, as in the
-[rate limiter](rate-limiter.md). The cap on Postgres reads bounds the rest.
+This helps with one wrong code that many people open. A bot that invents a new code
+each time is another problem, and [more on the URL shortener](../further/url-shortener.md)
+treats it.
 
 ## Other designs that work
 
@@ -340,7 +374,7 @@ cost 20,000. Limit how many opens one client may make, as in the
 "Creates are rare, about 12 a second, and opens are 100 times that, so I
 optimise the open. One Postgres table holds every link, and a unique constraint
 on the code decides who owns it. Each server leases blocks of 1,000 numbers and
-encodes them, so creates need no shared lock. An open checks local memory, then
+encodes them, so a create needs only its insert. An open checks local memory, then
 Redis, then Postgres, and always compares the expiry before it answers 302. An
 expired link stays cached, so Redis also answers the 410. A viral link stays in
 each server's memory, so 50,000 opens a second become a few Redis reads. If
@@ -356,4 +390,5 @@ numbers proved wrong are in the
 ## Go further
 
 [More on the URL shortener](../further/url-shortener.md) splits the links over several
-databases, answers from every continent, and takes down a bad link.
+databases, answers from every continent, takes down a bad link, and stops a bot that
+invents codes.

@@ -174,7 +174,7 @@ flowchart LR
 ```
 
 The list holds only ids. The text of a post is in one place, and 20 texts are one
-call to a cache. See [read-through caching](../concepts/read-through-caching.md).
+call to a cache. See [caching reads](../concepts/read-through-caching.md).
 
 - **An edit** changes one row and one cached copy.
 - **A deleted post** has no text. The server leaves its id out and takes the next

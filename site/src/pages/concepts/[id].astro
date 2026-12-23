@@ -2,6 +2,7 @@
 import { getCollection, render } from "astro:content";
 import MergeDemo from "../../components/concept/MergeDemo.astro";
 import Group from "../../components/ui/Group.astro";
+import Note from "../../components/ui/Note.astro";
 import Row from "../../components/ui/Row.astro";
 import RowList from "../../components/ui/RowList.astro";
 import { acrossPage, CONCEPTS, problemPage } from "../../../shared/addresses.ts";
@@ -20,10 +21,12 @@ const { Content, headings } = await render(entry);
 const firstTaught = (await learningPath()).find((stop) =>
   stop.introduces.some((c) => c.id === entry.id),
 )?.lesson;
-const questions = (await sortedQuestions()).filter((q) => q.data.concepts.includes(entry.id));
+const using = (await sortedQuestions()).filter((q) => q.data.concepts.includes(entry.id));
+// The lesson above already leads to its own question.
+const questions = using.filter((q) => q.id !== firstTaught?.id);
 // A problem listed above leads to its own drill.
 const drills = (await sortedDrills()).filter(
-  (d) => d.concepts.some((c) => c.id === entry.id) && !questions.some((q) => q.id === d.id),
+  (d) => d.concepts.some((c) => c.id === entry.id) && !using.some((q) => q.id === d.id),
 );
 ---
 
@@ -42,7 +45,7 @@ const drills = (await sortedDrills()).filter(
       </Group>
     )}
     {firstTaught && (
-      <Group title="First used in a lesson">
+      <Group title="Next: see it in a design">
         <RowList>
           <Row
             href={problemPage(firstTaught.id, "lesson")}
@@ -54,12 +57,15 @@ const drills = (await sortedDrills()).filter(
       </Group>
     )}
     {questions.length > 0 && (
-      <Group title="Use it in an answer">
-        <RowList>
-          {questions.map((q) => (
-            <Row href={problemPage(q.id)} title={q.data.title} summary={q.data.summary} compact />
+      <Group title="Other problems that use it">
+        <Note>
+          {questions.map((q, i) => (
+            <Fragment>
+              {i > 0 && ", "}
+              <a href={problemPage(q.id)}>{q.data.title}</a>
+            </Fragment>
           ))}
-        </RowList>
+        </Note>
       </Group>
     )}
     {drills.length > 0 && (

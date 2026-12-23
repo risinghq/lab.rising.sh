@@ -21,8 +21,16 @@ Four cheaper steps often remove the need:
 3. Move old or bulky data elsewhere, such as files to object storage.
 4. Buy a larger machine.
 
-Shard when the arithmetic says that the largest machine is too small for the
-writes or the data.
+Shard when the arithmetic says that one machine is too small for the writes or the data.
+Two rough limits to start from, which you should measure for your own rows:
+
+- **Size:** at a few terabytes, a backup, a restore or a new index takes hours. Suppose you
+  allow 2 TB for each database. 8 TB of orders then needs 4.
+- **Writes:** one Postgres on a good disk commits some thousands to some tens of thousands
+  of small writes a second. 100 orders a second are far below that. 100,000 are above it.
+
+Plan for growth, because adding a shard later is work. If those 8 TB double in two
+years, start with 8 shards.
 
 ## Choose the key
 
@@ -44,8 +52,20 @@ order id, or keep a small table that maps one to the other.
 
 ## Place the keys
 
-With `hash(key) % 8`, going from 8 shards to 9 moves about 8 of every 9 rows,
-87.5% of them in [our build](../../../../experiments/split-database/). Cut the data into many more parts than you have shards, and move whole parts:
+Every server must work out which shard has a key. The obvious way is to hash the key, divide
+by 8, and take the remainder. That spreads the keys evenly, until you add a ninth shard and
+divide by 9:
+
+| Hash | Remainder by 8 | Remainder by 9 |
+| --- | --- | --- |
+| 40 | 0 | 4 |
+| 41 | 1 | 5 |
+| 42 | 2 | 6 |
+
+Nearly every remainder changes, so about 8 of every 9 rows must move. In
+[our build](../../../../experiments/split-database/) it was 87.5%.
+
+Instead, cut the data into many more parts than you have shards, and move whole parts:
 
 ```mermaid
 flowchart TD
@@ -59,8 +79,19 @@ The part of a key never changes. A ninth shard takes over 113 of the 1,024
 parts, and the other 911 stay where they are. The table is small, so every
 server keeps a copy.
 
-Consistent hashing has the same effect without a table. Each shard owns many
-points on a ring, and a key belongs to the next point.
+You will also hear of consistent hashing, which has the same effect without a table. Picture
+the hashes as numbers on a clock face. Each shard sits at some places on it, and a key
+belongs to the next shard clockwise:
+
+```mermaid
+flowchart LR
+  K1[Key at 1] --> A[Shard A at 3]
+  K2[Key at 4] --> B[Shard B at 7]
+  K3[Key at 8] --> C[Shard C at 11]
+```
+
+Put a new shard at 9. Only the keys between 7 and 9 move to it, and the others stay. Real
+systems give each shard many places, so that the parts come out even.
 
 ## Move a part while people write
 

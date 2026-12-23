@@ -25,11 +25,11 @@ const questions = await sortedQuestions();
   measure="index"
 >
   <IndexHeader title="Problems">
-    Never worked with servers, databases and caches? <a href={START}>Start here</a>, even if you can
-    program. If you know what they do, start with{" "}
+    For developers who have built a web app with an API and a database. Start with{" "}
     <a href={problemPage(levels[0].stops[0].question.id, "lesson")}>the first lesson</a>. If you
     know system design, go to the <a href="#intermediate">intermediate</a> or the{" "}
-    <a href="#advanced">advanced</a> problems.
+    <a href="#advanced">advanced</a> problems. If you have not built one yet,{" "}
+    <a href={START}>read this first</a>.
   </IndexHeader>
   <OpenRun questions={questions} />
   <p>

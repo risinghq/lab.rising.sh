@@ -46,12 +46,13 @@ const scenes = [
     <Opening id="start" next="#learn">
       <Flask slot="art" />
       System design is deciding which parts a service needs, and how it keeps working when millions
-      of people use it. Read how it is done, then practise the interview.
+      of people use it. For developers who have built a web app and never had to make it that big.
+      Read how it is done, then practise the interview.
       <Actions slot="actions" align="center">
         <Button href={problemPage("url-shortener", "lesson")} size="lg">
           Start learning
         </Button>
-        <TextLink href={START}>New to servers, databases and caches? Start here</TextLink>
+        <TextLink href={START}>Never built an app with a database? Read this first</TextLink>
       </Actions>
       <OpenRun slot="actions" questions={questions} />
     </Opening>

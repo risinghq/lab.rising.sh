@@ -6,8 +6,9 @@ days:
   - problem: url-shortener
     first: lesson
     why:
-      Read the method, then see it worked on a small design. Every later day
-      uses the same order.
+      See a whole design built from one server and one table. The method then lists
+      the same steps, and every later day follows them. Read the lesson to its end,
+      because the practice asks about the deep dives too.
   - problem: rate-limiter
     first: lesson
     why:

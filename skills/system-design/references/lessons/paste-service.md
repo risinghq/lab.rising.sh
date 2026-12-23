@@ -19,9 +19,9 @@ Four questions change the design. Ask them, then state the answer you assume:
 - **How much text is it?** 20 GB a day. Work it out before you pick a store.
 - **Who may read a paste?** Whoever has the link. The link is the only lock.
 - **When is a paste gone?** At the time its owner chose, to the second.
-- **Where are the copies?** In backups, replicas and a CDN, which is a network of
-  servers that keep copies near the readers. A delete must reach all of them that
-  serve readers.
+- **How often is one read?** We assume five reads for each paste, so 10 million a day.
+  Most pastes are read a few times on the day they are made. A few, such as an error
+  log linked from a busy forum, are read by thousands.
 
 To measure it, we filled Postgres with 2 million pastes, a day at this scale.
 The texts were real code and its documentation, cut to sizes that average
@@ -44,13 +44,17 @@ Arithmetic: 2 million pastes of 10 KB are 20 GB a day. A year is 365 days, so
 7.3 TB before copies. That is what people send. Text compresses, and Postgres
 stored our 20.5 GB in 7.5 GB, but plan for the number you can defend.
 
+The traffic is small: 2 million writes a day are 23 a second, and 10 million reads are 116.
+So this problem is about the size of the data and about who may see it. It is not about
+speed.
+
 ## Core entities
 
 ```mermaid
 erDiagram
   PASTE ||--|| TEXT : "points to"
   PASTE {
-    text id PK "22 random characters"
+    text id PK "random"
     bigint owner
     timestamptz created
     timestamptz expires "null when it never ends"
@@ -63,8 +67,8 @@ erDiagram
 ```
 
 - **Paste:** one small row with the facts a read checks.
-- **Text:** the bytes, in object storage under the paste's id. They never
-  change once written.
+- **Text:** the bytes. They never change once written. Where they live is the main
+  decision of this design.
 
 ## API
 
@@ -115,33 +119,65 @@ the reason to move the text out.
 ```mermaid
 flowchart LR
   W[Writer] -->|POST /pastes| S[Server]
-  S -->|row| D[(Postgres)]
+  R[Reader] -->|GET /p/ID| S
   S -->|text| O[(Object storage)]
-  R[Reader] -->|GET /p/ID| C[CDN]
-  C -->|miss| S
+  S -->|row| D[(Postgres)]
   classDef new fill:#dbeafe,stroke:#2563eb
-  class O,C new
+  class O new
 ```
 
-The text goes to object storage under the paste's id. The row keeps the dates
-and the size. A read finds the row, checks the end date, and serves the text.
+Object storage is a service that keeps whole files, each under a name. Amazon S3 is the
+best known. You can store a file, fetch it or delete it by its name, and you cannot search
+inside. A paste needs nothing more. The service copies each file to several machines, and
+you never run out of disk.
 
-The database now holds 371 MB for a day of pastes, and restores in 9 s. Object
-storage keeps the texts on several machines, and grows without anyone moving
-them.
+The text goes there under the paste's id. The row keeps the dates and the size. A read
+finds the row, checks the end date, and then fetches the text.
 
-A CDN keeps a copy of each paste near its readers, so a paste that everybody
-opens is served once from your servers. We put 20 pastes behind Cloudflare's
-CDN and read them from one city:
+The database now holds 371 MB for a day of pastes, and restores in 9 s.
+
+**A write now has two parts, and the server can crash between them.** So the order
+matters:
+
+1. Store the text.
+2. Insert the row.
+3. Answer with the link.
+
+After a crash in the middle there is a text without a row. Nobody has its link, and a
+nightly job deletes such texts once they are a day old. In the other order there would be a
+row without a text: a link that leads to nothing.
+
+## Design: a CDN for the paste that everybody reads
+
+**What is missing:** a forum links to one paste, and thousands of people open it, from many
+countries. Each open reads the row and the text again, although the text never changes.
+
+```mermaid
+flowchart LR
+  R[Reader] -->|GET /p/ID| C[CDN]
+  C -->|not kept here| S[Server]
+  S --> D[(Postgres)]
+  S --> O[(Object storage)]
+  classDef new fill:#dbeafe,stroke:#2563eb
+  class C new
+```
+
+A CDN is a network of servers in many cities. It keeps a copy of an answer near the
+readers and gives it to the next one, so our servers see the first read only. We put 20
+pastes behind Cloudflare's CDN and read them from one city:
 
 | Read                     | Median |
 | ------------------------ | ------ |
 | First read, from storage | 513 ms |
 | Next read, from the CDN  | 307 ms |
 
-Check what the CDN keeps on its own. Cloudflare goes by the file extension, so it
-cached none of the texts until a cache rule named them. CloudFront keeps an
-object for 24 hours unless the server says otherwise.
+The price is a second place that holds each text. An ended or deleted paste must stop
+there too, and the deep dives below deal with that. A CDN also has rules of its own about
+what it keeps, so set them yourself. Ours kept no text at all until we told it to.
+
+> **A good place to stop the first time.** The design now stores a paste, shares it and
+> serves a popular one. Close the page and say it aloud. The deep dives below are about
+> the links, and about pastes that must go away.
 
 ## Deep dive: links that count up
 
@@ -149,8 +185,11 @@ A first version numbered pastes 1, 2, 3.
 
 - **What breaks:** an unlisted paste is locked only by its link. A program that
   counts reads every paste.
-- **Fix:** an id of 22 random characters of base 62, about 2^131 links. See
-  [unique ids](../concepts/unique-ids.md).
+- **Fix:** a long random id. Seven characters are enough for the URL shortener, where
+  the link is not a secret. Here it is the only lock. After a
+  year, about one guess in 5,000 would open a paste. We use 22 characters
+  of letters and digits. That is as hard to guess as a random key of 128 bits, the usual
+  size for a secret. See [unique ids](../concepts/unique-ids.md).
 - **Cost:** the ids say nothing about order, and a list of a person's pastes
   needs an index on the owner and the date.
 
@@ -177,16 +216,9 @@ A copy in the CDN skips that read. So each answer tells the CDN how long to keep
 it, with `Cache-Control: s-maxage`: the normal lifetime of a copy or the seconds
 left until the end, whichever is smaller.
 
-Does a job that runs every second scan all pastes all day? Not with the index.
-Without it, finding the ended pastes read the whole table in 344 ms. With it, a
-pass that found nothing took 0.06 to 0.2 ms.
-
-Deleting the rows of 193,000 ended pastes took 3.4 s with the text in object
-storage. Its objects must be deleted too, which we did not time. With the text in
-the row it took 24 to 50 s.
-
-The database stayed the same size after the delete. Postgres keeps the freed
-pages for new rows and gives nothing back to the disk.
+Does a job that runs every second read all pastes all day? Not with the index.
+Without it, finding the ended pastes took 344 ms. With it, a pass that found nothing
+took 0.06 to 0.2 ms.
 
 ## Deep dive: a password in a deleted paste
 

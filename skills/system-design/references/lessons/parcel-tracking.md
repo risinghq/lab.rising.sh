@@ -192,7 +192,7 @@ grow or a journey has many scans.
 A customer opens the same page again and again on delivery day. A cache of a
 few seconds in front of the database answers those without a query, since the
 page may be a few seconds behind. See
-[read-through caching](../concepts/read-through-caching.md).
+[caching reads](../concepts/read-through-caching.md).
 
 ## Design: messages from an outbox
 

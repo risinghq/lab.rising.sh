@@ -1,5 +1,5 @@
 ---
-import { ACCOUNT } from "../../shared/addresses.ts";
+import { ACCOUNT, problemPage, START } from "../../shared/addresses.ts";
 import Article from "../layouts/Article.astro";
 import { REPO } from "../report.ts";
 ---
@@ -13,6 +13,12 @@ import { REPO } from "../report.ts";
     System design is deciding which parts a service needs, and how they keep working when many
     people use it. Engineers are asked about it in job interviews. The lab teaches it with lessons,
     then lets you practise the interview.
+  </p>
+  <p>
+    It is for developers who have built a web app with an API and a database. You need no experience
+    with large systems. Start with{" "}
+    <a href={problemPage("url-shortener", "lesson")}>the first lesson</a>. If you have not built
+    such an app yet, <a href={START}>read this first</a>.
   </p>
   <p>
     It is free, and it shows no ads. <a href="https://rising.sh">Rising</a> makes it. All of the

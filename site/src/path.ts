@@ -33,7 +33,7 @@ export interface Stop {
 
 /** The problems in the order SKILL.md lists their lessons, under the names it gives them. */
 function listedProblems(markdown: string): { id: string; name: string }[] {
-  const links = markdown.matchAll(/\[([^\]]+)\]\(references\/lessons\/([a-z0-9-]+)\.md\)/g);
+  const links = markdown.matchAll(/^- \[([^\]]+)\]\(references\/lessons\/([a-z0-9-]+)\.md\)/gm);
   return [...links].map(([, name, id]) => ({ id: id!, name: name! }));
 }
 

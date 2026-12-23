@@ -1,12 +1,12 @@
 ---
-title: Read-through caching and hot keys
+title: Caching reads and hot keys
 family: reads
 summary:
   How a cache in front of the database serves most reads, stays fresh, and
   survives one key that everyone wants.
 ---
 
-# Read-through caching and hot keys
+# Caching reads and hot keys
 
 A shortener serves 100 million opens a day, about 1,200 a second, with peaks
 several times higher. Each open looks up one code. The database should not see
@@ -15,9 +15,9 @@ most of them.
 ## The read path
 
 The service asks the cache first. On a miss, it reads the database and writes
-the answer into the cache with a time to live (TTL). Its exact name is
-cache-aside, because the service does the loading. In a strict read-through
-cache, the cache itself loads the row, and the reader sees the same result.
+the answer into the cache with a time to live (TTL). This is called cache-aside.
+Some caches load the row from the database themselves, which is called read-through.
+The reader sees no difference.
 
 ```mermaid
 sequenceDiagram
@@ -43,24 +43,42 @@ half the opens of the first, the third gets a third of them, and so on:
 
 ## Keeping it fresh
 
-- **TTL.** Every entry expires, so a stale value lives at most one TTL.
-- **Delete on write.** When an owner edits or deletes a link, the service
-  deletes the cached copy. The next read refills it. Deleting is safer than
-  writing the new value with no check, because two racing writers could leave
-  the older value behind.
-- **Compare versions.** A delete has its own race. A reader misses and reads the
-  old row, the owner edits and deletes, and then the reader stores the old value
-  for a whole TTL. Where that matters, store the row's version with the copy and
-  let the cache refuse an older one. Then the owner's edit can write the new
-  value. [More on nearby places](../further/nearby-places.md) shows the steps.
-- **Negative caching.** Cache "not found" for a short TTL, so many people
-  opening one wrong code cost a few database reads. It does not stop a bot that
-  asks for a new random code each time, because no answer is used twice. A
-  [rate limit](token-bucket.md) on each client does.
-- **A known end.** When a value changes at a time you already know, such as a
-  link's expiry, store that time in the entry and compare it on every read. Keep
-  the normal TTL. An entry that ends at the expiry sends every later open to the
-  database.
+A link never changes, so its copy is never wrong. Most data does change. Take a
+profile page whose owner edits their name. Two habits are enough for most systems:
+
+- **Give every entry a TTL.** An old value then lives for one TTL at most, whatever
+  else goes wrong.
+- **Delete the copy after a write.** The next read misses and stores the new value.
+
+A delete leaves a small gap, because a reader can be in the middle of a miss:
+
+```mermaid
+sequenceDiagram
+  participant V as Reader
+  participant R as Cache
+  participant P as Postgres
+  participant O as Owner
+  V->>R: get name
+  R-->>V: miss
+  V->>P: read name
+  P-->>V: Ana
+  O->>P: change to Anna
+  O->>R: delete name
+  V->>R: store Ana
+  Note over R: the old name, for a whole TTL
+```
+
+With a TTL of a minute, a profile page can live with that. Where it cannot, number the
+versions of the row, store the number with the copy, and let the cache refuse a lower one.
+[More on nearby places](../further/nearby-places.md) shows the steps.
+
+Two cases need a rule of their own:
+
+- **A value that does not exist.** Many people open one wrong code, and each open misses.
+  Store "not found" too, for a few seconds.
+- **A value that ends at a known time,** such as a link with an end date. Store that time
+  in the entry and compare it on every read. Keep the normal TTL. If the entry itself ended
+  at that time, every later open would go to the database to learn that it is over.
 
 ## When one key is hot
 
@@ -71,25 +89,19 @@ what one node can answer before you design for this.
 ```mermaid
 flowchart LR
   U[Users] --> LB[Load balancer]
-  LB --> S1[URL service + local cache]
-  LB --> S2[URL service + local cache]
-  S1 -- miss --> R[(Redis primary and replicas)]
-  S2 -- miss --> R
-  R -- miss --> P[(Postgres)]
+  LB --> S[URL service, ×20:<br/>its own memory first]
+  S -- not in memory --> R[(Redis)]
+  S -. not in Redis .-> P[(Postgres)]
 ```
 
-Fixes, in order of reach:
-
-1. **A small in-process cache** on each service copy, holding the hottest codes
-   for a few seconds. With 20 copies and 5-second entries, Redis sees 4 reads a
-   second for that code instead of 50,000. This is the same move as
+1. **Keep the hottest codes in each server's memory** for a few seconds. With 20 servers
+   and 5 seconds, Redis sees 4 reads a second for that code instead of 50,000. See
    [per-node caches](per-node-caches.md).
-2. **Redis replicas** for reads, so other keys on that node keep their speed.
-3. **Request coalescing.** When many requests miss the same key at once, one
-   fetches it and the rest wait for that answer. That stops a stampede on the
-   database the moment a hot entry expires. It is also called a thundering herd.
-   A request that joined and got "not found" should look once more: the value
-   may have been written after that fetch began.
+2. **Let one fetch, and the others wait.** When a hot entry ends, thousands of requests
+   miss in the same moment, and all of them ask the database. This is called a stampede.
+   Let the first one ask, and give its answer to the rest.
+3. **If you cannot keep copies in memory,** give that Redis node replicas, which are
+   copies of the node, and spread the reads over them. A replica can be a moment behind.
 
 ## In the interview
 
