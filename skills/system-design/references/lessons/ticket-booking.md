@@ -107,6 +107,9 @@ flowchart LR
   class S,C,D new
 ```
 
+Several servers run the booking service. The load balancer in front of them gives each request to one
+of them, and stops using a server that does not answer.
+
 The map is a cached read of seat state, refreshed every second. With the way to the phone it stays
 inside the two seconds we promised. A burst
 of viewers costs one store read per second, not one per viewer. A fan may see
