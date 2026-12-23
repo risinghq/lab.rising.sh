@@ -34,25 +34,25 @@ Multiply the number of items by the size of one. 10 million items of 200 bytes a
 
 ## Requests to cores
 
-Divide the CPU you have by the requests you must serve. The result is a budget:
+Some readers also press Like, once in 15 pages. That adds 2,667 requests to the 40,000. Divide the CPU you
+have by the requests, and you get a budget:
 
 > 8 cores ÷ 42,667 requests a second = 187 µs of CPU for each request
 
-A request that costs more than its budget needs more cores or less work. Make
-one budget for the servers and another for the database, because they run on
+A µs is a millionth of a second. A request that costs more than its budget needs more cores or less work.
+Make one budget for the servers and another for the database, because they run on
 different CPUs.
 
-These are costs from our [front page test](../lessons/front-page.md), on one machine.
-Yours will differ, but the order will not:
+These are costs from our [front page test](../lessons/front-page.md):
 
 | Work | CPU |
 | --- | --- |
-| Answer from a page kept in memory, already compressed | 24 µs |
-| Write and compress a 6 KB page, gzip level 1 | 42 µs |
-| The same, gzip level 6 | 68 µs |
-| A whole request that reads Postgres, on the server | 150 to 190 µs |
-| The same request, inside Postgres | about 200 µs |
-| A request that counts 50,000 likes per post, inside Postgres | 57,000 µs |
+| Answer from a page kept in memory | 24 µs on the server |
+| Read the page from Postgres | up to 190 µs on the server, and 200 µs in Postgres |
+| Count 50,000 likes for each post | 57,000 µs in Postgres |
+
+So on 8 cores, reading every page from Postgres is just over the budget. Counting likes on each page is far
+beyond it.
 
 ## Requests in flight
 
@@ -67,22 +67,18 @@ requests queue for a connection.
 
 ## Limits that are not CPU
 
-A server can stop while its cores are free. Check these before you promise a
-number of people:
+A server can stop while its cores are free:
 
-- **Open files.** Each connection uses one, and a process has a limit.
-- **Connection tracking.** A Linux firewall remembers each connection in a table
-  of fixed size. When the table is full, the kernel drops new ones.
-- **Memory per connection.** A connection that sends nothing still took about
-  4 KB in our test, most of it in the kernel. A million of them need 4 GB.
+- **Connections.** Each one takes memory and an open file, and both have a limit. A connection that sends
+  nothing took about 4 KB in our test, so a million of them need 4 GB.
 - **Waiting for the disk.** A commit waits until its data is on disk. One commit
   at a time gives hundreds of commits a second, whatever the CPU does. See
   [hot counters](hot-counters.md).
 
 ## In the interview
 
-Do the sums aloud before you draw a second server. "A million people online is
-about 43,000 requests a second. On 8 cores that is 187 µs each. A page built
-from the database costs more than that, and a page kept in memory costs less,
-so I will decide what may be a second old." Then name the limit you expect to
+Do the sums aloud before you draw a second server. "A million people online open 40,000 pages a second,
+and likes bring it to about 43,000 requests. On 8 cores that is 187 µs each. A page read from the
+database costs a little more than that in Postgres alone, and a page kept in memory costs far less. So
+I will decide what may be a second old." Then name the limit you expect to
 meet next.

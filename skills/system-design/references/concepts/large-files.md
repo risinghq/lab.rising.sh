@@ -21,7 +21,7 @@ with every video.
 
 ## Let the client talk to the storage
 
-A 2 GB upload through your server fills its connections and its network twice,
+A text of 10 KB can go through your server. A video cannot: 2 GB fill its connections and its network twice,
 on the way in and on the way out. Give the client a signed address instead. The
 address allows one upload of one object for some minutes.
 
@@ -51,37 +51,38 @@ Parts can also go at the same time, and the client can ask the server which
 parts it already has. Some uploads never finish, so a rule deletes loose parts after a
 day.
 
+## Serve it from near the reader
+
+Put a CDN in front of the storage. The first reader in a city fetches the file
+from far away, and the next ones get the copy nearby.
+
+For private files, the server signs an address that ends soon. The CDN checks
+the signature and does not need to ask you.
+
+> **A good place to stop the first time.** Facts in the database, bytes in object storage, parts for a
+> lost connection, and a CDN. The next parts are for files that change, such as a synced folder.
+
 ## Name a part by its content
 
-This is a second design. Join the parts when files are uploaded once and read
-whole, such as video. Keep them apart when files change or are shared, such as a
-synced folder.
+A hash is a short text worked out from the bytes. The same bytes always give the same hash, and other
+bytes give another one. Take it as the name of a part. Then:
 
-Take the SHA-256 of a part as its name. Then:
-
-- The same part has the same name, so it is stored once, however many people
-  upload it.
+- The same part is stored once, however many people upload it.
 - A part never changes, so every cache may keep it for ever.
 - A changed file needs only its changed parts. The new version is a new list of
   names.
 
-Cut parts at fixed places, and one byte added at the front shifts every part
-after it. All names change. Sync tools therefore cut where the content has a
-certain pattern. An added byte then changes one part or two.
+## One byte at the front
 
-Sharing parts between people has a catch. If the server answers "I already have
-this one" to anybody, a stranger can test whether a certain file exists. Share
-parts inside one account or one company, or ask for proof that the client has
-the bytes.
+Cut parts every 8 MB, and one byte added at the front shifts every part after it. All names change.
 
-## Serve it from near the reader
+**Fix:** cut where the content has a certain pattern. The cuts then move with the content, and an added
+byte changes one part or two.
 
-Put a CDN in front of the storage. The first reader in a city fetches the file
-from far away, and the next ones get the copy nearby. Names that depend on the
-content make this safe, because a new version has a new address.
+## When people share parts
 
-For private files, the server signs an address that ends soon. The CDN checks
-the signature and does not need to ask you.
+If the server answers "I already have this one" to anybody, a stranger can test whether a certain file
+exists. So share parts inside one account or one company only.
 
 ## In the interview
 

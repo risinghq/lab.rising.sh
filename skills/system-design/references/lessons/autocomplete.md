@@ -30,8 +30,8 @@ Four questions change the design. Ask them, then state the answer you assume:
 
 To measure it, we needed a real day of searches. Nobody publishes one, so we
 used a day of English Wikipedia page views and treated each view of an article
-as a search for its title. That gave 1.5 million searches seen at least 10
-times, with 160 million views between them.
+as a search for its title. It is test data only: it is larger than our 30 million searches
+a day, so what passes here passes there.
 
 ## Functional requirements
 
@@ -78,7 +78,8 @@ erDiagram
   is the truth the lists come from.
 - **Suggestion list:** the five best searches for one beginning. It is derived,
   so it can always be built again.
-- **Hour count:** the searches of the last hour, counted apart for the news.
+- **Hour count:** the searches of the last hour. Yesterday's counts do not know today's
+  news, and this one does.
 
 ## API
 
@@ -94,7 +95,7 @@ flowchart LR
   S -->|"range of the index, sort by n"| T[(Searches table)]
 ```
 
-The table keeps the searches in an index in byte order, so every search that
+The table keeps the searches in an index in alphabetical order, so every search that
 begins with "ca" lies in one range of it. For each key, the server reads that
 range, sorts it by count and returns five.
 
@@ -121,32 +122,36 @@ flowchart LR
   class L new
 ```
 
-Each night a job makes the five best for every beginning up to 20 letters and
-stores them, one row per beginning. A key reads one row.
+Each night a job makes the five best for every beginning and stores them, one row per
+beginning. A key then reads one row.
 
 The build does not sort every range again. The five best under "ca" are among
 the five best under each "ca?" one letter longer, plus the search "ca" itself. So
-it builds the 20-letter
-lists first, then each shorter level from the one below it.
+it builds the longest beginnings first, then each shorter level from the one below it.
 
-|                                  | Sorted live    | Stored list         |
-| -------------------------------- | -------------- | ------------------- |
-| "s"                              | 31 ms          | 0.16 ms             |
-| "ca"                             | 8 ms           | 0.12 ms             |
-| Answers a second, 32 connections | 993 on 8 cores | 48,938 on 2.9 cores |
+|                  | Sorted live    | Stored list         |
+| ---------------- | -------------- | ------------------- |
+| "s"              | 31 ms          | 0.16 ms             |
+| Answers a second | 993 on 8 cores | 48,938 on 2.9 cores |
 
 Both ways gave the same five every time. Stored lists answered more than six
 times the busiest hour, on three cores.
 
-The build made 10.4 million lists in 98 s. They take 1.8 GB in Postgres, and
-3.2 GB when one server loads them all into memory. Past 20 letters there is no
-row, and the few searches left are sorted live in under a millisecond.
-1.8 GB is far too much to send to a browser, so the lists stay on the server.
+## Design: what the lists cost
 
-Short beginnings are asked most, so a cache in each server helps. Of the
-beginnings a sample of searches asked, keeping the busiest 10,000 answered 68%,
-and the busiest 100,000 answered 91%. See
-[per-node caches](../concepts/per-node-caches.md).
+**Where to stop.** A beginning of 30 letters matches only a few searches, so sorting them
+live takes under a millisecond. We store lists for up to 20 letters and sort live past
+that.
+
+**How large they are.** The build made 10.4 million lists in 98 s. They take 1.8 GB in
+Postgres. That is far too much to send to a browser, so the lists stay on the server.
+
+**What to keep in memory.** People ask for short beginnings most. A cache of the 10,000
+busiest beginnings in each server answered 68% of the requests in our test, without asking
+Postgres. See [a copy in every server](../concepts/per-node-caches.md).
+
+> **A good place to stop the first time.** The box now answers before the next key. The deep
+> dives below bring in the news, keep bad suggestions out and save requests.
 
 ## Deep dive: the news at 14:00
 
@@ -155,22 +160,26 @@ typing it.
 
 - **What breaks:** the nightly lists do not know it until tomorrow. Rebuilding
   all of them every minute repeats a 98 s job for a few searches.
-- **Fix:** count the searches of the last hour apart, every minute. A search
-  rises when its hour runs at three times its pace over the day, with at least
-  100 searches. Weigh its hour as a day of such hours, and merge it with the
-  nightly five.
+- **Fix:** every minute, count the searches of the last hour on their own. Find the ones
+  that rise, and mix them into the nightly five.
 - **Cost:** a second count to keep, and a merge on every answer.
 
-At 14:00 of the next day, the hour held 7.4 million searches of 1.6 million
-different texts, already counted. Finding the risers among them took 1.4 s, and
-613 rose:
+**When does a search rise?** Compare its hour with its usual pace. On our day, "warren
+buffett" had 4,701 searches the day before and 74,474 in one hour. An hour like that all
+day long would be 74,474 × 24, about 1.8 million. That is some 380 times its usual day, so it
+rises. We ask for at least three times the usual pace, and at least 100 searches, so that
+two people do not make news.
 
-| Search             | Last hour | The day before | Shown after, nightly | Shown after, mixed |
-| ------------------ | --------- | -------------- | -------------------- | ------------------ |
-| warren buffett     | 74,474    | 4,701          | 3 letters            | 1 letter           |
-| susan buffett      | 10,282    | 556            | 7 letters            | 1 letter           |
-| berkshire hathaway | 7,485     | 2,109          | 4 letters            | 1 letter           |
-| charlie munger     | 4,227     | 1,485          | 9 letters            | 1 letter           |
+**Where does it go in the list?** Use the same 1.8 million as its count, and sort it with the
+nightly five.
+
+| Search             | Shown after, nightly | Shown after, mixed |
+| ------------------ | -------------------- | ------------------ |
+| warren buffett     | 3 letters            | 1 letter           |
+| berkshire hathaway | 4 letters            | 1 letter           |
+| charlie munger     | 9 letters            | 1 letter           |
+
+Finding the 613 searches that rose took 1.4 s, so doing it every minute is easy.
 
 ## Deep dive: a program pushes an insult
 
@@ -189,43 +198,27 @@ We did not build this part. Our page views carry no person.
 ## Deep dive: fewer requests from the box
 
 The box asks after every letter. Some of those answers are never seen, because
-the next key lands first.
+the next key lands first. At our rate the servers carry that. With ten times the people,
+you may want to stop paying for it.
 
-- **What breaks:** nothing at our rate. The wasted requests grow with every
-  user, and each one costs a server.
 - **Fix:** keep the last answers in the browser, so a deleted letter needs no
-  request. If the servers cannot carry the rest, wait until the typing pauses
-  before asking.
-- **Cost:** every answer arrives later by the length of the wait. At our rate we
-  send on every key.
+  request. If that is not enough, ask only when the typing pauses for a moment.
+- **Cost:** every answer arrives later by the length of the wait.
 
-We drew 200,000 searches from the day, as often as people made them, and typed
-each one with pauses spread around a mean:
-
-| Typist, mean pause | No wait | 100 ms | 200 ms | 300 ms |
-| ------------------ | ------- | ------ | ------ | ------ |
-| Quick, 120 ms      | 7.3     | 4.4    | 1.6    | 1.1    |
-| Usual, 240 ms      | 7.3     | 6.9    | 4.4    | 2.5    |
-| Slow, 360 ms       | 7.3     | 7.2    | 6.2    | 4.4    |
-
-A wait well under the person's own pause saves little. For the usual typist
-100 ms saved 5% of the requests and 200 ms saved 40%.
-
-The first letters help least. Only 1.9% of searches showed by the second
-letter, and 9.5% by the third. 40% showed by the fifth, and half by the sixth.
+A short wait saves little, because it must be close to the person's own pause. For a usual
+typist, who pauses 240 ms between keys, a wait of 100 ms saved 5% of the requests, and 200 ms
+saved 40%. At our rate we send on every key.
 
 ## Other designs that work
 
-- **A trie in memory.** Keep the searches in a tree of letters, with the five
-  best stored at each node. It is the same idea as the stored lists, held in
-  one server's memory. Our 10.4 million lists took 3.2 GB there, and one core
-  read 3.6 million a second.
+- **A trie in memory.** A trie is a tree of letters: from "c" you go to "ca", then to "cat".
+  Keep the five best at each point. It is the same idea as the stored lists, held in one
+  server's memory. Our lists took 3.2 GB there.
 - **Lists only for short beginnings.** Store lists up to 6 or 8 letters, where
   ranges are large, and sort live past them. The lists shrink, and long
   beginnings still answer in under a millisecond.
-- **A search engine's own suggester.** Elasticsearch and others keep a
-  prefix structure of their own. It saves the build and gives up control over
-  ranking and freshness.
+- **A search engine's own suggestions.** Elasticsearch and others have this built in. It saves
+  the build, and you give up control over ranking and freshness.
 
 ## Say it in a minute
 
@@ -239,7 +232,7 @@ the last hour, counted every minute in about a second. A search that runs at
 three times its daily pace is mixed in, and it shows after one letter. A block
 list checked on every answer takes down what should not show."
 
-Now say it yourself in [the practice question](https://lab.rising.sh/problems/autocomplete/).
+Now close the page and say it yourself.
 
 ## Built and measured
 

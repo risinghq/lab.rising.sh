@@ -81,7 +81,7 @@ flowchart LR
 
 This is the shop today. It works, and it has two weaknesses: Tokyo is far away, and
 everything stops when Virginia does. A copy of the database in other regions helps with
-both, so add one in Tokyo, near the shoppers, and one in Iowa, near Virginia.
+both, so add one in Tokyo, near the shoppers, and one in Iowa, 29 ms from Virginia.
 
 ```mermaid
 flowchart LR
@@ -100,37 +100,33 @@ order, then the orders that a lost region takes with it.
 
 ## Design: a page in Tokyo
 
-The page asks for the product, its seller, five reviews, the rating, the stock,
-and four more products of the seller. Written one call at a time, each query
-waits for the one before.
+The page asks for the product, its seller, five reviews, the rating, the stock, and four more products
+of the seller. That is six queries, one after another.
 
-| Page from Tokyo                            | Median   |
-| ------------------------------------------ | -------- |
-| Six queries to Virginia, one after another | 983 ms   |
-| The same on a new connection               | 2,290 ms |
-| One statement to Virginia                  | 166 ms   |
-| Six queries to the copy in Tokyo           | 1.3 ms   |
-
-- **Fix one:** ask for the page in one statement. It costs one round trip.
-- **Fix two:** read from the copy in Tokyo. It costs none.
-- **Fix three:** keep a pool of open connections in every region. A new
-  connection to Virginia pays several round trips before the first query, for
-  opening the connection and for the login. That is the gap between 983 ms and 2,290 ms.
+- **What breaks:** each query crosses the ocean and back, so the page waits 983 ms for the database.
+- **Fix:** read from the copy in Tokyo. The same six queries then take 1.3 ms.
 - **Cost:** the copy may be a moment behind Virginia.
+
+**Some pages must still read from Virginia.** The next section has one. Ask for such a page in one
+statement, and it crosses the ocean once: 166 ms.
+
+**Keep connections open.** A new connection to Virginia needs several round trips before its first
+query, and the six queries then took 2,290 ms. So every region keeps a pool of open connections.
 
 ## Design: reading your own order
 
 A shopper in Tokyo places an order in Virginia, then reloads the page from the
 copy in Tokyo.
 
-- **What breaks:** the copy has not received the order yet. The shopper sees a
-  page without it. Measured, 200 of 200 reads right after the write missed it.
-- **Fix:** for a few seconds after a write, read that shopper's pages from
-  Virginia. The other way is to have each order wait until Tokyo can show it. Measured,
-  that missed none, and the order took 333 ms, two round trips. In Postgres it is the
-  setting `synchronous_commit = remote_apply`.
-- **Cost:** reading from Virginia costs a round trip for those few seconds.
-  Waiting for Tokyo costs one on every order, for every shopper.
+- **What breaks:** the copy has not received the order yet, and the shopper sees a
+  page without it. In our test, all of 200 reads right after the write missed it.
+- **Fix:** for a few seconds after an order, read that shopper's pages from
+  Virginia.
+- **Cost:** one round trip for each of those pages.
+
+> **A good place to stop the first time.** Pages are fast in Tokyo, and shoppers see their
+> orders. The rest is about bad days: Virginia is lost, or the regions cannot reach each
+> other.
 
 > **A good place to stop the first time.** Pages are fast in Tokyo, and shoppers see their
 > orders. The rest is about bad days: Virginia is lost, or the regions cannot reach each
@@ -151,10 +147,12 @@ pay for the distance. One connection placing orders one after another:
 | Either of Iowa and Tokyo | 33.5 ms       |
 | Both                     | 170 ms        |
 
-A commit that waits pays the round trip to the copy it waits for. Wait for the
-nearest copy that does not fail with Virginia: Iowa, in another region 29 ms
-away. With two copies to choose from, the first to answer is always Iowa, so
-"either" costs about the same as Iowa alone and survives Iowa's loss.
+A commit that waits pays the round trip to the copy. So wait for a near one that does not fail together
+with Virginia, and that is Iowa. "Either" costs about the same, because Iowa is always first to answer.
+It also lets sales go on when Iowa is lost.
+
+A commit can even wait until Tokyo can show the order. Shoppers there then always see their own orders,
+but every order in the shop takes 333 ms. In Postgres this is `synchronous_commit = remote_apply`.
 
 ## Deep dive: Virginia is gone
 
@@ -194,11 +192,15 @@ Iowa, this looks exactly like a dead Virginia: no answer.
 
 We tried three rules for when Iowa may take over. Each one repairs the one before.
 
-**Rule 1: take over when Virginia is silent.** Iowa asks Virginia every second whether it is
+### Rule 1: take over when Virginia is silent
+
+Iowa asks Virginia every second whether it is
 there, and takes over after six missing answers. But Virginia is still selling. Both regions
 sell the same units.
 
-**Rule 2: ask a third place.** A small server in Amsterdam, the witness, says who may sell.
+### Rule 2: ask a third place
+
+A small server in Amsterdam, the witness, says who may sell.
 It lends that right to one region for six seconds. This is a lease, and the region renews it
 every second:
 
@@ -212,9 +214,12 @@ Now they never sell at the same time. A region counts its lease from the moment 
 it always stops before the witness lends the right to the other. Yet units were still sold
 twice. Virginia's last sales had not reached Iowa, so Iowa saw those units as still in stock.
 
-**Rule 3: the lease, and each sale waits for Iowa.** Virginia tells a shopper "ordered" only
-when Iowa has the sale. During the split Iowa cannot answer, so Virginia confirms nothing
-that Iowa does not know.
+### Rule 3: the lease, and each sale waits
+
+Virginia tells a shopper "ordered" only when Iowa has the sale. During the split Iowa cannot answer, so
+Virginia confirms nothing that Iowa does not know.
+
+### What each rule did
 
 | Rule                             | Units sold twice | Confirmed orders lost |
 | -------------------------------- | ---------------- | --------------------- |
@@ -226,8 +231,9 @@ The first two rows vary: a second run sold 106 and 56 units twice.
 
 - **Cost:** while the links are broken, Virginia's shoppers cannot buy.
 
-If only the link to Iowa breaks, Virginia keeps the lease, and its orders wait for
-Tokyo instead.
+We tested rule 3 with Iowa alone. The full design waits for Iowa or Tokyo, whichever answers first. So
+if only the link to Iowa breaks, sales go on. And Iowa needs one more step before it sells: it first
+catches up with Tokyo, if Tokyo is ahead.
 
 > **Common mistake:** saying the lease alone stops the double sale. It stops two
 > regions selling at once. It does not tell Iowa what Virginia sold in its last seconds.
@@ -259,7 +265,7 @@ only the holder sells. When the network splits, Virginia stops when its lease
 runs out, and Iowa starts only then. Every confirmed sale is in Iowa or Tokyo, so it
 first catches up with whichever is ahead, and sells from the true stock."
 
-Now say it yourself in [the practice question](https://lab.rising.sh/problems/multi-region/).
+Now close the page and say it yourself.
 
 ## Built and measured
 

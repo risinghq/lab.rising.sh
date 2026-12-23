@@ -14,9 +14,6 @@ else's requests become slow.
 - Scale: 1 million keys and 30 API servers. The busiest hour brings 50,000
   requests a second.
 - Limits: from 100 requests a minute on the free plan to 10,000 on the largest.
-- Costly calls: a history download costs far more than a forecast. The free plan
-  allows 10 of them a minute.
-- Without a key: anyone may try the forecast, 10 times a minute.
 - Today: 50 ms per request.
 - Out of scope: billing, attacks on the network itself, issuing keys.
 
@@ -24,8 +21,8 @@ Five questions change the design. Ask them, then state the answer you assume:
 
 - **Who is limited?** One API key, or the network address when there is no key. A
   limit per customer would add the keys of one customer together.
-- **Do all requests count the same?** No. A history download counts toward the
-  key's limit, and toward a lower limit for downloads.
+- **Do all requests count the same?** No. A history download costs far more than a forecast. The free
+  plan allows 10 downloads a minute, and they also count toward the key's 100.
 - **Over what time?** A minute, with short bursts allowed.
 - **How strict is it?** One limit across all servers while the shared count works. A
   small overshoot is fine during an outage.
@@ -38,7 +35,8 @@ Five questions change the design. Ask them, then state the answer you assume:
   handles them.
 - A costly kind of call has a second, lower limit. A request passes only when
   every limit on it allows it.
-- A request without a key is counted by the address it comes from.
+- Anyone may try the forecast without a key, 10 times a minute. These requests are counted by the
+  address they come from.
 - A customer over the limit gets 429 at once, with when to retry.
 - Every response tells the customer what the limit is and how much is left.
 - The plan a customer pays for sets the limit of their keys.
@@ -88,17 +86,12 @@ sequenceDiagram
 ```
 
 - **Who is calling:** the key comes from `Authorization: Bearer <key>`.
-- **Without a key:** count the address that our load balancer saw. It adds that
-  address at the end of a header, `X-Forwarded-For`. Read the last entry only. The caller can
-  write the ones before it.
 - **Inside the server:** the check runs as middleware, code that every request passes before it
   reaches the handler. It is
   `check(caller, call) -> {allowed, limit, remaining, retryAfter}`.
 - **Every response** says the limit and how much is left, in headers.
-- **Over the limit:** `429 Too Many Requests` with `Retry-After: 1`, in seconds. The
-  body repeats it as JSON, for people who read it in a log.
-- **For support:** `PUT /admin/keys/{key}/limit` returns 200 and the new limit.
-  `DELETE` on the same path removes the override and returns 204.
+- **Over the limit:** `429 Too Many Requests` with `Retry-After`, the seconds to wait. A limit of 100 a
+  minute gives 1. A limit of 10 a minute gives 6.
 
 ## Design: start with a counter for each minute
 
@@ -121,7 +114,7 @@ memory. Each key gets one counter for each minute, such as `sk_42:10:07`.
    command `INCR`, and it returns the new number.
 2. If the number is above the limit, the server answers 429, and the handler never
    runs.
-3. Each counter deletes itself after two minutes.
+3. Each counter deletes itself after two minutes. Its own minute is surely over by then.
 
 This is a good answer, and many APIs need no more. Look at the moment when the minute
 changes, though:
@@ -206,24 +199,22 @@ sequenceDiagram
 
 With the script, 1 of the 30 passed. It also reads the time from Redis, because the
 clocks of 30 servers differ a little. See
-[atomic check-and-set](../concepts/atomic-check-and-set.md).
+[check and write in one step](../concepts/atomic-check-and-set.md).
 
 > **Common mistake:** saying "Redis is fast, so this will not happen". The gap is
 > small, and a script in a loop tries it thousands of times a second.
 
 > **A good place to stop the first time.** This limiter gives each key one exact limit
-> across 30 servers. Close the page and say it aloud. The next four designs make it fast
-> enough for 50,000 requests a second.
+> across 30 servers. Close the page and say it aloud. The next designs make it fast
+> enough for 50,000 requests a second, and count callers without a key.
 
 ## Design: split the keys over two Redis machines
 
 **What is missing:** we have not checked that one Redis can do this.
 
-- **Memory:** a bucket takes 124 bytes with its name. If all 1 million keys were
-  active, that is 124 MB. One machine is enough.
-- **Work:** Redis runs scripts one after another, on one core. We measured 50,000 a
-  second, and they used 88% of that core. The slowest 1% of the checks took 5.7 ms,
-  which misses our 5 ms.
+Memory is no problem: a million buckets of 124 bytes are 124 MB. The work is. Redis runs scripts one
+after another, on one core. We measured 50,000 a second, and they used 88% of that core. The slowest 1%
+of the checks took 5.7 ms, which misses our 5 ms.
 
 So we use two, called shards. A hash of the key picks the shard. Every server works out
 the same hash, so all requests of one key still meet at one bucket. With two shards,
@@ -267,13 +258,26 @@ flowchart TB
   class ST,AS,CH new
 ```
 
+Support changes a limit with `PUT /admin/keys/{key}/limit`, and removes the override with `DELETE`.
+
 Redis can also pass messages on. Every API server listens to one channel. The admin
 service saves the change, and then sends the key's name on the channel. Each server
-forgets that key, and its next request reads the new limit.
+forgets that key, and its next request reads the new limit. In our test 99 of 100 changes arrived in less
+than 1 ms.
 
 A message is lost when a server is not connected at that moment. So a server forgets all
 its limits each time it connects again. The 60 seconds stay as a last guard. See
-[per-node caches and invalidation](../concepts/per-node-caches.md).
+[a copy in every server](../concepts/per-node-caches.md).
+
+## Design: callers without a key
+
+**What is missing:** anyone may try the forecast 10 times a minute, and these callers send no name.
+
+**Fix:** give each network address a bucket. Our servers only see the load balancer, so it writes the
+caller's address at the end of a header, `X-Forwarded-For`.
+
+> **Common mistake:** reading the first address in that header. The caller can write anything there, and
+> be somebody new with each request. Read the last one, which our load balancer wrote.
 
 ## Design: remember a refusal
 
@@ -311,12 +315,12 @@ flowchart LR
 - **Fix:** one script gets both buckets. It reads them, and takes a token from
   each only when each has one. Both buckets must be on the same shard, so the hash uses
   only the key's name.
-- **Cost:** the script does more work for a download.
+- **Cost:** a download takes about 40% more of Redis's time than a forecast.
 
 The server then remembers which limit refused, not only the key. A key that
 is out of downloads can still ask for forecasts.
 
-## Deep dive: limit locally when Redis is gone
+## Deep dive: stop waiting for Redis
 
 Redis stops answering in the busiest hour. The network drops the calls, so no error
 comes back either.
@@ -343,60 +347,35 @@ stateDiagram-v2
   HalfOpen --> Open: still nothing
 ```
 
-The server must now decide alone. It could refuse everyone, which is called failing
-closed. Then our limiter has taken the API down. It could let requests through, which is
-called failing open. We fail open, with one guard: each server keeps a bucket for each
-key in its own memory.
+The names come from an electric circuit: while it is open, nothing flows.
 
-How large should that bucket be? It depends on the load balancer:
-
-| Load balancer hands out | Local bucket   | What goes wrong                                                        |
-| ----------------------- | -------------- | ---------------------------------------------------------------------- |
-| Each request            | limit / 30     | Little. 1% of the requests of good customers were refused              |
-| Each connection         | the full limit | A key on all 30 servers can use 30 times its limit until Redis is back |
-
-Take care with the second row. A client that keeps one connection open stays on one
-server. We gave each server a thirtieth of the limit, and sent it such a client. It
-sent only half of its limit, and 88% of its requests were refused. With the full limit
-that does not happen. We did not measure that version.
-
-- **Cost:** the limit is no longer exact until Redis is back.
+- **Cost:** for that time the servers have no shared count. The next section is about it.
 - **Tell someone.** Customers notice nothing, so call the person on duty when a breaker
   has been open for a minute.
 
-The breaker makes the outage cheap. A copy of Redis that takes over makes it short. A
-complete answer has both. See
+A copy of Redis that takes over makes the outage short. A complete answer has both. See
 [when a dependency fails](../concepts/dependency-failure.md).
 
-## What we measured
+## Deep dive: decide without Redis
 
-We ran 30 copies of the API server and one real Redis with 1 million keys on one 24-core
-machine:
+The breaker has cut Redis off, and requests keep coming. Each server must decide alone.
 
-| Question                                               | Measured                                                                      |
-| ------------------------------------------------------ | ----------------------------------------------------------------------------- |
-| Without the script, how often is the last token spent? | 30 of 30 requests passed. With the script, 1                                  |
-| Do refused downloads use up the key's other limit?     | No. Of 300 at once, 10 passed, and the key lost 10 tokens                     |
-| How long does the check take for 99 of 100 requests?   | 5.7 ms at 50,000 a second with one Redis, and 1.6 ms with two                 |
-| What does a second limit cost?                         | A download takes about 40% more of Redis's core than a forecast               |
-| How fast does a changed limit reach every server?      | Less than 1 ms for 99 of 100 changes                                          |
-| How fast is a lost change message repaired?            | 56 ms after the connection came back                                          |
-| Is a share of 1/30 a safe fallback?                    | **Only when each request is balanced.** 12% passed for a key whose requests all reach one server |
+- **What breaks:** if it refuses everyone, our limiter has taken the API down. This is called failing
+  closed. If it lets everyone through, the script in a loop is back. This is called failing open.
+- **Fix:** fail open with a guard. Each server keeps a bucket for each key in its own memory.
+- **Cost:** the limit is no longer exact until Redis is back.
 
-The servers shared one machine, so add your network's round trip to each check.
+How large should that bucket be? It depends on the load balancer:
 
-We measured the remembered refusals in a simulation with a fake clock. One key sent
-5,000 requests a second, and 50 keys sent 1 a second:
+- **It hands out each request.** A key's requests spread over all servers, so each bucket gets a
+  thirtieth of the limit, and at least one token. In our test, 1% of the requests of good customers
+  were refused.
+- **It hands out each connection.** A client that keeps one connection open stays on one server, so each
+  bucket gets the full limit. A key that reaches all 30 servers can then use 30 times its limit. We did
+  not measure this version.
 
-| Question                                        | Measured                                     |
-| ----------------------------------------------- | -------------------------------------------- |
-| Are other keys affected?                        | No. 100% of their requests were allowed      |
-| How close is the runaway key held to its limit? | 199 allowed against a budget of 200          |
-| How many calls to Redis does that key cost?     | 51 a second, against 5,000 without           |
-
-> **Common mistake:** describing what one server does as if there were only one. "One
-> call to Redis for each wait" is one per server, 30 in all. Multiply every cache, pool
-> or counter by the number of servers before you state its effect.
+> **Common mistake:** a thirtieth in the second case. We tried it with a client on one connection. It
+> sent only half of its limit, and 88% of its requests were refused.
 
 ## Other designs that work
 
@@ -432,8 +411,9 @@ up, and we accept a less exact limit until Redis returns."
 
 ## Built and measured
 
-We built this design and measured it on one machine, with up to four Redis
-processes. The copy that takes over is designed and not measured. The code, the results
+We ran 30 copies of the API server with 1 million keys on one machine, first with one Redis and then with
+two and four. Add your own network's round trip to each check. The remembered refusals were measured in
+a simulation, and the copy of Redis that takes over is not measured. The code, the results
 and the guesses the numbers proved wrong are in the
 [rate limiter experiment](../../../../experiments/rate-limiter/).
 

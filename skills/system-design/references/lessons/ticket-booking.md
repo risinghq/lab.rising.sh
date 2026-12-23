@@ -54,13 +54,13 @@ rule every feature must keep, so it goes with the requirements below.
 - 2 million fans arrive for tens of thousands of seats. The seats must
   stay correct however many arrive.
 
-Arithmetic: a seat is an id, a state, an order and an expiry. In Postgres that is
-105 bytes, and 29 more in the indexes. 50,000 seats are under 7 MB, so no event
-needs several databases for its size. It needs one place where the changes to one seat
-happen one after another. One Postgres with 8 processors made about 10,000 holds a second in our
-test. The question does not say how fast the 2 million arrive. If most of them come
-in the first two minutes, that is 17,000 a second, so the crowd is the
-problem and not the data.
+Arithmetic:
+
+- A seat takes about 134 bytes in Postgres with its indexes. 50,000 seats are under 7 MB, so the
+  data is tiny.
+- The question does not say how fast the 2 million arrive. If all of them come in the first two
+  minutes, that is 17,000 a second. One Postgres made about 10,000 holds a second in our test. So
+  the crowd is the problem, and not the data.
 
 > **Common mistake:** sizing the burst with a number you picked, such as 50,000
 > fans for 5,000 seats. The question gives 2 million, 40 times more. Take the
@@ -73,21 +73,12 @@ erDiagram
   EVENT ||--o{ SEAT : has
   FAN ||--o{ ORDER : places
   ORDER ||--o{ SEAT : holds
-  ORDER ||--o{ PAYMENT : "charged by"
   ORDER ||--o{ TICKET : produces
-  FAN ||--o| QUEUE_PASS : holds
-  PAYMENT ||--o{ CALLBACK_RECEIPT : has
 ```
 
-- **Seat:** free, held by an order until a time, or sold. The payment adds one more
-  state below.
-- **Order:** the attempt to buy. It starts as `holding` and ends as
-  `confirmed`, `expired` or `refunded`.
+- **Seat:** free, held by an order until a time, or sold.
+- **Order:** the attempt to buy, with the seats the fan picked.
 - **Ticket:** what the fan owns after paying.
-- **Payment:** one attempt to charge an order. A second card after a decline is a
-  second attempt.
-- **Queue pass:** the waiting room's permission to enter the booking path.
-- **Callback receipt:** a processor answer already applied.
 
 The order and the ticket are separate on purpose. An order can fail or expire. A
 ticket outlives the order, and it is what a fan shows at the door. Keep the
@@ -95,22 +86,17 @@ attempt apart from what it produces.
 
 ## API
 
-- Identity: the fan comes from the session, `Authorization: Bearer <token>`,
-  never from the body.
-- `POST /events/{id}/queue` returns the fan's place in line. When their turn
-  comes, it returns a signed pass.
-- `GET /events/{id}/seats` returns every seat and its state.
-- `POST /events/{id}/holds` with the seats and the pass returns
-  `201 {orderId, expiresAt}`, or `409` with the seats already taken and what is
-  free near them now. Nothing is held on a conflict.
-- `POST /orders/{id}/payment` with `Idempotency-Key` returns
-  `200 confirmed | failed`, `202 paying` when the bank has not answered yet, or
-  `409` when the hold has ended. After a 202 the page asks `GET /orders/{id}`.
-- `POST /payments/callback` takes the processor's signed message. Sending the
-  same message again changes nothing.
+The fan comes from the session, never from the body.
 
-> **Common mistake:** taking no key from the page. A fan who taps Pay twice then looks
-> like two payments, because the server cannot tell the second tap from a new try.
+- `GET /events/{id}/seats` returns every seat and its state.
+- `POST /events/{id}/holds` with the seats returns `201 {orderId, expiresAt}`, or `409` with the
+  seats already taken. Nothing is held on a conflict.
+- `POST /orders/{id}/payment` returns `200` with yes or no, `202` when the bank has not answered
+  yet, or `409` when the hold has ended.
+- `GET /orders/{id}` returns what became of the order. The page asks it after a `202`.
+
+A fan may tap Pay twice. So the page sends a key with the payment, and the same key means the same
+payment.
 
 ## Design: the seat map may be a second old
 
@@ -161,26 +147,13 @@ WHERE seat.event_id = $2 AND seat.seat_id = open_seat.seat_id;
 ```
 
 `FOR UPDATE` locks the rows it finds until the transaction ends. Another fan who asks
-for the same seat waits a moment, and then sees that it is held.
+for the same seat waits a moment, and then sees that it is held. `now()` is the clock of the
+database, so all servers agree on when a hold is over.
 
-If fewer rows change than seats asked for, the transaction rolls back and the
+If fewer rows change than seats asked for, everything is undone and the
 fan gets 409. A fan never holds half a pick. See
-[holds with an expiry](../concepts/holds-with-expiry.md).
+[hold a seat for ten minutes](../concepts/holds-with-expiry.md).
 
-Two details matter:
-
-- **Lock in one order.** Rosa asks for seats 7 and 8 while Iván asks for 8 and 7. If each
-  locks one seat and waits for the other, the database has to cancel one of them.
-  `ORDER BY seat_id` makes both start with 7. Postgres gives the
-  [same advice](https://www.postgresql.org/docs/current/explicit-locking.html).
-  We let 64 connections fight over the same 40 seats for ten seconds. In the order
-  of the clicks, 2 holds succeeded and 59 were cancelled. In the order of the
-  numbers, 255 succeeded and none was cancelled.
-- **Use the database's clock.** `now()` is the same clock for every server. Two
-  servers with clocks a few seconds apart would disagree about an expired hold.
-
-A release names its order too: it frees a seat only `WHERE order_id = $1`. A late
-release of Rosa's old hold then cannot free a seat that Iván holds now.
 
 ## Design: stop the clock while the bank thinks
 
@@ -235,31 +208,31 @@ after a no is attempt 2.
 
 ## Design: a hold ends by the clock
 
-```mermaid
-stateDiagram-v2
-  [*] --> holding: hold
-  holding --> paying: pay
-  paying --> confirmed: charged
-  paying --> failed: declined
-  failed --> paying: retry
-  holding --> expired: 10 min
-  failed --> expired: 10 min
-  paying --> expired: 15 min
-  expired --> refunded: late yes
-```
+Iván holds two seats, closes the page and never comes back.
 
-Nothing has to run at the moment a hold ends. The next fan who asks for the seat
-can take it, because the hold query reads the end time. A sweeper comes by later
-to mark old orders `expired` and tidy their seats. It leaves seats in `paying`
-alone. Those have no end time, and the reconciler below deals with them.
+Nothing has to run at the moment his hold ends. The next fan who asks for a seat can take it,
+because the hold query reads the end time. A cleanup job comes by later and marks old orders as
+expired. It leaves seats in `paying` alone, because those have no end time.
 
-A payment with no answer after 15 minutes is cancelled. A deep dive below shows how.
-
-Check the diagram for one rule: every state that is not final has a way out on
-time. A `failed` order is easy to forget. Without its arrow to `expired`, a fan
-whose card was declined keeps the seats past ten minutes.
+**What if the card was declined?** The seats went back to `held` with the end time they had. So a
+fan whose card failed cannot keep them past the ten minutes either.
 
 ## Design: the crowd waits in a room
+
+**What is missing:** so far every fan reaches the booking service, and each hold is a write on the
+most wanted seats. We sent the crowd straight to Postgres:
+
+| Fans a second | 99 of 100 holds took under |
+| ------------- | -------------------------- |
+| 5,000         | 48 ms                      |
+| 17,000        | 3.0 s                      |
+
+**What breaks:** at 17,000 a second, more fans arrive than Postgres can answer. Over 100,000 of them
+were waiting, and most only waited for a no. No seat was sold twice, but nobody could use the
+page.
+
+**Fix:** a waiting room in front. It gives each fan a place in line, and lets them in with a signed
+pass. The booking service refuses anyone without one.
 
 ```mermaid
 flowchart LR
@@ -272,41 +245,37 @@ flowchart LR
   class G new
 ```
 
-**What is missing:** so far every fan reaches the booking service. Each hold is a write
-transaction on the most wanted seats. We sent the crowd straight to Postgres to see
-where it breaks:
+It needs two numbers:
 
-| Fans a second | Holds, 99 of 100 under | Refusals, half under |
-| ------------- | ---------------------- | -------------------- |
-| 2,000         | 18 ms                  | 2 ms                 |
-| 5,000         | 48 ms                  | 2 ms                 |
-| 17,000        | 3.0 s                  | 8 to 10 s            |
+- **A rate protects the store.** Let in at most a few thousand fans a second.
+- **A cap protects the fan.** Let in only a few times as many fans as there are free seats, and let
+  one in when one leaves.
 
-At 5,000 a second we are far inside our 300 ms. At 17,000 more than 100,000 fans were
-waiting for an answer, and most of those answers were a no. The data stayed correct:
-no seat was sold twice.
-
-The waiting room admits fans at a fixed rate and caps how many are inside the
-booking path. Everyone else gets a position and a wait. The booking endpoints
-require a signed pass, so the seat store sees a bounded load whatever the
-crowd. See [waiting room](../concepts/waiting-room.md).
-
-The rate protects the store: a few thousand fans a second at most, and fewer when each
-fan makes several calls. The cap protects the fan: let in only a few times as many fans
-as there are free seats, and let one in when one leaves. The cost is that most fans
-wait, and most learn in the queue that the event sold out.
-
-A pass must end, or the room fills once and admits nobody else. It belongs to the
-fan, not to an order. It ends when the fan's last open order ends, or when its
-time runs out. If it ended with the fan's first finished order, a second fan
-would come in while the first still had an order open.
-
-Fans who arrive before the sale opens are shuffled into the line. Strict arrival
-order rewards whoever loads the page first.
+**Cost:** most fans wait, and most learn in the line that the event sold out. The
+[waiting room](../concepts/waiting-room.md) page says who stands first, and when a pass ends.
 
 > **A good place to stop the first time.** The design now sells each seat once and survives
-> the crowd. Close the page and say it aloud. The deep dives below are about the bank: an
-> answer that is lost, comes twice or never comes. Each one stands alone.
+> the crowd. Close the page and say it aloud. The deep dives below are about two fans in each
+> other's way, and about the bank: an answer that is lost, comes twice or never comes.
+
+## Deep dive: two fans block each other
+
+Rosa asks for seats 7 and 8 while Iván asks for 8 and 7.
+
+- **What breaks:** each locks one seat and waits for the other. This is a deadlock, and the database
+  has to cancel one of them. We let 64 connections fight over the same 40 seats for ten seconds.
+  Only 2 holds succeeded.
+- **Fix:** lock in one order. `ORDER BY seat_id` in the query makes both start with 7. Then 255
+  holds succeeded, and none was canceled. Postgres gives the
+  [same advice](https://www.postgresql.org/docs/current/explicit-locking.html).
+- **Cost:** none that we saw.
+
+## Deep dive: an old release comes late
+
+Rosa's hold ends and Iván takes the seat. Then her "give it back" arrives.
+
+- **What breaks:** a release that names only the seat frees the one Iván holds now.
+- **Fix:** a release names its order too. It frees a seat only `WHERE order_id = $1`.
 
 ## Deep dive: retry with the same key
 
@@ -325,16 +294,15 @@ sequenceDiagram
 - **What breaks:** a second plain call can charge the card twice.
 - **Fix:** send the attempt's name, `9001-1`, as the idempotency key. The processor
   charges once for each key, and answers a repeated call with the first result.
-- **The fan retries too.** Rosa taps Pay twice. The page makes one key for the order's
-  payment and sends it with both taps. The server finds the attempt it already stored
-  under that key, and starts no other.
-- **Cost:** there are two keys, and they are easy to mix up. The page's key stops a second
-  attempt. The attempt's name stops a second charge.
+- **The fan retries too.** Rosa taps Pay twice. The page sends its own key with both taps, and the
+  server finds the attempt it already stored under it.
+- **Cost:** two keys that are easy to mix up. The page key stops a second attempt. The charge key,
+  `9001-1`, stops a second charge.
 
 Retry for minutes, not days. Processors forget old keys:
 [Stripe](https://docs.stripe.com/api/idempotent_requests) may remove one after 24
 hours, and the same key then makes a new charge. See
-[idempotent payments](../concepts/idempotent-payments.md).
+[charge a card once](../concepts/idempotent-payments.md).
 
 ## Deep dive: the bank says yes twice
 
@@ -382,39 +350,27 @@ The charge times out, and no callback ever comes.
 That limit decides how long the cleanup takes. With 100 calls at once we settled 477
 payments a second. The [payments lesson](payments.md) covers the reconciler in full.
 
-## Claims and measurement
+## All the ways an order can go
 
-We built the booking path on a real Postgres. For 40 seconds fans paid while the
-processor lost 5% of its answers, refused 10% and went away for 16 seconds, and we
-killed one of four servers every 0.4 seconds:
+```mermaid
+stateDiagram-v2
+  [*] --> holding: hold
+  holding --> paying: pay
+  paying --> confirmed: charged
+  paying --> failed: declined
+  failed --> paying: retry
+  holding --> expired: 10 min
+  failed --> expired: 10 min
+  paying --> expired: 15 min
+  expired --> refunded: late yes
+```
 
-| Claim                                    | Measured                          |
-| ---------------------------------------- | --------------------------------- |
-| No seat is sold twice                    | 0 of 7,003 orders                 |
-| Every charge ends as tickets or a refund | 0 without either, and 766 refunds |
-| No seat stays in `paying`                | 0, after 72 seconds               |
+These are the states of an order. A seat has only four: free, held, paying and sold. While an order
+is `failed`, its seats are held.
 
-The refunds have a cause. To keep the test short, we gave up on a payment after 10
-seconds, not 15 minutes, and the processor was away for 16. So many a yes came after its
-seats were released.
-
-The waiting room ran in memory, with 50,000 fans for 5,000 seats. It let in
-300 a second, with a cap of 400. That cap is far lower than we advise. This test checks that the rules
-hold, not how large a crowd they carry:
-
-| Claim                              | Measured                        |
-| ---------------------------------- | ------------------------------- |
-| The room holds its cap             | At most 400 inside              |
-| The last fan waits 167 s at most   | 126 s                           |
-
-The 167 seconds are 50,000 fans at 300 a second. The last fan waited less, because the crowd
-took a minute to arrive.
-
-## One rule for every lease
-
-A hold, a payment in flight and a pass have one thing in common. Each gives
-somebody a scarce thing for a while. Name who ends each one, and on which events:
-success, failure, expiry, and a holder with several at once.
+Check the diagram for one rule: every state that is not final has a way out on
+time. A `failed` order is easy to forget. Without its arrow to `expired`, a fan
+whose card was declined keeps the seats.
 
 ## Other designs that work
 
@@ -443,10 +399,11 @@ waiting room lets them in at a speed the seat database can handle."
 
 ## Built and measured
 
-We built the booking path on Postgres and measured it twice on a machine with 24
-processors, 8 of them for Postgres. The numbers here are from the first run, and
-the second agrees. The code, the results and the guesses the numbers proved wrong
-are in the [ticket booking experiment](../../../../experiments/ticket-booking/).
+We built the booking path on Postgres. In one test, fans paid while the processor lost answers and
+went away, and we killed one of four servers every 0.4 seconds. No seat was sold twice in 7,003
+orders, and every charge ended as tickets or a refund. The code, the results and the guesses the
+numbers proved wrong are in the
+[ticket booking experiment](../../../../experiments/ticket-booking/).
 
 ## Go further
 

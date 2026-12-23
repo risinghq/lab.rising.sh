@@ -92,7 +92,7 @@ pass was 0.609 ms from every scan and
 
 ### Storing scans that arrive late and twice
 
-14 days of scans reached the server in 568,537 uploads.
+14 days of scans, 558,156 of them, reached the server in 568,537 uploads.
 241 uploads held the scans of an hour out of signal, and
 11,194 scans came twice. 20 times during the replay
 we compared what each parcel showed with its newest scan.
@@ -104,6 +104,8 @@ we compared what each parcel showed with its newest scan.
 | Every scan once, the newest scan wins | 0 | 0 | 5,710 | 3.68 ms | 81 |
 | Every scan once, and the page kept ready | 0 | 0 | 5,678 | 3.68 ms | 113 |
 
+The 149 wrong parcels are 0.2% of all parcels.
+
 ![Only the newest scan may set the state](charts/wrong.svg)
 
 The page kept ready was checked against the scans at the end:
@@ -112,8 +114,8 @@ The page kept ready was checked against the scans at the end:
 ### Reading parcel pages
 
 2,000,000 parcels, 7,000 random pages a second for
-20 seconds, each path twice. Both tables fit in memory, so the two passes
-agree.
+20 seconds, each path twice. The scans take 958 MB with their index, and the ready
+rows 529 MB. Both tables fit in memory, so the two passes agree.
 
 | Page reads | Pass | p50 | p99 | Cores | Errors |
 | --- | --- | --- | --- | --- | --- |

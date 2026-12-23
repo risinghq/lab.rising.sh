@@ -10,17 +10,18 @@ Ana writes to Ben, and Ben sees it within a second. A normal web request cannot
 do that, because the server only speaks when it is asked. The server needs an
 open line to Ben, and it must know where that line ends.
 
-## Choose the line
+## Asking again and again
 
-| | How | Fits |
-| --- | --- | --- |
-| Polling | ask every few seconds | changes that may be some seconds old |
-| Server-sent events | one open response, server to client | notices, scores, live counts |
-| WebSocket | one open connection, both ways | chat, editing, games |
+The simplest way is to ask every few seconds: "anything new?" This is called polling. With 10,000 people
+who ask every 10 seconds, it is 1,000 requests a second and no further work. Often that is enough.
 
-Polling is underrated. A million people who ask every 10 seconds make 100,000
-requests a second, and most answers say "nothing new". With 10,000 people it is
-1,000 requests a second and no further work.
+A million people make 100,000 requests a second that way, and most answers say "nothing new".
+
+## Keep a line open
+
+- **Server-sent events:** one response that stays open. Only the server speaks. It fits notices, scores and
+  live counts.
+- **WebSocket:** both sides speak at any time. It fits chat, editing and games.
 
 A phone closes the line when the app goes to the background. Then only the push
 service of its maker can reach it.
@@ -64,15 +65,17 @@ Ben's app knows the last number it has seen. When it reconnects, it asks for
 everything after that number. If it holds 41 and gets 43, it sees the gap and
 asks for 42.
 
-A gap shows only when another message follows. If the last message of the
-evening is lost between the servers, nobody sees a gap. So a server that lost
+> **A good place to stop the first time.** Store, number, send, and ask for what is missing. The rest is
+> about harder cases.
+
+## Two harder cases
+
+**The last message is lost.** A gap shows only when another message follows. So a server that lost
 its line to the channel compares the newest numbers with the store as soon as
 the line is back.
 
-The number comes from the server, because phone clocks are wrong. The client adds
-an id of its own to each message. When it sends again after a timeout, the
-server finds the id and does not store the message twice. It does send it over
-the open lines again, because the first try may have died before that step.
+**The same message is sent twice.** Ana's app gets no answer and sends again. So the app gives each message
+an id of its own. The server finds the id and does not store the message a second time.
 
 ## When a server goes away
 

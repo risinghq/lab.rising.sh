@@ -1,10 +1,10 @@
 ---
-title: Atomic check-and-set
+title: Check and write in one step
 family: counting
-summary: Why shared counters let extra requests through, and how one atomic step on one shard fixes it.
+summary: Two people take the last seat at the same moment, and both succeed. How one step in the database stops it (atomic check-and-set).
 ---
 
-# Atomic check-and-set
+# Check and write in one step
 
 You read a value, decide something, and write the result. With one user that is correct.
 With two at the same moment, both can read the old value, and both decide "yes". This is
@@ -31,49 +31,37 @@ sequenceDiagram
   Note over A,B: Both allowed. Limit 100, yet 101 passed.
 ```
 
-## The fix: one step in the store that owns the state
+## The fix: one step in the store
 
-Let the store decide and write in one step, so that nobody gets in between. You already
-know one way, a condition inside the write:
+Let the store decide and write in one step, so that nobody gets in between. This is called an atomic
+check-and-set. You may already know one form, a condition inside the write:
 
 ```sql
 UPDATE seats SET buyer = 7 WHERE id = 'F12' AND buyer IS NULL;
 ```
 
-If one row changed, you got the seat. If none did, someone was first. Which form to take
-depends on the decision:
+If one row changed, you got the seat. If none did, someone was first.
 
-| The decision | One step for it |
-| --- | --- |
-| Is this one row still in the state I expect? | The condition in the `UPDATE` |
-| May this row exist only once? | A unique index, and an insert that can fail |
-| Does it need several rows or some code? | `SELECT … FOR UPDATE`, which makes the others wait until you commit |
-| Is it a count in Redis? | `INCR`, which adds one and returns the new number |
-| Does Redis need several steps? | A script, which Redis runs with nothing else in between |
+**When a row may exist only once,** use a unique index. Insert at once, and the second insert fails.
 
-A limiter that lets tokens flow back needs the last one. Its script reads, compares and
-takes a token:
+**When the decision needs several rows,** lock them first with `SELECT … FOR UPDATE`. Everybody else who
+wants them waits until you commit.
 
-```mermaid
-sequenceDiagram
-  participant A as Server A
-  participant R as Redis shard for sk_42
-  participant B as Server B
-  A->>R: EVAL take(sk_42)
-  B->>R: EVAL take(sk_42)
-  R-->>A: allowed, 0 left
-  R-->>B: refused, retry in 0.6 s
-```
+## When the value is in Redis
 
-If the step uses the time, take it from the store. The clocks of 30 servers differ.
+`INCR` adds one to a count and returns the new number, in one step. That is enough for the API above: ask for
+the new number, and refuse when it is over 100.
 
-## With several stores, one value has one home
+For more than one step, Redis runs a small script, and nothing else runs in between. The
+[token bucket](token-bucket.md) needs this, because it reads, compares and writes.
+
+If the script uses the time, let it ask Redis for it. The clocks of 30 servers differ.
+
+## One value has one home
 
 The step is safe only if everyone takes it in the same place. When the counts are split
 over several Redis machines, all requests for one key must go to the same one. So let the
 key decide the machine. See [sharding](sharding.md).
-
-The price is that one very busy key loads one machine, and more machines do not help it.
 
 ## What it costs
 
@@ -81,12 +69,10 @@ Every check is a trip over the network, about 1 ms within a region. If the store
 the request waits. So say how long a check may take, and stop waiting after that. See
 [when a dependency fails](dependency-failure.md).
 
-Counting on each server and adding up later avoids the trip. In the meantime, 30 servers
-can each allow the full limit.
+One very busy key also loads one machine, and more machines do not help it.
 
 ## In the interview
 
 Say that the check and the write are one step, and where that step runs. "The
 script reads the count and adds one inside Redis, so two servers cannot both
-take the last place. I shard by the key of the limit, and each check costs one
-round trip, about 1 ms."
+take the last place. Each check costs one round trip, about 1 ms."

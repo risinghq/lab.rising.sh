@@ -44,17 +44,12 @@ Four questions change the design. Ask them, then state the answer you assume:
 - No view is lost. The count may be a minute old.
 - A failed conversion is done again, and an upload is never lost.
 
-### Arithmetic
+Arithmetic:
 
-- Out at the peak: 400,000 viewers at up to 5 Mbit is up to 2 Tbit a second.
-  No one place sends that, so the pieces come from a CDN near the viewers.
-- Stored: we keep each video in six sizes, from a small picture for a weak phone link
-  to a sharp one for a television. Together they take about 12 Mbit for each second of
-  film. 50,000 videos of 10 minutes are then about 46 TB a day and 17 PB a year.
-- Converted: that is 347 minutes of film each minute, so about 350 machines if
-  one converts at playing speed.
-- In: 50,000 uploads of a few hundred megabytes each is tens of terabytes a
-  day, sent over home and school links that break.
+- 400,000 viewers at 5 Mbit a second are 2 Tbit a second. No one place sends that, so the film
+  has to come from machines near the viewers.
+- 50,000 videos of 10 minutes a day are 347 minutes of film for each minute of the day. If one
+  machine converts at playing speed, that is about 350 machines.
 
 ## Core entities
 
@@ -69,12 +64,10 @@ erDiagram
 
 - **Video:** id, owner, title, state (uploading, converting, ready, failed),
   length.
-- **Upload:** id, video, size, part size, and for each part that arrived its
-  number and its hash.
-- **Rendition:** video, width, bitrate, and the list of its pieces of some
-  seconds each, kept in object storage.
-- **Views:** video and total, plus a log of single views that is added to the
-  total.
+- **Upload:** the file on its way in. It is cut into parts of a few megabytes.
+- **Rendition:** the video in one size. It is cut into pieces of a few seconds of film. So a part is
+  a slice of the file that was sent, and a piece is a few seconds that can be played.
+- **Views:** the total for one video.
 
 ## API
 
@@ -83,13 +76,21 @@ POST /uploads                      {size} -> 201 {id, partSize}
 PUT  /uploads/{id}/parts/{n}       bytes, x-sha256 -> 201, or 422 on a bad hash
 GET  /uploads/{id}                 -> the parts that arrived
 POST /uploads/{id}/complete        -> 202, the conversion starts
-GET  /videos/{id}/manifest         -> the sizes and the address of each piece
+GET  /videos/{id}/manifest         -> a list of the sizes and the address of each piece
 POST /videos/{id}/views            -> 204
 ```
 
 The pieces themselves come from the CDN, not from the API.
 
 ## Design: an upload in parts
+
+The simplest upload is one long request.
+
+**What breaks:** the connection drops, and everything sent so far is lost. We sent a film of 557 MB
+over a link that dropped about every 30 seconds. On average, 1,383 MB were sent again.
+
+**Fix:** send parts of a few megabytes, each with its hash. The service keeps a part once its hash
+matches. After a drop, the app asks which parts arrived and sends only the rest.
 
 ```mermaid
 flowchart LR
@@ -100,45 +101,37 @@ flowchart LR
   class U,D new
 ```
 
-The app opens an upload, then sends parts of a few megabytes, each with its
-hash. A part is kept once its hash matches. After a drop the app asks which
-parts arrived and sends the rest. With one long request a drop loses everything
-sent so far.
+**How large is a part?**
 
-We uploaded the 557 MB source of a film over a link of
-100 Mbit that dropped at random, once in
-30 seconds on average, with a round trip of
-100 ms:
+| Way            | Time for the film | Sent again |
+| -------------- | ----------------- | ---------- |
+| One request    | 132 s             | 1,383 MB   |
+| Parts of 1 MB  | 105 s             | 1 MB       |
+| Parts of 8 MB  | 55 s              | 2 MB       |
+| Parts of 64 MB | 51 s              | 25 MB      |
 
-| Way            | Finished | Median time | Slowest  | Sent again, on average |
-| -------------- | -------- | ----------- | -------- | ---------------------- |
-| One request    | 5 of 5   | 132.38 s    | 295.16 s | 1,383 MB               |
-| Parts of 1 MB  | 5 of 5   | 104.64 s    | 104.74 s | 1 MB                   |
-| Parts of 8 MB  | 5 of 5   | 55.13 s     | 55.73 s  | 2 MB                   |
-| Parts of 64 MB | 5 of 5   | 50.76 s     | 55.06 s  | 25 MB                  |
+Small parts lose little, but each one waits for its answer. Large parts lose more at a drop. Take
+about 8 MB.
 
-![Parts keep what arrived](../../../../experiments/video/charts/upload.svg)
+## Design: keep each video in several sizes
 
-Each way ran 5 times, each time with drops at other moments. The
-bytes alone take 47 s on this link.
+**What breaks:** the phone sent one large file. A weak link cannot carry it, and a television wants
+all of it.
 
-One request took 132.38 s in the median run and
-295.16 s in the slowest. Every drop sent the file again from the
-first byte, 1,383 MB on average. It was fast only when no drop came.
+**Fix:** convert each video into several sizes, from a small picture for a train to a sharp one for a
+television. We use six, so that each step is not too large. The bits a second of a size are called
+its bitrate.
 
-Parts of 8 MB took 55.13 s, never more than
-55.73 s, and sent 2 MB again on average. Parts of
-1 MB lost almost nothing at a drop but took 104.64 s, because each of
-the 558 parts waits a round trip for its answer. Parts of
-64 MB were fastest in the median, 50.76 s, but a drop costs up to a
-whole part: they sent 25 MB again on average and took up to
-55.06 s.
-
-So send the upload in parts of a few megabytes, and keep each part whose hash
-matches. A drop then costs one part, and the time stays close to the time of
-the bytes.
+**Cost:** storage. The six together take about 12 Mbit for each second of film. 50,000 videos of 10
+minutes are 45 TB a day and 16 PB a year.
 
 ## Design: convert pieces on many machines
+
+**What breaks:** one machine needs about as long as the film to make all sizes. A film of 2 hours is
+then online after 2 hours, and we promised minutes.
+
+**Fix:** cut the film into pieces of 4 seconds. They do not depend on each other, so many machines
+convert them at once. Each piece and size is a job in a queue.
 
 ```mermaid
 flowchart LR
@@ -153,36 +146,28 @@ flowchart LR
   class Q,W1,W2,W3 new
 ```
 
-A film of 2 hours takes one machine about as long to convert into every size.
-Cut it into pieces of some seconds, which do not depend on each other, and many
-machines convert them at once. Each piece is a job in a queue. A job that does
-not finish in time goes back, so a machine that dies costs one piece.
+We converted a film of 12 minutes to one size. One machine took 65 s. The slowest piece of 4
+seconds took 4.6 s, so with a machine for each piece the film is done in about that time.
 
-We converted the 734 seconds of
-[Tears of Steel](https://mango.blender.org/) to 1280 wide on a machine of
-12 cores, once as one job and once in pieces:
+**Why 4 seconds?** Every piece starts with a full picture, which costs bytes. Pieces of 2 seconds
+made the film 3.6% larger, and pieces of 4 seconds almost nothing. Longer pieces only make the
+slowest one slower.
 
-| Way                 | Time on this machine | Slowest piece | Bytes               |
-| ------------------- | -------------------- | ------------- | ------------------- |
-| The whole film      | 65.19 s              |               | 155,729,005         |
-| Pieces of 2 s (367) | 45.58 s              | 2.54 s        | 161,300,435 (+3.6%) |
-| Pieces of 4 s (184) | 44.13 s              | 4.59 s        | 156,631,282 (+0.6%) |
-| Pieces of 10 s (74) | 45.89 s              | 9.55 s        | 154,138,343 (−1%)   |
+## Design: send the pieces from near the viewer
 
-![Pieces help only across machines](../../../../experiments/video/charts/convert.svg)
+2 Tbit a second cannot leave one place. A CDN is a company with machines in many cities that keep
+copies of files. The first viewer in a region makes it fetch a piece from our storage. Everybody
+after that gets the copy.
 
-On this one machine, pieces of 4 seconds took 44.13 s and the
-whole film 65.19 s. One encode of the whole film kept about
-12 of the 24 processors busy, and pieces on
-every core kept 22 busy. The large gain needs more machines.
-With one machine for each piece, the film is done when its slowest piece is:
-4.59 s for pieces of 4 seconds.
-
-Short pieces cost bytes, because each one starts with a full picture. Pieces of
-2 seconds made the film +3.6% larger. Pieces of 4 or 10 seconds
-cost almost nothing.
+This works because a piece never changes. The server only sends files.
 
 ## Design: the player picks each piece
+
+**What breaks:** on a train, the link is fast, then slow, then gone. No single size is right for the
+whole trip.
+
+**Fix:** every size is cut at the same seconds, so the player can change the size at any piece. It
+first loads the list of pieces, which is called the manifest. Then it fetches one piece at a time.
 
 ```mermaid
 flowchart LR
@@ -193,51 +178,33 @@ flowchart LR
   class P,C new
 ```
 
-Each video is kept in six sizes, each cut at the same seconds, so the player
-can switch at any piece. The player fetches one piece at a time and picks its
-size. The server only sends files.
+The player fetches ahead of what is on the screen. The seconds it already has are its buffer. While
+the buffer has something, the picture runs on through a slow moment. When it is empty, the film
+pauses. Ours holds 30 seconds.
 
-The player fetches ahead of what is on the screen. The seconds it already has are its
-buffer. While the buffer has something, the picture runs on through a slow moment. When
-it is empty, the film pauses. Our player holds 30 seconds.
+**Which size next?** Look at how fast the last three pieces came, and take the largest size that this
+speed can carry. We played a film over 86 real trips by bus, train and ferry, with a slow phone
+link:
 
-We played the film over 86 real 3G trips in Norway, by bus, tram,
-metro, train, ferry and car, from the HSDPA logs of Riiser and others (MMSys 2013), with four rules
-for the next piece. A viewer gives up at twice the film's length, finished or
-not:
+| Rule                            | Trips with a pause | Mean picture |
+| ------------------------------- | ------------------ | ------------ |
+| Always the best picture         | 86                 | 6,055 kbit/s |
+| Always the smallest             | 52                 | 196 kbit/s   |
+| By the speed of the last pieces | 58                 | 754 kbit/s   |
 
-| Rule                            | Trips with a pause | Gave up | Mean pause | Mean picture |
-| ------------------------------- | ------------------ | ------- | ---------- | ------------ |
-| Always the best picture         | 86                 | 85      | 1,181.23 s | 6,055 kbit/s |
-| Always the smallest             | 52                 | 2       | 86.36 s    | 196 kbit/s   |
-| By the speed of the last pieces | 58                 | 2       | 99.52 s    | 754 kbit/s   |
-| By the seconds in the buffer    | 84                 | 3       | 149.57 s   | 1,273 kbit/s |
-
-![Picking by speed pauses almost as rarely as the smallest size](../../../../experiments/video/charts/abr.svg)
-
-Always the best picture paused on every trip, and 85 viewers gave
-up before the end. On average they saw 283 s of the film.
-
-Always the smallest paused least, on 52 trips, with a picture
-of 196 kbit/s. Its pauses come from dead stretches. Only
-1 trip averaged under that speed, but tunnels and gaps between
-masts cut the link for longer than the 30 seconds the buffer holds. No rule
-plays through those.
-
-Picking by the speed of the last three pieces paused on
-58 trips, with a picture of 754 kbit/s. It
-pauses a little more than the smallest size, with a far sharper picture.
-
-Picking by the buffer gave the sharpest picture of the three that finished,
-1,273 kbit/s, and paused on 84 trips. It asks for the
-best size whenever the buffer holds 25 seconds, whatever the speed. On the
-median trip's 1,054 kbit/s, one 4 second piece of the best size
-takes 23 s to arrive, and the buffer runs dry while it
-waits. The rule comes from Netflix (Huang and others, SIGCOMM 2014), whose
-player held four minutes of video. With 30 seconds there is no room for one
-slow piece.
+So pick by speed. It paused almost as rarely as the smallest size, with a far sharper picture. The
+pauses that are left come from tunnels, where the link is gone for longer than the buffer lasts.
 
 ## Design: count views in a log
+
+The popular video of the day gets 20,000 views a second. The simplest count adds one to its row
+for each view.
+
+**What breaks:** only one change to a row can run at a time, and all others wait in line. One row took
+729 views a second.
+
+**Fix:** each view is a new row in a log, so nobody waits for anybody. Every few seconds a job counts
+the log and adds the result to the total.
 
 ```mermaid
 flowchart LR
@@ -248,6 +215,11 @@ flowchart LR
   class L new
 ```
 
+The log took 25,294 views a second.
+
+**Cost:** the count is a few seconds old, and we allowed a minute. The job must also not count a view
+twice when it dies halfway. So it deletes the rows and adds them to the total in one transaction:
+
 ```sql
 WITH moved AS (DELETE FROM view_log RETURNING video)
 UPDATE videos SET views = views + n
@@ -255,29 +227,10 @@ FROM (SELECT video, count(*) AS n FROM moved GROUP BY video) c
 WHERE id = c.video;
 ```
 
-The job deletes the log and adds it to the totals in one transaction, so a view
-is counted once even when the job dies halfway.
+See [hot counters](../concepts/hot-counters.md) for more ways to do this.
 
-We counted views of one video from 64 clients for
-30 seconds, three ways:
-
-| Way                               | Views a second | Median wait | Slowest 1 in 100 |
-| --------------------------------- | -------------- | ----------- | ---------------- |
-| One row                           | 729            | 68.4 ms     | 355 ms           |
-| 16 rows, one at random            | 5,798          | 7.04 ms     | 68.4 ms          |
-| A log, added up every few seconds | 25,294         | 2.49 ms     | 4.01 ms          |
-
-![One row is one line to wait in](../../../../experiments/video/charts/views.svg)
-
-One row took 729 views a second, because every view waits for
-the lock that the view before it holds. Sixteen rows spread that line. The log
-took 25,294, more than the 20,000 a second of the day's most
-popular video, and the job that added it up every 5 seconds
-never took more than 133 ms. All three ways counted every view
-exactly once.
-
-So each view goes into a log, and a job adds the log to the total. Once a minute
-is enough, since a count a minute old is fine.
+> **A good place to stop the first time.** A video now goes from a phone to every screen. The two deep
+> dives are short, and both ask what happens on a bad day.
 
 ## Deep dive: a converter dies
 
@@ -305,6 +258,9 @@ is enough, since a count a minute old is fine.
   the page adds them up. It spreads the wait without a job, and the count is
   always fresh. Sixteen rows took 5,798 views a second in our build, so 20,000
   needs a log or many more rows.
+- **Pick by the buffer.** The player asks for a better picture when its buffer is full. It gave a
+  sharper picture in our test, and paused on 84 of the 86 trips. It needs a buffer of minutes, not
+  30 seconds.
 - **Fewer sizes for videos nobody watches.** Most uploads get few views.
   Convert two sizes first and the rest only when a video gets watched.
 
@@ -321,7 +277,7 @@ rather than pausing. The CDN keeps the popular pieces near the viewers. Each vie
 an insert in a log that a job adds to the total every few seconds, so no row
 is hot."
 
-Now say it yourself in [the practice question](https://lab.rising.sh/problems/video/).
+Now close the page and say it yourself.
 
 ## Built and measured
 

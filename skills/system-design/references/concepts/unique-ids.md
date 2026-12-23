@@ -6,8 +6,8 @@ summary: How many servers hand out short ids that never collide, without a lock 
 
 # Unique ids at scale
 
-A URL shortener makes a 7-character code for each new link. Twenty copies of
-the URL service make codes at once. Two copies must never make the same code.
+A URL shortener makes a 7-character code for each new link. Twenty servers make codes at once. Two of
+them must never make the same code.
 
 ## Why random codes collide
 
@@ -27,39 +27,23 @@ the retry.
 
 A counter never repeats. Write each number in base62 and it becomes a code:
 125 becomes `21`, and 3.5 trillion fits in 7 characters. The question becomes
-how 20 copies share one counter.
+how 20 servers share one counter.
+
+## Give each server a block of numbers
+
+Asking one counter for every number adds a call to each create. Instead, a server takes 1,000 numbers in
+one call and uses them up by itself. This is called leasing a block. A Postgres sequence can hand them
+out.
 
 ```mermaid
 flowchart LR
-  C[(Durable allocator)] -->|41,000 to 41,999| A[URL service copy 1]
-  C -->|42,000 to 42,999| B[URL service copy 2]
+  C[(Counter in Postgres)] -->|41,000 to 41,999| A[Server 1]
+  C -->|42,000 to 42,999| B[Server 2]
 ```
 
-## Lease blocks, not single values
-
-Asking a central counter for every id puts a network call and a lock on every
-create. Instead, each copy leases a block of 1,000 values with one atomic
-increment of 1,000 on the allocator (a Postgres sequence, a counter in Redis, or
-a row updated in one transaction). It then encodes its block locally.
-
-- Blocks never overlap, because the allocator's increment is atomic.
-- A crashed copy wastes the rest of its block. Losing 1,000 of 3.5 trillion
+- Blocks never overlap, because the counter moves on in one step.
+- A server that crashes wastes the rest of its block. Losing 1,000 of 3.5 trillion
   codes does not matter.
-- At 12 creates a second, the allocator sees one call every 80 seconds or so.
-
-## Ids without any coordination
-
-Sometimes even one call for each block is too much, or the machines cannot reach each
-other. Then build the id from three parts: the time, the machine's number, and a counter
-that starts again each millisecond. Twitter called this a Snowflake id. It fits in 64 bits,
-and ids made later are larger.
-
-It depends on two things. No two machines may share a number. And a clock may not go back:
-if it is corrected by a second, the machine uses the same times again and can make the same
-ids again. It must then wait until the clock has passed the last time it used.
-
-It suits messages and events. For short public codes it is too long, and it shows when the
-link was made.
 
 ## Codes people should not guess
 
@@ -84,8 +68,18 @@ duplicate, and the service answers 409.
 
 A generated code can also meet an alias that someone chose earlier. The same
 primary key catches it. The service takes the next number from its block and
-inserts again. Nobody checks first: a lookup before the insert leaves a gap in
-which another server can take the code.
+inserts again.
+
+## When servers cannot share a counter
+
+Messages and events need ids too, and there may be too many for one counter. Then build the id from three
+parts: the time, the number of the machine, and a counter that starts again each millisecond. Twitter
+called this a Snowflake id. Ids that are made later are larger.
+
+No two machines may have the same number. And a clock may not go back: if it is corrected by a second, the
+machine must wait, or it makes the same ids again.
+
+For short public codes it is too long, and it shows when the link was made.
 
 ## In the interview
 

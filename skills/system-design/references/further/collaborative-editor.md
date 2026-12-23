@@ -1,6 +1,6 @@
 ---
 title: More on the collaborative editor
-summary: Bold and headings, a limit on size, and what changes when no single server puts the edits in order.
+summary: Bold and headings, a limit on size, a document that moves to another region, and what changes when no single server puts the edits in order.
 ---
 
 # More on the collaborative editor
@@ -76,6 +76,63 @@ Someone pastes a 40 MB log file into the story.
 
 Our server refuses a message over 4 MB. It does not limit the document, and it does not
 cut a large paste. The two limits above are our choice. We did not measure them.
+
+## Deep dive: move a document to its writers
+
+Two reporters sit side by side in Tokyo. Their document was created in Virginia, and a
+round trip between the two takes 162 ms.
+
+```mermaid
+sequenceDiagram
+  participant E as Editors in Tokyo
+  participant V as Virginia: server and log
+  participant T as Tokyo: server and log
+  V->>T: copy the edits, while everyone types
+  Note over V: a last entry takes version 10,051. The log is closed
+  V->>T: copy the edits since then, up to 10,050
+  Note over T: open the document
+  E->>V: edit
+  V-->>E: refused, it lives in Tokyo now
+  E->>T: join from 10,050, then the edit
+```
+
+- **What breaks:** each letter crosses the ocean and comes back to the next desk. In our
+  build half of the letters took over 300 ms.
+- **Fix:** move the server and the log together. Moving only the server does not help, because it
+  must store an edit before it sends it on.
+- **Cost:** a pause. In our build no log took an edit for about 0.7 seconds. Typing went on, and
+  nothing was lost or stored twice. After the move, half of the letters took 28 ms again.
+
+The move has four steps:
+
+1. Copy the edits while people type.
+2. Write one last entry in the old log, with the next version. The old server needs that version for
+   its next edit, so it is refused.
+3. Copy the few edits that are left, and open the document in Tokyo.
+4. Write the new address of this document in a list of moved documents. The router looks there before
+   it uses the hash.
+
+The old server learns nothing if nobody types there. So the move also tells it to close its
+connections.
+
+**When to move:** when most edits have come from another region for some minutes, and not more than
+once an hour. This rule is our choice, and we did not build it. Moving helps only when the writers are
+in one place.
+
+## Deep dive: a whole region is lost
+
+The edits that were not copied out of the region are lost with it. There are two ways to copy
+them to a second one:
+
+- **After the acknowledgement.** Typing stays quick, and the last second or so can be lost.
+- **Before it.** Nothing is lost, and each edit takes a round trip more. Pick a second region
+  nearby.
+
+So the promise "survives a crash" has to say which crash. [A shop in several
+regions](../lessons/multi-region.md) measures both.
+
+> **Common mistake:** answering distance with "a server in each region". Say where the
+> log is, and which server may give out the next version.
 
 ## Deep dive: what a CRDT would change
 

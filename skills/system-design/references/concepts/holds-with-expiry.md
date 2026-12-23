@@ -1,118 +1,92 @@
 ---
-title: Holds with an expiry
+title: Hold a seat for ten minutes
 family: writes
 summary: Reserve a scarce item for a while, release it when time runs out, and keep a slow payment or a late worker from selling it twice.
 ---
 
-# Holds with an expiry
+# Hold a seat for ten minutes
 
-A fan picks two seats and has ten minutes to pay. For those ten minutes the
-seats belong to that fan's hold. When the time runs out unpaid, they go back on
-sale. The hold is a lock with a deadline, and every rule about it is a rule
-about who owns the seat at a given moment.
+A fan picks a seat and has ten minutes to pay. For that time nobody else can take it. If the fan does not
+pay, it goes back on sale. This is called a hold.
 
-## Take the hold in one conditional write
-
-The hold succeeds only for seats that are free now. Free means never held, or
-held with a deadline already past. Write it as one statement the store runs
-alone:
+## Take the seat in one step
 
 ```sql
-WITH open_seats AS (
-  SELECT seat_id FROM seats
-  WHERE event_id = :e AND seat_id IN (:seats)
-    AND (status = 'free' OR (status = 'held' AND held_until < now()))
-  ORDER BY seat_id
-  FOR UPDATE
-)
 UPDATE seats
 SET status = 'held', hold_id = :h, held_until = now() + interval '10 minutes'
-FROM open_seats
-WHERE seats.event_id = :e AND seats.seat_id = open_seats.seat_id
+WHERE seat_id = :seat
+  AND (status = 'free' OR (status = 'held' AND held_until < now()))
 ```
 
-If fewer rows change than seats were asked for, roll back and answer 409, naming
-the seats that are gone. The fan gets all the seats or none. When two fans ask for
-the same seat together, the database makes the second one wait for the first. It
-then sees a held seat and changes nothing. See
-[Atomic check-and-set](atomic-check-and-set.md) for why a read followed by a
-write cannot do this.
+The statement checks and writes together. When two fans want the same seat, the database makes the second
+one wait for the first. It then sees a held seat and changes no row, and that fan gets a 409. See
+[check and write in one step](atomic-check-and-set.md).
 
-`ORDER BY seat_id` makes every hold lock its seats in the same order. Without it, one
-hold can have seat 7 and wait for 8 while another has 8 and waits for 7. The database
-waits a second, then cancels one of them. In our test 64 connections wanted the same
-40 seats for ten seconds. Locked in the order of the clicks, 2 holds succeeded. Locked
-by number, 255 did.
+## A late hold counts as free
 
-## Expire lazily, clean up with a guarded worker
+Look at the last line of the statement. A seat whose time is over can be taken, although it still says
+`held`. The seat map and the payment use the same rule.
 
-```mermaid
-stateDiagram-v2
-  [*] --> free
-  free --> held: hold
-  held --> free: deadline passes
-  held --> sold: paid in time
-  sold --> [*]
-```
-
-Treat a held seat whose deadline has passed as free everywhere a seat is read:
-the hold statement above, the seat map and the confirm. Then correctness does
-not depend on a worker running on time.
-
-A worker still clears lapsed holds, so the seat map and reports stay tidy. Its
-release must name the hold it means to release:
+So nothing depends on a job that frees the seats on time. You may still run one, to keep the table tidy.
+It must name the hold that it ends:
 
 ```sql
 UPDATE seats SET status = 'free', hold_id = NULL
 WHERE hold_id = :h AND status = 'held' AND held_until < now()
 ```
 
-A release keyed only by seat would undo a newer hold on the same seat. That is
-the failure when a crashed worker catches up after 25 minutes and frees a seat
-that another fan held a second ago.
+> **Common mistake:** freeing by seat number. A job that wakes up late would then free a seat that
+> another fan has just taken.
 
-## Payment needs the seat past the deadline
+## A payment that takes too long
 
-A bank's extra check can take longer than the hold. If the charge succeeds at
-11 minutes and the seat was resold at 10, the fan has paid for nothing. Pick
-one of two answers and state its cost:
+The fan presses Pay in minute 9, and the bank answers in minute 11.
 
-- **Move the seats to `paying` before the charge.** One transaction checks that
-  the hold is this fan's and live, and moves its seats off sale until the
-  processor answers. No paid fan loses a seat. The cost is seats locked for a
-  slow payment, so `paying` needs its own bound (for example 15 minutes) and a
-  reconciler that asks the processor about orders stuck there.
-- **Keep the deadline and refund the loser.** The confirm checks that the seats
-  are still this order's, or still free. If another fan took them, the charge
-  is refunded and the fan told. Seats free up sooner, but some fans are charged
-  and refunded.
+**What breaks:** the hold ended in minute 10, and somebody else took the seat. The first fan has paid for
+nothing.
 
-With the first answer, the seat has one more state:
+**Fix:** before the charge, move the seat to a new state, `paying`. A seat in this state does not end
+with the hold.
 
 ```mermaid
 stateDiagram-v2
   [*] --> free
   free --> held: hold
-  held --> free: deadline passes
-  held --> paying: pay, while the hold is live
+  held --> free: time is over
+  held --> paying: pay, in time
   paying --> sold: bank says yes
   paying --> held: bank says no
   paying --> free: payment cancelled
   sold --> [*]
 ```
 
-The invariant holds either way: a seat has one owner at any moment. What
-differs is who pays for a slow payment, the seat inventory or the fan.
+**Cost:** a slow payment blocks the seat. So give `paying` its own limit, for example 15 minutes. Then
+cancel the charge with the bank, and free the seat only when the bank confirms that.
 
-The difference is large when the bank is slow. We sent a thousand fans with a
-4-second hold to a bank that took up to 2 seconds. With the deadline kept, 276 paid
-and were refunded. With `paying`, none were.
+**The other answer is a refund.** Let the hold end on time, and give the money back if the seat is gone.
+Seats come back sooner, but some fans pay and get nothing. We tried it with short holds of 4
+seconds, a bank that took up to 2, and a thousand fans who pressed Pay at a random moment. 276 of them
+paid and were refunded. With `paying`, there were none.
+
+> **A good place to stop the first time.** One step takes the seat, a late hold counts as free, and a
+> payment keeps the seat.
+
+## Several seats at once
+
+A fan who asks for seats 7 and 8 wants both or none. So take them in one transaction. If one is gone, undo
+the other.
+
+**What breaks:** one fan has 7 and waits for 8, while another has 8 and waits for 7. Neither can go on.
+This is called a deadlock, and the database ends it by cancelling one of them.
+
+**Fix:** always lock the seats in the order of their numbers, with `ORDER BY seat_id FOR UPDATE`. In a
+test, 64 connections took and freed the same 40 seats for ten seconds. In the order of the clicks, 2 holds
+succeeded. In the order of the numbers, 255 did.
 
 ## What it costs
 
-Every hold is a write transaction. Different seats are different rows, so the limit
-is what the whole database can write, not one row. During an on-sale a [waiting room](waiting-room.md)
-admits fans at the rate that path sustains.
+Every hold is a write. When a popular sale opens, the whole database can become the limit. A
+[waiting room](waiting-room.md) then lets fans in at the speed that it can take.
 
 ## In the interview
 

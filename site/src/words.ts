@@ -50,14 +50,15 @@ export const WORDS: { title: string; words: Word[] }[] = [
       {
         word: "queue",
         also: ["queues"],
-        meaning: "A list of work that waits. One program adds jobs, and others take them later.",
+        meaning:
+          "A line of things that wait, such as jobs. One program adds to it, and others take from it later.",
         concept: "queues-and-retries",
       },
       {
         word: "worker",
         also: ["workers"],
         meaning:
-          "A program that takes jobs from a queue and does them, while nobody waits at a screen.",
+          "A program, or the machine that runs it, that takes jobs and does them while nobody waits at a screen.",
         concept: "queues-and-retries",
       },
       {
@@ -70,7 +71,8 @@ export const WORDS: { title: string; words: Word[] }[] = [
       {
         word: "node",
         also: ["nodes"],
-        meaning: "One machine in a group that does a job together.",
+        meaning:
+          "One machine in a group that does a job together. In a tree of data, it is one point of the tree.",
       },
       {
         word: "CDN",
@@ -83,6 +85,18 @@ export const WORDS: { title: string; words: Word[] }[] = [
         meaning:
           "A part of the world where a cloud company has its machines, such as Virginia or Tokyo.",
         concept: "replication",
+      },
+      {
+        word: "thread",
+        also: ["threads"],
+        meaning:
+          "One line of work inside a program. A program with several threads does several things at once, one on each core.",
+      },
+      {
+        word: "object storage",
+        meaning:
+          "A service that keeps files of any size under a name, such as Amazon S3. It is cheaper than a database and does not search inside the files.",
+        concept: "large-files",
       },
       {
         word: "key-value store",
@@ -134,13 +148,30 @@ export const WORDS: { title: string; words: Word[] }[] = [
       },
       {
         word: "session",
-        meaning: "What a service remembers about a visitor who has signed in.",
+        meaning:
+          "What a service remembers between requests, about one visitor who signed in or one open window.",
       },
       {
         word: "connection",
         also: ["connections"],
         meaning:
-          "An open line between two programs. A database accepts a limited number at the same time.",
+          "An open line between two programs, such as an app and a server, or a server and its database. Each side can hold only so many.",
+      },
+      {
+        word: "webhook",
+        also: ["webhooks"],
+        meaning:
+          "A request that another company sends to your server when something happens there, such as a card payment.",
+        concept: "idempotent-payments",
+      },
+      {
+        word: "ETag",
+        meaning:
+          "A short name for one version of a page. A client sends it back to ask whether the page has changed.",
+      },
+      {
+        word: "DNS",
+        meaning: "The system that turns a name such as example.com into the address of a machine.",
       },
       {
         word: "WebSocket",
@@ -173,6 +204,12 @@ export const WORDS: { title: string; words: Word[] }[] = [
         word: "p99",
         meaning:
           "The time that 99 of 100 requests stay under. It shows how bad the slow ones are, which an average hides.",
+      },
+      {
+        word: "percentile",
+        also: ["percentiles"],
+        meaning:
+          "The value that a given share of the readings stay under. Half of them stay under the 50th percentile, and 99 of 100 under the 99th.",
       },
       {
         word: "scale",
@@ -238,6 +275,22 @@ export const WORDS: { title: string; words: Word[] }[] = [
           "The moment when a database has stored a change for good. Before it, the change can still be undone.",
       },
       {
+        word: "deadlock",
+        also: ["deadlocks"],
+        meaning:
+          "Two programs each hold what the other one waits for, so neither can go on. A database ends it by stopping one of them.",
+      },
+      {
+        word: "rolls back",
+        also: ["roll back", "rolled back", "rollback"],
+        meaning: "Undoes every change of a transaction, as if it never began.",
+      },
+      {
+        word: "snapshot",
+        also: ["snapshots"],
+        meaning: "A full copy of the data as it was at one moment.",
+      },
+      {
         word: "atomic",
         meaning: "Done in one step that nobody can interrupt or see half finished.",
         concept: "atomic-check-and-set",
@@ -260,7 +313,8 @@ export const WORDS: { title: string; words: Word[] }[] = [
       },
       {
         word: "sequence",
-        meaning: "A counter in a database that gives out the next number each time it is asked.",
+        meaning:
+          "Numbers given out in order, 1, 2, 3. A database can keep such a counter and give out the next number each time it is asked.",
         concept: "unique-ids",
       },
     ],
@@ -272,7 +326,7 @@ export const WORDS: { title: string; words: Word[] }[] = [
         word: "cache hit",
         also: ["hit rate"],
         meaning:
-          "The cache has the answer. When it does not, that is a miss, and the slow source is asked.",
+          "The cache has the answer. When it does not, that is a miss, and the slow source is asked. The hit rate is the share of requests that hit.",
         concept: "read-through-caching",
       },
       {
@@ -284,6 +338,11 @@ export const WORDS: { title: string; words: Word[] }[] = [
         word: "time to live",
         also: ["TTL"],
         meaning: "How long a copy is kept before it is thrown away. Also written TTL.",
+        concept: "read-through-caching",
+      },
+      {
+        word: "stale",
+        meaning: "Out of date: the copy is kept, but the original has changed since.",
         concept: "read-through-caching",
       },
       {
@@ -302,7 +361,7 @@ export const WORDS: { title: string; words: Word[] }[] = [
         word: "idempotent",
         also: ["idempotency key"],
         meaning:
-          "Safe to repeat. Asking twice has the same effect as asking once. An idempotency key is the name that lets a server see the repeat.",
+          "Safe to repeat: asking twice has the same effect as asking once. An idempotency key is a name for one request, so the server sees the repeat.",
         concept: "idempotent-payments",
       },
     ],

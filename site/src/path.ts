@@ -5,17 +5,19 @@ export const LEVELS = [
   {
     id: "foundation",
     label: "Foundation",
-    blurb: "Few parts. Learn the shape of an answer.",
+    blurb: "One service and one store. Take these three in order.",
   },
   {
     id: "intermediate",
     label: "Intermediate",
-    blurb: "An index, a cache or a queue decides the design.",
+    blurb:
+      "An index, a cache or a queue decides the design. Any order works. For the widest range, take Front page, Job scheduler and Chat first.",
   },
   {
     id: "advanced",
     label: "Advanced",
-    blurb: "Scarce resources, outside systems and many writers at once.",
+    blurb:
+      "Scarce resources, outside systems and many writers at once. Good ones to begin with are Payments and Ticket booking.",
   },
 ] as const;
 

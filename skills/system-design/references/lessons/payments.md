@@ -46,7 +46,6 @@ right after a failure is.
 erDiagram
   ORDER ||--o{ PAYMENT : "is paid by"
   PAYMENT ||--o{ REFUND : "is returned by"
-  PAYMENT ||--o{ ENTRY : "is booked in"
   PAYMENT ||--o{ EVENT : "is reported by"
   PAYMENT {
     uuid id PK
@@ -62,12 +61,6 @@ erDiagram
     bigint amount
     string state "started, done"
   }
-  ENTRY {
-    bigint id PK
-    uuid payment_id
-    string account
-    bigint amount "a movement sums to zero"
-  }
   EVENT {
     string id PK "from the card company"
     uuid payment_id
@@ -78,7 +71,6 @@ erDiagram
   payment. An order has one payment that is open or paid. The amount is a whole number of the smallest unit, beside its currency.
   5,000 yen are 5,000, because the yen has no cents.
 - **Refund:** money that goes back, all of it or a part. One payment can have several.
-- **Entry:** one movement on one account. Entries are added and never changed.
 - **Event:** what the card company told us, stored before we say thank you.
 
 ## API
@@ -97,8 +89,8 @@ erDiagram
 flowchart LR
   C[Customer] -->|pay, with key| S[Payment service]
   S -->|"1. started"| PG[(Postgres)]
-  S -->|"2. charge, same key"| K[Card company]
-  S -->|"3. paid, and entries"| PG
+  S -->|"2. charge, key = payment id"| K[Card company]
+  S -->|"3. paid"| PG
   classDef new fill:#dbeafe,stroke:#2563eb
   class S,PG new
 ```
@@ -106,31 +98,60 @@ flowchart LR
 1. Store the payment as "started". The database allows one open or paid payment for
    each order.
 2. Call the card company, with the id of the payment as the key.
-3. Store the result and the entries in one short transaction.
+3. Store the result.
 
 **Why does the database check, and not the service?** We pressed the button twice at the
 same moment, 1,000 times. A service that looked for a payment first charged 988
 orders twice. With a unique index, none. See
-[idempotent payments](../concepts/idempotent-payments.md).
+[charge a card once](../concepts/idempotent-payments.md).
 
-**Why is the call outside of a transaction?** A transaction holds a connection while it
-waits. Here the card company takes a second to answer:
+The "started" row comes before the call because our server may die. The row then says that there is
+something to find out.
+
+## Design: no transaction around the call
+
+Steps 1 and 3 are two short transactions. One long one around all three steps looks safer.
+
+**What breaks:** a transaction holds a database connection while it waits. Here the card company takes
+a second to answer. We sent 500 payments a second over 96 connections, so at most 96 a second could
+finish:
 
 | The call to the card company | Paid, of 7,504 | Middle wait, besides that second |
 | ---------------------------- | -------------- | -------------------------------- |
 | Between two transactions     | 7,504          | 7 ms                             |
 | Inside one transaction       | 2,400          | 9.8 s                            |
 
-We sent 500 payments a second over 96 connections. Each connection waits a second inside
-the transaction, so at most 96 a second finish.
+## Design: the books only grow
 
-The "started" row comes before the call for one more reason. Whatever dies afterwards,
-the row says that there is something to find out.
+A payment row with an amount and a state answers "is this order paid?". It does not answer
+"where are the 40 dollars now?". After a refund and a corrected mistake, the amount has been
+overwritten, and nobody can say how it came about.
+
+**Fix:** a second table that only grows, called the ledger. Each row is an entry: one movement of
+money on one account. Here a customer pays 40 dollars and later gets 12 back:
+
+| What happened | Owed by the card company | Sales |
+| ------------- | ------------------------ | ----- |
+| Paid          | +40                      | −40   |
+| Refund        | −12                      | +12   |
+| Now           | 28                       | −28   |
+
+Every row of this table is two entries that sum to zero, because money that arrives in one account
+has left another. The database refuses a movement with any other sum. A mistake is corrected with new
+entries, and the wrong ones stay.
+
+**Cost:** less than a tenth of the work of a payment.
 
 ## Design: one step moves the state and books the money
 
-The result can come twice: as the answer to our call, and as an event. The event itself
-can come three times.
+The result can come twice: as the answer to our call, and as an event from the card company. The event
+itself can come three times.
+
+**What breaks:** each time could add its entries, and the books say 80.
+
+**Fix:** both go through the same statement. It moves the payment to "paid" only from a state
+without a result, and adds the entries in the same transaction. The second one changes no
+row and books nothing.
 
 ```mermaid
 flowchart LR
@@ -141,10 +162,6 @@ flowchart LR
   classDef new fill:#dbeafe,stroke:#2563eb
   class U new
 ```
-
-Both go through the same statement. It moves the payment to "paid" only from a state
-without a result, and adds the entries in the same transaction. The second one changes no
-row and books nothing.
 
 We sent the same news twice at the same moment for 1,000 payments:
 
@@ -157,24 +174,21 @@ We sent the same news twice at the same moment for 1,000 payments:
 > **Common mistake:** stopping at a unique event id. The company may say the same thing in
 > two events, and our own call says it as well, so the guard has to sit on the state.
 
-## Design: the books only grow
+## Design: give back a part
 
-A payment row with an amount and a state answers "is this order paid?". It does not answer
-"where are the 40 dollars now?". After a refund of 12, a fee and a corrected mistake, the
-amount has been overwritten and nobody can say how it came about. So we keep a second table
-that only grows, the ledger.
+A customer paid 40 dollars. Two people in the shop each press "refund 30" at the same moment.
 
-Each movement is two entries or more that sum to zero: 40 dollars leave one account and
-arrive on another. The database refuses a movement with another sum. The check costs
-less than a tenth of the work of a payment.
+**What breaks:** each request sees that 40 are left. In our test too much went back in all of 1,000
+cases.
 
-A refund of 12 dollars adds entries in the other direction, and the 40 stay. Lock the
-payment before you count what is left. When two refunds came together and each looked
-first, too much went back in all of 1,000 cases. With the lock, in none.
+**Fix:** lock the payment's row before you count what is left. The second request waits, sees 10, and
+is refused. Too much went back in no case.
 
-The card company may not answer when we ask for a refund. The refund is written down before the
-call, with its own key. A worker asks again with that key until the answer comes, so the
-money goes back once.
+The call for a refund can stay without an answer too. So write the refund down before the call, with
+its own key, and ask again with that key. The money goes back once.
+
+> **A good place to stop the first time.** A payment is now charged once and booked once. The deep
+> dives below are about silence: no answer, a very late question, and lists that do not agree.
 
 ## Deep dive: thirty seconds of silence
 
@@ -201,17 +215,21 @@ sequenceDiagram
   server that crashed wrote nothing.
 - **Cost:** the customer may see "in progress" for a while. The other choice is to guess.
 
-For 40 seconds people paid, we killed 94 servers, and the card company was away for 16 of
-those seconds. About 4,500 payments were open at the worst moment, and 570 of 11,600 when the
-customers stopped. 19 seconds later each one had its true result. No order was charged twice, and the books agreed with the
-card company to the cent.
+In one test we killed 94 servers in 40 seconds, and the card company was away for 16 of them. 19 seconds
+after the last customer, each of 11,600 payments had its true result. No order was charged twice, and
+the books agreed with the card company to the cent.
 
 How fast the open payments go away matters as much as their safety. Each order that
 arrives during the outage adds one, and the worker can only make so many calls at once.
 Give it enough calls, and stop taking orders when the list is too long.
 
-If Postgres itself is lost after the call, the started payment must survive. So a second
-Postgres confirms each write before we call the card company. We did not build this.
+## Deep dive: the database is lost after the call
+
+We wrote "started", called the card company, and then the disk of Postgres died.
+
+- **What breaks:** the money moved, and the only note about it is gone.
+- **Fix:** a second Postgres confirms each write before we call the card company.
+- **Cost:** a network round trip for each write. We did not build this.
 
 ## Deep dive: the key is a day old
 
@@ -263,7 +281,7 @@ same transaction. Entries sum to zero and never change. When a key is too old, I
 charge up by our own reference. And every night I compare everything with the list of the card
 company."
 
-Now say it yourself in [the practice question](https://lab.rising.sh/problems/payments/).
+Now close the page and say it yourself.
 
 ## Built and measured
 

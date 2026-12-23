@@ -22,16 +22,21 @@ const day = days.findIndex((each) => each.problem.question.id === problem);
 const tomorrow = days[day + 1]?.problem.question.data.title;
 ---
 
-<Group title="Next">
-  <RowList>
-    {lesson && (
+{lesson && (
+  <Group title="Next">
+    <RowList>
       <Row
         href={problemPage(problem, "drill")}
         title="Take the drill"
         summary="A few short questions on this lesson. Each choice tells you the reason."
         compact
       />
-    )}
+    </RowList>
+  </Group>
+)}
+
+<Group title={lesson ? "After the drill" : "Next"}>
+  <RowList>
     <Row
       href={problemPage(problem, "practice")}
       title="Practise this question"
@@ -65,7 +70,7 @@ const tomorrow = days[day + 1]?.problem.question.data.title;
         title="On the five-day plan?"
         summary={
           tomorrow
-            ? `You did day ${day + 1}. Day ${day + 2} is ${tomorrow}.`
+            ? `Day ${day + 2} is ${tomorrow}.`
             : "This is the last day. The plan lists what it leaves out."
         }
         compact

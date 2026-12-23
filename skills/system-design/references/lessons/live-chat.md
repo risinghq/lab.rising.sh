@@ -39,8 +39,8 @@ Four questions change the design. Ask them, then state the answer you assume:
 - A removed line disappears from every screen.
 
 Arithmetic: every viewer getting every line is 1,500 × 200,000 = 300 million
-deliveries a second. At 100 bytes that is 150 KB a second for each viewer and
-30 GB a second in all. Storing 1,500 lines a second is easy. The work is in
+deliveries a second. A line takes about 116 bytes on the wire, so that is 174 KB a second for each
+viewer and 35 GB a second in all. Storing 1,500 lines a second is easy. The work is in
 sending them.
 
 ## Core entities
@@ -66,13 +66,14 @@ A removal names the line by its id and travels the same way as a line.
 
 ## API
 
-- A WebSocket to watch. The server pushes frames, each with lines and removals.
+- A WebSocket to watch. The server sends frames over it. A frame is one message that may hold several
+  lines and removals.
 - `POST /streams/{id}/lines` with `{text}`: write a line.
 - `DELETE /streams/{id}/lines/{line}`: a moderator removes a line.
 
 ## Design: each line once to each server
 
-One server cannot hold 200,000 viewers and send 30 GB a second, so the viewers are
+One server cannot hold 200,000 viewers and send 35 GB a second, so the viewers are
 spread over many. A line arrives at one of them, and the viewers of all the others
 need it too.
 
@@ -94,9 +95,12 @@ server. The open connections carry the rest.
 
 ## Design: one frame each half second
 
-Sent one at a time, each line is a write to every viewer. We tried it with
-20,000 viewers on 8 server processes, each with a core of its own. The table
-gives the server processor time.
+**What breaks:** sent one at a time, each line is a write to every viewer. We tried it with 20,000
+viewers on 8 server processes, each with a core of its own. At 200 lines a second they were 12
+seconds behind, and the removals waited in the same queue.
+
+**Fix:** collect the lines for half a second and send them as one frame. The server builds the frame
+once and writes the same bytes to every viewer.
 
 | Lines a second | Each line on its own     | One frame each half second |
 | -------------- | ------------------------ | -------------------------- |
@@ -106,17 +110,10 @@ gives the server processor time.
 
 ![One frame each half second keeps the server cost flat](../../../../experiments/live-chat/charts/fanout.svg)
 
-- **Fix:** collect the lines for half a second and send them as one frame. A small
-  stream, say 10 lines a second, can send each line at once and feels faster. The
-  server encodes the frame once and writes the same bytes to every viewer.
-- **Cost:** a line waits up to half a second. The median line arrived 286 ms
-  after it was written, and 99 in 100 within 513 ms. Sent on its own, the
-  median was 15 ms.
+**Cost:** a line waits up to half a second. The middle one arrived after 286 ms. A small stream, say 10
+lines a second, can send each line at once.
 
-Every viewer gets 2 frames a second, so 200,000 viewers take 400,000 frames a
-second, however busy the chat is. Without the frame, the lines do not only cost
-more. At 200 a second the servers fell 12 seconds behind, and the removals
-waited in the same queue.
+Every viewer now gets 2 frames a second, however busy the chat is.
 
 ## Design: a sample of the chat
 
@@ -139,9 +136,12 @@ gets hot.
 - **Cost:** viewers on two servers see different chats. Few notice, except
   friends who watch together.
 
+> **A good place to stop the first time.** Every viewer now gets a chat they can read, and the servers
+> keep up. The deep dives below are about a viewer who stops reading, and a line that must go.
+
 ## Deep dive: a viewer who cannot keep up
 
-200 viewers are on connections that take nothing. The server keeps writing to
+In a smaller test with 5,000 viewers, 200 more are on connections that take nothing. The server keeps writing to
 them.
 
 | The server                         | Memory the 200 added |
@@ -200,7 +200,7 @@ once. Each viewer gets a sample of about 10 lines a second, and every removal,
 because nobody reads 1,500. A viewer who stops reading gets skipped or closed,
 so their lines do not pile up in the server."
 
-Now say it yourself in [the practice question](https://lab.rising.sh/problems/live-chat/).
+Now close the page and say it yourself.
 
 ## Built and measured
 

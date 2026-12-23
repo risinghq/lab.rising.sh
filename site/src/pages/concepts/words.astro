@@ -9,15 +9,21 @@ import { WORDS, wordId } from "../../words.ts";
 
 <Base
   title="Words"
-  description="The technical words of system design, each in one or two plain sentences."
+  description="The technical words of system design, each in a few plain sentences."
   measure="index"
 >
   <BackLink href={CONCEPTS}>Concepts</BackLink>
   <IndexHeader title="Words">
-    The technical words that the lessons use, each in one or two sentences.
+    The technical words that the lessons use, each in a few plain sentences. In a lesson, tap a word
+    with a dotted line to see its meaning there.
   </IndexHeader>
+  <nav aria-label="Groups of words">
+    {WORDS.map(({ title }) => (
+      <a href={`#${wordId(title)}`}>{title}</a>
+    ))}
+  </nav>
   {WORDS.map(({ title, words }) => (
-    <Group title={title}>
+    <Group title={title} id={wordId(title)}>
       <dl>
         {words.map(({ word, meaning, concept }) => (
           <div>
@@ -33,6 +39,13 @@ import { WORDS, wordId } from "../../words.ts";
 </Base>
 
 <style>
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-5);
+    margin-top: var(--space-5);
+  }
+
   dl {
     max-width: 680px;
   }

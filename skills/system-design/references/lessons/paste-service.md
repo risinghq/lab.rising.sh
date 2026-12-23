@@ -41,8 +41,7 @@ The texts were real code and its documentation, cut to sizes that average
 - The service keeps years of pastes, and can be restored from a backup.
 
 Arithmetic: 2 million pastes of 10 KB are 20 GB a day. A year is 365 days, so
-7.3 TB before copies. That is what people send. Text compresses, and Postgres
-stored our 20.5 GB in 7.5 GB, but plan for the number you can defend.
+7.3 TB before copies.
 
 The traffic is small: 2 million writes a day are 23 a second, and 10 million reads are 116.
 So this problem is about the size of the data and about who may see it. It is not about
@@ -55,7 +54,7 @@ erDiagram
   PASTE ||--|| TEXT : "points to"
   PASTE {
     text id PK "random"
-    text owner "hash of the delete key"
+    text owner "from the delete key"
     timestamptz created
     timestamptz expires "null when it never ends"
     int size
@@ -72,11 +71,14 @@ erDiagram
 
 ## API
 
-- `POST /pastes` with the text and the lifetime returns the id and a secret delete key.
+- `POST /pastes` with the text and the lifetime returns the id and a delete key. That is a secret text,
+  like a password for this paste. A browser that already has a key sends it along, and one key then
+  serves all its pastes.
 - `GET /p/ID` returns the text, 404 when there is no such paste, or 410 when it
   has ended.
 - `DELETE /p/ID` with the delete key ends the paste. There are no accounts, so whoever
-  has the key is the owner. A browser can use one key for all its pastes.
+  has the key is the owner. We store only a hash of it, as with a password, so nobody can read the key
+  in our database.
 
 ## Design: the text in the database row
 
@@ -92,17 +94,11 @@ simplest thing that works, and it works for a long time.
 
 Will the big texts slow down the queries on the dates and the owner? No.
 Postgres does not keep a long text in the row itself. It moves it into a table
-of its own, so a query that does not ask for the text never reads it. Measured
-with 2 million pastes:
+of its own, so a query that does not ask for the text never reads it. With 2 million pastes, those
+queries took the same time with and without the texts.
 
-| Query                        | Text in the row | Row only |
-| ---------------------------- | --------------- | -------- |
-| A paste's details, median    | 0.055 ms        | 0.055 ms |
-| An owner's last 20, median   | 0.071 ms        | 0.076 ms |
-| Count the last hour's pastes | 62 ms           | 55 ms    |
-
-So speed is not the reason to move the text. What grows is everything that
-copies the database:
+**What breaks** is everything that copies the database. Postgres compresses the texts, and one day of
+pastes is still this big:
 
 |                            | Text in the row | Row only    |
 | -------------------------- | --------------- | ----------- |
@@ -176,8 +172,7 @@ Both times include the trip from that city to the CDN. A reader who lives closer
 servers waits less.
 
 The price is a second place that holds each text. An ended or deleted paste must stop
-there too, and the deep dives below deal with that. A CDN also has rules of its own about
-what it keeps, so set them yourself. Ours kept no text at all until we told it to.
+there too, and the deep dives below deal with that.
 
 > **A good place to stop the first time.** The design now stores a paste, shares it and
 > serves a popular one. Close the page and say it aloud. The deep dives below are about
@@ -197,13 +192,12 @@ A first version numbered pastes 1, 2, 3.
 - **Cost:** the ids say nothing about order, and a list of a person's pastes
   needs an index on the owner and the date.
 
-We ran a bot on eight cores that counts, against our server. It read a day of
-pastes in 741 s, about 12 minutes. With random links, 2 million pastes sit among
-2^131, so one guess hits with a chance of about 1 in 10^33.
+We ran a bot that counts against our own server. It read a day of pastes in about 12 minutes. With random
+links it would find nothing in a lifetime.
 
 ## Deep dive: pastes that end
 
-Half of our pastes end: after an hour, a day, a week, a month or a year.
+Half of the pastes in our test end, after an hour, a day or a year.
 
 - **What breaks:** a job that deletes ended pastes runs late, or fails for a
   day. A reader then sees a paste that should be gone.
@@ -216,13 +210,16 @@ Half of our pastes end: after an hour, a day, a week, a month or a year.
 Before any job ran, 1,000 of 1,000 ended pastes answered 410. At our server the
 read alone keeps the promise.
 
-A copy in the CDN skips that read. So each answer tells the CDN how long to keep
-it, in a header, `Cache-Control: s-maxage=SECONDS`. That is the normal lifetime of a copy or the seconds
-left until the end, whichever is smaller.
+The index makes the job cheap. Finding the ended pastes took 344 ms without it, and 0.2 ms or less with
+it when there was nothing to delete.
 
-Does a job that runs every second read all pastes all day? Not with the index.
-Without it, finding the ended pastes took 344 ms. With it, a pass that found nothing
-took 0.06 to 0.2 ms.
+## Deep dive: the copy in the CDN ends too
+
+- **What breaks:** a read that the CDN answers never reaches our server, so nobody checks the end date.
+- **Fix:** each answer tells the CDN how long to keep it, in a header: `Cache-Control: s-maxage=SECONDS`.
+  Take the normal lifetime of a copy, or the seconds left until the end if that is less.
+- **Cost:** you have to set this yourself. A CDN has rules of its own, and ours kept no text at all until
+  we told it to.
 
 ## Deep dive: a password in a deleted paste
 
@@ -257,7 +254,7 @@ because a bot that counts read a day of pastes in 12 minutes. The read checks th
 deletes ended rows can run late. A CDN serves popular pastes. Its copy ends with
 the paste, and every delete purges the link, which took about a second."
 
-Now say it yourself in [the practice question](https://lab.rising.sh/problems/paste-service/).
+Now close the page and say it yourself.
 
 ## Built and measured
 

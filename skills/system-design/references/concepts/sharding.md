@@ -23,8 +23,9 @@ Four cheaper steps often remove the need:
 3. Move old or bulky data elsewhere, such as files to object storage.
 4. Buy a larger machine.
 
-Shard when the arithmetic says that one machine is too small for the writes or the data.
-Two rough limits to start from, which you should measure for your own rows:
+## When one machine is too small
+
+Do the sum for the writes and for the data. Two rough limits to start from, which you should measure for your own rows:
 
 - **Size:** at a few terabytes, a backup, a restore or a new index takes hours. Suppose you
   allow 2 TB for each database. 8 TB of orders then needs 4.
@@ -41,13 +42,11 @@ them. So write down the queries you run most, and take the key they share.
 
 Take orders as the example:
 
-| Key | "My orders" | New orders | Problem |
-| --- | --- | --- | --- |
-| Order id | asks every shard | spread evenly | the most common page is the slowest |
-| Date | asks many shards | all on the newest shard | one shard takes all writes |
-| Customer id | asks one shard | spread evenly | one huge customer |
-
-For a shop, the customer id is the best of the three.
+- **Order id.** New orders are spread evenly, but "my orders" asks every shard. The most common page is
+  the slowest.
+- **Date.** All new orders go to the newest shard, so one shard takes all the writes.
+- **Customer id.** New orders are spread, and "my orders" asks one shard. This is the best of the three.
+  One huge customer can still be a problem.
 
 A query by order id still has to find its shard. Put the shard number in the
 order id, or keep a small table that maps one to the other.
@@ -64,11 +63,9 @@ divide by 9:
 | 41 | 1 | 5 |
 | 42 | 2 | 6 |
 
-Nearly every remainder changes, so about 8 of every 9 rows must move, or 89%. In
-[our build](../../../../experiments/split-database/) it was 87.5% of the rows, because the
-customers were not all the same size.
+Nearly every remainder changes, so about 8 of every 9 rows must move.
 
-Instead, cut the data into many more parts than you have shards, and move whole parts:
+**Fix:** cut the data into many more parts than you have shards, and move whole parts:
 
 ```mermaid
 flowchart TD
@@ -81,20 +78,6 @@ flowchart TD
 The part of a key never changes. A ninth shard takes over 113 of the 1,024
 parts, and the other 911 stay where they are. The table is small, so every
 server keeps a copy.
-
-## Move a part while people write
-
-1. Copy the part to its new shard, and keep sending it the changes made after the copy
-   began. Postgres can do this; it is called logical replication.
-2. When the copy has caught up, stop writes to this one part.
-3. Write a marker row on the old shard. Changes arrive in order, so when the
-   marker is on the new shard, every change before it is there too.
-4. Change the table and let writes go on.
-
-Change the table first, and reads miss rows until the copy is done. Copy first
-and switch, and the writes made during the copy stay behind. In our build the
-right order paused one part for 3 to 6 ms, and the rest of the data noticed
-nothing.
 
 ## The shard that gets too much
 
@@ -116,6 +99,21 @@ than a whole shard.
   email.
 - **Totals over everybody.** Send a copy of the data to a system made for
   reports.
+
+> **A good place to stop the first time.** You can say when to split, by which key, and what it costs. The
+> last two parts are about moving data, and a name you will hear.
+
+## Move a part while people write
+
+1. Copy the part to its new shard, and keep sending it the changes made after the copy
+   began. Postgres can do this; it is called logical replication.
+2. When the copy has caught up, stop writes to this one part.
+3. Write a marker row on the old shard. Changes arrive in order, so when the
+   marker is on the new shard, every change before it is there too.
+4. Change the table and let writes go on.
+
+In [our build](../../../../experiments/split-database/) this paused one part for 3 to 6 ms, and the rest
+of the data noticed nothing.
 
 ## A name you will hear: consistent hashing
 

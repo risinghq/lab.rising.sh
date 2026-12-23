@@ -1,15 +1,16 @@
 ---
-title: Per-node caches and invalidation
+title: A copy in every server
 family: reads
-summary: A cache on every server does its work once per server. Tell the servers when a value changes, let every copy end after a while, and count the work of all servers together.
+summary: Keep small, busy values in the memory of each server. Learn how a change reaches every copy, and why you multiply by the number of servers.
 ---
 
-# Per-node caches and invalidation
+# A copy in every server
 
 A service on 30 servers reads a small value on every request, such as the rate limit
-of a customer. Reading it from the database each time would add a round trip to each
-of 50,000 requests a second. So each server keeps a copy in its memory. That raises two questions: how a change reaches
-every copy, and what the cache's effect really is across the fleet.
+of a customer. At 50,000 requests a second, that is 50,000 reads of the same few rows. So each server
+keeps a copy in its own memory. This is called a per-node cache.
+
+Two questions follow. How does a change reach every copy? And how many reads are left?
 
 ## One shared cache, or a copy in each server
 
@@ -17,45 +18,43 @@ Use one shared cache when the values do not fit in the memory of a server, or wh
 all servers must see a change at once. Keep a copy in each server when the values
 are few, are read often and may be some seconds old.
 
-## Freshness: push and TTL together
+## How a change reaches every copy
+
+Support lowers a customer's limit, and 30 servers still hold the old one.
+
+**First, let each copy end.** A copy lives 60 seconds, and then the server reads the value again. This
+lifetime is called a TTL. It is simple, but the change takes up to a minute.
+
+**Then, send a message.** When a value changes, every server gets a message with its name and drops its
+copy. This is called invalidation.
 
 ```mermaid
 flowchart LR
-  S[Support tool] --> A[Admin service]
-  A -->|1. new limit| D[(Limits DB)]
-  A -->|2. changed key| C[Channel]
-  C -->|3. drop the key| G[Caches of 30 API servers]
+  A[Admin service] -->|1. new limit| D[(Database)]
+  A -->|2. name of the key| C[Channel]
+  C -->|3. drop the copy| G[30 servers]
   G -.->|4. read again| D
 ```
 
-- A TTL alone (refresh every 60 s) is simple and bounds staleness, but a
-  change takes up to a minute.
-- A push alone (pub/sub invalidation) applies a change within a second, but a
-  missed message leaves a server stale forever.
-- Both: the push gives speed, the TTL bounds the damage of a lost message.
+**Keep both.** A message is lost when a server is not connected at that moment. Without the lifetime,
+that server would keep the old value until it restarts. So the message makes a change fast, and the
+lifetime repairs a lost message.
 
-Pass the limit to the store with every check rather than storing it there,
-so a changed limit applies to the existing state with no reset.
+## Multiply by the number of servers
 
-## Multiply by N
+A cache in each of 20 servers does its work 20 times. Say that a copy lives 5 seconds. One server then
+reads the value once in 5 seconds, and all twenty together read it 4 times a second.
 
-A cache on each of N servers does its work N times. The rate-limiter design
-claimed that a local "refused until" cache cuts a runaway key's store calls
-to about one per retry period. The period was about 0.6 seconds, so the claim was 1.7
-calls a second. The measurement found 51, because each of the 30 servers checked once
-per period.
+We made this mistake ourselves. In the [rate limiter](../lessons/rate-limiter.md), a customer over the
+limit must wait 0.6 seconds for the next try. Each server remembers that and does not ask Redis before.
+We wrote "so this customer costs 1.7 calls a second", which is one call for each 0.6 seconds. Then we
+measured 51, because each of the 30 servers asked for itself.
 
-```mermaid
-xychart-beta
-  title "Runaway key: measured store calls are 30 times the claim"
-  x-axis ["Claimed", "Measured, 30 servers"]
-  y-axis "Calls per second" 0 --> 60
-  bar [1.7, 51]
-```
+The cache was still worth it. Without it, the customer cost 5,000 calls a second. Only our number was
+wrong.
 
-Without the cache the key made 5,000 calls a second, so the cache still
-removed 99% of the load. The design was sound and the claim was wrong. Before stating any per-node mechanism's effect (a cache, a
-counter, a breaker, a local fallback), multiply it by the node count.
+Do the same with everything that each server has for itself: a cache, a counter, or a pool of
+connections.
 
 ## In the interview
 

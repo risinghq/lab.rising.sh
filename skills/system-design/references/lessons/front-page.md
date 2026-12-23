@@ -33,7 +33,8 @@ Four questions change the design. Ask them, then state the answer you assume:
 
 ## Non-functional requirements
 
-- A page takes under 500 ms at p95 and under 1 second at p99, at peak load.
+- 95 of 100 pages take under half a second, and 99 of 100 under 1 second, at the busiest
+  moment.
 - Fewer than 1 request in 100 fails.
 - A like that was confirmed is on disk.
 - Counts are at most 1 second old.
@@ -43,15 +44,13 @@ Arithmetic: 1 million people ÷ 25 seconds is 40,000 pages a second, half of the
 the front page. One like per 15 pages adds 2,667 likes a second, so the total is
 about 42,700 requests a second.
 
-Now divide the CPU by it. We rent a server with 8 cores. In a second they
-have 8 seconds of work to give, so each request may use 187 µs. Postgres gets 8 more, and each
-request may use another 187 µs there.
-Every decision below is checked against those two budgets. The budget names the
-problem before any design does: no page that counts 50,000 likes fits in
-187 µs. See [capacity arithmetic](../concepts/capacity-arithmetic.md).
+**How much work may one request cost?** Suppose we rent a server with 8 cores. Each second, they
+can work for 8 seconds in total. Divide that by 42,700 requests, and each request may use
+187 µs of processor. A second machine for Postgres gives each request another 187 µs there.
 
-Likes also pile up. A full day at this rate adds 230 million rows, about 14 GB
-with their index. Plan to move old ones out of the main table.
+We check every step below against those two numbers. They already rule something out: no page that
+counts 50,000 likes one by one fits in 187 µs. See
+[capacity arithmetic](../concepts/capacity-arithmetic.md).
 
 ## Core entities
 
@@ -101,13 +100,10 @@ flowchart LR
 ```
 
 1. The server reads the 20 newest posts by id, and counts the likes of each.
-2. It writes the page, compresses it and sends it.
+2. It writes the page and sends it.
 
-One process of a JavaScript server uses one core, so eight of them share the
-port. Each keeps a few Postgres connections open.
-
-Compression is not optional. gzip cuts the front page from 6.0 KB to 2.2 KB.
-Over both pages that saves about 100 MB a second for a million people.
+One process of a JavaScript server uses one core, so we run eight of them. Each keeps a few
+connections to Postgres open.
 
 ## Design: a like is one row
 
@@ -150,7 +146,7 @@ week.
 ## Deep dive: write likes in groups
 
 A post takes off, and more than a quarter of all likes go to it. That is about
-750 likes a second on one row.
+740 likes a second on one row.
 
 ```mermaid
 sequenceDiagram
@@ -166,8 +162,7 @@ sequenceDiagram
 
 - **What breaks:** each like holds the post's row until its commit is on disk.
   One post took about 700 likes a second in our test. Long before that, the likes
-  that wait hold the database connections, so pages wait too. Near 19,000
-  requests a second p99 was under 10 ms, and 4% more load made it 3 seconds.
+  that wait hold the database connections, so pages wait too.
 - **Fix:** each process sends one transaction at a time. The likes that arrive
   meanwhile wait, and go together in the next one. The row is locked once for
   the whole group.
@@ -177,12 +172,6 @@ sequenceDiagram
 One post then took 70,000 likes a second, and the server carried about 770,000
 people instead of 440,000.
 
-The next limit is the CPU of Postgres, not the server's. A faster gzip saves a
-fifth of the server's CPU and carries almost nobody extra. Fewer server processes do
-help here: four carried 931,000 to 973,000 people, because each request then cost
-Postgres less. That is still short of a million, and there is a much larger saving
-next. Once it is in, eight processes use only 2 of the 8 cores, so we keep eight.
-
 > **Common mistake:** speeding up the part you expect to be slow. Find which
 > machine runs out first, here the database, and spend the effort there.
 
@@ -191,10 +180,8 @@ safe.
 
 ## Deep dive: keep the finished page for a second
 
-After those two fixes the server carries about 770,000 people, and Postgres spends
-about 200 µs on each request. The budget is 187, and a machine slows down before every core
-is full. Nearly all of that work reads the
-same 20 posts again.
+770,000 people is still short of a million. Postgres spends about 200 µs on each request, and the
+budget is 187. Nearly all of that work reads the same 20 posts again.
 
 ```mermaid
 flowchart LR
@@ -212,32 +199,39 @@ flowchart LR
   it gets too old, one request reads the new one and the others wait for it.
 - **Cost:** a count can be 1 second old, and so can the list of posts.
 
-Postgres went from about 200 µs a request to 5, and the server from about 190 to 24.
-The same machine passed 245,000 requests a second, almost six times what a
-million people send.
+This is the whole way so far, with the same two machines:
 
-Do not skip the earlier steps because this one is so large. The cache hides the
-cost of a page, and it does nothing for likes. A million people still send the
-top post 741 likes a second, and without groups it takes about 700.
+| After this step         | People carried   |
+| ----------------------- | ---------------- |
+| Count the likes         | 3,000            |
+| Store the total         | 440,000          |
+| Write likes in groups   | 770,000          |
+| Keep the finished page  | over 5 million   |
+
+Do not skip the earlier steps because this one is so large. It does nothing for likes. A million
+people still send the top post 740 likes a second, and without groups it takes about 700.
+
+> **A good place to stop the first time.** One server now carries a million people. The two deep
+> dives below ask what else can fail.
 
 ## Deep dive: raise the limits on connections
 
 People keep their connection open between pages. At any moment most of the
 million send nothing.
 
-- **What breaks:** limits that have nothing to do with CPU. Each connection
-  needs an open file, an entry in the firewall's table and memory.
-- **Fix:** raise the open-file limit, size the connection table for the number
-  of people, and reserve the memory.
-- **Cost:** about 4 GB for a million connections, nearly all of it in the kernel.
+- **What breaks:** limits of the operating system that have nothing to do with the processor.
+  When one is full, new readers cannot connect, and the server's own log may say nothing.
+- **Fix:** raise them before the launch, and test with real connections.
+- **Cost:** about 4 GB of memory for a million connections.
+
+| Limit                    | What it counts                                    | Often set to |
+| ------------------------ | ------------------------------------------------- | ------------ |
+| Open files               | Linux counts each connection as an open file      | 1,024        |
+| The firewall's table     | One line for each connection it lets through      | 262,144      |
 
 We opened a million connections and sent the traffic of a million people for five
-minutes. The p99 was under 60 ms, about the same as with a thousand connections, and
-the server used 2 of its 8 cores. No request failed.
-
-Check the limits before the launch, with real connections. The
-firewall table of a Linux machine has a limit too, often 262,144 connections.
-When it is full, nothing in the server's log says so.
+minutes. 99 of 100 answers took under 60 ms, and no request failed. The server used 2 of its 8
+cores.
 
 ## Deep dive: run two servers
 

@@ -63,10 +63,10 @@ erDiagram
 
 - **Player score:** one row for each player in the season. This table is the
   truth.
-- **Season:** each one has its own set. At the change new scores go to the new set,
-  and the old one stays until its results are saved.
-- **Score:** one number that sorts the way the board does. It is derived from
-  the points and the time, so it can always be made again.
+- **Season:** 90 days of play. Each season has its own board, and the old one stays until
+  its results are saved.
+- **Score:** one number that sorts the way the board does. For now it is the points. The
+  last deep dive adds the time to it, for players with equal points.
 
 ## API
 
@@ -90,120 +90,127 @@ is the problem: the index keeps the scores in order, but no entry knows how
 many lie above it. Postgres reads them one by one.
 
 We filled Postgres 18 with 25 million players and counted the players above
-five of them:
+three of them:
 
-| Place   | Time     | Entries read |
-| ------- | -------- | ------------ |
-| 10th    | 0.13 ms  | 9            |
-| 1,000th | 0.29 ms  | 999          |
-| Top 1%  | 34 ms    | 249,999      |
-| Middle  | 1,580 ms | 12,499,999   |
-| Last    | 945 ms   | 24,999,999   |
+| Place  | Time     | Entries read |
+| ------ | -------- | ------------ |
+| 10th   | 0.13 ms  | 9            |
+| Top 1% | 34 ms    | 249,999      |
+| Middle | 1,580 ms | 12,499,999   |
 
-For the last player, Postgres read the table from end to end instead of the
-index, which was faster than the middle. Eight connections asking for the
-middle player at once got 1.8 answers a second. The question needs 20,000.
+Eight connections asking for the middle player at once got 1.8 answers a second.
+The question needs 20,000.
 
-Another way is to rank everyone now and then and store the places. Postgres
-took 43 to 49 s to rank 25 million rows, and the same sort in memory took
-0.72 s. A place from Postgres is then a minute old, which the first requirement
-rules out.
+## Design: a list that counts as it goes
 
-## Design: a sorted set
+**What is missing:** a way to know how many players a jump passes, without reading them.
+
+Think of the players as a long line, sorted by score. Above it runs a second line that
+stops only at some players, like an express train. Each link has a number on it: how many
+places it moves you.
+
+```mermaid
+flowchart LR
+  S1[Express] -->|"+5"| E1[5th] -->|"+4"| I1[9th]
+  S2[Every player] -->|"+1"| B2[1st] -->|"+1"| C2[2nd] -->|"+1"| D2[3rd]
+```
+
+To reach the 6th player, take the express for 5 places and walk 1 more. Adding the numbers
+on the way gives the place, 5 + 1 = 6, and nobody counted the players in between. With more lines above, each
+one faster, 25 million players take about 25 steps. This is a skip list.
+
+Redis has it ready, as a **sorted set**: a set of names, each with a score, kept in order.
 
 ```mermaid
 flowchart LR
   G[Game server] -->|1. scores| T[(Players table)]
-  G -->|"2. ZADD"| R[(Redis sorted set)]
+  G -->|"2. set the score"| R[(Redis sorted set)]
   P[Player] --> A[Board API]
   A -->|"rank, top ten"| R
   classDef new fill:#dbeafe,stroke:#2563eb
   class R new
 ```
 
-A Redis sorted set keeps its members in order in a skip list. Each link of the
-list records how many members it skips, so a place is the sum of the skips on
-the way down, not a walk over every member. `ZADD` records a score,
-`ZREVRANK` returns a place, and `ZREVRANGE 0 9` returns the top ten.
+- `ZADD` records a score.
+- `ZREVRANK` returns a place.
+- `ZREVRANGE 0 9` returns the top ten.
 
-| Place  | Postgres | Redis    |
-| ------ | -------- | -------- |
-| 10th   | 0.13 ms  | 0.028 ms |
-| Middle | 1,580 ms | 0.028 ms |
-| Last   | 945 ms   | 0.032 ms |
+The middle player's place took 0.028 ms, against 1,580 ms in Postgres. The time is about
+the same at every place, and most of it is the trip over the network.
 
-The time is the same at every place, and most of it is the round trip from the
-client.
+## Design: one core is the limit
 
-Redis runs commands on one core. We sent it the traffic of a busy evening, ten
-new scores and ten places for each top ten:
+Redis runs its commands on one core, one after another. We sent it the traffic of a busy
+evening, ten new scores and ten places for each top ten:
 
-| Load                    | Requests a second  | Middle         | Slowest 1% | Redis core used |
-| ----------------------- | ------------------ | -------------- | ---------- | --------------- |
-| 2,000 matches a second  | 42,000             | 0.15 ms        | 0.34 ms    | 0.38            |
-| As fast as it comes     | 361,000 to 369,000 | 3.2 ms         | 4.8 ms     | 1               |
-| 20,000 matches a second | 420,000            | 0.41 to 0.76 s | 1.25 s     | 1               |
+| Load                   | Requests a second | Slowest 1% | Core used |
+| ---------------------- | ----------------- | ---------- | --------- |
+| 2,000 matches a second | 42,000            | 0.34 ms    | 38%       |
+| As fast as it goes     | about 360,000     | 4.8 ms     | 100%      |
 
-One core serves about 8.6 times the question's traffic. Past that, every request
-is still answered, but each waits in line behind the others.
+One core serves about 8.6 times the traffic we need. Past that, every request is still
+answered, but each waits in line behind the others.
 
-> **Common mistake:** sizing a sorted set by the steps of its skip list, about
-> 25 for 25 million members. Those steps are in memory and cost almost nothing.
-> The round trip and the single core set the limit, so state requests a second.
+> **Common mistake:** worrying about the 25 steps. They are in memory and cost almost
+> nothing. The single core sets the limit, so state requests a second.
+
+> **A good place to stop the first time.** You have a board that answers in time. The deep
+> dives below ask what happens when Redis fails and when two players are equal.
 
 ## Deep dive: Redis loses the set
 
 Redis restarts and its set is empty. Players are playing.
 
 - **What breaks:** if the set were the only copy, a season of points is gone.
-  Snapshots to disk help, but they lose the writes since the last one.
+  Copies on disk help, but they lose the writes since the last one.
 - **Fix:** the game server writes to the table first and to the set second. The
   table is the truth. After a loss, read the table in batches and fill a new
   set. Scores that arrive meanwhile go to both, and the higher score wins. This
-  works because points only go up in our game. If they can go down, keep the score
-  with the newer time.
+  works because points only go up in our game.
 - **Cost:** every score is written twice, and the board is missing for as long
   as the rebuild takes. If a server stops between the two writes, the board misses
   that score until the player's next match.
 
-Our load test wrote to the set only. Test the table at 20,000 writes a second too.
+We stopped Redis with its data gone and rebuilt the set from the table. 25 million
+players took 39 to 42 s and 649 MB of memory. We did not test the table itself at 20,000
+writes a second, so do that before you rely on it.
 
-We stopped Redis with its data gone, started it empty and rebuilt the set from
-the table:
-
-| Players    | Time       | Memory | Per player |
-| ---------- | ---------- | ------ | ---------- |
-| 25,000,000 | 39 to 42 s | 649 MB | 26 bytes   |
-
-A replica of Redis that takes over at once makes the gap shorter. It also
-copies a mistaken delete at once, so the rebuild from the table is still the
-plan. See [replication](../concepts/replication.md).
+A second Redis that takes over at once makes the gap shorter. It also copies a mistaken
+delete at once, so keep the rebuild too. See [replication](../concepts/replication.md).
 
 ## Deep dive: equal points
 
 Two players reach 1,500 points. The one who got there first must be above, and
 the two must never swap.
 
-- **What breaks:** a sorted set orders equal scores by the member's name. That
-  is a fixed order, but not the earlier player first.
-- **Fix:** put the tie rule into the score. Points take the high bits, and the
-  seconds left in the season take the low bits. More points sort higher. Among
-  equal points, more time left means the player got there earlier, and sorts
-  higher.
-- **Cost:** the score is a double, which counts every whole number exactly only
-  up to 2^53. A season of 90 days is 7.8 million seconds, which fit in 23 bits,
-  enough for 97 days. That leaves 30 bits, about a billion points.
+- **What breaks:** a sorted set orders equal scores by the player's name, not by who
+  came first.
+- **Fix:** put the time into the score, behind the points. Use the seconds left in the
+  season, so an earlier player has more:
 
-We put 100,000 players with only 100 point values into a set. All 100,000 came
-back in order, and the largest score, 2^53 − 1, was exact. A points field of 31
-bits would pass 2^53, and two scores one apart would become the same number.
+  ```text
+  score = points × 10,000,000 + seconds left
+
+  Ana, first    1,500 points, 400,000 s left    15,000,400,000
+  Ben, later    1,500 points, 399,000 s left    15,000,399,000
+  ```
+
+  A player with more points is still above both, because the seconds never reach
+  10,000,000.
+- **Cost:** two players who get there in the same second still sort by name. The order is
+  fixed, so they never swap, but it is not always the earlier one.
+
+**How large may the number get?** Redis keeps a score as a floating-point number of 64
+bits. It counts whole numbers exactly up to 2^53, about 9 × 10^15. Above that, two scores
+one apart become equal. Our formula leaves room for 900 million points. An interviewer may ask
+for it in bits: 23 of the 53 bits hold the seconds, and 30 hold the points.
 
 ## Other designs that work
 
-- **Buckets of points.** Count the players at each point value, 12,587 values in
-  our season. A place is the sum of the buckets above, plus the place inside the
-  bucket. It fits in a database, and the top of each bucket is still needed for
-  ties.
+- **Count the players at each point value.** A place is the sum of the counts above, plus
+  the place among equals. Our season had 12,587 different values, so it fits in a database.
+- **Rank everyone now and then.** Postgres took 43 to 49 s to rank 25 million rows. That
+  is fine for a board that may be some minutes old. Ours may not.
 - **Split the board.** One board for each region or level, each on its own
   Redis. A global place then adds the counts from every board, or becomes an
   estimate such as "top 3%".
@@ -214,14 +221,14 @@ bits would pass 2^53, and two scores one apart would become the same number.
 
 "A place is a count of players above. An index keeps scores in order but cannot
 count, so a database reads 12 million entries for the middle player, which took
-1.6 seconds. I keep the order in a Redis sorted set: its skip list counts while
-it walks, and a place took 0.03 ms. 2,000 matches a second is 42,000 requests,
+1.6 seconds. I keep the order in a Redis sorted set. Its links know how many players
+they pass, so a place took 0.03 ms. 2,000 matches a second is 42,000 requests,
 and one Redis core took 360,000. The table stays the truth: the game server
 writes there first, and a lost set comes back from it in under a minute. The
-score packs points and the seconds left into one double, 30 bits and 23, so
+score holds the points and, behind them, the seconds left in the season, so
 equal points keep the earlier player above."
 
-Now say it yourself in [the practice question](https://lab.rising.sh/problems/leaderboard/).
+Now close the page and say it yourself.
 
 ## Built and measured
 

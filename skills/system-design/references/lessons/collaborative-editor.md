@@ -41,11 +41,12 @@ Four questions change the design. Ask them, then state the answer you assume:
 - An edit that shows as saved survives a crash.
 - Opening takes about a second.
 
-Arithmetic: 2 million open documents with 2 or 3 people each is about 5 million
-connections. One server of ours held 48,000. At 50,000 a server, that is 100 servers. If one person in
-ten types five keys a second, each server takes 25,000 edits a second. Our build took
-64,000 in a good run. In a run where the disk paused it took 21,668, which is too few. So
-start with more servers, such as 150.
+Arithmetic:
+
+- 2 million open documents with 2 or 3 people each are about 5 million connections. One server of
+  ours held 48,000, so we need about 100 servers.
+- If one person in ten types five keys a second, all of them make 2.5 million edits a second. That
+  is 25,000 for each server.
 
 ## Core entities
 
@@ -59,36 +60,19 @@ erDiagram
   SESSION ||--o| CURSOR : shows
 ```
 
-- **Document:** the title, its owner and a pointer to its latest snapshot.
-- **Edit:** one change to the text, with its document, its version and the session
-  that made it.
-- **Snapshot:** the full text at one version, saved now and then. Opening a document then
-  need not start from its first edit.
+- **Document:** the title and its owner.
+- **Edit:** one change to the text, made by one session.
+- **Snapshot:** the full text at one moment, saved now and then. The document points to its latest
+  one.
 - **Session:** one open editor. A person with two tabs has two.
 - **Cursor:** where a session is in the text. It is never stored.
 
 ## API
 
 - `POST /docs` returns `201 {id}`.
-- `GET /docs/{id}` returns `200 {content, version}`, `403` or `404`.
+- `GET /docs/{id}` returns the text.
 - `WebSocket /docs/{id}/live` is a connection that stays open, so both sides can send at any
-  moment. It carries these messages:
-
-```text
-editor -> server   join   {session: "mila", fromVersion: 41}
-editor -> server   edit   {base: 41, insert: "s", at: 9}
-server -> editor   edits  [{version: 42, session: "mila", insert: "s", at: 9},
-                           {version: 43, session: "omar", insert: ".", at: 10}]
-both ways          cursor {session, at: 10, version: 43}
-```
-
-`base` is the last version the editor had seen. Everyone gets the same message
-of stored edits. When Mila finds her own session in it, that is her
-acknowledgement.
-
-> **Common mistake:** naming a sync message without its fields. Write down what
-> the editor sends to say "this is what I have": here, `fromVersion` in `join`
-> and `base` in each `edit`.
+  moment. It carries edits and cursors both ways. The design below says what is in them.
 
 ## Design: start by saving the whole text
 
@@ -118,13 +102,14 @@ flowchart LR
   class D,S,L new
 ```
 
-The document service reads the latest snapshot, applies the edits after it, and
-returns the text with its version. Snapshots are files, so they go to object storage. The
-edit log is a database. At the peak all documents together make 2.5 million edits a second,
-which is too much for one. Split it by document id: between 40 databases, by our best run,
-and 116, by our worst.
+Each edit has a version: 1, 2, 3, with no holes. The document service reads the latest snapshot,
+applies the edits after it, and returns the text with its version.
 
-## Design: one server orders the edits
+**How often?** Write a snapshot every 10,000 edits. A document with 10,000 edits after its snapshot
+opened in 10 ms, and one with 100,000 in less than 100 ms. More snapshots would gain nothing that a
+reader sees.
+
+## Design: one server for each document
 
 **What is missing:** two people type in the same moment. If each of them reaches a different
 server, each server puts its own edit first, and the two screens end with different texts.
@@ -132,30 +117,59 @@ Somebody has to decide the order, so give every document one server.
 
 ```mermaid
 flowchart LR
-  E[Editors] <-->|WebSocket| LB[Router: hash of doc id]
+  E[Editors] <-->|WebSocket| LB[Router: one server per document]
   LB <--> C[Collaboration server]
   C -->|append, then ack| L[(Edit log)]
   classDef new fill:#dbeafe,stroke:#2563eb
   class LB,C new
 ```
 
-The router hashes the document id, so everyone in a document reaches one server.
-That server gives each edit the next version number. The router checks each server
-every second. After three misses it sends that server's documents to the others, so
-people wait a few seconds.
+The router computes a hash of the document id, so everyone in a document reaches the same server.
+That server gives each edit the next version number, stores it, and sends it to everybody.
 
-Version 41 reads "The flood", nine characters. Mila adds an "s" at the end while
-Omar adds a full stop in the same place:
+```text
+editor -> server   join   {session: "mila", fromVersion: 41}
+editor -> server   edit   {base: 41, insert: "s", at: 9}
+server -> editor   edits  [{version: 42, session: "mila", insert: "s", at: 9}]
+both ways          cursor {session, at: 10, version: 42}
+```
+
+`base` is the last version the editor had seen. Mila gets her own edit back like everybody else, and
+that tells her that it is saved. We call this the acknowledgement, or ack.
+
+> **Common mistake:** naming a sync message without its fields. Write down what
+> the editor sends to say "this is what I have": here, `fromVersion` in `join`
+> and `base` in each `edit`.
+
+## Design: move a late edit past the one it missed
+
+**What breaks:** version 41 reads "The flood", nine characters. Mila adds an "s" at 9 while Omar adds
+a full stop at 9. Put in one after the other, they read "The flood.s".
+
+**Fix:** the server moves the later one.
 
 1. Each editor shows its own change at once.
 2. Mila's edit arrives first. The server stores it as version 42.
 3. Omar's edit was made on 41. The server moves it past 42, so it becomes an
    insert at 10, and stores it as version 43.
-4. Omar's editor receives 42. His full stop is still pending, so the editor
+4. Omar's editor receives 42. His full stop is still waiting for its ack, so the editor
    applies the same rule and puts the "s" before it.
 
-Both screens read "The floods." This method is operational transformation, or OT. See
-[real-time collaboration](../concepts/real-time-collaboration.md).
+Both screens read "The floods." This method is called operational transformation, or OT. See
+[editing one document together](../concepts/real-time-collaboration.md).
+
+**Cost:** two people who rewrite one sentence lose no letters, but the sentence may read badly. A
+person has to fix that.
+
+## Design: split the edit log
+
+**What breaks:** all documents together make 2.5 million edits a second. One database took 64,000 in a
+good run, and 21,668 in a run where the disk paused.
+
+**Fix:** split the log by document id. All edits of a document stay together, and no question needs two
+documents. Plan with the bad run: about 120 databases.
+
+**Cost:** more machines to look after. See [sharding](../concepts/sharding.md).
 
 ## Design: keep cursors out of the log
 
@@ -164,7 +178,7 @@ second, and nobody needs to know tomorrow where it was.
 
 ```mermaid
 flowchart LR
-  E[Editors] <-->|WebSocket| LB[Router: hash of doc id]
+  E[Editors] <-->|WebSocket| LB[Router: one server per document]
   LB <--> C[Collaboration server]
   C -->|append, then ack| L[(Edit log)]
   C --- M[Cursors, in memory only]
@@ -185,7 +199,7 @@ browser would lose them.
 ```mermaid
 flowchart LR
   E[Editor] --> Q[(Browser storage: pending edits)]
-  Q -->|on return: join, then edits| LB[Router: hash of doc id]
+  Q -->|on return: join, then edits| LB[Router: one server per document]
   LB <--> C[Collaboration server]
   C -->|append, then ack| L[(Edit log)]
   classDef new fill:#dbeafe,stroke:#2563eb
@@ -227,25 +241,36 @@ sequenceDiagram
   C-->>A: 61, then live edits
 ```
 
-- **What breaks:** if the server reads the log first and adds Mila second, an edit
-  stored between the two steps never reaches her. Her copy is wrong from then
-  on.
-- **Fix:** the server keeps the last few thousand edits of an open document in
-  memory. It reads the older ones from the log. Then it sends the rest from memory
-  and adds her, and nothing else runs between those two. Versions have no gaps, so
-  her editor can check that each one follows the last. If one is missing, it joins
-  again.
-- **Cost:** some memory for each open document. A join also waits for one write to
-  the log. Without that wait, Mila's own last edit could be on its way to the log
-  and missing from the answer. She would send it again, and it would appear twice.
+- **What breaks:** the server reads the log first and adds Mila second. An edit stored between the two
+  steps never reaches her, and her copy is wrong from then on.
+- **Fix:** the server keeps the last few thousand edits of an open document in memory. It then takes
+  three steps:
+  1. Wait until the edits it already received are stored.
+  2. Read the older edits from the log.
+  3. In one step, send the rest from memory and add her.
+- **A check:** versions have no holes. If one is missing, her editor joins again.
+- **Cost:** some memory for each open document, and a join waits for one write.
 
-> **Common mistake:** telling the join as one paragraph. Number the steps: wait
-> for the log, replay from it, then send the rest and go live in one step. Then
-> the interviewer can see why there is no gap.
+**Why wait in step 1?** Mila's own last edit could still be on its way to the log. It would be missing
+from the answer, so she would send it again, and it would appear twice.
 
 ## Deep dive: store an edit before confirming it
 
 A collaboration server crashes with 20,000 documents open.
+
+- **What breaks:** it had confirmed edits that were only in its memory. They are gone.
+- **Fix:** store first, then send the edit to everybody. The author's copy is the ack. The log keeps
+  copies on several machines and answers when most of them have it.
+- **Cost:** each edit waits for storage. In our build that was 1.2 to 1.4 ms on one
+  database, and a second machine adds a trip.
+
+**Who takes over?** The router checks each server every second. After three misses it sends that server's
+documents to the others, so people wait a few seconds. Each editor first waits a random moment, so
+they do not all come back at once.
+
+## Deep dive: an edit stored twice
+
+Omar's edit was stored, and the server crashed before the ack.
 
 ```mermaid
 sequenceDiagram
@@ -263,31 +288,24 @@ sequenceDiagram
   Note over B: my edit is stored, so I do not send it again
 ```
 
-Three things can go wrong, and each has its own repair:
+- **What breaks:** his editor sends the edit again, and the full stop appears twice.
+- **Fix:** the editor joins first and looks for its own session in what it receives. It sends only one
+  edit at a time, so there is one question: is my last edit in the log?
+- **Cost:** what he types while he waits is joined into the next edit.
 
-1. **An edit was acknowledged and is gone.** The server had it only in memory. So store
-   first, then acknowledge, then send it to the others. The log keeps copies on several
-   machines and answers when most of them have it.
-2. **An edit is there twice.** It was stored, but the crash came before the acknowledgement,
-   so Omar's editor would send it again. So an editor joins first and looks for its own
-   session in what it receives. It sends only one edit at a time, and joins whatever is typed
-   meanwhile into the next one. Then there is one question: is my last edit in the log?
-3. **The old server was only slow, and still writes.** Now two servers give out version 45.
-   So the log refuses a second edit with the same document and version, and a new server
-   begins by writing a takeover entry with the next version. The old one is refused. It
-   stops and closes its connections.
+We crashed a server with 40,000 people on it. Everyone was back on another one after ten seconds, and no
+edit was lost or stored twice.
 
-- **What is left:** the old server notices only when it writes. If its people only read, they
-  look at a text that no longer changes. So a server also has to close the documents that
-  the router has moved away.
-- **Cost:** each edit waits for storage. In our build that was 1.2 to 1.4 ms on one
-  database, and a second machine adds a trip. When the disk pauses, every document on the
-  server waits.
+## Deep dive: the old server still writes
 
-Thousands of editors reconnect at once. Each waits a random moment first, so the
-new servers are not flooded. In our build 40,000 people were back on one other
-server after ten seconds, and no edit was lost or stored twice. That server was
-already running. The time to notice the crash comes on top.
+The router moved a document because its server did not answer. That server was only slow.
+
+- **What breaks:** two servers now give out version 45.
+- **Fix:** the log refuses a second edit with the same document and version. A new server begins by
+  writing an entry with the next version, which says "I took over". The old one is then refused at its
+  next edit. It stops and closes its connections.
+- **What is left:** if its people only read, the old server never writes and never notices. So it must
+  also close the documents that the router has moved away.
 
 ## Deep dive: send edits in groups
 
@@ -311,79 +329,12 @@ on by 400,000 edits.
 
 - **What breaks:** the server can move an old edit past newer ones only if it
   still has them. Keeping every edit forever makes the log grow without end.
-- **Fix:** write a snapshot every 10,000 edits. Upload the file first, then change
-  the document's pointer to it, and only to a higher version. Keep the edits for
-  30 days. Past that, the server does not guess: it saves the person's text as a
-  recovered copy beside the document and tells them.
+- **Fix:** keep the edits for 30 days. Past that, the server does not guess: it saves the person's
+  text as a recovered copy beside the document and tells them.
 - **Cost:** 30 days of edits per document, and a manual step for rare cases.
 
-The limit is storage, not merging. With the edits still in the log, our build
-brought someone back over 400,000 edits in half a second, because it joins them
-into one change first. Moving the person's text past each edit took over two
-seconds.
-
-The snapshot interval is a choice too. A document with 10,000 edits after its
-snapshot opened in 10 ms, and one with 100,000 in less than 100 ms. A shorter
-interval writes the whole text more often and gains nothing that a reader sees.
-
-Merging also has a limit that no method removes. Two people who rewrite one
-sentence apart lose no letters, but the sentence may read badly. A person has to
-fix it.
-
-## Deep dive: move a document to its writers
-
-Two reporters sit side by side in Tokyo. Their document was created in Virginia, and a
-round trip between the two takes 162 ms.
-
-```mermaid
-sequenceDiagram
-  participant E as Editors in Tokyo
-  participant V as Virginia: server and log
-  participant T as Tokyo: server and log
-  V->>T: copy the edits, while everyone types
-  Note over V: a last entry takes version 10,051. The log is closed
-  V->>T: copy the edits since then, up to 10,050
-  Note over T: open the document
-  E->>V: edit
-  V-->>E: refused, it lives in Tokyo now
-  E->>T: join from 10,050, then the edit
-```
-
-- **What breaks:** each letter crosses the ocean and comes back to the next desk. In our
-  build half of the letters took over 300 ms. That is more than one round trip, because an
-  editor sends one edit at a time, and the next one waits.
-- **Moving only the server does not help.** It must store an edit before it sends it on,
-  and the log is still in Virginia. We measured 302 ms.
-- **Fix:** move the server and the log together. Copy the edits while people type. Then
-  write one last entry in the old log, with the next version. The old server needs that
-  same version for its next edit, so it is refused. Copy the few edits that are left,
-  open the document in Tokyo, and change the address that the router reads.
-- **Also close it for readers.** The old server learns nothing from the log if nobody
-  types there. The move has to tell it to drop its connections.
-- **Cost:** a pause. In our build no log took an edit for about 0.7 seconds, and
-  everyone was back after 1.6. Typing went on, and nothing was lost or stored twice. After
-  the move, half of the letters took 28 ms again.
-- **When to move:** when most of the edits have come from another region for some
-  minutes, and not more than once an hour. Otherwise a document with two offices moves
-  back and forth. This rule is our choice, and we did not build it.
-
-Moving helps when the writers are in one place. With one in Tokyo and one in Virginia,
-one of them is always far away. Each still sees their own typing at once.
-
-### When a whole region is lost
-
-The edits that were not copied out of the region are lost with it. There are two ways to copy
-them to a second one:
-
-- **After the acknowledgement.** Typing stays quick, and the last second or so can be lost.
-- **Before it.** Nothing is lost, and each edit takes a round trip more. Pick a second region
-  nearby.
-
-So the promise "survives a crash" has to say which crash. [A shop in several
-regions](multi-region.md) measures both.
-
-> **Common mistake:** answering distance with "a server in each region". Say where the
-> log is, and which server may give out the next version.
+The limit is storage, not merging. With the edits still in the log, our build brought someone back
+over 400,000 edits in half a second, because it joins them into one change first.
 
 ## Other designs that work
 
@@ -432,4 +383,5 @@ the results and the guesses the numbers proved wrong are in the
 ## Go further
 
 [More on the collaborative editor](../further/collaborative-editor.md) adds bold and
-headings, sets a limit on the size of a document, and shows what a CRDT would change.
+headings, sets a limit on the size of a document, moves a document to another region, and shows what
+a CRDT would change.

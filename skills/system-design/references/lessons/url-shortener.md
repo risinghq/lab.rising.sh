@@ -19,7 +19,7 @@ Four questions change the design. Ask them, then state the answer you assume:
 - **Does the same long URL always get the same code?** No. Each create makes a
   new link, so two people can set different expiry times on one URL.
 - **Can a link's destination change?** No. A link is written once, so a cached
-  copy of its URL is never wrong.
+  copy of its URL stays right until we take the link down.
 - **Must codes be hard to guess?** They should not run in order. A short code is
   still not a password: anyone who has it can open it.
 - **What happens after expiry?** The link stops at its time, and its code is not
@@ -114,7 +114,12 @@ Begin with the service you would build at work.
   minute later.
 - **Open:** read the row by its primary key, then answer with a redirect.
 
-Where does the code come from? Count the links, and write the number with the 62
+This works, and an average day fits on it. Two choices are left: the code, and the redirect. The next
+sections then add a part only when something fails without it.
+
+### Where does the code come from?
+
+Count the links, and write the number with the 62
 letters and digits instead of the 10 digits. That is called base62: 125 becomes
 `21`. Seven characters are enough for 62^7, about 3.5 trillion codes, or 3,500
 for each link we store.
@@ -123,20 +128,19 @@ A plain count has a flaw. Whoever gets `21` can type `22` and see the next
 person's link. So we shuffle the number first, with a fixed rule that never turns
 two numbers into the same one. The codes stay unique and stop running in order.
 
+### Which redirect?
+
 The answer to an open is a `302`, "go there this time". The other choice is a
 `301`, "go there from now on". A browser may remember a `301`, because
 [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html#section-15.4.2) allows it by
 default. It would then skip us on the next click, and miss the day when the link
 ends. The cost of a `302` is one request to us for every click.
 
-This works, and an average day fits on it. The next sections add a part only when
-something fails without it.
-
 ## Design: give each server its own numbers
 
 **What is missing:** one server can stop, and it cannot take 50,000 opens a second.
-So we run twenty behind a load balancer. Now all of them make codes, and two must
-never count to the same number.
+So we run twenty behind a load balancer. Each then gets 2,500 opens a second at the worst, and a few of
+them can be missing. Now all of them make codes, and two must never count to the same number.
 
 They could share one counter in the database. That is correct, and each create then
 makes one more call before its insert. Instead, a server takes 1,000 numbers in one
@@ -163,8 +167,8 @@ needs nothing but its insert. See [unique ids at scale](../concepts/unique-ids.m
 ## Design: ask Redis first, then Postgres
 
 **What is missing:** in a busy hour, all 20,000 opens a second read Postgres, and many
-of them ask for the same popular links. A link never changes, so a copy of it is
-never wrong. We keep copies in Redis.
+of them ask for the same popular links. A link never changes, so a copy of it stays
+right. We keep copies in Redis.
 
 ```mermaid
 flowchart LR
@@ -179,42 +183,42 @@ The service asks Redis first. On a miss it reads Postgres and stores the link
 in Redis with a time to live of one day. See
 [caching reads](../concepts/read-through-caching.md).
 
-Expect about three opens in four to find their link in Redis. On an average day that
-leaves 290 reads a second for Postgres. The rest are for links that few people
-open: a link opened once a week has left a one-day cache before its next open.
+Expect about three opens in four to find their link in Redis. That leaves about 5,000 reads a second for
+Postgres in a busy hour, and 290 on average. They are for links that few people
+open: a link opened once a week has left a one-day cache before its next open. The rate comes from a
+model in which a few links get most of the opens, and a small load test agreed with it.
 
-Could entries live longer? With 30 days, nine opens in ten find their link, and
-Redis needs about twelve times the memory. One day is enough here. Both rates come
-from a model in which a few links get most of the opens, and a small load test
-agreed with it.
+## Design: let the creator choose the code
 
-## Design: chosen codes and end dates
+**What is missing:** a creator wants `sho.rt/sale`. A code that a person chose is called an alias.
 
-**What is missing:** the creator can also choose the code, called an alias, and a day
-when the link ends.
+**What breaks:** looking first and inserting second leaves a gap, and two creators can both see that
+the alias is free.
+
+**Fix:** insert at once. The code is the primary key, so Postgres refuses the second row, and the service
+answers 409.
+
+## Design: links that end
+
+**What is missing:** a creator can also choose a day when the link stops.
 
 ```mermaid
 flowchart LR
-  V[Client] --> LB[Load balancer] --> U[URL service, ×20]
-  U -->|link, expiry| R[(Redis)]
-  U -.->|on a miss| P[(Postgres: links, unique code)]
-  U --> E[Check the expiry: 302 or 410]
+  V[Visitor] --> LB[Load balancer] --> U[URL service, ×20]
+  U -->|link and end date| R[(Redis)]
+  U -.->|on a miss| P[(Postgres: links)]
+  U --> E[Check the end date: 302 or 410]
   classDef new fill:#dbeafe,stroke:#2563eb
   class E new
 ```
 
-**The alias** goes straight into the insert. If the code is taken, Postgres refuses
-the row and the service answers 409. Looking first and inserting second would
-leave a gap where two creators both see the alias free.
+**Fix:** store the end date in Redis with the link. Every open compares it with the clock, wherever the
+link was found.
 
-**The end date** is stored in Redis with the link. Every open compares it with the
-clock, wherever the link was found. One check serves both paths, so a later change
-cannot forget one of them.
-
-You might let the Redis entry end together with the link. Don't: people keep opening
-a campaign's links after it ends, and each open would then read Postgres to learn
-that the link is over. In our test, 2,000 such opens a second sent 1,340 reads a
-second to Postgres. With the entry kept for its normal day, Postgres saw none.
+> **Common mistake:** letting the Redis entry end together with the link. People keep opening a
+> campaign's links after it ends, and each open would then read Postgres to learn that the link is over.
+> In our test, 2,000 such opens a second sent 1,340 reads a second to Postgres. With the entry kept for
+> its normal day, there were none.
 
 > **A good place to stop the first time.** The design now does everything the
 > requirements ask on a normal day. Close the page and say it aloud. Then try the first
@@ -312,14 +316,17 @@ we emptied Redis under 20,000 opens a second:
 The figures are from runs where the test machine was quiet. A healthy Postgres
 needs neither. With a slow one, refuse: few visitors wait 24 seconds for a redirect.
 
-**Redis can also hang.** It then takes calls and never answers, and each open waits for
-it. So give up on a Redis call after a few milliseconds and read Postgres. We use 5 ms.
-An open that misses calls Redis twice, to read and then to write, so it pays the wait
-twice. With a limit of 50 ms, the slowest opens took over 100 ms, which breaks our
-target.
+## Deep dive: Redis takes calls and never answers
 
-**Postgres can fail too.** Links in Redis still redirect until their day is over, and
-creates answer 503. A copy of the database that takes over makes this short.
+This is worse than a Redis that is gone, because no error comes back.
+
+- **What breaks:** each open waits for an answer that never comes.
+- **Fix:** give up on a Redis call after 5 ms, and read Postgres.
+- **Cost:** an open that misses calls Redis twice, to read and then to write, so it pays the wait twice.
+  With a limit of 50 ms, our slowest opens took over 100 ms, which breaks our target.
+
+**And if Postgres fails?** Links in Redis still redirect until their day is over, and creates answer
+503. A copy of the database that takes over makes this short.
 
 ## Deep dive: let a new link replace "not found"
 
@@ -343,11 +350,11 @@ sequenceDiagram
 ```
 
 - **What breaks:** the "not found" was true when it was read and false when it
-  was stored. A replica that is behind the primary has the same effect.
+  was stored.
 - **Fix:** after the insert, the creating server writes the link into Redis and
-  replaces any "not found". A "not found" is written only if the key is empty
-  (`SET … NX EX 5`), so it never replaces a link. It lives 5 seconds. It is not
-  kept in local caches.
+  replaces any "not found". A "not found" is stored only if Redis has nothing for that code, so it
+  never replaces a link. It lives 5 seconds. In Redis this is one command: `SET sale "not found" NX EX 5`.
+  `NX` means "only if empty", and `EX 5` means "for 5 seconds".
 - **Cost:** one extra Redis write per create. If that write fails, a new link
   can answer 404 for up to 5 seconds.
 

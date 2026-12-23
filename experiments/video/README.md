@@ -133,6 +133,9 @@ Each rule played the film once on each of the 86 trips, all at once.
 | By the speed of the last pieces | 58 | 2 | 99.52 s | 754 kbit/s |
 | By the seconds in the buffer | 84 | 3 | 149.57 s | 1,273 kbit/s |
 
+With the best picture every time, 85 of the 86 viewers gave up. They saw 283 s of the film on
+average.
+
 ![Asking for the best picture every time stalls the film](charts/abr.svg)
 
 Picking by the buffer switched size 87 times a film, against

@@ -50,23 +50,6 @@ works. Long jobs extend their time while they run.
 A short time has a cost, and so has a long one. With one hour, the job of a dead
 worker waits for up to an hour.
 
-Extending costs a write each time. If 120,000 jobs run and each one reports
-every 20 seconds, that is 6,000 writes a second. Let the machine report once for
-all its jobs. With 500 jobs on each of 240 machines, 12 writes a second are
-enough. When a machine goes silent, all its jobs are free again.
-
-## A table can be the queue
-
-A queue in a second store can disagree with the database. The server writes the
-order, dies, and never queues the mail. You could add a sweep, a job that looks
-for forgotten orders and queues them. But it cannot tell a forgotten job from
-one that waits, so it queues jobs again each time the workers are behind.
-
-So keep the jobs in a table of the same database when its speed is enough. The
-order and its job are one transaction. This table is called an outbox. A worker
-takes jobs with `SELECT … FOR UPDATE SKIP LOCKED`, which skips the rows that
-another worker is taking. An index that holds only the free jobs stays small.
-
 ## No job runs exactly once
 
 Worker A can finish the work and die before it deletes the job. The queue cannot
@@ -82,16 +65,6 @@ run harmless, and the result is the same as if it had:
   `photo-42/small.jpg`. A second run writes the same file.
 - When the job calls another company, send the job's id as the idempotency key.
 
-## One order, three services
-
-An order takes the stock, charges the card and books a courier. Three services
-do this, each with its own database, so no transaction covers them all. A saga
-does the steps one after the other, each as a job, and gives every step an undo.
-If no courier is free, it refunds the card and puts the stock back.
-
-Other people can see the state in between, so give it a name, such as `placing`.
-An undo can fail too, so it is retried like any other job.
-
 ## Retry with care
 
 A mail provider is down for a minute. Ten thousand jobs fail and try again at
@@ -101,12 +74,6 @@ once, and again, so the provider gets more calls than on a normal day.
 - **Add a random part.** Without it, jobs that failed together retry together.
 - **Retry only what can succeed.** A timeout may work next time. An invalid
   address never will.
-- **Stop calling while nobody answers.** After many failures in a row, send
-  nothing for a while. Then try one job, and go on when it works.
-- **Limit the rate of all workers together.** The waits spread the jobs out, but
-  they do not know how much the provider can take. When it returns, everything
-  that waited is due within a short time. A shared limit, such as a
-  [token bucket](token-bucket.md), keeps it from falling over again.
 
 ## A job that always fails
 
@@ -115,10 +82,34 @@ the next worker, without end. After five tries, move it to a separate queue, the
 dead letter queue. Raise an alarm when something lands there. A person repairs
 the cause and sends the jobs back.
 
-Count only the tries that are the job's own fault. If a provider is down for ten
-minutes, every job would use up five tries, and good jobs land in that queue.
-Let those end by their age instead: a login code is useless after ten minutes,
-and an order confirmation is still welcome the next day.
+> **A good place to stop the first time.** A queue, a worker that may die, a second run that does no harm,
+> and retries with a limit. The next parts are for larger systems.
+
+## When the provider comes back
+
+After ten minutes everything that waited is due at once, and the provider falls over again.
+
+- **Stop calling while nobody answers.** After many failures in a row, send
+  nothing for a while. Then try one job, and go on when it works.
+- **Limit all workers together,** for example with a [token bucket](token-bucket.md).
+- **Do not count these tries.** They were not the job's fault, and good jobs would land in the dead letter
+  queue. Let them end by their age: a login code is useless after ten minutes, and an order confirmation is
+  still welcome the next day.
+
+## The job that was never queued
+
+The server writes the order to the database, and dies before it puts the mail in the queue.
+
+**Fix:** write the job into a table of the same database, in the same transaction as the order. This table
+is called an outbox. Workers can take jobs from it directly. `SELECT … FOR UPDATE SKIP LOCKED` skips the
+rows that another worker is taking.
+
+## One order, three services
+
+An order takes the stock, charges the card and books a courier. Three services
+do this, each with its own database, so no transaction covers them all. A saga
+does the steps one after the other, each as a job, and gives every step an undo.
+If no courier is free, it refunds the card and puts the stock back.
 
 ## What to watch
 

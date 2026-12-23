@@ -1,103 +1,100 @@
 ---
-title: Idempotent payments and webhooks
+title: Charge a card once
 family: writes
+lesson: payments
 summary:
   A retry must return the first charge, a repeated webhook must change nothing,
   and a lost answer must not leave a customer who paid and received nothing.
 ---
 
-# Idempotent payments and webhooks
+# Charge a card once
 
-An operation is idempotent when doing it twice has the same effect as doing it
-once. A webhook is a request that the processor sends to your server to report a
-result.
+A buyer presses Pay. The card company, also called the processor, takes the money, and then the
+connection breaks. Your server never hears the answer. The buyer presses Pay again.
 
-A call to an outside processor has a side effect you cannot see until it
-answers, and sometimes it never answers. The client retries, the service
-retries, and the processor redelivers its webhook. Each repeat must land on the
-same payment, or it becomes a double charge.
+Now the same payment can happen twice. Every step that may be repeated must therefore have the same
+effect twice as once. That is called idempotent.
 
-## One key from the client to the processor
+## Give the payment a name
 
-The example is a ticket shop. A buyer holds seats for ten minutes and then pays. While
-the charge is out, the seats are marked `paying`, so nobody else can take them.
+The example is a ticket shop. While the charge is out, the seats are marked `paying`, so nobody else can
+take them.
 
 ```mermaid
 sequenceDiagram
-  participant C as Client
-  participant S as Booking service
-  participant D as Database
+  participant C as Buyer
+  participant S as Shop
   participant P as Processor
-  C->>S: POST /orders/{id}/payment, Idempotency-Key: k1
-  S->>D: create order unique per hold, record k1, seats to paying
-  S->>P: charge, idempotency key = order id
-  P--xS: timeout
-  C->>S: retry, Idempotency-Key: k1
-  S->>D: k1 exists, same order
-  S->>P: charge again, same key
-  P-->>S: the first charge, not a new one
+  C->>S: POST /orders/7/payment, key k1
+  Note over S: store k1 and "paying"
+  S->>P: charge, key = order 7
+  P--xS: the answer is lost
+  C->>S: again, key k1
+  Note over S: k1 is known, same payment
+  S->>P: charge, key = order 7
+  P-->>S: the first charge, no new one
 ```
 
-- **The client sends the key.** Put `Idempotency-Key` in the request contract of
-  every write that has an outside effect. A retried request with the same key
-  returns the first result.
-- **Record before the outside call.** Write the order and its key in the
-  database first, then call the processor. If you charge first and the response
-  is lost, or the webhook arrives before your write, there is a charge with no
-  record to attach it to.
-- **Pass a stable key to the processor.** Use the order id. The processor then
-  returns the first charge on every retry. If a buyer may try a second card
-  after a decline, add the attempt number: a retry repeats the attempt, and a
-  new card starts the next one.
-- **Do not rely on the key forever.** A processor forgets old keys.
-  [Stripe](https://docs.stripe.com/api/idempotent_requests) may remove one after
-  24 hours, and the same key then makes a new charge. For an old payment, look
-  the charge up instead of sending it again.
-- **Send your own id as a reference too.** If the first answer was lost, you do
-  not have the processor's id for the charge. Put your payment id in a field
-  that you can search later, such as Stripe's
-  [metadata](https://docs.stripe.com/search). A new charge can take a minute to
-  appear in the search, so "not found" is not yet "not charged". Send the same
-  key again, or wait and search again.
-- **Answer while it is out.** A slow processor gets `202 paying`, and the client
-  polls the order instead of retrying the charge.
+There are two keys, one for each way that a request can be repeated:
 
-## A webhook can arrive twice, late or first
+- **From the buyer to the shop.** The app makes a key and sends it as `Idempotency-Key`. The same key
+  gets the same payment.
+- **From the shop to the processor.** The shop sends the id of the order. The processor then returns the
+  first charge. If a buyer may try a second card, add the number of the attempt.
 
-The processor confirms by response or by webhook, and retries the webhook until
-you answer with a 2xx code, but only for a limited time:
-[three days at Stripe](https://docs.stripe.com/webhooks). After that, only your
-own check finds the payment. Do all the work of a yes in one transaction: take
-the seats that are in `paying` for this order, mark them `sold`, and write a
-ticket for each. A repeat finds no seat in `paying`, so it changes nothing and
-returns the same tickets.
+## Write it down before you charge
 
-Two shortcuts do not hold:
+If you charge first and your server crashes, the money has moved and nothing in your database says so.
+So store the order and its key first. Then call the processor.
 
-- **A unique event id alone.** It stops the same event from counting twice. The
-  processor may still say the same thing in a second event, and your own call
-  brings the result too. Neither of them has that id.
-- **Read the state, then write.** Two servers can read `paying` at the same
-  moment, and both write. Put the state in the condition of the update.
+The call can be slow. Answer the buyer with `202 paying`, and let the app ask for the order until it is
+done.
+
+## The news can come twice
+
+The processor also sends the result to your server by itself. This request is called a webhook. If you do
+not answer it, the processor sends it again.
+
+**What breaks:** each time, the shop could write a ticket.
+
+**Fix:** one statement moves the seats from `paying` to `sold`, and the tickets are written in the same
+transaction. The second webhook finds no seat in `paying`, so it changes nothing.
+
+> **Common mistake:** storing the id of each webhook, and stopping there. The processor may say the same
+> thing in a second webhook with a new id, and the answer to your own call says it as well.
+
+Reading the state first and writing after it does not help either. Two servers can both read `paying`.
+See [check and write in one step](atomic-check-and-set.md).
 
 ## When nobody answers
 
-A payment can stay unknown: the call timed out and no webhook came. A reconciler
-asks the processor about every order still `paying` after a timeout:
+The call timed out, and no webhook came. So a job asks the processor about every order that has been
+`paying` for too long. It is called a reconciler.
 
-- Confirmed: complete the sale.
-- Failed: give the seats back to the hold, or to the sale if the hold is over.
-- Unknown for too long: cancel with the processor, then release.
+- **Charged:** complete the sale.
+- **Refused:** give the seats back.
+- **Still unknown:** cancel the charge with the processor. Give the seats back only when it confirms
+  that.
 
-The order of that last step matters. A seat released before the cancellation can
-be sold to someone else while the first buyer's bank still says yes. That can
-also happen when the processor cannot be reached and you release anyway. The
-late yes then finds no seats for its order, and the buyer gets the money back.
+The order in the last step matters. If you give the seats back first, somebody else can buy them, and
+the first buyer's bank may still say yes. That buyer then paid for nothing and needs a refund.
+
+> **A good place to stop the first time.** Two keys, a row before the charge, one step for the result,
+> and a job for silence.
+
+## When the key is forgotten
+
+A processor does not keep keys forever. [Stripe](https://docs.stripe.com/api/idempotent_requests) may
+remove one after 24 hours, and the same key then makes a new charge.
+
+So look an old payment up, and do not send it again. For that, send your own payment id along as a
+[note that you can search](https://docs.stripe.com/search). A new charge can take a minute to appear
+there, so "not found" does not yet mean "not charged".
 
 ## What it costs
 
-A key for each order, and the stored events. A reconciler that polls the
-processor. Seats held in `paying` for as long as a payment stays unknown.
+One more write before each charge, and a job that asks about open payments. And seats stay blocked for as
+long as a payment is unknown.
 
 ## In the interview
 

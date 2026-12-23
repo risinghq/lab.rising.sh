@@ -15,7 +15,7 @@ booking path takes the crowd instead.
 
 Take the arrival figure from the problem, not a smaller one that is easier to
 reason about. If two million fans open the page within five minutes, that is
-about 7,000 new visitors a second on average. The start is worse: if most of them
+about 7,000 new visitors a second on average. The start is worse: if all of them
 come within two minutes, it is about 17,000 a second.
 
 Then measure the seat store. One Postgres with 8 processors made about 10,000 holds a
@@ -29,7 +29,7 @@ store takes with ease.
 ```mermaid
 flowchart LR
   F[Fans] --> W[Waiting room]
-  W -->|signed pass, at the hold path's rate| B[Booking service]
+  W -->|signed pass, a few at a time| B[Booking service]
   W -->|position, wait estimate| F
   B -->|checks pass| D[(Seat store)]
 ```
@@ -37,30 +37,31 @@ flowchart LR
 - Fans who arrived before the start get a random order, so refreshing at 09:59
   gives no edge. Later fans join by arrival.
 - Two numbers control the door: how many fans enter each second, and how many can
-  be inside at once. Measure the hold path to choose both.
+  be inside at once. Measure how fast the database can hold seats to choose both.
 - The room signs a pass for each fan it lets in. The booking service checks the
   signature on every hold and payment, so it does not ask the room each time. It only
   tells the room when an order ends.
-- Everyone else polls a position and a wait estimate from the room. On a normal
+- Everyone else asks the room every few seconds for their place in the line and the time to wait. On a normal
   day the room lets everyone straight through.
 
 ## Every pass ends
 
-A cap on fans inside only works if fans leave. A pass ends when:
+The room lets the next fan in when somebody leaves. So a pass belongs to one fan, and it ends in one of two
+ways:
 
-- The fan's order completes, fails or expires.
-- The pass expires, for a fan who closed the tab.
+- The fan's last open order is paid, refused or out of time.
+- The pass itself runs out, for a fan who closed the tab.
 
-Free the slot at each of those points. A pass released only on the happy path
-leaks a slot per abandoned fan, and the room slowly stops admitting anyone.
+If you free the place only when an order succeeds, each fan who gives up keeps a place, and the room slowly
+stops letting anyone in.
 
-Watch the longest queue, the rate of admission and the longest wait.
+Watch the longest line, how many are let in each second, and the longest wait.
 
 ## What it costs
 
 Most fans see a queue before they see a seat, and many wait for nothing. Those who
-get in have a booking page that works, and nobody passes them. Shedding load
-instead is simpler, but it rewards whoever retries fastest.
+get in have a booking page that works, and nobody passes them. Refusing the extra fans
+is simpler, but then the one who retries fastest wins.
 
 ## In the interview
 
