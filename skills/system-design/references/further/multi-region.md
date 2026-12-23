@@ -13,7 +13,7 @@ is clear, or when an interviewer has time left.
 
 A thousand orders arrive every second, and the shop has 32 open connections to its database.
 
-- **What breaks:** an order keeps its connection while it waits for Iowa, about 36 ms. One
+- **What breaks:** an order keeps its connection while it waits for Iowa, about 36 ms when many orders wait at once. One
   connection then places about 28 orders a second, and 32 of them place about 890. The other
   orders stand in line, and the line grows. In our build the median order took 584 ms and
   not 36. When Virginia went dark, 1,082 of 10,000 orders were not yet confirmed.

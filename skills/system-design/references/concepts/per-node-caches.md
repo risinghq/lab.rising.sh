@@ -1,7 +1,7 @@
 ---
 title: Per-node caches and invalidation
 family: reads
-summary: A cache on every server does its work once per server. Freshness needs a push and a TTL, and every claim needs multiplying by N.
+summary: A cache on every server does its work once per server. Tell the servers when a value changes, let every copy end after a while, and count the work of all servers together.
 ---
 
 # Per-node caches and invalidation

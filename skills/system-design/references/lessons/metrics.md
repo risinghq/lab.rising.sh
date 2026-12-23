@@ -112,8 +112,8 @@ Three things go wrong as the company grows. Each one adds a part:
    chart has a hole. Put a queue in front, such as Kafka, that keeps the batches on
    disk. A few collectors take the batches from the servers and write them to the
    queue. A restart now makes the charts late, not empty.
-2. **The series outgrow one machine.** Each new label multiplies them, as you will see
-   below. Split the store. A hash of the
+2. **The series outgrow one machine.** A new label multiplies them: with a label for three
+   regions, each series can become three. Split the store. A hash of the
    name and labels picks the node, so all points of one series are on one node.
 3. **A node dies.** Its charts and alarms stop with it. Let a second node read the
    same part of the queue and hold the same series.
@@ -283,13 +283,14 @@ reach it. If each has its own alarm on any error, the person on duty is woken
 
 ## Other designs that work
 
-- **Push or pull.** Prometheus scrapes each server on a timer. The design above
-  has servers push. Scraping shows at once that a server stopped answering;
+- **Push or pull.** In the design above, the servers send their readings. Prometheus asks
+  each server for them on a timer, which it calls scraping. Asking shows at once that a server stopped answering;
   pushing works through firewalls.
 - **A column store.** ClickHouse keeps points in columns and compresses them.
   It is slower to write one point and faster to scan many series.
-- **Sketches instead of histograms.** A t-digest or DDSketch merges like a
-  histogram and keeps a fixed relative error.
+- **Sketches instead of histograms.** A sketch is a small summary of many values, such as
+  t-digest or DDSketch. Two sketches can be added, as two histograms can. DDSketch promises
+  how far off a percentile can be, for example 1%, whatever the values are.
 
 ## Say it in a minute
 

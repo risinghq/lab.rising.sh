@@ -37,9 +37,11 @@ Four questions change the design. Ask them, then state the answer you assume:
 - All members see the same order.
 - Losing any one of our machines loses no message.
 
-Arithmetic: 1 billion a day are 12,000 messages a second, and perhaps 40,000 at the peak. With
-50,000 connections on a server, 5 million apps need 100 servers. So the two people of a
-conversation are nearly always on two servers.
+Arithmetic: 1 billion a day are 12,000 messages a second, and perhaps 40,000 at the peak. Each
+open app keeps a connection to a server, so that the server can send it a message at any
+moment. In our [editor test](collaborative-editor.md) one server held 48,000 of them. At
+50,000 a server, 5 million apps need 100 servers. The two people of a conversation are then
+nearly always on two servers.
 
 ## Core entities
 
@@ -71,7 +73,7 @@ erDiagram
 
 ## API
 
-- Over the open connection, the app sends `{conversation, id, text}` and gets back the number of
+- Over its open connection, a WebSocket, the app sends `{conversation, id, text}` and gets back the number of
   the message.
 - The server sends new messages with their conversation and number, and how far others have
   read.
@@ -91,8 +93,7 @@ flowchart LR
   class S,PG new
 ```
 
-1. Each app keeps one connection open, a WebSocket, so the server can send at any moment.
-   If the apps asked for news instead, 5 million of them asking twice a second would be 10
+1. The message goes over the connection that the app keeps open. If the apps asked for news instead, 5 million of them asking twice a second would be 10
    million requests a second, nearly all for nothing. See
    [live delivery](../concepts/live-delivery.md).
 2. One transaction raises the conversation's counter and saves the message with that number.
@@ -125,30 +126,17 @@ flowchart LR
 ```
 
 Redis can pass messages between servers. A server subscribes to a named channel, and gets
-whatever another server publishes there. Redis keeps nothing, so a server that is away at that
-moment misses it. That is fine: the message was saved first and is still in Postgres. On
-one server machine, 5,000 messages a second were shown within half a second for 99 of 100.
+whatever another server publishes there. This is called pub/sub.
 
-Which channels do the servers use? There are two ways.
+Use one channel for each conversation. Server 7 subscribes to Omar's conversations when his app
+connects. Server 3 saves message 413 and publishes it to the channel of the conversation. It
+does not need to know who listens, or where.
 
-- **A channel for each conversation.** Every server subscribes to the conversations of its open
-  apps. The sender needs to know nobody.
-- **A list of who is where.** Redis knows each person's server. The sender reads it and
-  publishes once to each server it needs.
+Redis keeps nothing, so a server that is away at that moment misses the message. That is fine:
+it was saved first and is still in Postgres.
 
-| For each message or app         | A channel for each conversation | Who is where |
-| ------------------------------- | ------------------------------- | ------------ |
-| Redis work, message between two | 23 µs                           | 35 µs        |
-| Redis work, group of 500        | 56 µs                           | 800 µs       |
-| Redis memory for an open app    | 4.2 KB                          | 70 bytes     |
-| Subscriptions on a server       | one for each conversation       | 1            |
-
-With mostly small conversations, the list is cheaper to keep. With large groups, the channel is
-far cheaper for each message. You can use both: the list for small conversations, and channels for
-the large ones.
-
-> **Common mistake:** comparing the two by the messages only. With a channel for each conversation,
-> a server with 50,000 apps holds millions of subscriptions, and each server start makes them again.
+In our test one machine ran all the servers, at 5,000 messages a second. Of 100 messages, 99
+were shown within half a second.
 
 ## Design: come back with a number
 
@@ -174,6 +162,10 @@ sequenceDiagram
 3. A message that comes twice has the same number, and is shown once.
 
 The server keeps no list of what each phone has. When the app sees 415 after 413, it asks for 414.
+
+> **A good place to stop the first time.** The app now sends, shows and catches up. Close the
+> page and say it aloud. The deep dives below are for the bad days and the big groups, and each
+> one stands alone.
 
 ## Deep dive: the last message has no next one
 
@@ -263,7 +255,7 @@ We ended four of eight servers, with 24,000 apps on them:
 All of this ran on one machine. Over a mobile network, add the time to open a connection.
 
 > **Common mistake:** spreading the apps over "up to 30 seconds". Each person pays for that wait with
-> silence. The four servers that were left took all 24,000 apps in 1.4 seconds, and 99 of 100 live
+> silence. The four servers that were left took 99 of 100 apps back within 1.4 seconds, and 99 of 100 live
 > messages still arrived within 0.3 seconds. So start with a short wait, and let it grow only after a
 > failure.
 
@@ -282,6 +274,29 @@ A group has 500 members. One message is read by 499 phones, and each tells all t
 
 > **Common mistake:** counting only what goes over the connections. Each receipt is also a write, and
 > the writes fill the database as well. The message itself costs Postgres half a millisecond.
+
+## Deep dive: millions of subscriptions
+
+Say each of a server's 50,000 apps has a hundred conversations. With a channel for each one,
+that server holds millions of subscriptions.
+
+- **What breaks:** Redis needs memory for each of them, and a server that starts again must make
+  them all again.
+- **Another way:** keep a list in Redis of which server each person is on. Each server
+  subscribes to one channel, its own. The sender looks up the members and publishes once to
+  each server it needs.
+- **Cost:** the sender does that work for each message, and a large group needs many servers.
+
+| What Redis pays                 | A channel for each conversation | A list of who is where |
+| ------------------------------- | ------------------------------- | ---------------------- |
+| Work, message between two       | 23 µs                           | 35 µs                  |
+| Work, message in a group of 500 | 56 µs                           | 800 µs                 |
+| Memory for an open app          | 4.2 KB                          | 70 bytes               |
+
+The channels are cheaper for each message, above all in large groups. The list is far cheaper to
+keep. You can use both: the list for small conversations, and channels for the large ones.
+
+> **Common mistake:** comparing the two by the messages only, and forgetting the subscriptions.
 
 ## Deep dive: a billion a day
 

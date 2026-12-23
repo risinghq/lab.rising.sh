@@ -3,7 +3,7 @@ import { percent, whole, type Sim } from "./sim.ts";
 const MINUTES = 10;
 const SERVERS = 30;
 const HONEST = 50_000;
-const SHARD_LIMIT = 15_000;
+const SHARD_LIMIT = 25_000;
 const REQUEST_MS = 50;
 const SLOTS = SERVERS * 130;
 const KEY_RATE = 10_000 / 60;
@@ -32,12 +32,12 @@ export const rateLimiter: Sim<"shards" | "saved" | "remember" | "timeout" | "sil
     { minute: 4, label: "Redis goes silent for 2 minutes" },
     { minute: 8, label: "The customer repairs the script" },
   ],
-  budget: 45,
+  budget: 35,
   knobs: [
     {
       id: "shards",
       label: "Redis machines",
-      note: "Plan for 15,000 checks a second on each one. One key lives on one machine.",
+      note: "Plan for 25,000 checks a second on each one. One key lives on one machine.",
       options: [
         { value: 1, label: "1", cost: 10 },
         { value: 2, label: "2", cost: 20 },
@@ -97,7 +97,7 @@ export const rateLimiter: Sim<"shards" | "saved" | "remember" | "timeout" | "sil
   ],
   facts: [
     "30 servers, 50,000 requests a second, 50 ms for a request and the plan of 10,000 a minute come from the lesson.",
-    "One Redis of ours made 50,000 checks a second, but its slowest 1% took longer than 5 ms. Here we plan for 15,000 on each machine. We assume 130 requests at once for one server. That makes 3,900 places in the API.",
+    "One Redis of ours made 50,000 checks a second, but its slowest 1% took longer than 5 ms. So we plan for 25,000 on each machine, as the lesson does. We assume 130 requests at once for one server. That makes 3,900 places in the API.",
     "A server with a thirtieth of the limit refuses 1 in 100 honest requests. We measured that with a load balancer that gives each request to the next server.",
     "We assume that 1 check in 5 takes longer than 1 ms.",
   ],

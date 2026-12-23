@@ -56,16 +56,15 @@ rule every feature must keep, so it goes with the requirements below.
 
 Arithmetic: a seat is an id, a state, an order and an expiry. In Postgres that is
 105 bytes, and 29 more in the indexes. 50,000 seats are under 7 MB, so no event
-needs sharding for size. It needs one place where all writes to one seat
-serialize. One Postgres with 8 processors made about 10,000 holds a second in our
+needs several databases for its size. It needs one place where the changes to one seat
+happen one after another. One Postgres with 8 processors made about 10,000 holds a second in our
 test. The question does not say how fast the 2 million arrive. If most of them come
 in the first two minutes, that is 17,000 a second, so the crowd is the
 problem and not the data.
 
 > **Common mistake:** sizing the burst with a number you picked, such as 50,000
-> fans for 5,000 seats. The question gives 2 million, 40 times more, and that
-> figure decides how big the waiting room must be. Take the scale from the
-> problem.
+> fans for 5,000 seats. The question gives 2 million, 40 times more. Take the
+> scale from the problem.
 
 ## Core entities
 
@@ -111,8 +110,7 @@ attempt apart from what it produces.
   same message again changes nothing.
 
 > **Common mistake:** taking no key from the page. A fan who taps Pay twice then looks
-> like two payments, because the server cannot tell the second tap from a new try. Every write that can be retried and has an outside effect takes a key
-> from the client.
+> like two payments, because the server cannot tell the second tap from a new try.
 
 ## Design: the seat map may be a second old
 
@@ -162,14 +160,18 @@ FROM open_seat
 WHERE seat.event_id = $2 AND seat.seat_id = open_seat.seat_id;
 ```
 
+`FOR UPDATE` locks the rows it finds until the transaction ends. Another fan who asks
+for the same seat waits a moment, and then sees that it is held.
+
 If fewer rows change than seats asked for, the transaction rolls back and the
 fan gets 409. A fan never holds half a pick. See
 [holds with an expiry](../concepts/holds-with-expiry.md).
 
 Two details matter:
 
-- **Lock in one order.** Rosa asks for seats 7 and 8 while Iván asks for 8 and 7. If each locks one seat and waits for the other, the database has to cancel
-  one of them. `ORDER BY seat_id` makes both start with 7. Postgres gives the
+- **Lock in one order.** Rosa asks for seats 7 and 8 while Iván asks for 8 and 7. If each
+  locks one seat and waits for the other, the database has to cancel one of them.
+  `ORDER BY seat_id` makes both start with 7. Postgres gives the
   [same advice](https://www.postgresql.org/docs/current/explicit-locking.html).
   We let 64 connections fight over the same 40 seats for ten seconds. In the order
   of the clicks, 2 holds succeeded and 59 were cancelled. In the order of the
@@ -180,56 +182,56 @@ Two details matter:
 A release names its order too: it frees a seat only `WHERE order_id = $1`. A late
 release of Rosa's old hold then cannot free a seat that Iván holds now.
 
-## Design: record the payment before the charge
+## Design: stop the clock while the bank thinks
+
+**What is missing:** a hold is not a sale. The simplest way charges the card and then
+marks the seats as sold.
+
+Rosa presses Pay at nine minutes and fifty seconds. Her bank says yes twenty seconds
+later. The hold is over by then, and Iván has the seats. Rosa has paid for nothing.
 
 ```mermaid
 flowchart LR
   F[Fan] --> LB[Load balancer] --> S[Booking service]
-  S -->|paying, then sold| D[(Seat store + receipts)]
-  S -->|charge| P[Card processor]
-  P -.->|callback| S
+  S -->|1. paying| D[(Seat store)]
+  S -->|2. charge| P[Card processor]
+  S -->|3. sold| D
   classDef new fill:#dbeafe,stroke:#2563eb
-  class P,D new
+  class P new
 ```
 
-The simplest way charges the card first and then marks the seats as sold. It fails
-twice:
+So the seat gets a fourth state, `paying`. The ten minutes no longer count
+for it: the seat waits for the result of the payment.
 
-- **The hold ends while the bank thinks.** Another fan takes the seats, and the first
-  one has paid for nothing.
-- **Our server stops after the charge.** The fan has paid, and no record on our side
-  says so.
+1. Check that the hold is this order's and still runs, and move its seats to `paying`.
+   If the hold has ended, answer 409. Nothing was charged.
+2. Call the processor. The transaction of step 1 is already committed, so a slow bank
+   keeps no database locks.
+3. On a yes, sell the seats. On a no, put them back to `held` with the end time they
+   had, so the fan can try another card.
 
-So the seat gets a fourth state, `paying`. It has no end time, and the seat stays off
-sale until the payment has a result. We also write the attempt down before we call the
-bank. The steps run in this order:
+We built both ways and sent a thousand slow fans through each. They pressed Pay at a
+random moment of a 4-second hold, and the bank took up to 2 seconds. When the hold ran
+on, 276 of them paid and then got their money back. With `paying`, nobody did. The cost
+is that a slow bank keeps good seats off sale.
 
-1. In one transaction, check that the hold is this order's and still runs, move
-   its seats to `paying`, and store the payment attempt with its key. If the hold
-   has ended, answer 409. Nothing was charged.
-2. Call the processor with that key. The transaction is already committed, so a
-   slow processor keeps no database locks.
-3. Send our order id and attempt number as the reference. If the answer is lost, the
-   processor's own id is lost with it, and this is how we find the payment later.
-   Store the processor's id too when it arrives.
-4. On a yes, store the receipt and sell the seats in one transaction. On a no,
-   put the seats back to `held` with the end time they had, so the fan can try
-   another card. A repeated callback finds the receipt and changes nothing.
+## Design: write the payment down before the call
 
-There are two keys. The one from the page stops a double tap: the server finds the
-attempt it already stored under it, and starts no other. The one we send to the processor
-is the order id and the attempt number. A retry after a timeout sends the same key, so it is
-the same payment. A second card is a new attempt with a new key.
+**What is missing:** our server can stop right after the bank took the money. The seats
+are in `paying`, and nothing on our side says which payment to ask about.
 
-The confirmation email must not be lost or sent for a sale that rolled back. The
-same transaction writes an "email to send" row, and a worker sends it afterwards.
-This is called a transactional outbox. The worker can send one twice after a
-crash, which is harmless for an email.
+So step 1 also stores a row for this attempt, in the same transaction as the seats:
 
-While a seat is in `paying`, no other fan can take it, so a yes almost always
-finds its seats. The sale still checks that they belong to this order. If they do
-not, the fan gets the money back. See
-[idempotent payments](../concepts/idempotent-payments.md).
+| Order | Attempt | Amount | State   |
+| ----- | ------- | ------ | ------- |
+| 9001  | 1       | 180.00 | started |
+
+The service sends the order and the attempt number, `9001-1`, with the charge. Another
+server can now find the row and ask the bank what became of `9001-1`. A second card
+after a no is attempt 2.
+
+> **Common mistake:** charging first and storing the attempt afterwards. A crash between
+> the two leaves a charge that nobody here knows about.
 
 ## Design: a hold ends by the clock
 
@@ -250,6 +252,8 @@ Nothing has to run at the moment a hold ends. The next fan who asks for the seat
 can take it, because the hold query reads the end time. A sweeper comes by later
 to mark old orders `expired` and tidy their seats. It leaves seats in `paying`
 alone. Those have no end time, and the reconciler below deals with them.
+
+A payment with no answer after 15 minutes is cancelled. A deep dive below shows how.
 
 Check the diagram for one rule: every state that is not final has a way out on
 time. A `failed` order is easy to forget. Without its arrow to `expired`, a fan
@@ -300,64 +304,73 @@ would come in while the first still had an order open.
 Fans who arrive before the sale opens are shuffled into the line. Strict arrival
 order rewards whoever loads the page first.
 
-## Deep dive: stop the clock during the payment
-
-Rosa presses Pay at nine minutes and fifty seconds. Her bank says yes twenty
-seconds later, when the hold is over.
-
-- **What breaks:** if the hold still counts down, another fan can take the seats
-  while the bank thinks. Then Rosa has paid for seats that are gone.
-- **Fix:** move the seats to `paying` before the charge. The end time no longer
-  applies, so only the result of the payment can free them.
-- **Cost:** a slow bank keeps good seats off sale, for up to 15 minutes.
-
-We built both ways and sent a thousand slow fans through each. They pressed Pay at a
-random moment of a 4-second hold, and the bank took up to 2 seconds. When the hold ran
-on, 276 of them paid and then got their money back. With `paying`, nobody did. No
-seat was sold twice either way.
-
-> **Common mistake:** letting the hold run during the charge and refunding a late
-> yes. It keeps the seats safe, but the fans pay for nothing and wait for their
-> money.
+> **A good place to stop the first time.** The design now sells each seat once and survives
+> the crowd. Close the page and say it aloud. The deep dives below are about the bank: an
+> answer that is lost, comes twice or never comes. Each one stands alone.
 
 ## Deep dive: retry with the same key
 
-A charge call times out. The processor may or may not have taken the card.
+A charge call times out. The bank may have taken the money or not.
 
 ```mermaid
 sequenceDiagram
   participant S as Booking service
   participant P as Card processor
-  S->>P: charge(key = order o, attempt 1)
+  S->>P: charge, key 9001-1
   Note over S,P: timeout
-  S->>P: charge(key = order o, attempt 1)
-  P-->>S: same payment, success
-  P-->>S: callback (payment 9)
-  P-->>S: callback (payment 9) again
-  Note over S: second callback: receipt exists, dropped
+  S->>P: charge, key 9001-1
+  P-->>S: the same payment: yes
 ```
 
-- **What breaks:** a naive retry charges twice; a naive confirm applies the
-  repeated callback twice.
-- **Fix:** retry with the same key, and keep one receipt per payment id.
-- **Cost:** one receipt row per payment.
+- **What breaks:** a second plain call can charge the card twice.
+- **Fix:** send the attempt's name, `9001-1`, as the idempotency key. The processor
+  charges once for each key, and answers a repeated call with the first result.
+- **The fan retries too.** Rosa taps Pay twice. The page makes one key for the order's
+  payment and sends it with both taps. The server finds the attempt it already stored
+  under that key, and starts no other.
+- **Cost:** there are two keys, and they are easy to mix up. The page's key stops a second
+  attempt. The attempt's name stops a second charge.
 
 Retry for minutes, not days. Processors forget old keys:
 [Stripe](https://docs.stripe.com/api/idempotent_requests) may remove one after 24
-hours, and the same key then makes a new charge.
+hours, and the same key then makes a new charge. See
+[idempotent payments](../concepts/idempotent-payments.md).
 
-> **Common mistake:** sending the charge and then recording the key. A crash
-> between the two leaves a charge with no record. Write the intent first, then
-> call.
+## Deep dive: the bank says yes twice
+
+The processor also reports each result by calling us, which is the callback. It repeats
+the call until we answer.
+
+- **What breaks:** the yes comes from our own call and again from the callback. Handled
+  twice, it writes the tickets twice.
+- **Fix:** keep a receipt for each payment, unique by the payment's id. One transaction
+  stores the receipt and sells the seats. The second yes finds the receipt and changes
+  nothing.
+- **Check the owner as well.** The sale takes only seats that are still this order's. If
+  they are not, the fan gets the money back.
+- **Cost:** one receipt row for each payment.
+
+## Deep dive: the email that must match the sale
+
+The fan gets the tickets by email.
+
+- **What breaks:** if the server stops after the sale and before the email, no email
+  comes. If it sends the email first and the sale then fails, the email is wrong.
+- **Fix:** the transaction that sells the seats also writes a row, "email to send". A
+  worker reads these rows and sends them. This is called a transactional outbox.
+- **Cost:** after a crash the worker may send one email twice, which does little harm.
 
 ## Deep dive: ask the processor, do not guess
 
 The charge times out, and no callback ever comes.
 
 - **What breaks:** the seats stay in `paying`, where no clock frees them. If we
-  release them without asking, the fan may have paid for them.
+  release them without asking, the fan may have paid for them. The processor's own id for
+  the payment was in the answer we lost.
+- **What we have:** the name we sent with the charge, `9001-1`. The processor can look it
+  up.
 - **Fix:** a reconciler looks every minute for payments with no answer and asks
-  the processor about each one. A yes sells the seats, and a no puts them back to
+  the processor about each one by that name. A yes sells the seats, and a no puts them back to
   `held`. After 15 minutes without a result it cancels the payment at the
   processor, and releases the seats when the cancellation is confirmed.
 - **Last resort:** the processor cannot be reached at all. The seats go back on
@@ -381,9 +394,13 @@ killed one of four servers every 0.4 seconds:
 | Every charge ends as tickets or a refund | 0 without either, and 766 refunds |
 | No seat stays in `paying`                | 0, after 72 seconds               |
 
+The refunds have a cause. To keep the test short, we gave up on a payment after 10
+seconds, not 15 minutes, and the processor was away for 16. So many a yes came after its
+seats were released.
+
 The waiting room ran in memory, with 50,000 fans for 5,000 seats. It let in
-300 a second, with a cap of 400. That cap is far lower than we advise, because this test checks that the rules hold, not how
-large a crowd they carry:
+300 a second, with a cap of 400. That cap is far lower than we advise. This test checks that the rules
+hold, not how large a crowd they carry:
 
 | Claim                              | Measured                        |
 | ---------------------------------- | ------------------------------- |
