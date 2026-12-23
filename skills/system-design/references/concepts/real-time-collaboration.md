@@ -18,17 +18,22 @@ If each editor sends the whole document, the last one to save wins, and the othe
 send only what changed:
 
 ```json
-{ "doc": "d1", "base": 41, "editor": "mila-7", "op": { "insert": "s", "at": 9 } }
+{ "base": 41, "editor": "mila-7", "op": { "insert": "s", "at": 9 } }
 ```
 
 - `base` says which version Mila had on her screen.
-- `editor` names the open window that made the edit, so the server can recognise it if it comes twice.
+- `editor` names the open window that made the edit, so the window can find its own edits later.
+- `op` is the change itself: an "s" at place 9.
 
 ## One server puts the edits in order
 
-Give each document one server at a time. The router picks it from a hash of the
-document's id, so everybody who has the document open is connected to the same
-machine. It gives each edit the next version number.
+Give each document one server at a time. The load balancer picks it from a hash of the document's id, so
+everybody who has the document open is connected to the same machine. It gives each edit the next version
+number.
+
+## Move the later edit
+
+Mila and Omar both type at place 9, and both have version 41:
 
 ```mermaid
 sequenceDiagram
@@ -73,7 +78,7 @@ and then, for example every 10,000 versions, and an editor starts from there.
 
 ## When the server dies
 
-The router gives the document to another server, which reads it from the table.
+The load balancer gives the document to another server, which reads it from the table.
 
 **What breaks:** the old server was only slow. It wakes up and writes version 44, and the new one writes
 version 44 too.

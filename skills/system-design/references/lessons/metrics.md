@@ -119,8 +119,13 @@ flowchart LR
 
 ## Design: split the store
 
-**What breaks:** 5 million series do not fit on one machine for long. A new label multiplies them: with
-a label for three regions, each series can become three.
+**What breaks:** one machine could just hold it today. The store keeps the newest two hours of every
+series in memory, about 2.3 kB each, so 5 million series take 11.5 GB. But two things grow:
+
+- **A new label multiplies the series.** Count requests by status code, and one number for each
+  server becomes five or more.
+- **A restart takes longer.** Two hours are 3.6 billion values to read back from the queue, and until
+  then the newest part of every chart is missing.
 
 **Fix:** split the store in two halves, and later in more parts. The name and labels of a series
 decide its half, so all points of one series are together, and a chart of it reads one place.
@@ -140,7 +145,7 @@ flowchart LR
 **What breaks:** one machine dies, and the charts and alarms of its half stop.
 
 **Fix:** a second machine reads the same part of the queue. It holds the same series, so it can answer
-at once.
+at once. When the first one comes back, it reads its newest two hours from the queue again.
 
 **Cost:** twice the machines.
 
@@ -177,9 +182,16 @@ point, so 700 GB a day becomes about 110 GB.
 A team counts requests by country and page. Each mix is a series of its own, so 100
 countries and 50 pages are 5,000 series. Then somebody adds the customer id as a label.
 
-**What breaks:** the newest two hours of every series stay in memory. With its points, its name and
-its labels, each series takes about 2.3 kB there. A million customers active in a day are a million
-new series, about 2.3 GB, for one number about them.
+**What breaks:** each series costs memory, however few points it has. We worked it out from our test:
+
+| In memory for one series           | Bytes       |
+| ---------------------------------- | ----------- |
+| Two hours of points, 720 × 2.57    | about 1,850 |
+| Its name, its labels and the index | about 450   |
+| **Together**                       | **2,300**   |
+
+A million customers active in a day are a million new series, about 2.3 GB, for one number about
+them.
 
 **Fix:** use only labels with few values, and put ids in the logs. The store fills up with
 series, not with values.
@@ -220,7 +232,8 @@ flowchart LR
   class A new
 ```
 
-Run two of them. They give an alarm the same key, so the person gets one message.
+Run two of them, because one can die. Both see the same fault, so both give the alarm the same key.
+The service that calls the phone sends one message for each key and drops the second.
 
 > **A good place to stop the first time.** The design now takes in every reading, draws
 > a year of it and wakes somebody. Try the first questions of the
@@ -258,10 +271,14 @@ because of five requests.
 
 Such a set of counts is called a histogram.
 
-**Cost:** each range is a series of its own, for each server and page. With many narrow ranges,
-every service in our test came within 2% of the truth. With thirty wider ones, you know only
-between which two borders the answer lies. So put a border where the alarm needs one, such as at
-500 ms.
+## Deep dive: how many ranges?
+
+- **What breaks:** each range is a series of its own, for each server and page. A hundred ranges
+  make a hundred series out of one number.
+- **Fix:** use few ranges, about thirty, and put a border where the alarm needs one, such as at
+  500 ms.
+- **Cost:** you know only between which two borders the answer lies. With many narrow ranges, every
+  service in our test came within 2% of the truth.
 
 ## Deep dive: the database goes down at 3 in the morning
 

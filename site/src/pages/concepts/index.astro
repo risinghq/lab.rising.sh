@@ -21,10 +21,10 @@ const START_WITH = [
   "read-through-caching",
   "atomic-check-and-set",
   "queues-and-retries",
-  "idempotent-payments",
-  "replication",
-  "sharding",
+  "dependency-failure",
 ];
+/** The part that says what a page is about. The rest of the summary is on the page. */
+const firstSentence = (summary: string) => summary.match(/^.*?[.?!](?=\s|$)/)?.[0] ?? summary;
 const startWith = START_WITH.map((id) => {
   const concept = [...concepts, ...unused].find((c) => c.id === id);
   if (!concept) throw new Error(`The concepts list starts with "${id}", which is no concept.`);
@@ -51,20 +51,24 @@ const families = Object.entries(FAMILIES).map(([id, name]) => ({
   measure="index"
 >
   <IndexHeader title="Concepts">
-    Each page fixes one thing that breaks in real systems. The lessons use them, so come here to
-    look one up. For the meaning of a word, see the <a href={WORD_LIST}>word list</a>.
+    Each page fixes one thing that breaks in real systems. Reading for the first time? Start with
+    the first four. Looking something up? Go to its group. For the meaning of a word, see the{" "}
+    <a href={WORD_LIST}>word list</a>.
   </IndexHeader>
 
   <Group title="Start with these">
     <Stack>
       <Note>They come back in most designs. Read them in this order.</Note>
-      <ol>
+      <RowList>
         {startWith.map((entry) => (
-          <li>
-            <a href={conceptPage(entry.id)}>{entry.data.title}</a>
-          </li>
+          <Row
+            href={conceptPage(entry.id)}
+            title={entry.data.title}
+            summary={firstSentence(entry.data.summary)}
+            compact
+          />
         ))}
-      </ol>
+      </RowList>
     </Stack>
   </Group>
 
@@ -72,18 +76,14 @@ const families = Object.entries(FAMILIES).map(([id, name]) => ({
     <Group title={family.name}>
       <RowList>
         {family.concepts.map((entry) => (
-          <Row href={conceptPage(entry.id)} title={entry.data.title} compact />
+          <Row
+            href={conceptPage(entry.id)}
+            title={entry.data.title}
+            summary={firstSentence(entry.data.summary)}
+            compact
+          />
         ))}
       </RowList>
     </Group>
   ))}
 </Base>
-
-<style>
-  ol {
-    display: grid;
-    gap: var(--space-2);
-    padding-left: var(--space-5);
-    list-style: decimal;
-  }
-</style>

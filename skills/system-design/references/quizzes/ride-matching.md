@@ -55,7 +55,7 @@ questions:
     options:
       - text: The offer stays until the driver answers.
         why: The person waits without end, and other drivers stand around the corner.
-      - text: After 12 seconds the offer ends by itself, and the next driver gets it.
+      - text: After some seconds the offer ends by itself, and the next driver gets it.
         right: true
         why: >-
           The end is stored with the driver and with the ride, so it counts even if your server dies. Another server

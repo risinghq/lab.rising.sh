@@ -61,7 +61,7 @@ steps:
       - id: cancel
         required: false
         text: Takes a job back.
-        answer: A job that has not started can be cancelled. One that is running finishes.
+        answer: A job that has not started can be canceled. One that is running finishes.
   - kind: non-functional
     minutes: 3
     prompt: >-

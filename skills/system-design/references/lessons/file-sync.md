@@ -74,8 +74,8 @@ erDiagram
   }
 ```
 
-- **Part**: a piece of a file, so that a small edit sends one piece and not 1 GB. Its name
-  comes from its bytes, as the next section shows.
+- **Part**: a piece of a file, so that a small edit sends one piece and not 1 GB. The first design
+  below shows how it gets its name.
 - **Member**: a person, a folder, and whether they may read or write. Each call
   checks it.
 - **Version**: a path's list of part names, or a mark that the file was
@@ -87,10 +87,11 @@ erDiagram
 
 - `POST /parts/missing`: a list of part names. Returns the ones the server
   lacks, each with an address to send it to.
-- `PUT /parts/NAME`: one part's bytes. They go straight to object storage, at a signed address
-  that `missing` returned.
-- `POST /files`: the path, the version the device started from and the list.
-- `GET /changes?after=N`: the folder's log after line N.
+- `PUT /parts/NAME`: one part's bytes. They go straight to object storage. The address that `missing`
+  returned is signed: it allows this one upload, for a short time.
+- `POST /files`: the path, the version the device started from and the list. An old list brings back a
+  deleted file or an older version.
+- `GET /folders/ID/changes?after=N`: the folder's log after line N.
 
 ## Design: sending a changed file
 
@@ -145,13 +146,16 @@ We tested both ways on a 95 MB file, with an edit of five bytes:
 | Added in the middle   | 51 MB          | 35 KB          |
 | Changed in the middle | 4 MB           | 35 KB          |
 
+## Design: a rule that works for any file
+
+**What is missing:** not every file has a D or an H.
+
+**Fix:** at every byte, the device works out a number from the last 32 bytes. The number looks random,
+and the device cuts where it is very small. The rule is set so that a part has 64 KB on average, and
+never less than 16 KB. A number that moves along the file like this is called a rolling hash.
+
 **Cost:** the device reads the whole file to find the cuts. One core does that ten times
 faster than our link can send.
-
-**A rule for real files.** Not every file has a D or an H. So the device works out a number from the
-last 32 bytes, again at every byte. The number looks random, and the device cuts where it is very
-small. If that happens at 1 place in 64,000, the parts are about 64 KB. This number is called a
-rolling hash.
 
 ## Design: the other devices learn of it
 
@@ -176,7 +180,7 @@ The note may be lost. So the device also asks when it reconnects after a flight,
 minutes. A lost note then delays a change and never hides it.
 
 > **A good place to stop the first time.** A change now travels from one device to the others.
-> Try the first questions of the [drill](../quizzes/file-sync.md). The deep dives below keep files safe and choose the size of a part.
+> Try the first three questions of the [drill](../quizzes/file-sync.md). The deep dives below keep files safe and choose the size of a part.
 
 ## Deep dive: two people change one file apart
 
@@ -206,7 +210,7 @@ the change to every other device.
 ## Deep dive: most files are small
 
 A real folder is not one large file. In the source code of CPython, 93% of the 4,545 files are
-under 64 KB. A small file is one part, whatever the cut, so it goes up whole when it changes.
+under 64 KB. A small file is only one part or a few, so most of it goes up when it changes.
 
 We replayed eight updates of that folder:
 

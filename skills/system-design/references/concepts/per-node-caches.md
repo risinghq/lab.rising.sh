@@ -42,8 +42,8 @@ lifetime repairs a lost message.
 
 ## Multiply by the number of servers
 
-A cache in each of 20 servers does its work 20 times. Say that a copy lives 5 seconds. One server then
-reads the value once in 5 seconds, and all twenty together read it 4 times a second.
+A cache in each of 30 servers does its work 30 times. Say that a copy lives 5 seconds. One server then
+reads the value once in 5 seconds, and all thirty together read it 6 times a second.
 
 We made this mistake ourselves. In the [rate limiter](../lessons/rate-limiter.md), a customer over the
 limit must wait 0.6 seconds for the next try. Each server remembers that and does not ask Redis before.

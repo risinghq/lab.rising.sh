@@ -216,10 +216,9 @@ flowchart LR
 
 ## The score
 
-One number holds the points and the seconds left in the season: points × 2^23 +
-seconds. Points take the high 30 bits and the seconds the low 23, which keeps the
-number below 2^53, where Redis still counts exactly. Multiplying by 10,000,000
-works too, and is easier to read.
+One number holds the points and the seconds left in the season: points × 10,000,000 +
+seconds. Redis counts exactly up to about 9 × 10^15, so there is room for 900 million
+points. Our build multiplies by 2^23 instead, which leaves a little more room.
 
 ## Finding a place
 

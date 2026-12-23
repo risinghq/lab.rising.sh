@@ -33,7 +33,7 @@ Four questions change the design. Ask them, then state the answer you assume:
 ## Non-functional requirements
 
 - No order is ever charged twice.
-- No wrong result is shown. "In progress" may last a minute.
+- No wrong result is shown. "In progress" usually ends within a minute.
 - Every amount can be explained years later.
 
 Arithmetic: 2 million a day are 23 a second. One Postgres does the peak of 500 with
@@ -121,35 +121,47 @@ finish:
 | Between two transactions     | 7,504          | 7 ms                             |
 | Inside one transaction       | 2,400          | 9.8 s                            |
 
+The other 5,104 customers got no answer in our test.
+
 ## Design: the books only grow
 
 A payment row with an amount and a state answers "is this order paid?". It does not answer
 "where are the 40 dollars now?". After a refund and a corrected mistake, the amount has been
 overwritten, and nobody can say how it came about.
 
-**Fix:** a second table that only grows, called the ledger. Each row is an entry: one movement of
-money on one account. Plus means that money went to the account, and minus that it came from there. A
-customer pays 40 dollars and later gets 12 back:
+**Fix:** a second table that only grows, called the ledger. It writes each movement of money twice: once
+for where the money goes, with a plus, and once for where it comes from, with a minus. A customer pays
+40 dollars. The card company now owes them to us, and they came from a sale:
 
-| What happened | Owed by the card company | Sales |
-| ------------- | ------------------------ | ----- |
-| Paid          | +40                      | −40   |
-| Refund        | −12                      | +12   |
-| Now           | 28                       | −28   |
+| Account                  | Amount |
+| ------------------------ | ------ |
+| Owed by the card company | +40    |
+| Sales                    | −40    |
 
-Every row of this table is two entries that sum to zero, because money that arrives in one account
-has left another. The database refuses a movement with any other sum.
+The minus does not mean a loss. It only names the side the money came from. Later the customer gets 12
+dollars back, and two more rows follow:
+
+| Account                  | Amount |
+| ------------------------ | ------ |
+| Owed by the card company | −12    |
+| Sales                    | +12    |
+
+Add up one account, and you know where the money is: the card company owes us 28 dollars. Each pair sums
+to zero, and the database refuses a pair that does not.
 
 **Cost:** less than a tenth of the work of a payment.
 
+## Design: the result comes twice
+
+The answer to our call tells us that a payment worked. The card company also sends an event to our own
+address, in case the answer got lost. We store the event, and a worker handles it.
+
+**What breaks:** both say "paid", and the event itself can come three times. If each one adds its
+entries to the ledger, the books say 80 dollars or more.
+
 ## Design: one step moves the state and books the money
 
-The result can come twice: as the answer to our call, and as an event from the card company. The event
-itself can come three times.
-
-**What breaks:** each time could add its entries, and the books say 80.
-
-**Fix:** the server that got the answer and the worker that reads the events run the same statement:
+**Fix:** the server that got the answer and the worker that handles the events run the same statement:
 
 ```sql
 UPDATE payments SET state = 'paid'
@@ -169,7 +181,7 @@ flowchart LR
   class U new
 ```
 
-We sent the same news twice at the same moment for 1,000 payments:
+For 1,000 payments, we sent the news in two events with different ids at the same moment:
 
 | What protects the books             | Booked twice |
 | ----------------------------------- | ------------ |
@@ -177,8 +189,8 @@ We sent the same news twice at the same moment for 1,000 payments:
 | Read the state, then write          | 1,000        |
 | Move the state and book in one step | 0            |
 
-> **Common mistake:** stopping at a unique event id. The company may say the same thing in
-> two events, and our own call says it as well, so the guard has to sit on the state.
+A unique event id stops a copy of the same event. It does not stop a second event that says the same
+thing, or our own answer. So the guard has to sit on the state.
 
 ## Design: give back a part
 
@@ -194,7 +206,7 @@ The call for a refund can stay without an answer too. So write the refund down b
 its own key, and ask again with that key. The money goes back once.
 
 > **A good place to stop the first time.** A payment is now charged once and booked once. Try the
-> first questions of the [drill](../quizzes/payments.md). The deep
+> first three questions of the [drill](../quizzes/payments.md). The deep
 > dives below are about silence: no answer, a very late question, and lists that do not agree.
 
 ## Deep dive: thirty seconds of silence
@@ -275,7 +287,8 @@ A correction is a new entry with a reason. The wrong one stays.
 - **A queue between the order and the charge.** The shop takes orders while the card
   company is away. The customer learns later that the card was refused.
 - **A ledger as a service of its own.** Pick it when several products move money. The state
-  and the entries are then in two databases, and need an outbox between them.
+  and the entries are then in two databases, and need an
+  outbox between them, as in [parcel tracking](parcel-tracking.md).
 
 ## Say it in a minute
 

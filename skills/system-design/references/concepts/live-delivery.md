@@ -29,7 +29,8 @@ service of its maker can reach it.
 ## Find the right server
 
 One server holds perhaps 50,000 lines, so a million need twenty. Ana is on server 3 and Ben on
-server 8. Two ways to get the message across:
+server 8. So each conversation gets a channel, and each server subscribes to the channels of the people it
+holds:
 
 ```mermaid
 flowchart LR
@@ -42,16 +43,9 @@ flowchart LR
   S5 --> C[Carla]
 ```
 
-- **A list of who is where.** Server 3 looks up Ben's server and sends the
-  message there. It works well for two people. In a large group it looks up every
-  member for every message.
-- **A channel for each conversation.** Each server subscribes to the channels of
-  the people it holds. It works well for groups. A person with 300 conversations
-  costs up to 300 subscriptions each time they connect.
 
-With a channel, a server gets the message once and hands it to all its own
-people in that group. A room with 500,000 viewers on 50 servers costs 50
-messages between servers, and 500,000 over the open lines.
+A server gets the message once and hands it to all its own people in that group. A person with 300
+conversations costs up to 300 subscriptions each time they connect.
 
 ## Store first, then send
 
@@ -67,6 +61,11 @@ asks for 42.
 
 > **A good place to stop the first time.** Store, number, send, and ask for what is missing. The rest is
 > about harder cases.
+
+## The other way: a list of who is where
+
+Server 3 can also look up Ben's server and send the message there. It works well for two people. In a
+large group it looks up every member for every message.
 
 ## Two harder cases
 
@@ -85,6 +84,11 @@ first, longer after each failure.
 
 A deploy is easier, because you choose the moment. The server closes a few hundred
 lines at a time, and stops when none are left.
+
+## A room with 500,000 viewers
+
+Such a room fills many servers. On 50 servers with 10,000 of its viewers each, one message is 50 messages
+between servers, and 500,000 over the open lines. The first number is small. The second one is the work.
 
 ## A room that is too busy to read
 

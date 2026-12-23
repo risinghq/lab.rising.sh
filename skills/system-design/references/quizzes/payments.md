@@ -1,20 +1,6 @@
 ---
 concepts: [idempotent-payments, queues-and-retries, replication]
 questions:
-  - id: no-answer
-    ask: >-
-      You ask the card company to take 40 dollars. After 30 seconds there is no answer. What is
-      true?
-    options:
-      - text: The payment failed, so the customer should try again.
-        why: The money may be gone already. A second try can take it twice.
-      - text: The payment worked, so send the goods.
-        why: The request may never have arrived. You would send the goods for nothing.
-      - text: You do not know. Ask again with the same key, and show "in progress" until you do.
-        right: true
-        why: >-
-          The key tells the card company that it is the same payment. It answers with the first
-          result and takes nothing twice.
   - id: ledger
     ask: A customer has a balance in your app. How do you store it?
     options:
@@ -60,6 +46,20 @@ questions:
           finds the payment as "started", because you stored it before you asked.
       - text: Wait a minute before you handle any call.
         why: It makes the early call rarer, and every customer waits a minute longer.
+  - id: no-answer
+    ask: >-
+      You ask the card company to take 40 dollars. After 30 seconds there is no answer. What is
+      true?
+    options:
+      - text: The payment failed, so the customer should try again.
+        why: The money may be gone already. A second try can take it twice.
+      - text: The payment worked, so send the goods.
+        why: The request may never have arrived. You would send the goods for nothing.
+      - text: You do not know. Ask again with the same key, and show "in progress" until you do.
+        right: true
+        why: >-
+          The key tells the card company that it is the same payment. It answers with the first
+          result and takes nothing twice.
   - id: reconcile
     ask: >-
       Everything is built well. Why do you still compare your entries with the card company's

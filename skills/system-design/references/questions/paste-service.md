@@ -1,7 +1,7 @@
 ---
 title: Paste service
 level: foundation
-summary: Keep millions of pasted texts, hand out links nobody can guess, and make an expired or deleted paste go away at once.
+summary: Keep millions of pasted texts, hand out links nobody can guess, and make an expired or deleted paste go away.
 brief: >-
   People paste a text, choose how long it lives, and get a link to share.
   Anyone with the link can read it, and nobody else should find it. A paste
@@ -267,7 +267,7 @@ flowchart LR
 ## The rows
 
 The row holds the id, the owner, the dates and the size. 2 million pastes take
-371 MB, so years of rows stay quick to copy and restore.
+371 MB. A year of them is about 135 GB, which one Postgres server holds easily.
 
 ## The link
 
@@ -281,7 +281,7 @@ The job that deletes rows only frees space.
 
 ## Trade-offs
 
-- A paste now lives in two places. A text with no row, or a row with no text,
-  must be cleaned up.
+- A paste now lives in two places. A crash between the two writes
+  leaves a text with no row, which a job must clean up.
 - A CDN copy outlives a delete until it is purged.
 - Random ids give no order. A list of a person's pastes needs its own index.

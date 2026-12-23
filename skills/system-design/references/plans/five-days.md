@@ -34,4 +34,4 @@ Speak your answers aloud, as you will in the interview. If you are short of time
 
 - **Fewer days:** keep this order, and stop when your time runs out.
 - **Twenty minutes:** do one design step of the practice. The run stays open.
-- **Ten minutes:** do the drill of that problem.
+- **Five minutes:** do the drill of that problem.

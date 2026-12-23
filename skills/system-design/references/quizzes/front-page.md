@@ -62,7 +62,7 @@ questions:
           reader.
   - id: idle-connections
     ask: >-
-      The server uses a third of its CPU, and new visitors cannot connect. A million people
+      The server uses a quarter of its CPU, and new visitors cannot connect. A million people
       keep their connection open between pages. Where do you look?
     options:
       - text: At the slowest database query.

@@ -63,7 +63,7 @@ steps:
       - id: sent-and-read
         required: false
         text: What the sender learns about a message.
-        answer: That it was sent, and who has read it.
+        answer: That it was sent, how many have read it, and who when they ask.
   - kind: non-functional
     minutes: 3
     prompt: >-

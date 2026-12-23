@@ -26,6 +26,7 @@ nonFunctional:
   - One seat has one buyer, whichever server took the request.
   - Two million arrivals do not stop the sale, and loading the page first gives no advantage.
   - The map opens in under 300 ms. It may be two seconds old.
+  - Our own part of a hold or a payment takes under 300 ms.
   - Every charge ends as tickets or as a refund, and no purchase is charged twice.
 outOfScope:
   - Selling a ticket on to someone else.

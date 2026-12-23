@@ -26,7 +26,7 @@ the retry.
 ## A counter, written in base62
 
 A counter never repeats. Write each number in base62 and it becomes a code:
-125 becomes `21`, and 3.5 trillion fits in 7 characters. The question becomes
+125 becomes `21`, and 3.5 trillion numbers fit in up to seven characters. The question becomes
 how 20 servers share one counter.
 
 ## Give each server a block of numbers
@@ -50,19 +50,18 @@ flowchart LR
 
 ## Codes people should not guess
 
-Codes that count up let anyone visit every link, one after the other. When that matters,
-shuffle the number before you write it. The shuffle must give each number a different
-result, or two links would share a code.
+Codes that count up let anyone visit every link, one after the other.
 
-Multiplying does it, in a small example with the numbers 0 to 99. Multiply by 37 and keep
-the last two digits: 1, 2, 3 become 37, 74, 11. All 100 results are different, because 37
-shares no factor with 100. This one is easy to see through. Real code
-encrypts the number with a secret key, using a method made for small numbers. Search for
-"Feistel network" when you need to build one.
+**When the link must be a secret,** use 22 random characters of base62, about 2^131 values. Nobody finds
+one by guessing.
 
-This hides the order, not the links. With a billion links, 1 guess in 3,500 still
-finds one. When the link must be a secret, use 22 random characters of base62,
-about 2^131 values.
+**When you only want to hide the order,** shuffle the number before you write it. The shuffle must give
+each number a different result, or two links would share a code. Take the numbers 0 to 99, multiply by 37
+and keep the last two digits: 1, 2, 3 become 37, 74, 11. All 100 results are different, because 37 shares
+no factor with 100.
+
+This one is easy to see through. Real code encrypts the number with a secret key. Search for "Feistel
+network" when you need to build one. And with a billion links, 1 guess in 3,500 still finds one.
 
 ## User-chosen aliases
 
@@ -76,8 +75,14 @@ inserts again.
 ## When servers cannot share a counter
 
 Messages and events need ids too, and there may be too many for one counter. Then build the id from three
-parts: the time, the number of the machine, and a counter that starts again each millisecond. Twitter
-called this a Snowflake id. Ids that are made later are larger.
+parts:
+
+1. the time in milliseconds, such as 1,760,000,000,000
+2. the number of the machine, such as 12
+3. a counter that starts again each millisecond, such as 3
+
+Twitter called this a Snowflake id. Ids made later are larger, but only roughly: the clocks of two
+machines differ a little.
 
 No two machines may have the same number. And a clock may not go back: if it is corrected by a second, the
 machine must wait, or it makes the same ids again.
@@ -87,6 +92,6 @@ For short public codes it is too long, and it shows when the link was made.
 ## In the interview
 
 Say how servers avoid the same code without asking each other. "Each server takes
-a block of 1,000 numbers and turns them into codes of seven characters. A crash
+a block of 1,000 numbers and turns them into codes of up to seven characters. A crash
 loses the rest of a block, which is fine with 3.5 trillion codes. If the link is
 the only protection, I use a long random code instead."

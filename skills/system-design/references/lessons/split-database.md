@@ -60,7 +60,7 @@ erDiagram
   COMPANY ||--o{ TASK : owns
   SHARD ||--o{ TASK : stores
   TASK {
-    string id PK "part and number, 412-90017"
+    string id PK "explained below"
     int company
     int project
     string title
@@ -162,36 +162,42 @@ Do not put the shard's number there. A part can move to another shard, and the l
 still work. See [sharding](../concepts/sharding.md).
 
 > **A good place to stop the first time.** You can now split a database, find every row and
-> add a shard. Try the first questions of the [drill](../quizzes/split-database.md). The deep dives below move a part while people write to it, and deal with the
+> add a shard. Try the first three questions of the [drill](../quizzes/split-database.md). The deep dives below move a part while people write to it, and deal with the
 > largest company.
 
 ## Deep dive: move a part while people write
 
-Part 412 moves from shard 2 to shard 9. Its companies keep writing.
+Part 412 moves from shard 2 to shard 9. Its companies keep writing. There are two simple orders, and both
+fail:
 
-- **What breaks if the table changes first:** lists come from a shard that does not have the
-  rows yet. In our test, almost half of them had rows missing.
-- **What breaks if the copy comes first:** the writes made during the copy stay behind.
-  We lost all 3,893 of them.
+- **Change the table first.** Lists come from a shard that does not have the rows yet. In our test,
+  almost half of them had rows missing.
+- **Copy the rows first.** The writes made during the copy stay behind. We lost all 3,893 of them.
 
-**Fix:** copy the part, and let the changes follow. Databases have this built in. In Postgres
-it is called logical replication: the old database sends each change to the new one, in
-order. Then stop the writes to this part for a moment, so that the last change can arrive.
+**Fix:** copy the part, and let the changes follow. The old database sends each later change to the new
+one, in order. In Postgres this is built in, and is called logical replication.
+
+**Cost:** the new shard is always a moment behind. So the switch itself needs care.
+
+## Deep dive: switch without losing the last write
+
+**What breaks:** a write reaches shard 2 just before the switch, and is still on its way to shard 9.
+
+**Fix:** stop the writes to this part for a moment, and wait until the last change has arrived. To know
+which one is the last, write a marker: an ordinary row that we can recognise. Changes arrive in order, so
+when the marker is there, everything before it is there too.
 
 ```mermaid
 sequenceDiagram
   participant S as Server
   participant A as Shard 2
   participant B as Shard 9
-  A->>B: 1. copy part 412, then every later change
+  Note over A,B: 1. the copy is done, changes follow
   Note over S: 2. pause writes to part 412
   S->>A: 3. write a marker row
   A->>B: the marker, after every change before it
   Note over S: 4. table says shard 9, writes go on
 ```
-
-The marker is an ordinary row that we can recognise. Changes arrive in order, so when it
-arrives, everything before it did too.
 
 **Cost:** writes to this one part wait. With one server, the pause took 3 to 6 ms, and no
 write or list was lost. More servers make it longer.
@@ -237,9 +243,9 @@ one shard, so a restore takes too long.
 - **Fix:** split this one company by project, over two or three shards. Give it several parts, and let
   the project decide which one. A list of one project still asks one shard. A new task gets the
   number of its part, so its link finds the shard as before.
-- **The old links:** tasks from before the split all say part 412. For those, the server asks each of
+- **The old links:** tasks from before the split all name one part. For those, the server asks each of
   the company's shards.
-- **Cost:** a list of the whole company asks each of them too. If those shards also hold other
+- **Cost:** a list of the whole company, or of one person in it, asks each of them too. If those shards also hold other
   companies, everyone pays. In our test, "everyone else" went from 3 ms to about 30 ms.
 
 So wait until one shard is too small. Then give the company several shards of its own, and

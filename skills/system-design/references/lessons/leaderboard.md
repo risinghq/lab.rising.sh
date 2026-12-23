@@ -20,8 +20,8 @@ Four questions change the design. Ask them, then state the answer you assume:
 
 - **How fresh must a place be?** A second after the match. A board computed
   every few minutes does not do.
-- **Who sends the points?** The game's server, which saw the match. A phone can
-  claim any number.
+- **Who sends the points?** The game's server. Phones send it the moves, and it works out the points,
+  because a phone could claim any number.
 - **How do equal points rank?** The player who got there first is above, and
   two players never swap.
 - **What may a crash lose?** No points. The order can be made again from them.
@@ -50,6 +50,7 @@ are under 1 GB, so the whole board fits in the memory of one machine.
 erDiagram
   SEASON ||--o{ PLAYER_SCORE : ranks
   PLAYER_SCORE {
+    int season PK
     bigint player PK
     int points
     int seconds_left "when the points were reached"
@@ -63,8 +64,8 @@ erDiagram
 
 - **Player score:** one row for each player in the season. This table is the
   truth.
-- **Season:** 90 days of play. Each season has its own board, and the old one stays until
-  its results are saved.
+- **Season:** 90 days of play. Each season has its own board. The rows of an old season stay in the
+  table, so its board stays readable after its sorted set is gone.
 - **Score:** one number that sorts the way the board does. For now it is the points. The
   last deep dive adds the time to it, for players with equal points.
 
@@ -112,8 +113,8 @@ places it moves you.
 
 ```mermaid
 flowchart LR
-  S1[Express] -->|"+5"| E1[5th] -->|"+4"| I1[9th]
-  S2[Every player] -->|"+1"| B2[1st] -->|"+1"| C2[2nd] -->|"+1"| D2[3rd]
+  S1[Start] -->|"express +5"| E1[5th] -->|"express +4"| I1[9th]
+  E1 -->|"+1"| F2[6th] -->|"+1"| G2[7th]
 ```
 
 To reach the 6th player, take the express for 5 places and walk 1 more. Adding the numbers
@@ -146,10 +147,10 @@ the same at every place, and most of it is the trip over the network.
 Redis runs its commands on one core, one after another. We sent it the traffic of a busy
 evening, ten new scores and ten places for each top ten:
 
-| Load                   | Requests a second | Slowest 1% | Core used |
-| ---------------------- | ----------------- | ---------- | --------- |
-| 2,000 matches a second | 42,000            | 0.34 ms    | 38%       |
-| As fast as it goes     | about 360,000     | 4.8 ms     | 100%      |
+| Load                   | Requests a second | Slowest 1% |
+| ---------------------- | ----------------- | ---------- |
+| 2,000 matches a second | 42,000            | 0.34 ms    |
+| As fast as it goes     | about 360,000     | 4.8 ms     |
 
 One core serves about 8.6 times the traffic we need. Past that, every request is still
 answered, but each waits in line behind the others.
@@ -175,7 +176,7 @@ Redis restarts and its set is empty. Players are playing.
   that score until the player's next match.
 
 We stopped Redis with its data gone and rebuilt the set from the table. 25 million
-players took 39 to 42 s and 649 MB of memory. We did not test the table itself at 20,000
+players took about 40 s and 649 MB of memory. We did not test the table itself at 20,000
 writes a second, so do that before you rely on it.
 
 A second Redis that takes over at once makes the gap shorter. It also copies a mistaken

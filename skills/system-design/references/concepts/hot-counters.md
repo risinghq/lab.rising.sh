@@ -84,7 +84,11 @@ are likes a second:
 Nobody gets an answer before their like is on disk, so a crash loses no like
 that was confirmed.
 
-Three details matter:
+
+> **A good place to stop the first time.** One transaction carries all the likes that wait. That is
+> enough for most sites. The next parts are for the person who builds it, and for when it is not enough.
+
+## Three details when you build it
 
 - **Count the rows that were inserted**, not the likes that arrived. A second
   like from the same person inserts nothing and must add nothing.
@@ -92,9 +96,6 @@ Three details matter:
   posts in different orders can each wait for the other, which is a deadlock.
 - **A batch fails as a whole.** Check each like before it joins, so one bad like
   does not fail the others.
-
-> **A good place to stop the first time.** One transaction carries all the likes that wait. That is
-> enough for most sites. The next part is for when it is not.
 
 ## When one batch is not enough
 

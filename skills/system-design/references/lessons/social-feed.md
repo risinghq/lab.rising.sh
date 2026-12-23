@@ -146,12 +146,14 @@ flowchart LR
 
 **Cost:** a post reaches the feeds a moment after the author has the answer.
 
-## Design: what one list looks like
+## Design: how long is one list?
 
 Keep 200 ids for each reader, about five days of posts. Whoever scrolls further gets the older
 posts gathered from Postgres, as in the first design.
 
-**Which kind of list?** Redis has two that fit. A sorted set keeps its entries in order and refuses
+## Design: which kind of list?
+
+Redis has two that fit. A sorted set keeps its entries in order and refuses
 one that is already there. A plain list only adds at an end.
 
 | One reader's list                    | Sorted set | Plain list |
@@ -159,9 +161,9 @@ one that is already there. A plain list only adds at an end.
 | 200 ids                              | 11.4 KB    | 2.1 KB     |
 | Ids added in a second, by one worker | 160,000    | 480,000    |
 
-Take the plain list. For 50 million readers it needs 105 GB, and the sorted set five times that.
+**Fix:** take the plain list. The 50 million people of one day need 105 GB, and the sorted set five times that.
 
-**Cost:** it may hold an id twice, when a worker died in the middle and another one did its job
+**Cost:** a plain list may hold an id twice, when a worker died and another one did its job
 again. So the server drops doubles when it reads.
 
 ## Design: skip people who are away
@@ -203,15 +205,15 @@ Both change which posts belong in a list.
 
 A singer with 20 million followers posts.
 
-- **What breaks:** the promise of a few seconds. The workers together add about 500,000 ids a
-  second, so the last follower gets the post after 40 seconds. More workers hardly help, because
-  one Redis is the limit.
+- **What breaks:** the promise of a few seconds. One Redis takes about 500,000 ids a
+  second, so the last follower gets the post after 40 seconds. Spread over ten Redis machines it would
+  be 4 seconds, but each such post would then fill all ten.
 - **Fix:** do not copy the posts of such accounts. Each server keeps the newest
   posts of the famous accounts and renews them every second. A page merges in the
   ones that its reader follows. So a few accounts use fan-out on read, and all others fan-out on
   write.
-- **Cost:** every page does more work. With 20 famous accounts, the servers worked 50% more for
-  each page.
+- **Cost:** every page does more work. With 20 famous accounts, the servers worked over 50% more for
+  each page, even with the copy in their own memory.
 
 ```mermaid
 flowchart LR
@@ -224,7 +226,9 @@ flowchart LR
   class M,S new
 ```
 
-**Who is famous?** Work it out from the time you promised. At 500,000 ids a second, 1 million
+## Deep dive: who is famous?
+
+Work it out from the time you promised. At 500,000 ids a second, 1 million
 followers take two seconds. So copy the posts of accounts below 1 million, and merge the rest.
 
 ## Deep dive: let small posts pass a big one
@@ -241,7 +245,7 @@ flowchart LR
   class Q new
 ```
 
-- **What breaks:** when all workers are busy with posts of famous people, a small
+- **What breaks:** when all workers are busy with posts of large accounts, a small
   post waits until one of them has finished.
 - **Fix:** a worker gives a post to its next 1,000 followers. It then writes the last follower into
   the copy job and puts the job behind the others. A small post is done in
@@ -292,9 +296,13 @@ waited up to six seconds, and at the worst moment more than half got nothing. Wi
 had an answer within 0.3 seconds, though for some it was "try again", and the feeds were fast again
 sooner.
 
-**A replica makes this rare.** One Postgres builds 50 million lists in five hours or more. So give each Redis a replica, which
-makes this evening rare. Keep the limit anyway: the same happens when you change the format of
-the lists. See [when a dependency fails](../concepts/dependency-failure.md).
+## Deep dive: make a lost list rare
+
+**What is left:** the limit protects Postgres, but one Postgres needs five hours or more to build 50
+million lists.
+
+**Fix:** give each Redis a replica that takes over. Keep the limit anyway, for the day when you change the
+format of the lists and have to build them all. See [when a dependency fails](../concepts/dependency-failure.md).
 
 ## Deep dive: build a list safely
 

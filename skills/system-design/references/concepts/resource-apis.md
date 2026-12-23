@@ -67,11 +67,14 @@ Content-Type: application/json
 Other codes interviewers expect: `302` for a redirect, `404` for an unknown
 id, `429` when a rate limit refuses, with a `Retry-After` header.
 
+> **A good place to stop the first time.** Paths name things, the method fits, each input has its place,
+> and each answer has a code. The next two parts are for special cases.
+
 ## Live connections
 
-Real-time features use a WebSocket or server-sent events next to the REST
-API. Name the connection like a resource
-(`GET /documents/d1/live?fromVersion=41`) and list the messages it carries.
+Some features need the server to speak first, such as a chat. Then add an open connection next to the
+REST API: a WebSocket, where both sides speak, or server-sent events, where only the server does. Name it
+like a resource (`GET /documents/d1/live?fromVersion=41`) and list the messages it carries.
 
 ## Admin endpoints
 

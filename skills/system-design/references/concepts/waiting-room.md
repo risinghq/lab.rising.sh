@@ -11,18 +11,14 @@ reach the booking service, the database runs out of connections, holds take
 seconds, and whoever retries fastest wins. A waiting room in front of the
 booking path takes the crowd instead.
 
-## Size it from the brief
+## Size it from the question
 
-Take the arrival figure from the problem, not a smaller one that is easier to
-reason about. If two million fans open the page within five minutes, that is
-about 7,000 new visitors a second on average. The start is worse: if all of them
-come within two minutes, it is about 17,000 a second.
+Take the crowd from the question, not a smaller one that is easier to reason about. If two million fans
+all come within two minutes, that is about 17,000 a second.
 
-Then measure the seat store. One Postgres with 8 processors made about 10,000 holds a
-second in our test. At 5,000 fans a second, 99 of 100 holds took under 50 ms. At
-17,000, 99 of 100 holds took under 3 seconds, and half of the fans who got a no waited 8 seconds
-or more for it. The waiting room holds the difference between the crowd and what the
-store takes with ease.
+Then measure the seat store. One Postgres with 8 processors made about 10,000 holds a second in our test.
+At 17,000 fans a second, half of those who got a no waited 8 seconds or more for it. The waiting room holds
+the difference.
 
 ## Admit in a fair order
 
@@ -38,18 +34,20 @@ flowchart LR
   gives no edge. Later fans join by arrival.
 - Two numbers control the door: how many fans enter each second, and how many can
   be inside at once. Measure how fast the database can hold seats to choose both.
-- The room signs a pass for each fan it lets in. The booking service checks the
-  signature on every hold and payment, so it does not ask the room each time. It only
-  tells the room when an order ends.
+- Each fan who is let in gets a pass: a note that the room signs, so nobody else can write one. The
+  booking service checks the signature on every hold and payment, and does not ask the room each time.
 - Everyone else asks the room every few seconds for their place in the line and the time to wait. On a normal
   day the room lets everyone straight through.
+
+> **A good place to stop the first time.** The room lets fans in at the speed of the database, in a fair
+> order, and each one shows a pass.
 
 ## Every pass ends
 
 The room lets the next fan in when somebody leaves. So a pass belongs to one fan, and it ends in one of two
 ways:
 
-- The fan's last open order is paid, refused or out of time.
+- The fan's last open order is paid or out of time. The booking service then tells the room.
 - The pass itself runs out, for a fan who closed the tab.
 
 If you free the place only when an order succeeds, each fan who gives up keeps a place, and the room slowly

@@ -56,7 +56,8 @@ erDiagram
 - **Place:** the name, address, coordinates, category and status.
 - **Owner:** who may edit the place.
 - **Cell:** one square of the map grid.
-- **Index entry:** the few fields a search needs, copied from the place.
+- **Index entry:** the few fields a search needs, copied from the place. Our index is a copy in the memory
+  of other machines. It is not a database index.
 
 ## API
 
@@ -115,19 +116,23 @@ flowchart LR
 
 Cut the map into cells, like squared paper, and keep a list of the places in each. We use geohash. It
 gives every cell a short text, and each added character cuts the cell into 32
-smaller ones. Five characters make a cell about 4.9 km wide in Singapore. The index
-is then a map in memory, from a cell's text to its places.
+smaller ones. Five characters make a cell about 4.9 km wide in Singapore. In memory, the text of a
+cell then leads to the list of its places.
+
+## Design: run a search
 
 A search for a pharmacy within 1 km of a point runs like this:
 
 1. Find the cell that holds the point.
 2. Read that cell and the eight around it, because the point can lie near an edge.
    Keep the pharmacies.
-3. Compute the true distance to each one and drop those beyond 1,000 m.
+3. Work out the true distance to each one and drop those beyond 1,000 m.
 4. Sort by distance, then by id. Take 20.
 
-Step 3 is what makes the radius exact. Cells only narrow the candidates. See
+Step 3 makes the radius exact. The cells only narrow the choice. See
 [find what is near](../concepts/geospatial-indexes.md).
+
+Nine cells are enough here, and not everywhere. The first deep dive repairs that.
 
 ## Design: read a place by its id
 
@@ -174,11 +179,10 @@ flowchart LR
 The stream only has to say which place changed. The worker reads that place as it is now, and
 replaces its entry in the index and in Redis.
 
-**Cost:** search is a few seconds old. The details in Redis can also be old, and the
-[Go further page](../further/nearby-places.md) shows how opening hours go wrong there.
+**Cost:** search is a few seconds old.
 
 > **A good place to stop the first time.** Searches are fast, they survive a lost Postgres, and an
-> edit arrives in seconds. Try the first questions of the [drill](../quizzes/nearby-places.md). The deep
+> edit arrives in seconds. Try the first question of the [drill](../quizzes/nearby-places.md). The deep
 > dives below are about places the search misses, crowded city
 > centres, and machines that fail.
 
@@ -233,10 +237,10 @@ flowchart TB
 
 - **What breaks:** the time goes to distances for places that will never be
   shown.
-- **Fix:** use smaller cells, about 1 km wide, and read the nearest cell first.
-  Stop when the 20th result is nearer than the closest edge of any unread cell.
-  Nothing left can beat it. In central Tokyo the search then reads one cell and
-  4,000 places.
+- **Fix:** read the nearest cell first, then the next. Stop when the 20th result is nearer than the
+  closest edge of any unread cell, because nothing left can beat it.
+- **Then make the cells smaller.** The search always reads one whole cell, and a 5 km cell is still
+  40,000 places. With cells about 1 km wide, it reads one cell of 4,000.
 - **Cost:** a rare category never fills 20 results. The next section is about it.
 
 ## Deep dive: a rare category in a crowded area
@@ -245,7 +249,8 @@ Someone looks for a locksmith in Manhattan. There are not 20 of them near, so th
 early.
 
 - **What breaks:** it reads 166 cells and 255,000 places.
-- **Fix:** key the index by cell and category, so the search never reads a hotel.
+- **Fix:** keep one list for each pair of cell and category, such as "this cell, locksmiths". The search
+  then never reads a hotel.
 - **Cost:** more and smaller lists to maintain. Do it only when rare categories are too slow.
 
 > **Common mistake:** listing several fixes for a crowded area at once. Pick the
@@ -290,17 +295,15 @@ The worker stops for an hour, and nobody notices.
 
 ## Deep dive: Postgres is down
 
-- **What still works:** searches, and the details of places that Redis still holds.
+- **What still works:** searches, and for 5 minutes the details of places that Redis still holds.
 - **What breaks:** a place that nobody opened in the last 5 minutes has no details, and edits fail.
 - **Fix:** show what the list knows: the name, category and distance. Answer an edit with 503.
 
 ## Other designs that work
 
-- **Stay with PostGIS.** Pick it for a smaller service.
-  [`ST_DWithin`](https://postgis.net/docs/ST_DWithin.html) checks the distance in
-  metres on the `geography` type. Order by `position <-> center`, so the index
-  returns the nearest first and the query stops at 20. That is how ours reached
-  2,181 searches a second. Sorting by `ST_Distance` gave about 700.
+- **Stay with PostGIS.** Pick it for a smaller service. Let its index return the nearest places first, so
+  the query stops at 20. That gave 2,181 searches a second. Working out all distances and then sorting
+  gave about 700. The [experiment](../../../../experiments/nearby-places/) has both queries.
 - **Redis `GEOSEARCH`.** It finds the cells, the distances and the order for you. It has no category
   filter, so keep one set per category.
 - **Quadtree, S2 or H3.** A quadtree splits busy areas further. S2 and H3 cells

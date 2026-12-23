@@ -34,18 +34,22 @@ steps:
 4. Read the new column.
 5. Days later, remove the old one.
 
+> **A good place to stop the first time.** Change a few, compare, then change more, and keep the way back
+> open. The rest is about accidents and repairs.
+
 ## Limit what one command can do
 
-A command that removes servers should refuse to go below what the service needs.
-A command that deletes should show the name of the machine and the number of rows
-first. After its outage in 2017, Amazon changed its tool in this way. It now removes capacity slowly,
-and stops at a minimum.
+A command that removes servers should refuse to go below what the service needs. After its outage in
+2017, Amazon changed its tool in this way. It now removes capacity slowly, and stops at a minimum.
+
+A command that deletes should show the name of the machine and the number of rows first.
 
 ## Know that the repair works
 
 - Restore the newest backup on a schedule, every day if you can, and raise an alarm when it fails.
 - Restart each system in full from time to time, and measure how long it takes.
-- Keep a way in that does not need the thing you may have to repair.
+- Keep a way in that does not need the thing you may have to repair. In 2021 Facebook cut the links between
+  its data centers, and the tools for the repair needed those same links.
 
 ## What it costs
 

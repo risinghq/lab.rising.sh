@@ -285,8 +285,8 @@ arrived together, and confirms them once the copy holds them too.
 ## The copy
 
 The copy reads the log and matches the same orders on its own book. It takes
-over when the engine falls silent, with a higher number, and the other copy refuses
-records from the old engine. Because every input is in the log, it ends
+over when the engine falls silent. Of the two, the one with more of the log does it, with a
+higher number, and only after the other has agreed to refuse records from the old engine. Because every input is in the log, it ends
 with the same book and the same trades.
 
 ## Trade-offs

@@ -8,12 +8,12 @@ questions:
       average?
     options:
       - text: About 350
-        why: That is the number of searches. Each one asks about seven times.
-      - text: "About 2,400"
+        why: That is the number of searches. Each one asks once for every letter, about 7.3 times.
+      - text: "About 2,500"
         right: true
-        why: about 210 million requests ÷ 86,400 seconds. The busiest hour has perhaps three times as many.
+        why: about 219 million requests ÷ 86,400 seconds. The busiest hour has perhaps three times as many.
       - text: "About 24,000"
-        why: Seven letters for 30 million searches are 210 million requests a day. Divide by 86,400.
+        why: 30 million searches × 7.3 letters are about 219 million requests a day. Divide by 86,400.
   - id: precompute
     ask: >-
       A person types "s". 128,000 past searches begin with it. How do you get the five most
@@ -28,7 +28,7 @@ questions:
       - text: Let the search engine look for "ca" in all pages.
         why: This finds pages. The box should show what other people searched for.
   - id: fewer
-    ask: The server is fast, and you still want to send fewer requests. What helps without hurting people?
+    ask: The server is fast, and you still want to send fewer requests. What helps, while the box still feels quick?
     options:
       - text: Ask only after the fifth letter.
         why: The box stays empty for four letters, and a quarter of searches would have shown by then.

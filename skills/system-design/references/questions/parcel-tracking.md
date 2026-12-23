@@ -251,5 +251,5 @@ outbox holds, deletes what went, and tries the rest again after a wait.
   costs a little more.
 - The outbox sends at least once. A relay that dies between the send and the
   delete sends a message twice.
-- A handheld out of signal is late by up to an hour. The page is right about
+- A handheld out of signal can be late by an hour or more. The page is right about
   what the company knows, not about where the parcel is.

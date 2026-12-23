@@ -392,7 +392,7 @@ servers remember them for a minute.
 flowchart LR
   Client --> LB[Load balancer]
   LB --> S[API servers, ×30:<br/>check, then work]
-  S -->|take a token| R[(Redis: buckets)]
+  S -->|take a token| R[(Redis: buckets, ×2)]
   S -.->|limit, kept 60 s| PG[(Postgres: limits)]
   T[Support tool] -->|new limit| PG
   T -.->|drop the old one| S
@@ -401,7 +401,7 @@ flowchart LR
 ## A request that passes
 
 The server reads the key from the `Authorization` header and finds its limit in
-memory. It runs one script on the Redis node that owns the key. The script adds
+memory. At 50,000 requests a second, two Redis nodes share the keys. The server runs one script on the node that owns the key. The script adds
 the tokens that came back since the last request, takes one and stores the rest.
 The request goes on, and the answer says how many are left.
 
@@ -428,7 +428,7 @@ This is called a circuit breaker. The server then uses a small bucket of its own
 
 ## A million requests a second
 
-One Redis node is not enough, so there are 40, each at about half of what it can
+Two Redis nodes are not enough now, so there are 40, each at about half of what it can
 do. A hash of the caller picks the node. All buckets of one caller are on one
 node, so the script still takes from all of them or from none. Each server has a
 breaker for each node: when one dies, only its callers get the small local

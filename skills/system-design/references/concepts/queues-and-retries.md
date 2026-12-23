@@ -22,9 +22,12 @@ grows by 1,000 a second to 600,000 jobs. When arrival falls to 500 a second, the
 workers gain 1,500 a second and need 400 seconds to catch up.
 
 A queue does not add capacity. If jobs always arrive faster than workers finish
-them, the queue grows until something breaks. So give it a limit. When it is
-full, refuse new jobs and tell the sender to slow down. This is called
-backpressure.
+them, the queue grows until something breaks.
+
+## A queue that never gets shorter
+
+Give the queue a limit. When it is full, refuse new jobs and tell the sender to slow down. This is
+called backpressure.
 
 ## A worker that dies
 
@@ -102,15 +105,13 @@ After ten minutes everything that waited is due at once, and the provider falls 
 The server writes the order to the database, and dies before it puts the mail in the queue.
 
 **Fix:** write the job into a table of the same database, in the same transaction as the order. This table
-is called an outbox. Workers can take jobs from it directly. `SELECT … FOR UPDATE SKIP LOCKED` skips the
-rows that another worker is taking.
+is called an outbox. Workers take the jobs from it. In Postgres, `SELECT … FOR UPDATE SKIP LOCKED` lets
+each worker skip the rows that another one is taking.
 
-## One order, three services
+## Urgent work waits behind bulk work
 
-This is a larger topic, and you can leave it for later. An order takes the stock, charges the card and books a courier. Three services
-do this, each with its own database, so no transaction covers them all. A saga
-does the steps one after the other, each as a job, and gives every step an undo.
-If no courier is free, it refunds the card and puts the stock back.
+A login code stands behind a million newsletters, and the person gives up. So put urgent work and bulk
+work in separate queues, and let workers look at the urgent one first.
 
 ## What to watch
 
@@ -118,8 +119,13 @@ Watch the age of the oldest job. A queue of 100,000 jobs is fine when they are
 two seconds old, and a queue of 50 is bad when the oldest has waited for an
 hour.
 
-Put urgent work and bulk work in separate queues, and let workers look at the
-urgent one first. Otherwise a login code waits behind a million newsletters.
+## One order, three services
+
+This is a larger topic, and you can leave it for later. An order takes the stock, charges the card and
+books a courier. Three services do this, each with its own database, so no transaction covers them all.
+
+**Fix:** do the steps one after the other, each as a job, and give every step an undo. If no courier is
+free, refund the card and put the stock back. This is called a saga.
 
 ## In the interview
 

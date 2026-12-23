@@ -59,7 +59,6 @@ miss:
 
 | Cells | Radius | Singapore | Helsinki |
 | --- | --- | --- | --- |
-| Length 5 | 1 km | 0% | 0% |
 | Length 5 | 5 km | 0.006% | 8.5% |
 | Length 6 | 1 km | 5% | 12% |
 
@@ -76,8 +75,13 @@ places. Two changes cut that:
 - **Use smaller cells.** An early stop still reads the whole first cell. With
   length-6 cells, the same search reads one cell of 4,000 places.
 
-An early stop does not help a rare category. The search never finds 20, so it reads every cell in the
-circle.
+## A rare category
+
+**What breaks:** somebody looks for a violin maker. The search never finds 20, so an early stop never
+comes, and it reads every cell in the circle.
+
+**Fix:** keep a second index for each category: the category and the cell together. The search then reads
+only violin makers. We have not measured this one.
 
 ## Start in Postgres
 
@@ -91,12 +95,10 @@ Search an index in memory, and keep Postgres as the source of truth. Redis has o
 does Elasticsearch, or you write a small service that holds the cells. Ours answered 45,000 searches a
 second on the same places and the same CPUs.
 
-Postgres can send out each change that it stores. A small program reads them and updates the index, so a
-new place appears within seconds.
+## Other names you will hear
 
-**Other names you will hear:** a quadtree cuts only the busy squares into smaller ones. S2, from Google,
-puts cells on a sphere. PostGIS uses an R-tree. They all do the same job: few candidates, then the true
-distance.
+A quadtree cuts only the busy squares into smaller ones. S2, from Google, puts cells on a sphere. PostGIS
+uses an R-tree. They all do the same job: few candidates, then the true distance.
 
 ## In the interview
 

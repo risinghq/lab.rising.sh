@@ -32,18 +32,18 @@ questions:
         why: The pages that people look for are often on the large sites.
   - id: seen
     ask: >-
-      A page holds about 90 links. For each one you must know whether you have it already, among
-      a billion addresses. What fits in the memory of one computer?
+      A page holds 88 links. For each one you must know whether you have it already, among
+      ten billion addresses. What fits in the memory of one computer?
     options:
       - text: All addresses in a set.
         why: >-
           A real address is about 72 characters, and a set in memory took 134 bytes for each.
-          A billion of them need 134 GB.
+          Ten billion of them need 1,340 GB.
       - text: Nothing. Ask the database for each address.
         why: >-
           It means about 34,000 questions a second. On a rented machine Postgres answered 95,000
           a second in one hour and 3,300 in the next, waiting on its disk.
-      - text: A Bloom filter, of about 1.25 GB. It is sometimes wrong when it says "seen".
+      - text: A Bloom filter, of about 12.5 GB. It is sometimes wrong when it says "seen".
         right: true
         why: >-
           With 10 bits for each address, about 1 in 120 new pages is skipped by mistake. It is
@@ -57,8 +57,7 @@ questions:
         right: true
         why: >-
           The limits work for every endless site, and you do not have to recognise the calendar.
-          In our test the pause for each site held it to 5 pages in 30 seconds, and the limit
-          caps it for good.
+          The pause for each site only slows it down.
       - text: A check whether you have seen the address.
         why: Each month has a new address, so it is always new.
       - text: A rule that skips all addresses with a date.

@@ -65,7 +65,7 @@ questions:
       - text: Exact at every moment, with one update of the row for each view.
         why: The views of one video wait in line for one row. It manages some hundreds a second.
       - text: It need not be shown, because nobody trusts such numbers.
-        why: Authors are paid by it. They need a right number, and it may be a minute old.
+        why: Viewers and authors look at it. It may be a minute old, but no view should be lost.
       - text: Write each view to a log, and add the sums to the total every few seconds.
         right: true
         why: >-

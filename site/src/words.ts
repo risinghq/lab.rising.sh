@@ -93,6 +93,18 @@ export const WORDS: { title: string; words: Word[] }[] = [
           "One line of work inside a program. A program with several threads does several things at once, one on each core.",
       },
       {
+        word: "process",
+        also: ["processes"],
+        meaning: "One running copy of a program, with memory of its own.",
+      },
+      {
+        word: "core",
+        also: ["cores"],
+        meaning:
+          "One of the parts of a processor that do the work. A machine with 8 cores can do 8 things at the same moment.",
+        concept: "capacity-arithmetic",
+      },
+      {
         word: "object storage",
         meaning:
           "A service that keeps files of any size under a name, such as Amazon S3. It is cheaper than a database and does not search inside the files.",
@@ -156,6 +168,19 @@ export const WORDS: { title: string; words: Word[] }[] = [
         also: ["connections"],
         meaning:
           "An open line between two programs, such as an app and a server, or a server and its database. Each side can hold only so many.",
+      },
+      {
+        word: "connection pool",
+        also: ["connection pools"],
+        meaning:
+          "Connections to a database that a server keeps open and lends to one request after another, because opening a new one is slow.",
+        concept: "capacity-arithmetic",
+      },
+      {
+        word: "server-sent events",
+        meaning:
+          "One web answer that stays open, so the server can send news at any moment. Only the server speaks.",
+        concept: "live-delivery",
       },
       {
         word: "webhook",
@@ -303,7 +328,13 @@ export const WORDS: { title: string; words: Word[] }[] = [
       {
         word: "hash",
         meaning:
-          "A number worked out from a text. The same text always gives the same number, and similar texts give very different ones.",
+          "A number or a short text worked out from any data. The same data always gives the same hash, and similar data gives very different ones.",
+      },
+      {
+        word: "sorted set",
+        also: ["sorted sets"],
+        meaning:
+          "A list in Redis where each name has a score. Redis keeps it in the order of the scores, so the top ten are quick to read.",
       },
       {
         word: "shard",
@@ -349,7 +380,7 @@ export const WORDS: { title: string; words: Word[] }[] = [
         word: "lease",
         also: ["leases", "leased"],
         meaning:
-          "Something lent for one user alone. Nobody else may use it until it is given back or its time ends.",
+          "Something lent for a limited time, to one program at a time. Another may take it when it is given back, or when the time ends.",
       },
       {
         word: "base62",

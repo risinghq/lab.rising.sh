@@ -77,7 +77,7 @@ erDiagram
 ## API
 
 - `POST /messages` with `{key, customer, kind, values}` returns `202 {id}`: accepted, not yet
-  sent. The same key returns the same message.
+  sent. The same key returns the same message. We choose the channel from the customer's choices.
 - `POST /campaigns` with `{key, template, group}` returns `202 {id}`. No team makes 3 million
   calls.
 - `PUT /customers/{id}/choices` turns a kind on or off for a channel.
@@ -128,14 +128,14 @@ twice, and the key makes the second one the same message. This table is called a
 
 ## Design: a limit on open calls for each channel
 
-Each worker can have only so many calls open. Say 100. The mail company becomes slow, and
-each mail takes 20 seconds.
+Our workers can wait for only so many answers at once. Say 100 open calls for all of them together. The
+mail company becomes slow, and each mail takes 20 seconds.
 
-- **One limit for all:** after a moment, mails fill all 100 calls. In our test
+- **100 open calls for everybody:** after a moment, mails fill all 100. In our test
   196 of 2,000 text messages arrived in time.
-- **A limit for each channel:** 1,996 of 2,000 arrived, half of them within 80 ms.
+- **Open calls for each channel:** 1,996 of 2,000 arrived, half of them within 80 ms.
 
-Give mail, text and push a limit of their own. This is called a
+Give mail, text and push their own number of open calls. This is called a
 [bulkhead](../concepts/dependency-failure.md): a full mail side cannot take what the others
 need.
 
@@ -168,26 +168,19 @@ flowchart LR
   class C,N,B new
 ```
 
-| How they share             | Last code of 1,000 at once | Newsletters a second |
-| -------------------------- | -------------------------- | -------------------- |
-| One queue                  | did not arrive             | 930                  |
-| Two queues, one limit      | 3.0 s                      | 825                  |
-| The newsletter leaves some | 1.25 s                     | 824                  |
+With the reserve, the last of 1,000 codes waited 1.25 seconds, and not 3.
 
 All workers must see the same bucket, so it lives in Redis. Orders and likes can have a third queue,
 between the two.
 
-**Cost:** the newsletter runs a little slower. At 824 a second it takes about an hour, well inside
-its two hours.
+**Cost:** almost none. The newsletter went out at 824 mails a second with the reserve, and at 825
+without. It takes about an hour, well inside its two hours.
 
 The [token bucket](../concepts/token-bucket.md) page builds this limit step by step.
 
 > **A good place to stop the first time.** The service now accepts a message, sends it and lets
 > the urgent ones go first. Try the first questions of the [drill](../quizzes/notifications.md). The
 > deep dives below ask what happens when something dies.
-
-> **A good place to stop the first time.** The service now accepts a message, sends it and lets
-> the urgent ones go first. The deep dives below ask what happens when something dies.
 
 ## Deep dive: a worker dies in the middle
 
@@ -199,7 +192,8 @@ writes "sent".
   message. A company that remembers the id answers yes and sends nothing.
 - **Cost:** with a company that does not remember, a second copy stays possible.
 
-We killed 94 workers while 15,000 messages went out:
+One could also write "sent" first and then call. We tried each way, and killed 94 workers while 15,000
+messages went out:
 
 | When the worker writes "sent"                | Lost | Sent twice |
 | -------------------------------------------- | ---- | ---------- |
@@ -209,7 +203,7 @@ We killed 94 workers while 15,000 messages went out:
 
 ## Deep dive: the company is back, and falls again
 
-The text message company was away for 30 seconds. 40,000 messages wait. It comes back, and it
+The text message company was away for 30 seconds, and 40,000 messages wait. It comes back, and it
 can take 2,000 a second. Above that it falls again.
 
 - **What breaks:** all the waiting messages go out at once, and the company falls. Longer and
@@ -232,17 +226,18 @@ We tried three ways to send the messages that waited:
 
 While the text message company was away for 30 seconds, our workers kept calling it.
 
-- **What breaks:** every call fails, and each message may try only five times. In a second test,
-  2,000 messages used up their tries during the outage, and all of them were dropped.
+- **What breaks:** every call fails. Suppose each message may try five times. Then 2,000 messages used up
+  their tries during the outage in our test, and all of them were dropped.
 - **Fix:** a circuit breaker. After several failures in a row it stops all calls to that
   company. Now and then it lets one through, and when that one works, it opens the way again. No
-  message was dropped then. In the outage with 40,000 messages, failed calls went from 45,059 to 516.
+  message was dropped then.
 - **Cost:** it does not replace the shared limit. When the way opens, everything still goes out
   together.
 
 ## Deep dive: when to give up
 
-Some messages can never arrive, and some arrive too late to help.
+Five tries is a poor rule, because an outage uses them up. But some messages can never arrive, and some
+arrive too late to help.
 
 - **Give up by age:** a code after its few minutes, a newsletter after a day.
 - **A wrong address** fails at once. Trying again cannot help.
@@ -269,7 +264,7 @@ Read the customer's choice when the mail is sent, and not when the list is made.
 
 A photo is popular, and 300 people like it in ten minutes. Nobody wants 300 pushes.
 
-- **Fix:** the first like writes a message that is due in a few minutes. The next ones find it
+- **First try:** the first like writes a message that is due in a few minutes. The next ones find it
   and raise its count.
 - **What breaks:** a worker takes the message and reads 12 likes. Like 13 arrives and raises the
   count of a message that has already left. In our test 1,708 of 20,000 likes vanished like

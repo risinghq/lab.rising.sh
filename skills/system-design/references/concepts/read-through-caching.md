@@ -8,7 +8,7 @@ summary:
 
 # Caching reads and hot keys
 
-A URL shortener gets 100 million opens a day. That is about 1,200 a second, and 20,000 in the busiest
+A URL shortener gets 100 million opens a day. That is about 1,160 a second, and 20,000 in the busiest
 hour. Each open looks up one code. The database should not see most of them.
 
 ## Ask the cache first

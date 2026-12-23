@@ -131,24 +131,26 @@ gets hot.
 
 - **Fix:** send each viewer at most about 10 lines a second, spread evenly over
   the half second, so a busy second does not become its first lines. The app
-  shows the writer's own line at once. Lines of the streamer and the
+  shows the writer's own line at once, and skips it if the sample brings it again. Lines of the streamer and the
   moderators are always sent. Each server takes one sample for all its viewers,
   so it still encodes one frame.
 - **Cost:** viewers on two servers see different chats. Few notice, except
   friends who watch together.
 
 > **A good place to stop the first time.** Every viewer now gets a chat they can read, and the servers
-> keep up. Try the first questions of the [drill](../quizzes/live-chat.md). The deep dives below are about a viewer who stops reading, and a line that must go.
+> keep up. Try the first four questions of the [drill](../quizzes/live-chat.md). The deep dives below are about a viewer who stops reading, and a line that must go.
 
 ## Deep dive: a viewer who cannot keep up
 
-In a smaller test with 5,000 viewers, 200 more are on connections that take nothing. The server
-keeps writing to them.
+In a smaller test, 5,000 viewers got every line of a chat with 1,500 lines a second, without the sample.
+200 more were on connections that take nothing. The server kept writing to them.
 
 - **What breaks:** every line that a viewer does not take waits in the server's memory. In 57
   seconds the 200 added 1,519 MB, about 7.6 MB each, and it never stops growing.
-- **Fix:** a viewer with more than 1 MB waiting is slow. First skip their frames. If they have not
-  caught up after, say, 30 seconds, close the connection and let the app reconnect.
+- **Fix:** set a limit on what may wait for one viewer. Past it, first skip their frames. If they have
+  not caught up after, say, 30 seconds, close the connection and let the app reconnect.
+- **How high is the limit?** Our test used 1 MB. The sample sends only 1.2 KB a second, so 1 MB would be
+  14 minutes of chat. With the sample, take 50 KB, which is about 40 seconds.
 - **Cost:** a skipped viewer misses lines, and a closed one has to come back.
 
 | The server                         | Memory the 200 added |

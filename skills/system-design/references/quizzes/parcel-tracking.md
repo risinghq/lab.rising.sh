@@ -14,7 +14,7 @@ questions:
   - id: late
     ask: >-
       A truck has no signal for an hour. "Delivered" arrives at 15:00. Then "loaded on the truck"
-      arrives, scanned at 9:00. What does the customer see?
+      arrives, scanned at 14:10. What does the customer see?
     options:
       - text: '"On the truck", because it came last.'
         why: The parcel is on the table in front of them.
@@ -38,17 +38,17 @@ questions:
   - id: readers
     ask: >-
       Before the holidays, people look at their parcel 10 times a day. There are 20 million
-      parcels on the way. Which number should worry you?
+      parcels on the way. Which number is the largest load?
     options:
       - text: The scans. 20 million parcels bring 240 million scans a day.
-        why: They take several days for their 12 scans. It is about 1,400 a second, far fewer than the reads.
+        why: Each parcel spreads its 12 scans over its days on the way. 10 million new parcels a day bring about 1,400 scans a second, fewer than the reads.
       - text: The storage of the scans for a year.
         why: A scan is some 145 bytes. A year of them fits on a few disks.
       - text: The reads, about 2,300 a second and 7,000 at the peak. A state that is a few seconds old is fine.
         right: true
         why: >-
-          20 million × 10 ÷ 86,400 is about 2,300, and the evening has three times as many. Nearly all show the same state as before, so keep the finished
-          answer and renew it when a scan arrives.
+          20 million × 10 ÷ 86,400 is about 2,300, and the evening has three times as many. It is one read by key for each, which one Postgres
+          can do.
   - id: tell
     ask: The app must tell people when the parcel is delivered. Who sends that message?
     options:

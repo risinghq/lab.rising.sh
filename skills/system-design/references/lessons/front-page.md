@@ -40,14 +40,18 @@ Four questions change the design. Ask them, then state the answer you assume:
 - Counts are at most 1 second old.
 - 1 million connections stay open at once.
 
-## How much work may one request cost?
+## How many requests come?
 
 - **Pages:** 1 million people ÷ 25 seconds is 40,000 a second, half of them the front page.
 - **Likes:** one for every 15 pages is 2,667 a second.
 - **Together:** about 42,700 requests a second.
-- **Work we can do:** suppose we rent a server with 8 cores. In each second they work for 8 seconds in
-  total.
-- **Budget:** 8 seconds ÷ 42,700 is 187 µs of processor for each request.
+
+## How much work may one request cost?
+
+Suppose we rent a server with 8 cores. One core can work for one second in each second, so the server
+has 8 seconds of work to give, every second. Share them among the requests:
+
+8 seconds ÷ 42,700 = 187 µs for each request.
 
 A second machine for Postgres gives each request another 187 µs there.
 
@@ -142,9 +146,8 @@ The design so far counts the likes of every post for every page.
 With the total on the post, the same server carried about 440,000 people
 instead of 3,000.
 
-A test with new, empty posts hides this. With 4 likes on each post, the same
-code carried 50 times more people. Test with the data you will have after a good
-week.
+> **Common mistake:** testing with new, empty posts. With 4 likes on each post, the
+> slow version looked fine. Test with the data you will have after a good week.
 
 ## Design: one like at a time is too slow
 
@@ -186,8 +189,8 @@ safe.
 
 ## Design: keep the finished page for a second
 
-770,000 people is still short of a million. Postgres now spends about 200 µs on each request, more than
-the budget of 187, and our test machine reached its limit a little before the sum says. Nearly all of that work reads the same 20 posts again.
+770,000 people is still short of a million. Postgres is the limit now, and nearly all of its work is to
+read the same 20 posts again, for a page that is the same for everybody.
 
 ```mermaid
 flowchart LR
@@ -217,7 +220,7 @@ This is the whole way so far, with the same two machines:
 Do not skip the earlier steps because this one is so large. It does nothing for likes. A million
 people still send the top post 740 likes a second, and without groups it takes about 700.
 
-> **A good place to stop the first time.** One server and its database now carry a million people. Try
+> **A good place to stop the first time.** One server and its database can now do the work of a million people. Try
 > the first questions of the [drill](../quizzes/front-page.md). The two deep dives below ask what else can fail.
 
 ## Deep dive: raise the limits on connections
@@ -255,7 +258,8 @@ We did not build or measure this part.
 
 ## Other designs that work
 
-- **A CDN in front.** Let it keep both pages for 1 second. Most page requests
+- **A CDN in front.** Let it keep both pages for 1 second, and stop keeping them on the server, or a count
+  can be 2 seconds old. Most page requests
   then never reach the server, which is left with the likes. It is the cheapest
   next step, and it works because the page is the same for everyone.
 - **Count later.** Put likes on a queue and let one worker add them up. Pick it
@@ -263,9 +267,8 @@ We did not build or measure this part.
 - **SQLite on the server's own disk.** One process on one CPU passed 58,700
   requests a second with kept pages, which is more than a million people send.
   Pick it when one machine is enough and a short outage is acceptable.
-- **A faster language or framework.** It lowers the CPU of each request. In the
-  million users challenge, six common frameworks with the same design carried
-  213,000 to 665,000 people. That is worth having after the design is right.
+- **A faster language or framework.** It lowers the CPU of each request. That is
+  worth having after the design is right.
 
 ## Say it in a minute
 

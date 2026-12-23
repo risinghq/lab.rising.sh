@@ -263,11 +263,9 @@ flowchart LR
   Guest --> S[Search service]
   Guest --> B[Booking service]
   S --> C[(Cache, 1 s)]
-  S --> R1[(Copy 1)]
-  S --> R2[(Copy 2)]
+  S --> R[(Copies ×4)]
   B --> P[(Primary)]
-  P -->|streams changes| R1
-  P -->|streams changes| R2
+  P -->|streams changes| R
   Hotel -->|limits, prices| P
 ```
 

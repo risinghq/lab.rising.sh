@@ -60,7 +60,7 @@ questions:
           A CDN copy skips the check, so it must stop at the end of the paste too.
   - id: cached
     ask: >-
-      A CDN keeps popular pastes for a day. An owner deletes a paste that contains a password.
+      Suppose a CDN keeps popular pastes for a day. An owner deletes a paste that contains a password.
       What else must you do?
     options:
       - text: Nothing. Only a few people know the link.
