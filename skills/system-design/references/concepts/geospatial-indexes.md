@@ -75,8 +75,8 @@ places. Two changes cut that:
 - **Use smaller cells.** An early stop still reads the whole first cell. With
   length-6 cells, the same search reads one cell of 4,000 places.
 
-A quadtree makes cells small only where places are dense, by splitting any node
-that holds more than, say, 500.
+A quadtree makes cells small only where places are dense, by splitting any square
+that holds more than, say, 500 places.
 
 An early stop does not help a category with few places. The search never finds
 20, so it reads every cell in the circle.

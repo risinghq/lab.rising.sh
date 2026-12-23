@@ -35,15 +35,11 @@ Four questions change the design. Ask them, then state the answer you assume:
 
 ## Non-functional requirements
 
-Each target is paired with the decision that meets it:
-
-| Target                                    | Decision                                        |
-| ----------------------------------------- | ----------------------------------------------- |
-| Own typing shows at once                  | The editor applies it before the server answers |
-| Others in the region see it within 200 ms | One server per document, batches of 50 ms       |
-| Every copy ends the same                  | One order for all edits, one merge rule         |
-| An acknowledged edit survives a crash     | Stored on several machines before the ack       |
-| Opening takes about a second              | A recent snapshot plus a short list of edits    |
+- Your own typing shows at once.
+- Others in the region see it within 200 ms.
+- Every copy ends the same.
+- An acknowledged edit survives a crash.
+- Opening takes about a second.
 
 Arithmetic: 2 million open documents with 2 or 3 people each is about 5 million
 connections. At 50,000 connections a server, that is 100 servers. If one person in
@@ -55,9 +51,6 @@ people a server.
 A document with 100 steady typists makes 500 edits a second. Sent one by one to
 the other 99 people, that is 49,500 messages a second.
 
-> **Common mistake:** listing the targets in one place and the decisions in
-> another. Put each target next to the decision that meets it, like 200 ms next
-> to the 50 ms batch that uses part of it.
 
 ## Core entities
 
@@ -96,17 +89,28 @@ both ways          cursor {session, at: 10, version: 43}
 of stored edits. When Mila finds her own session in it, that is her
 acknowledgement.
 
-An editor has one edit on its way at a time. Whatever its person types meanwhile
-is joined into one edit that waits. So an editor that reconnects has one
-question: is my last edit in the log? The stored edits after its version answer
-it, because each names its session. With several edits on their way, each would
-also need a number of its own.
-
 > **Common mistake:** naming a sync message without its fields. Write down what
 > the editor sends to say "this is what I have": here, `fromVersion` in `join`
 > and `base` in each `edit`.
 
+## Design: start by saving the whole text
+
+The simplest editor loads the text, and sends all of it back when a person saves. It
+needs one table and two calls.
+
+Mila and Omar both open "The flood". Mila adds an "s" and saves. Omar adds a full stop
+and saves a second later. His text replaces hers, and the "s" is gone. The last save
+wins, and with a hundred people typing, nearly every save loses somebody's work.
+
+So the editor sends only what changed, such as "insert s at 9". The server keeps every
+one of these edits in a list, the edit log, and nobody's text is replaced. The designs
+below answer two questions that follow: how to open a document that is a list of edits,
+and who decides the order when two edits arrive together.
+
 ## Design: open a snapshot and the edits after it
+
+Reading a document from its first edit gets slower with every letter. So the service
+also saves the whole text now and then. This is a snapshot.
 
 ```mermaid
 flowchart LR
@@ -266,6 +270,10 @@ sequenceDiagram
   when it writes. If nobody there types, its readers keep a copy that no longer
   changes, and nothing tells them. So a server must also close the documents that
   the router has moved away.
+- **One edit on its way at a time.** Whatever a person types while an edit is on its way
+  is joined into one edit that waits. So an editor that reconnects has one question: is
+  my last edit in the log? With several on their way, each would need a number of its
+  own.
 - **Cost:** each edit waits for storage. In our build that was 1.2 to 1.4 ms
   on one database, and waiting for a second machine adds a trip between them. Edits
   that arrive during a write go together in the next one. When the disk pauses,
@@ -371,14 +379,27 @@ one of them is always far away. Each still sees their own typing at once.
 
 - **Lock a paragraph.** One person edits a block at a time. It is far simpler. Pick
   it for forms and wikis, not for live typing.
-- **Save the whole document.** The last save wins and the other person's work is
-  lost. It fails the main requirement.
+
 
 - **A CRDT.** Its copies merge in any order, so no server has to order the edits. Pick
   it when offline work is the main use, or when each region needs its own server.
 
 In this design a document lives in one region at a time. An editor on another continent
 types without delay, but waits longer to see others.
+
+## Each target and the decision that meets it
+
+| Target                                    | Decision                                        |
+| ----------------------------------------- | ----------------------------------------------- |
+| Own typing shows at once                  | The editor applies it before the server answers |
+| Others in the region see it within 200 ms | One server per document, batches of 50 ms       |
+| Every copy ends the same                  | One order for all edits, one merge rule         |
+| An acknowledged edit survives a crash     | Stored on several machines before the ack       |
+| Opening takes about a second              | A recent snapshot plus a short list of edits    |
+
+> **Common mistake:** naming the targets at the start and never coming back to them.
+> Before you finish, say which decision meets each one, like 200 ms and the 50 ms batch
+> that uses part of it.
 
 ## Say it in a minute
 

@@ -52,8 +52,6 @@ erDiagram
     bigint id PK
     string state "searching, accepted, riding, done, cancelled"
     bigint driver "empty while searching"
-    timestamp look_at "who looks again, and when"
-    int turn
   }
   DRIVER {
     bigint id PK
@@ -67,7 +65,7 @@ erDiagram
   }
 ```
 
-- **Ride:** its state, and the time when somebody must look at it again.
+- **Ride:** its state, and its driver once there is one.
 - **Driver:** the state decides if they can be asked. It must be exact, so it is in
   the database.
 - **Offer:** which driver was asked for which ride, and the answer. Nobody is asked
@@ -98,8 +96,9 @@ flowchart LR
 2. A new position replaces the old one. If the driver left the cell, they move to the
    list of another.
 3. A position older than 15 seconds does not count. The phone is off.
-4. A table says which connection server holds which phone. Offers go to that server, and
-   so does the position of the accepted driver for the rider.
+4. Every phone keeps one connection open, so that we can send it an offer. Many servers
+   share these connections, and a table says which server holds which phone. An offer goes
+   to that server, and so does the driver's position for the rider.
 
 We put the same positions into three stores:
 
@@ -196,12 +195,13 @@ sequenceDiagram
 - **What breaks:** the end of the offer frees Sefa. But the one who wanted to ask the
   next driver is gone. With a timer in the server, 1,542 of 6,000 rides stayed in
   "searching" forever.
-- **Fix:** the ride stores the time of its next look. Every server asks for rides whose
+- **Fix:** the ride gets a new field, the time of its next look. Every server asks for rides whose
   time has come. An offer that ended, a no and a dead server are then the same case.
 - **Cost:** one more index, and a question to the database all the time.
 
-A server that takes a ride gets a turn number. If it freezes and comes back, its old
-number no longer works.
+The ride also counts its turns. A server that takes a ride raises the number, and may only
+write while the number is still its own. If it freezes and comes back after another server
+took over, its write changes nothing.
 
 > **Common mistake:** storing the end of the offer with the driver only. The driver is
 > free again, and the rider waits forever.

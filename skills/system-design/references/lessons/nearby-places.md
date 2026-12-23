@@ -78,33 +78,66 @@ The search refuses a radius over 5 km and coordinates off the map with `400`.
 The cursor says where the last page stopped, as a distance and an id, and which
 query it belongs to. A cursor sent with a different centre or category gets `400`.
 
+## Design: ask the database first
+
+```mermaid
+flowchart LR
+  C[Client] --> LB[Load balancer] --> S[Place service]
+  S -->|nearest 20| P[(Postgres: places)]
+  classDef new fill:#dbeafe,stroke:#2563eb
+  class S,P new
+```
+
+Start with one table of places. PostGIS adds maps to Postgres: a column for a point
+on the globe, an index over those points, and a query for the nearest 20 within a
+radius. An edit shows in search as soon as it is saved, and there is no second copy
+to look after.
+
+A smaller service can stop here. Ours answered 2,181 searches a second on 8 CPUs,
+with 90 million places and all of them in memory. Two of our targets fail:
+
+- The peak is 20,000 searches a second. That takes ten such machines, before any
+  spare ones.
+- Search has to keep working when Postgres is down.
+
 ## Design: search the cells around a point
+
+**What is missing:** a search that one machine can answer thousands of times a second,
+without Postgres. All 200 million entries fit in memory, so the question is how to
+find the near ones without looking at the rest.
 
 ```mermaid
 flowchart LR
   C[Client] --> LB[Load balancer] --> S[Place service]
   S -->|read cells and names| I[(Location index, ×N)]
   classDef new fill:#dbeafe,stroke:#2563eb
-  class S,I new
+  class I new
 ```
 
-The index is a map from a grid cell to the places inside it. We use geohash
-cells. A search for a pharmacy within 1 km of a point in Singapore runs like this:
+Cut the map into cells, and keep a list of the places in each. We use geohash. It
+gives every cell a short text, and each added character cuts the cell into 32
+smaller ones. Five characters make a cell about 4.9 km wide in Singapore. The index
+is then a map in memory, from a cell's text to its places.
 
-1. Draw the square that contains the circle.
-2. List the cells in the square that the circle touches. With five-character
-   cells, about 4.9 km wide there, that is at most four.
-3. Read those cells and keep the pharmacies.
-4. Compute the true distance to each one and drop those beyond 1,000 m.
-5. Sort by distance, then by id. Take 20 and read their names from the index.
+A search for a pharmacy within 1 km of a point runs like this:
+
+1. Find the cell that holds the point.
+2. Read that cell and the eight around it, because the point can lie near an edge.
+   Keep the pharmacies.
+3. Compute the true distance to each one and drop those beyond 1,000 m.
+4. Sort by distance, then by id. Take 20 and read their names from the index.
+
+Step 3 is what makes the radius exact. Cells only narrow the candidates. See
+[geospatial indexes](../concepts/geospatial-indexes.md).
 
 The names are more than half of the index. They are worth it: without them, the
 peak would ask another store for 400,000 names a second.
 
-Step 4 is what makes the radius exact. Cells only narrow the candidates. See
-[geospatial indexes](../concepts/geospatial-indexes.md).
-
 ## Design: read a place by its id
+
+**What is missing:** the index holds only what a list needs. The address and the
+hours are still in Postgres. One read by id is cheap there, but when Postgres is down
+a person would see a list of places and could open none of them.
 
 ```mermaid
 flowchart LR
@@ -121,6 +154,9 @@ the service keeps it in Redis for 5 minutes, together with its version. Search
 and details share one place service, so the diagram draws it once.
 
 ## Design: the index follows the database
+
+**What is missing:** the places now live in Postgres and in the index, and an owner's
+edit has to reach both.
 
 ```mermaid
 flowchart LR
@@ -150,8 +186,8 @@ without a version, a slow server could put
 
 ## Deep dive: read every cell the circle touches
 
-A person stands 100 m from the edge of a cell. The nearest café is 150 m away,
-in the next cell.
+The first design reads nine cells. In Singapore that is enough. In Helsinki it loses
+places.
 
 ```mermaid
 flowchart LR
@@ -163,15 +199,14 @@ flowchart LR
   class B,L new
 ```
 
-- **What breaks:** reading only the person's own cell misses the café. Reading
-  the nine cells around them is the common fix, but it holds only while a cell
-  is at least as wide as the radius. Geohash cells narrow away from the
-  equator. A five-character cell is 4.9 km wide in Singapore and 2.5 km wide in
-  Helsinki, so nine cells there do not cover a 5 km circle. We measured it:
-  searches around Helsinki missed 8.5% of the places in the circle. Around
-  Singapore they missed 0.006%, so a test there would have passed.
-- **Fix:** compute the list of cells from the square instead of assuming nine,
-  and skip the corner cells that the circle does not reach. Convert metres to
+- **What breaks:** nine cells cover the circle only while a cell is at least as wide
+  as the radius. Geohash cells narrow away from the equator. A five-character cell
+  is 4.9 km wide in Singapore and 2.5 km wide in Helsinki, so nine cells there do
+  not cover a 5 km circle. We measured it: searches around Helsinki missed 8.5% of
+  the places in the circle. Around Singapore they missed 0.006%, so a test there
+  would have passed.
+- **Fix:** do not assume nine. Draw the square that contains the circle, list every
+  cell in it, and skip the corner cells that the circle does not reach. Convert metres to
   degrees at the search's own latitude, and handle a square that crosses the
   180° line.
 - **Cost:** the number of cells changes per search. A 5 km search touched 7 to
@@ -255,15 +290,12 @@ If Postgres is down, searches and cached details go on. Edits fail with 503.
 
 ## Other designs that work
 
-- **PostGIS.** Keep the search in the database. A spatial index finds candidates
-  and [`ST_DWithin`](https://postgis.net/docs/ST_DWithin.html) checks the
-  distance in metres on the `geography` type. An edit is searchable as soon as
-  it commits, and there is no worker. Pick it first for a smaller service.
-  Order by `position <-> center`, so the index returns the nearest first and the
-  query stops at 20. Ours answered 2,181 searches a second that way on 8 CPUs,
-  with 90 million places and all of them in memory. Sorting by `ST_Distance` gave
-  about 700. The peak of 20,000 needs ten such machines before any spare ones.
-- **Redis `GEOSEARCH`.** It does steps 2 to 5 for you. It has no category
+- **Stay with PostGIS.** Pick it for a smaller service.
+  [`ST_DWithin`](https://postgis.net/docs/ST_DWithin.html) checks the distance in
+  metres on the `geography` type. Order by `position <-> center`, so the index
+  returns the nearest first and the query stops at 20. That is how ours reached
+  2,181 searches a second. Sorting by `ST_Distance` gave about 700.
+- **Redis `GEOSEARCH`.** It finds the cells, the distances and the order for you. It has no category
   filter, so keep one set per category.
 - **Quadtree, S2 or H3.** A quadtree splits busy areas further. S2 and H3 cells
   vary less in size across the globe. The search steps stay the same.

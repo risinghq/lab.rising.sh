@@ -31,24 +31,25 @@ sequenceDiagram
   participant S as Your server
   participant O as Object storage
   C->>S: I want to upload a file of 2 GB
-  S-->>C: one signed address for each part
-  C->>O: the parts, several at a time
-  C->>S: all parts are there
-  S->>O: join them and check the size
+  S-->>C: a signed address
+  C->>O: the bytes
+  C->>S: it is there
+  S->>O: check the size
   S-->>C: the file is ready
 ```
 
 The server checks the person, the size and the type before it signs. It marks
-the file as ready only after it has looked at the object. Some uploads never
-finish, so a rule deletes loose parts after a day.
+the file as ready only after it has looked at the object.
 
 ## Cut it into parts
 
 A phone loses its connection at 1.9 GB of 2. In one piece, it starts again at
 zero. In parts of 8 MB, it repeats one part out of 250.
 
+The server now signs one address for each part, and the storage joins them at the end.
 Parts can also go at the same time, and the client can ask the server which
-parts it already has.
+parts it already has. Some uploads never finish, so a rule deletes loose parts after a
+day.
 
 ## Name a part by its content
 

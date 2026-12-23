@@ -19,6 +19,9 @@ same payment, or it becomes a double charge.
 
 ## One key from the client to the processor
 
+The example is a ticket shop. A buyer holds seats for ten minutes and then pays. While
+the charge is out, the seats are marked `paying`, so nobody else can take them.
+
 ```mermaid
 sequenceDiagram
   participant C as Client

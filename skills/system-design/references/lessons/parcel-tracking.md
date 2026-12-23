@@ -65,8 +65,7 @@ erDiagram
 
 - **Scan:** scan id, parcel, what happened, where, scanned at, arrived at.
   Nothing changes a scan once it is stored.
-- **Parcel:** number, state, the time of the scan that set the state, and the
-  story the page shows.
+- **Parcel:** number, state, and the time of the scan that set the state.
 - **Outbox:** a message to send, written with the scan that causes it.
 
 ## API
@@ -77,7 +76,30 @@ erDiagram
 - `GET /parcels/{number}` returns the state and the scans in the order they
   were made.
 
+## Design: start with one row for each parcel
+
+The simplest table has one row for each parcel, with its state. Each scan that arrives
+writes over the row. The page reads one row, and there is nothing else to run.
+
+We replayed 14 days of real courier scans in Shanghai, from the LaDe set Cainiao
+published: 93,026 parcels and 558,156 scans. At the worst check, 149 parcels showed an
+older state, 0.2% of them.
+
+![Keeping only the last scan to arrive shows the wrong state](../../../../experiments/parcel-tracking/charts/wrong.svg)
+
+Each one is a late scan. A handheld without signal keeps a 9:00 scan until 9:40, and
+by then the 9:30 scan has arrived. The old scan writes over the newer one. The newer
+one is gone, so nothing can put the parcel right until its next scan. The customer
+also has no history to look at, because there is only one row.
+
 ## Design: every scan once, by its id
+
+**What is missing:** the scans themselves. Keep a row for each one, and let the time
+of the scan decide the state, not the time it arrived.
+
+That alone is not enough. A handheld that gets no answer sends its scans again. In the
+same replay 11,194 scans were then stored twice, and the customer would see each of
+them twice in the parcel's history.
 
 ```mermaid
 flowchart LR
@@ -106,10 +128,7 @@ ON CONFLICT (parcel_id) DO UPDATE
   WHERE (parcels.scanned_at, parcels.kind) < (excluded.scanned_at, excluded.kind);
 ```
 
-This statement keeps the state only. When the row also holds the story, the
-update always runs, and a `CASE` guards the state.
-
-A scan from 9:00 that arrives after one from 9:30 joins the story and leaves
+A scan from 9:00 that arrives after one from 9:30 is stored with the others and leaves
 the state alone.
 
 Two scans can share a time. Many handhelds stamp only the minute, and a
@@ -118,12 +137,9 @@ alone decides nothing, and the state goes to whichever scan the database
 stored last. The query breaks the tie with `kind`, a number for the step of the
 journey: "delivered" is larger than "out for delivery", so it wins.
 
-We replayed 14 days of real courier scans in Shanghai, from the
-LaDe set Cainiao published: 93,026 parcels and 558,156
-scans. 241 uploads held more than one scan, because the handheld had
-been out of signal, and 11,194 scans came twice. 20
-times during the replay we compared what each parcel showed with its newest
-scan.
+We replayed the same two weeks of scans each way. 20 times during the replay we
+compared what each parcel showed with its newest scan. The last row of the table
+belongs to the next section.
 
 | How scans are kept                       | Parcels wrong at the worst check | Copies of a scan | Scans a second | Upload p99 | Megabytes |
 | ---------------------------------------- | -------------------------------- | ---------------- | -------------- | ---------- | --------- |
@@ -132,24 +148,9 @@ scan.
 | Every scan once, the newest scan wins    | 0                                | 0                | 5,710          | 3.68 ms    | 81        |
 | Every scan once, and the page kept ready | 0                                | 0                | 5,678          | 3.68 ms    | 113       |
 
-![Keeping only the last scan to arrive shows the wrong state](../../../../experiments/parcel-tracking/charts/wrong.svg)
-
-With one row where the last scan to arrive wins, 149 parcels
-showed an older state at the worst check, 0.2% of them. Each
-one is a late scan that wrote over a newer one. The newer scan is gone, so
-nothing can put the parcel right until its next scan.
-
-Keeping every scan as it arrives keeps the history, and the page can pick the
-newest scan by its time. But 11,194 scans were stored twice, and the
-customer sees each of them twice in the story.
-
-Kept once by its id, with the time of the scan deciding, 0
-parcels were wrong, and 0 with the page kept ready. The id and the time cost
-little: 5,710 scans a
-second against 5,766 with no checks at all. Keeping the page
-ready stored 5,678 scans a second and took
-113 MB against 81 MB, since every scan
-is written a second time, into the story.
+Kept once by its id, with the time of the scan deciding, no parcel was wrong and no
+scan was stored twice. The id and the time cost little: 5,710 scans a second against
+5,766 with no checks at all.
 
 ## Design: the page reads one row
 
@@ -162,9 +163,13 @@ flowchart LR
   class DB new
 ```
 
-The page could read every scan of the parcel and sort them. Instead the scan
-service keeps the story in the parcel row, as JSON, and adds each new scan in
-the same update. A page open then reads one row by its key.
+The page can read every scan of the parcel and sort them. That is correct, and it
+repeats the same work each time a customer opens the page.
+
+Instead, the scan service can keep the finished list in the parcel row, as JSON. We
+call it the story. Each new scan is added to it in the same update, and a page open
+reads one row by its key. A late scan now has to change the story and still leave the
+state alone, so the update always runs, and a `CASE` in it guards the state.
 
 We filled 2,000,000 parcels of six scans each and opened
 7,000 random pages a second for 20 seconds, each path
@@ -186,8 +191,12 @@ slowest page in a hundred took 0.622 ms from every scan and
 0.523 ms from the ready row. The ready row used
 1.04 cores against 1.29, 19% fewer.
 
-At this load both work. Read the scans first. Keep the ready row when reads
-grow or a journey has many scans.
+The ready row is not free. Every scan is written a second time, so the replay took
+113 MB instead of 81 MB.
+
+At this load both work, so either is a good answer. We keep the ready row, because
+pages are opened more often than parcels are scanned. If you would rather keep one
+copy of each scan, read the scans, and add the ready row when reads grow.
 
 A customer opens the same page again and again on delivery day. A cache of a
 few seconds in front of the database answers those without a query, since the

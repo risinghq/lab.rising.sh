@@ -50,11 +50,8 @@ by number, 255 did.
 stateDiagram-v2
   [*] --> free
   free --> held: hold
-  held --> free: deadline passes (lazy)
-  held --> paying: pay, while the hold is live
-  paying --> sold: bank says yes
-  paying --> held: bank says no
-  paying --> free: payment cancelled
+  held --> free: deadline passes
+  held --> sold: paid in time
   sold --> [*]
 ```
 
@@ -89,6 +86,20 @@ one of two answers and state its cost:
   are still this order's, or still free. If another fan took them, the charge
   is refunded and the fan told. Seats free up sooner, but some fans are charged
   and refunded.
+
+With the first answer, the seat has one more state:
+
+```mermaid
+stateDiagram-v2
+  [*] --> free
+  free --> held: hold
+  held --> free: deadline passes
+  held --> paying: pay, while the hold is live
+  paying --> sold: bank says yes
+  paying --> held: bank says no
+  paying --> free: payment cancelled
+  sold --> [*]
+```
 
 The invariant holds either way: a seat has one owner at any moment. What
 differs is who pays for a slow payment, the seat inventory or the fan.

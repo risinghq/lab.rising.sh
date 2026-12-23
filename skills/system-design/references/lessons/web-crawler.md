@@ -9,8 +9,8 @@ summary: Fetch a billion pages a month for a search engine, one request at a tim
 
 A search engine needs pages. The crawler starts from a list of known
 addresses, fetches each page, stores it, finds its links and fetches those in
-turn. Most sites are small, and a site that gets many requests at once can go
-down.
+turn. Most sites are small. A shop with 50,000 product pages may run on one modest
+server, and it can go down when a crawler sends it many requests at once.
 
 - Scale: a billion pages a month, a typical page of 100 KB, up to 2 seconds
   for a slow site to answer.
@@ -100,33 +100,28 @@ The crawler is internal. Its parts ask each other:
 
 ## Design: fetching politely
 
-Before the first page of a site, the crawler fetches its robots.txt, keeps it
-for a day, and drops the addresses it forbids.
+Start with one queue of addresses. Hundreds of fetchers each take the next one, fetch
+the page, store it and put its links at the end of the queue. This works until the
+crawler finds the shop. Its 50,000 pages land in the queue one after another, so
+hundreds of fetchers ask the same small server at once.
 
-The queues are saved on disk, and the seen list is copied there every few
-minutes. After a crash the crawler loads both and fetches a few minutes of
-pages again.
-
-The frontier keeps one queue for each site. A site has at most one page in
-progress, and its next page waits a pause after the last one ended. A heap
-orders the waiting sites by the time each may be asked again. The fetchers
-take the site at the top of the heap, fetch its next page, store it and report
-its links.
+So the frontier, the list of addresses still to fetch, keeps a queue for each site.
+A site has at most one page in progress, and its next page waits a pause after the
+last one ended. The other sites keep the fetchers busy meanwhile.
 
 ```mermaid
 flowchart LR
   F[Frontier, a queue per site] -->|next address| W[Fetchers]
   W -->|page| O[(Object storage)]
-  W -->|links| S[Seen list]
-  S -->|new links| F
-  W -->|hash, time| P[(Page records)]
-  P -->|due again| F
+  W -->|links| F
 ```
 
-A single queue would fetch the shop's 50,000 pages one after another, and
-hundreds of them would be in progress at once. A queue for each site turns the
-same work into one request at a time, and the other sites keep the crawler
-busy meanwhile.
+A fetcher needs to know which site may be asked now. A heap, a list that always has
+its smallest item on top, orders the waiting sites by the time each may be asked
+again. The fetcher takes the site on top.
+
+Before the first page of a site, the crawler fetches its robots.txt, keeps it
+for a day, and drops the addresses it forbids.
 
 We built the frontier and ran one crawler process against a made-up web of
 20,000 sites, where every page answers after 2 seconds and counts any request
@@ -156,14 +151,32 @@ fetched 2,003 pages a second.
 
 ## Design: knowing what was seen
 
+**What is missing:** pages link to each other. Without a memory of what it has seen,
+the crawler queues the shop's home page again for every page that links to it.
+
+```mermaid
+flowchart LR
+  F[Frontier, a queue per site] -->|next address| W[Fetchers]
+  W -->|page| O[(Object storage)]
+  W -->|links| S[Seen list]
+  S -->|new links| F
+  classDef new fill:#dbeafe,stroke:#2563eb
+  class S new
+```
+
 Every link is checked against the addresses already seen, 34,000 times a
 second. A set of the addresses themselves is exact and large. We put
 7,357,038 real addresses from Common Crawl in a set in memory: 134 bytes each,
 134 GB for a billion.
 
-A Bloom filter keeps 10 bits for each address. To add one, set 7 bits picked
-by 7 hashes. To ask, check those 7 bits. When one is clear, the address is
-certainly new. When all are set, it is probably seen.
+A Bloom filter does not keep the addresses. It is one long row of bits, all 0 at the
+start, that every address shares. To add an address, 7 hashes of it pick 7 places in
+the row, and those bits become 1. To ask about one, look at its 7 places. When any is
+0, the address is certainly new. When all are 1, it is probably seen: other addresses
+may have set those same bits.
+
+The sizes follow from the mistakes you accept. For about 1 wrong answer in 100, the
+row needs roughly 10 bits for each address, and 7 hashes make the best use of them.
 
 | Kept as                              | Bytes for a billion | Wrongly seen |
 | ------------------------------------ | ------------------- | ------------ |
@@ -189,6 +202,10 @@ skipped.
 > next on the same rented machine, while it sat almost idle waiting on the
 > disk. Keep the filter in memory in front of it.
 
+Both the queues and the seen list must outlive a crash. The queues are saved on disk,
+and the seen list is copied there every few minutes. After a crash the crawler loads
+both and fetches a few minutes of pages again.
+
 ## Deep dive: a site without end
 
 A calendar site links each month to the next, for ever. Every month has a new
@@ -209,7 +226,9 @@ one page every 3 seconds. The limit still matters. Over a month that pace gives
 
 ## Deep dive: fetching again
 
-A news page changes every hour, and a manual from 2009 never does. Give each
+So far each page is fetched once. A news page changes every hour, and a manual from
+2009 never does. Keep a record for each page with a hash of its content and the time
+it is due again, and put it back in its site's queue at that time. Give each
 page its own wait. When a fetch finds the same content, double the wait. When
 it finds new content, halve it. Keep the wait between an hour and some months,
 and give refetches a fixed share of the 386 a second. Ask with `If-Modified-Since` or the ETag of the

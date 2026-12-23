@@ -148,34 +148,6 @@ beginnings a sample of searches asked, keeping the busiest 10,000 answered 68%,
 and the busiest 100,000 answered 91%. See
 [per-node caches](../concepts/per-node-caches.md).
 
-## Deep dive: fewer requests from the box
-
-The box asks after every letter. Some of those answers are never seen, because
-the next key lands first.
-
-- **What breaks:** nothing at our rate. The wasted requests grow with every
-  user, and each one costs a server.
-- **Fix:** keep the last answers in the browser, so a deleted letter needs no
-  request. If the servers cannot carry the rest, wait until the typing pauses
-  before asking.
-- **Cost:** every answer arrives later by the length of the wait. At our rate we
-  send on every key.
-
-We drew 200,000 searches from the day, as often as people made them, and typed
-each one with pauses spread around a mean:
-
-| Typist, mean pause | No wait | 100 ms | 200 ms | 300 ms |
-| ------------------ | ------- | ------ | ------ | ------ |
-| Quick, 120 ms      | 7.3     | 4.4    | 1.6    | 1.1    |
-| Usual, 240 ms      | 7.3     | 6.9    | 4.4    | 2.5    |
-| Slow, 360 ms       | 7.3     | 7.2    | 6.2    | 4.4    |
-
-A wait well under the person's own pause saves little. For the usual typist
-100 ms saved 5% of the requests and 200 ms saved 40%.
-
-The first letters help least. Only 1.9% of searches showed by the second
-letter, and 9.5% by the third. 40% showed by the fifth, and half by the sixth.
-
 ## Deep dive: the news at 14:00
 
 The lists are built at night. At 14:00 a name is in the news, and people start
@@ -213,6 +185,34 @@ Someone has a program search for an insult with a name in it, 100,000 times.
   needs someone to fill it.
 
 We did not build this part. Our page views carry no person.
+
+## Deep dive: fewer requests from the box
+
+The box asks after every letter. Some of those answers are never seen, because
+the next key lands first.
+
+- **What breaks:** nothing at our rate. The wasted requests grow with every
+  user, and each one costs a server.
+- **Fix:** keep the last answers in the browser, so a deleted letter needs no
+  request. If the servers cannot carry the rest, wait until the typing pauses
+  before asking.
+- **Cost:** every answer arrives later by the length of the wait. At our rate we
+  send on every key.
+
+We drew 200,000 searches from the day, as often as people made them, and typed
+each one with pauses spread around a mean:
+
+| Typist, mean pause | No wait | 100 ms | 200 ms | 300 ms |
+| ------------------ | ------- | ------ | ------ | ------ |
+| Quick, 120 ms      | 7.3     | 4.4    | 1.6    | 1.1    |
+| Usual, 240 ms      | 7.3     | 6.9    | 4.4    | 2.5    |
+| Slow, 360 ms       | 7.3     | 7.2    | 6.2    | 4.4    |
+
+A wait well under the person's own pause saves little. For the usual typist
+100 ms saved 5% of the requests and 200 ms saved 40%.
+
+The first letters help least. Only 1.9% of searches showed by the second
+letter, and 9.5% by the third. 40% showed by the fifth, and half by the sixth.
 
 ## Other designs that work
 

@@ -301,8 +301,8 @@ owns the number.
 "I count each kind of room for each night: the hotel's limit and how many are
 sold. A booking is one UPDATE that adds one to every night of the stay where
 sold is below the limit. If it changed fewer rows than nights, it rolls back
-and the guest gets a 409. A CHECK on the table backs it up. The update takes
-the nights in date order, so two stays that cross cannot deadlock. Searches are
+and the guest gets a 409. A CHECK on the table backs it up. I lock the nights
+in date order first, so two stays that cross cannot deadlock. Searches are
 a hundred times the bookings, so they read copies that stream from the
 primary, a few milliseconds behind, and the booking checks again. Overbooking
 is the hotel's number in the same check: a little fills canceled rooms, and

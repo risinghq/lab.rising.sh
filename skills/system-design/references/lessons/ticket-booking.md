@@ -58,7 +58,8 @@ Arithmetic: a seat is an id, a state, an order and an expiry. In Postgres that i
 105 bytes, and 29 more in the indexes. 50,000 seats are under 7 MB, so no event
 needs sharding for size. It needs one place where all writes to one seat
 serialize. One Postgres with 8 processors made about 10,000 holds a second in our
-test. 2 million fans in two minutes are 17,000 a second, so the crowd is the
+test. The question does not say how fast the 2 million arrive. If most of them come
+in the first two minutes, that is 17,000 a second, so the crowd is the
 problem and not the data.
 
 > **Common mistake:** sizing the burst with a number you picked, such as 50,000
@@ -79,13 +80,13 @@ erDiagram
   PAYMENT ||--o{ CALLBACK_RECEIPT : has
 ```
 
-- **Seat:** free, held by an order until a time, paying, or sold. A seat in
-  `paying` has no end time: it stays off sale until the payment has a result.
+- **Seat:** free, held by an order until a time, or sold. The payment adds one more
+  state below.
 - **Order:** the attempt to buy. It starts as `holding` and ends as
   `confirmed`, `expired` or `refunded`.
 - **Ticket:** what the fan owns after paying.
-- **Payment:** one attempt to charge an order, with its own key at the
-  processor. A second card after a decline is a second attempt.
+- **Payment:** one attempt to charge an order. A second card after a decline is a
+  second attempt.
 - **Queue pass:** the waiting room's permission to enter the booking path.
 - **Callback receipt:** a processor answer already applied.
 
@@ -192,16 +193,26 @@ flowchart LR
   class P,D new
 ```
 
-The steps run in this order:
+The simplest way charges the card first and then marks the seats as sold. It fails
+twice:
+
+- **The hold ends while the bank thinks.** Another fan takes the seats, and the first
+  one has paid for nothing.
+- **Our server stops after the charge.** The fan has paid, and no record on our side
+  says so.
+
+So the seat gets a fourth state, `paying`. It has no end time, and the seat stays off
+sale until the payment has a result. We also write the attempt down before we call the
+bank. The steps run in this order:
 
 1. In one transaction, check that the hold is this order's and still runs, move
    its seats to `paying`, and store the payment attempt with its key. If the hold
    has ended, answer 409. Nothing was charged.
 2. Call the processor with that key. The transaction is already committed, so a
    slow processor keeps no database locks.
-3. Send our order id and attempt number as the reference. The reconciler looks
-   the payment up by it, because the processor's own id is lost with the answer.
-   Store that id too when it arrives.
+3. Send our order id and attempt number as the reference. If the answer is lost, the
+   processor's own id is lost with it, and this is how we find the payment later.
+   Store the processor's id too when it arrives.
 4. On a yes, store the receipt and sell the seats in one transaction. On a no,
    put the seats back to `held` with the end time they had, so the fan can try
    another card. A repeated callback finds the receipt and changes nothing.
@@ -257,10 +268,29 @@ flowchart LR
   class G new
 ```
 
+**What is missing:** so far every fan reaches the booking service. Each hold is a write
+transaction on the most wanted seats. We sent the crowd straight to Postgres to see
+where it breaks:
+
+| Fans a second | Holds, 99 of 100 under | Refusals, half under |
+| ------------- | ---------------------- | -------------------- |
+| 2,000         | 18 ms                  | 2 ms                 |
+| 5,000         | 48 ms                  | 2 ms                 |
+| 17,000        | 3.0 s                  | 8 to 10 s            |
+
+At 5,000 a second we are far inside our 300 ms. At 17,000 more than 100,000 fans were
+waiting for an answer, and most of those answers were a no. The data stayed correct:
+no seat was sold twice.
+
 The waiting room admits fans at a fixed rate and caps how many are inside the
 booking path. Everyone else gets a position and a wait. The booking endpoints
 require a signed pass, so the seat store sees a bounded load whatever the
 crowd. See [waiting room](../concepts/waiting-room.md).
+
+The rate protects the store: a few thousand fans a second at most, and fewer when each
+fan makes several calls. The cap protects the fan: let in only a few times as many fans
+as there are free seats, and let one in when one leaves. The cost is that most fans
+wait, and most learn in the queue that the event sold out.
 
 A pass must end, or the room fills once and admits nobody else. It belongs to the
 fan, not to an order. It ends when the fan's last open order ends, or when its
@@ -338,33 +368,6 @@ The charge times out, and no callback ever comes.
 
 That limit decides how long the cleanup takes. With 100 calls at once we settled 477
 payments a second. The [payments lesson](payments.md) covers the reconciler in full.
-
-## Deep dive: admit only what the database can take
-
-2 million fans arrive in two minutes for 50,000 seats.
-
-- **What breaks:** every fan's hold is a write transaction on the hottest
-  seats. The store queues them, and every fan waits.
-- **Fix:** the waiting room keeps the crowd at the edge, where nodes can be
-  added, and admits only what the hold path can take.
-- **Cost:** most fans wait, and most learn the event sold out while in the
-  queue.
-
-We sent the crowd to Postgres without a waiting room, to see where it breaks:
-
-| Fans a second | Holds, 99 of 100 under | Refusals, half under |
-| ------------- | ---------------------- | -------------------- |
-| 2,000         | 18 ms                  | 2 ms                 |
-| 5,000         | 48 ms                  | 2 ms                 |
-| 17,000        | 3.0 s                  | 8 to 10 s            |
-
-At 5,000 a second we are far inside our 300 ms. At 17,000 more than 100,000 fans were
-waiting for an answer, and most of those answers were a no. The data stayed correct:
-no seat was sold twice. So admit a few thousand fans a second at most, and fewer when
-each fan makes several calls.
-
-The rate protects the store. The cap protects the fan: let in only a few times as
-many fans as there are free seats, and let one in when one leaves.
 
 ## Claims and measurement
 
