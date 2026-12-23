@@ -1,6 +1,6 @@
 ---
 title: More on the URL shortener
-summary: Ten times the links, visitors on every continent, and a bad link that must stop working within seconds.
+summary: Ten times the links, visitors on every continent, a bad link that must stop working within seconds, and a bot that invents codes.
 ---
 
 # More on the URL shortener
@@ -123,3 +123,26 @@ flowchart LR
 This works only because we answer `302`. A browser that had stored a `301` would go
 to the false page without asking us. We did not build this part.
 
+## Deep dive: a bot that invents codes
+
+The lesson keeps "not found" in Redis for 5 seconds. That works for a poster with a
+typo, where everyone opens the same wrong code. A bot tries a new code each time.
+
+- **What breaks:** nobody asks for an invented code twice, so the stored answer is
+  never used. In our test, 20,000 opens of one unknown code cost 23 reads in Postgres,
+  and 20,000 different codes cost 20,000.
+- **Fix:** limit how many opens one client may make, as in the
+  [rate limiter](../lessons/rate-limiter.md). The few connections of each server bound
+  what still gets through.
+- **Cost:** many people can share one network address, such as an office, so the limit
+  must leave room for them.
+
+## Deep dive: a visitor who joins an old lookup
+
+When many opens miss at once, one asks and the others wait for its answer. Suppose
+that lookup began just before a link was stored. A visitor who arrives just after the
+link was stored joins it, and is told "not found".
+
+- **Fix:** an open that joined a lookup and got nothing looks once more by itself. That
+  second look began after the link was stored, so it finds it.
+- **Cost:** one more read, and only for codes that were not found.

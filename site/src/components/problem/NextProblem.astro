@@ -24,6 +24,14 @@ const tomorrow = days[day + 1]?.problem.question.data.title;
 
 <Group title="Next">
   <RowList>
+    {lesson && (
+      <Row
+        href={problemPage(problem, "drill")}
+        title="Take the drill"
+        summary="A few short questions on this lesson. Each choice tells you the reason."
+        compact
+      />
+    )}
     <Row
       href={problemPage(problem, "practice")}
       title="Practise this question"

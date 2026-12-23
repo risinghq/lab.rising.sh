@@ -214,7 +214,7 @@ smaller than the real one, so measure again.
 
 A cache of a few seconds in front of the copies can answer the popular
 searches, such as one city for next weekend, without a query. See
-[read-through caching](../concepts/read-through-caching.md) and
+[caching reads](../concepts/read-through-caching.md) and
 [replication](../concepts/replication.md).
 
 ## Deep dive: two stays that cross

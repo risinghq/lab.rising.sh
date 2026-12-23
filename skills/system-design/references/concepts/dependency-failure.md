@@ -1,44 +1,58 @@
 ---
 title: When a dependency fails
 family: load
-summary: Fail fast, choose fail open or fail closed, and make the outage rarer. A complete answer has all three.
+summary: A store or service you call stops answering. Stop waiting for it, decide what users get meanwhile, and make the outage shorter.
 ---
 
 # When a dependency fails
 
-A limiter adds a dependency to every request. When its store stops
-answering, the question is not whether limits still apply; it is whether the
-API still answers.
+Your shop sends a mail after each order, through another company. One day that company
+needs 20 seconds to answer. The order is saved, and the customer still looks at an empty
+page, because your server waits for the mail. A small part has stopped the important one.
+
+Everything your service calls is a dependency: a cache, a database, a mail company. For each
+one, ask what users get when it stops.
 
 ## What breaks first: the wait
 
-The network to the store drops every packet. Nothing refuses the connection, so
-a server learns nothing until its client library gives up, often after several
-seconds. At 50,000 requests a second, one second of waiting keeps 50,000
-requests open. The servers run out of connections, and customers who never came
-near a limit get errors. The limiter has become the outage.
+An error comes back at once, and you can handle it. Silence is worse. Your code waits
+until its library gives up, often after many seconds.
+
+Take an API that asks Redis on every request whether the caller is over a limit. Redis goes
+silent. At 50,000 requests a second, one second of waiting keeps 50,000 requests open. The
+servers run out of connections, and every customer gets errors. The limiter was there to
+protect the API, and now it has stopped it.
 
 ## 1. Fail fast
 
-Give the call a timeout inside the latency budget: the check may add 5 ms, so
-time out at 5 ms. Then add a circuit breaker. After enough timeouts it stops
-calling the store, so requests skip even those 5 ms.
+**Give every call a timeout.** Start from what the user can wait. Here a request takes 50 ms
+and the check may add a tenth, so it gets 5 ms. Then compare that with the normal speed of
+the call. Redis answers 99 of 100 checks in under 2 ms, so 5 ms rarely cuts off a good one.
+If the normal calls came close to 5 ms, the timeout itself would cause failures.
+
+**Then stop asking.** With only a timeout, each request still loses 5 ms, for as long as
+Redis is away. After many failures in a row, a circuit breaker skips the call. From time to
+time it lets one request try, and it goes back to normal when that one gets an answer.
 
 ```mermaid
 stateDiagram-v2
+  state "Closed: call it" as Closed
+  state "Open: do not call it" as Open
+  state "Half-open: one request tries" as HalfOpen
   [*] --> Closed
-  Closed --> Open: calls time out
+  Closed --> Open: many failures
   Open --> HalfOpen: after a pause
-  HalfOpen --> Closed: test call works
-  HalfOpen --> Open: test call fails
+  HalfOpen --> Closed: it answers
+  HalfOpen --> Open: still nothing
 ```
 
-While the breaker is open, no request calls the store. Each one uses the
-fallback below.
+## 2. Decide what users get meanwhile
 
-## 2. Fail open or fail closed
+Sometimes you have something to give: an older copy, a page without the broken part, or
+"your mail comes later". When the dependency is a check, there are two ways. Let everyone
+through, which is called failing open. Or refuse everyone, which is failing closed.
 
-With the store gone, each server decides alone.
+For the limiter, each server now decides alone. N is the number of servers:
 
 | Choice | Users see | Risk |
 | --- | --- | --- |
@@ -59,9 +73,9 @@ attempts, may fail closed instead. Say which, and why.
 
 ## 3. Make the outage rarer and shorter
 
-Fail fast and fail open keep the API up during an outage. A replica or
-standby that takes over when the primary stays down makes the outage itself
-shorter. It is easy to forget this third part.
+The first two keep your service up while the dependency is down. Also make it come back
+sooner: run a copy that takes over when the first machine stays silent. It is easy to
+forget this third part.
 
 ## Keep one failure from spreading
 
@@ -75,8 +89,8 @@ answer.
 
 ## Alert
 
-An open breaker is an incident even when users notice nothing. Alert on it,
-or the fallback quietly becomes the system.
+Users may notice nothing while a breaker is open. So let it send an alert, or nobody
+repairs the dependency.
 
 ## In the interview
 

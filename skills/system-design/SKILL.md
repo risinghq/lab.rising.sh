@@ -9,149 +9,150 @@ description:
 
 # System design
 
-A design is a set of decisions a reader can check. Each section below ends in
-something checkable: a number, a named component, a request path, or a failure
-and its fix. Work the sections in order; a later section may only use what an
-earlier one established.
+A design is a set of decisions that somebody else can check. Work through the seven
+sections in order, because each one uses what the ones before it settled. The examples
+follow one small service, a [URL shortener](references/lessons/url-shortener.md).
+
+One rule holds for all of them: **start with one server and one table, and add a part only
+after you have said what fails without it.**
 
 ## 1. Functional requirements
 
-List what a user can do, as three to five sentences of the form "a `who` can
-`action`". Keep the core only. Name what is out of scope, so no later section
-spends effort on it.
+Say what people can do, in three to five short sentences. Each one names a person and an
+action. Then name what you leave out, so that you spend no time on it later.
 
-**Complete when:** every requirement names its user and its action, and the
-out-of-scope list exists.
+> A creator turns a long URL into a short one. A visitor opens the short one and lands on
+> the original. Left out: counting the clicks.
+
+**Complete when:** every requirement names its user and its action, and the list of what is
+left out exists.
 
 ## 2. Non-functional requirements
 
-Give each quality a number and say what it protects:
+Say how well it must work, with a number for each quality:
 
-- Latency the system adds, at a percentile: "under 5 ms at p99".
-- Scale: peak requests a second, number of users or keys, data size.
-- Consistency: what must hold across all nodes, and what may lag.
-- Availability: what happens to users when a dependency fails.
+- **Speed:** the time a request may take. Say it for 99 of 100 requests, which is called
+  the p99.
+- **Size:** requests a second in the busiest hour, the number of users, the data stored.
+- **Correctness:** what must never be wrong, and what may be a little late.
+- **Failure:** what users get when a part you depend on stops.
 
-Take the scale from the problem's own figures. A smaller number that is easier
-to reason about sizes the wrong system: a waiting room built for 50,000 fans
-is not the one 2 million need.
+Then do the sums, because they decide the design:
 
-Do the arithmetic now. Peak rate times bytes per item gives memory; peak rate
-divided by one node's capacity gives node count. When the scale is a number of
-people, turn it into requests a second first: people online divided by the
-seconds between their requests. Then divide the cores you have by that rate.
-The result is the CPU each request may use, and it shows which design cannot
-work before you draw it. A number you do not compute here becomes a guess in a
-deep dive.
+> People open 100 million links a day. A day has 86,400 seconds, so that is about 1,160
+> opens a second, and we plan for 20,000 in a busy hour. 1 billion links of 500 bytes are
+> 500 GB. One database can hold that. The reads are the hard part.
 
-**Complete when:** each quality has a number, and memory and node counts are
-computed from the scale figures.
+Use the problem's own figures. A smaller number that is easier to work with gives you a
+different system. When you know only the number of people online, divide it by the seconds
+between their requests. [Capacity arithmetic](references/concepts/capacity-arithmetic.md)
+goes on from there to processors and machines.
+
+**Complete when:** each quality has a number, and you have worked out the requests a second
+and the size of the data.
 
 ## 3. Core entities
 
-Name every thing the system stores or passes around, and who owns it. Include
-the configuration entities, not only the hot-path ones: the customer, the
-plan, the override, the audit record. A missing entity shows up later as a
-requirement with nowhere to live.
+Name the things you store, and who owns each. Go through the requirements one by one and
+ask which thing holds the answer. That finds the ones people forget, such as a plan, an
+exception for one customer, or a record of who changed what.
 
-Keep an attempt apart from what it produces. An order is the attempt to buy
-and can fail or expire; a ticket is what the fan owns afterwards and outlives
-the order.
+Keep an attempt apart from its result. An order can fail or expire. The ticket it buys
+stays.
 
-**Complete when:** every functional requirement can be stated using only
-these entities.
+> A link has a code, a long URL, an owner and an optional end date.
+
+**Complete when:** you can say every requirement with only these things.
 
 ## 4. API
 
-For each endpoint give the method, the path, the inputs and the outputs:
+For each request, give the method, the path, what goes in and what comes out:
 
-- Where the caller's identity comes from on the request, such as
-  `Authorization: Bearer <key>`. Every check depends on it.
-- Paths name resources, with identifiers as path parameters:
-  `PUT /admin/keys/{key}/limit`.
-- Methods match the operation: GET reads, PUT sets, DELETE removes.
-- Each response's status codes and body: 200 with the new value, 204 for a
-  delete, the error codes and what the client does with each.
-- An `Idempotency-Key` in the request of every write a client may retry that
-  has an outside effect, such as a charge. A retry with the same key returns
-  the first result.
+> `POST /urls` with `{url, expiresAt?}` returns `201 {code, shortUrl}`, or `400` for a bad
+> URL. `GET /{code}` returns a `302` to the long URL, or `404`.
 
-Include the internal interfaces too, such as what a middleware takes and
-returns.
+Check four things:
 
-**Complete when:** a client could be written from this section alone.
+- **Who is calling?** Say where that comes from, such as a session or an
+  `Authorization` header.
+- **Do the paths name things?** `PUT /admin/keys/{key}/limit`, and the method says what
+  happens to it.
+- **What does the client do with each error?**
+- **What if the client sends it twice?** A retry must not charge a card again. Take an
+  `Idempotency-Key`, and answer a repeated key with the first result.
+
+If parts inside your system call each other, give those calls the same way.
+
+**Complete when:** somebody could write a client from this section alone.
 
 ## 5. High-level design, one requirement at a time
 
-Take each functional requirement and walk it as a request: who starts it,
-where it arrives, which components it passes through in order, and what is
-read or written where. Add only the components that requirement needs. The
-diagram grows one requirement at a time, and each component has a reason to
-exist.
+Take the first requirement and follow its request: who sends it, which parts it goes
+through, and what is read or written. Draw only those parts. Then take the next
+requirement, and add to the same diagram.
 
-For every piece of state you add, say three things:
+> **Open a link:** the browser sends the code, the server reads the row in Postgres, and
+> answers with a redirect. In a busy hour that is 20,000 reads a second, many for the same
+> links. So now we add a cache.
 
-- Where it lives and who writes it.
-- How readers learn it changed: a push such as pub/sub, a TTL, or both.
-- When it goes away. Give it an expiry, or the store grows forever.
+Every time you store something, say three things:
 
-Some state is a grant: a hold on a seat, a payment in flight, a pass through
-a waiting room. One holder gets something scarce until an event ends it. For
-each grant, name who ends it and on which events: success, failure, expiry
-and the holder walking away. When one holder can have several grants, say
-which one an event ends. A grant ended on the happy path only leaks; a grant
-ended for the wrong holder takes something a live request still needs.
+- **Where it lives,** and who writes it.
+- **How readers learn that it changed:** a message, a copy that expires, or both.
+- **When it goes away.** Without an answer, the store grows forever.
 
-**Complete when:** every requirement has a walked request path, every store
-has an owner, a freshness rule and an expiry, and every grant has its ending
-events.
+If you give somebody something scarce for a while, such as a seat, say what ends it:
+success, failure, time running out, or a person who walks away. When one person can have
+several, say which one ends. See [holds with an expiry](references/concepts/holds-with-expiry.md).
+
+**Complete when:** every requirement has a path through the diagram, and everything stored
+has a writer, a way to stay fresh and an end.
 
 ## 6. Deep dives: what breaks first
 
-Pick the two or three scenarios that threaten the non-functional
-requirements. For each one:
+Pick the two or three situations that threaten your numbers most. For each one, say what
+happens, what breaks first and why, and then the fix and its cost:
 
-1. State the scenario with numbers: "200 requests in 20 ms across 30 servers,
-   limit 100".
-2. Say what breaks first and why, mechanically: "each server reads the count,
-   sees room and writes it back, so concurrent reads see the same old count".
-3. Change the design to fix it, and say what the fix costs.
+> One link gets 50,000 opens a second. Its copy is on one Redis machine, so that machine
+> breaks first, and more machines do not help. Each server keeps the link in memory for a
+> few seconds. The cost is that a change arrives a few seconds late.
 
-Four scenarios recur in almost every system:
+Four situations come back in almost every system:
 
-- **Concurrency.** Two writers race on shared state. Make the read and the
-  write one atomic step in the store that owns the state, and route all of a
-  key's writes to one shard.
-- **Dependency outage.** A store stops answering. Make it fail fast first: a
-  timeout inside the latency budget and a circuit breaker, so no request
-  waits on a dead dependency. Then choose fail open or fail closed, and say
-  what the choice risks. Then make the outage rarer and shorter: a replica or
-  standby that takes over. All three, not one.
-- **Hot spots.** One key, user or shard takes a disproportionate share. Say
-  how its load is kept from the rest. A hot row is a limit on writes too: its
-  lock lasts until the commit is on disk, so its updates wait in line. Put the
-  waiting ones in one transaction.
-- **An outside call with a side effect.** A charge times out, is retried, or
-  is confirmed twice or late. Record the intent and its key before the call,
-  pass a stable key to the outside system, and reconcile calls that never
-  answered. One result can be confirmed under two names, so the write that
-  applies it must check that it was not applied before.
+- **Two people change the same thing.** Both read the old value, and both think they won.
+  Check and write in one step, in the store that owns the value. See
+  [atomic check-and-set](references/concepts/atomic-check-and-set.md).
+- **Something you depend on goes silent.** Stop waiting after a few milliseconds, and after
+  some failures stop asking. Decide what users get meanwhile. Then make the outage shorter,
+  with a copy that takes over. An answer needs all three. See
+  [when a dependency fails](references/concepts/dependency-failure.md).
+- **One key, user or row gets most of the work.** More machines do not help it. Keep its
+  copies close to the reader, or [collect its writes](references/concepts/hot-counters.md)
+  and store them together.
+- **You call another company, and it does not answer.** The card may be charged or not.
+  Write down what you are about to do before the call, send the same key each time, and ask
+  later about calls that never answered. Two confirmations can come for one result, so check
+  that it was not applied before. See
+  [idempotent payments](references/concepts/idempotent-payments.md).
 
-**Complete when:** each deep dive names the first thing that breaks, the
-mechanism, the fix and its cost.
+**Complete when:** each deep dive names what breaks first, why, the fix and its cost.
 
 ## 7. Claims and measurement
 
-End the design with claims a measurement can settle, each with a number.
-Check every per-node mechanism at fleet scale: a cache, counter or breaker on
-each of N nodes does its work N times. A refusal cache that saves "all but
-one store call per retry period" saves all but N.
+End with a few claims that a test could prove wrong, each with a number.
 
-Build the smallest version that runs the claims: the real decision logic, with
-the store, clock and network faked. A claim the measurement breaks is the most
-useful result; record it next to the original claim.
+> With twenty servers that each keep a link for 5 seconds, Redis gets about 4 reads a second
+> for it, whatever the traffic.
 
-**Complete when:** each claim has a measured number beside it.
+Watch for what each server does on its own. A cache, a counter or a retry on 20 servers
+happens 20 times.
+
+If you will build it, build the smallest version that tests the claims first: the real
+decisions, with a pretend store, clock and network. A claim that turns out wrong is the most
+useful result. Write it down next to the claim.
+
+**Complete when:** each claim has a number, and a measured one beside it once you have
+built it.
 
 ## Worked lessons
 
@@ -231,8 +232,8 @@ The concepts behind the deep dives, each with diagrams and worked numbers:
   how a limit counts, and what a burst can do under each scheme.
 - [Atomic check-and-set](references/concepts/atomic-check-and-set.md): why a
   shared counter lets extra requests through, and the one-step fix.
-- [When a dependency fails](references/concepts/dependency-failure.md): fail
-  fast, fail open or closed, and a replica.
+- [When a dependency fails](references/concepts/dependency-failure.md): stop
+  waiting, decide what users get meanwhile, and make the outage shorter.
 - [Per-node caches and invalidation](references/concepts/per-node-caches.md):
   push plus TTL, and multiplying every per-node claim by N.
 - [Holds with an expiry](references/concepts/holds-with-expiry.md): reserve a
@@ -245,7 +246,7 @@ The concepts behind the deep dives, each with diagrams and worked numbers:
   order at the rate the hold path can take.
 - [Unique ids at scale](references/concepts/unique-ids.md): short ids from
   many servers that never collide, without a lock on every request.
-- [Read-through caching and hot keys](references/concepts/read-through-caching.md):
+- [Caching reads and hot keys](references/concepts/read-through-caching.md):
   a cache that serves most reads, stays fresh, and survives one hot key.
 - [Geospatial indexes](references/concepts/geospatial-indexes.md): narrow
   millions of places to a few thousand, with cells that cover the whole circle.

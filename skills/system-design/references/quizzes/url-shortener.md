@@ -16,6 +16,37 @@ questions:
           up. A crash wastes the rest of a block, which costs nothing.
       - text: Ask the database for the highest code and add one.
         why: Two servers can read the same highest code. The codes also run in order, so anyone can guess the next.
+  - id: redirect
+    ask: >-
+      A creator can give a link an end date. Do you answer an open with a 301, "go there from
+      now on", or a 302, "go there this time"?
+    options:
+      - text: A 301, because it is faster the second time.
+        why: >-
+          It is faster because the browser may remember it and skip you. Then it goes on opening
+          the link after its end date.
+      - text: A 302, because the browser asks you each time.
+        right: true
+        why: >-
+          You see every open, so you can stop the link on its day. The cost is one request to you
+          for each click.
+      - text: Either one. The browser asks you in both cases.
+        why: A browser may keep a 301 and go straight to the long address next time.
+  - id: ended-link
+    ask: >-
+      Links live in Redis for a day. One of them ends at noon, and people go on opening it all
+      afternoon. What do you store in Redis?
+    options:
+      - text: The link, set to leave Redis at noon.
+        why: >-
+          No visitor gets the old page. But each open after noon finds nothing in Redis and
+          reads Postgres, only to learn that the link is over.
+      - text: The link with its end date, and every open compares the date with the clock.
+        right: true
+        why: >-
+          The copy stays, and it answers "this link has ended" without asking Postgres.
+      - text: The link alone. A job deletes the ended ones from Redis every hour.
+        why: The link then works for up to an hour after its end.
   - id: viral
     ask: >-
       One link gets 50,000 opens a second. The Redis machine that holds it is at its

@@ -17,9 +17,11 @@ import { readingMinutes } from "../../reading-time.ts";
 const { plan, days, leftOut } = await fiveDays();
 const { Content } = await render(plan);
 const method = await getEntry("method", "system-design");
+/** A handful of questions with a reason to read after each. */
+const DRILL_MINUTES = 5;
 const readMethod = {
   href: METHOD,
-  title: "Read the method",
+  title: "Read the method, as a checklist",
   minutes: readingMinutes(method?.body ?? ""),
   practice: false,
 };
@@ -39,8 +41,14 @@ const route = days.map(({ problem, first, why, lessonMinutes, practiceMinutes },
     minutes: practiceMinutes,
     practice: true,
   };
-  const tasks = cold ? [practice, lesson] : [lesson, practice];
-  if (index === 0) tasks.unshift(readMethod);
+  const drill = {
+    href: problemPage(id, "drill"),
+    title: "Take the drill",
+    minutes: DRILL_MINUTES,
+    practice: false,
+  };
+  const tasks = cold ? [practice, lesson, drill] : [lesson, drill, practice];
+  if (index === 0) tasks.splice(1, 0, readMethod);
   const minutes = tasks.reduce((sum, task) => sum + task.minutes, 0);
   return { id, title: data.title, why, tasks, minutes };
 });
