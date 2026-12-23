@@ -229,7 +229,8 @@ Virginia confirms nothing that the others do not know.
 | The lease                            | 38               | 124                   |
 | The lease, and each sale waits       | 0                | 0                     |
 
-The first two rows vary: a second run sold 106 and 56 units twice.
+The first two rows vary: a second run sold 106 and 56 units twice. The 173 are all that Virginia sold
+after the split. Its sales got stuck after 3.6 seconds, so with more connections it would lose more.
 
 **Cost:** while the links are broken, Virginia's shoppers cannot buy.
 
