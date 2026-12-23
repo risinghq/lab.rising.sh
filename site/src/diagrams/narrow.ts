@@ -1,6 +1,21 @@
-/** A flow that runs sideways runs down the page instead. */
-export function narrowSource(source: string): string {
-  return source.replace(/^(\s*flowchart) LR/, "$1 TB");
+/**
+ * The sources worth trying on a phone. A flow that runs sideways runs down the
+ * page. Tables stand side by side when many hang on one, and one above the
+ * other when they form a chain, so both directions are tried.
+ */
+export function narrowSources(source: string): string[] {
+  if (/^\s*erDiagram/.test(source))
+    return [source, source.replace(/^(\s*erDiagram)/, "$1\n  direction LR")];
+  return [source.replace(/^(\s*flowchart) LR/, "$1 TB")];
+}
+
+/**
+ * Tables without the notes beside their columns, for a phone where the notes
+ * do not fit. The text under the diagram has to say what matters in them.
+ */
+export function withoutNotes(source: string): string {
+  if (!/^\s*erDiagram/.test(source)) return source;
+  return source.replace(/^(\s*\w+ \w+(?: (?:PK|FK|UK))?) ".*"$/gm, "$1");
 }
 
 /** Spacing that keeps a diagram close to the width of a phone, so its text stays readable. */

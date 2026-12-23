@@ -1,7 +1,7 @@
 ---
 title: Geospatial indexes
 family: reads
-summary: How a nearby search narrows millions of places to a few thousand, with geohash cells, circles that cross them and dense areas.
+summary: How a nearby search narrows millions of places to a few thousand. Cut the map into cells, read the ones a circle touches, and handle crowded areas.
 ---
 
 # Geospatial indexes

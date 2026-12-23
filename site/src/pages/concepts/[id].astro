@@ -18,12 +18,15 @@ export async function getStaticPaths() {
 
 const { entry } = Astro.props;
 const { Content, headings } = await render(entry);
-const firstTaught = (await learningPath()).find((stop) =>
-  stop.introduces.some((c) => c.id === entry.id),
+const path = await learningPath();
+const best = entry.data.lesson;
+const shownIn = path.find((stop) =>
+  best ? stop.lesson.id === best : stop.introduces.some((c) => c.id === entry.id),
 )?.lesson;
+if (best && !shownIn) throw new Error(`The concept "${entry.id}" names no lesson "${best}".`);
 const using = (await sortedQuestions()).filter((q) => q.data.concepts.includes(entry.id));
 // The lesson above already leads to its own question.
-const questions = using.filter((q) => q.id !== firstTaught?.id);
+const questions = using.filter((q) => q.id !== shownIn?.id);
 // A problem listed above leads to its own drill.
 const drills = (await sortedDrills()).filter(
   (d) => d.concepts.some((c) => c.id === entry.id) && !using.some((q) => q.id === d.id),
@@ -44,13 +47,13 @@ const drills = (await sortedDrills()).filter(
         <MergeDemo />
       </Group>
     )}
-    {firstTaught && (
+    {shownIn && (
       <Group title="Next: see it in a design">
         <RowList>
           <Row
-            href={problemPage(firstTaught.id, "lesson")}
-            title={firstTaught.data.title}
-            summary={firstTaught.data.summary}
+            href={problemPage(shownIn.id, "lesson")}
+            title={shownIn.data.title}
+            summary={shownIn.data.summary}
             compact
           />
         </RowList>

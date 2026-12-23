@@ -35,7 +35,7 @@ Four questions change the design. Ask them, then state the answer you assume:
 
 - A message that shows as sent is never lost.
 - All members see the same order.
-- Losing a server, or Redis, loses no message.
+- Losing any one of our machines loses no message.
 
 Arithmetic: 1 billion a day are 12,000 messages a second, and perhaps 40,000 at the peak. With
 50,000 connections on a server, 5 million apps need 100 servers. So the two people of a
@@ -65,8 +65,8 @@ erDiagram
   }
 ```
 
-- **Message:** its number gives the order. The clocks of the phones do not agree, so a time
-  cannot.
+- **Message:** its number gives the order: 1, 2, 3, with no holes. The clocks of the phones do not agree, so a time
+  cannot. The app also gives each message a unique id, so a message sent twice is stored once.
 - **Member:** one number says what they have read. Unread messages are a subtraction.
 
 ## API

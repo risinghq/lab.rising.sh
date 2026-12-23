@@ -74,7 +74,8 @@ erDiagram
   }
 ```
 
-- **Part**: a piece of a file, named by the SHA-256 of its bytes. It never
+- **Part**: a piece of a file, so that a small edit sends one piece and not 1 GB. Its name
+  is worked out from its bytes with a hash, SHA-256, so equal pieces get equal names. It never
   changes, so it is stored once in an account, for every version and file that has it.
 - **Member**: a person, a folder, and whether they may read or write. Each call
   checks it.

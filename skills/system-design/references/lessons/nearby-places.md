@@ -58,7 +58,7 @@ erDiagram
 ```
 
 - **Place:** the name, address, coordinates, category, status and a version that
-  goes up on every edit.
+  goes up on every edit, so an old copy is easy to spot.
 - **Owner:** who may edit the place.
 - **Cell:** one square of the map grid.
 - **Index entry:** the few fields a search needs. It is a copy and can be
@@ -286,7 +286,9 @@ An index machine restarts empty. On another day the worker stops for an hour.
   stopped worker fills the database's disk. Set a limit on the log. A worker
   that falls past it rebuilds from a new snapshot.
 
-If Postgres is down, searches and cached details go on. Edits fail with 503.
+If Postgres is down, searches go on, and so do the details of places that Redis still
+holds. A place that nobody opened in the last 5 minutes shows what the list knows: its name,
+category and distance. Edits fail with 503.
 
 ## Other designs that work
 

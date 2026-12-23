@@ -58,7 +58,7 @@ export const urlShortener: Sim<"servers" | "local" | "redis" | "reads"> = {
     {
       id: "redis",
       label: "Redis machines",
-      note: "Each one answers 40,000 reads a second, and holds its own part of the links.",
+      note: "Plan for 40,000 reads a second on each one. Each holds its own part of the links.",
       options: [
         { value: 1, label: "1", cost: 10 },
         { value: 2, label: "2", cost: 20 },
@@ -83,7 +83,7 @@ export const urlShortener: Sim<"servers" | "local" | "redis" | "reads"> = {
   ],
   facts: [
     "The viral link, the 5 seconds and the 100 connections come from the lesson. One server of ours answered 2,500 opens a second with a p99 of 3 ms, and we assume that it can reach 4,000.",
-    "We assume 40,000 reads a second for one Redis machine and 5 ms for a Postgres read.",
+    "The lesson assumes that a Redis machine can answer 100,000 simple reads a second. Here we plan for 40,000, so that it stays quick when a link beside it gets popular. We assume 5 ms for a Postgres read.",
     "We assume how much a server's memory answers for ordinary links: 40% after 1 second, 60% after 5, 80% after a minute and 90% after ten.",
     "One open in 100 that reaches Redis is for a link it does not have.",
   ],

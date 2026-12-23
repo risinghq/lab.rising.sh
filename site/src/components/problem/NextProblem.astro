@@ -39,17 +39,22 @@ const tomorrow = days[day + 1]?.problem.question.data.title;
       compact
     />
     <slot />
+  </RowList>
+</Group>
+
+<Group title={day >= 0 ? "Or move on" : "Then"}>
+  <RowList>
     {following ? (
       <Row
         href={problemPage(next.question.id, lesson ? "lesson" : undefined)}
-        title={`Next ${lesson ? "lesson" : "problem"}: ${following.title}`}
+        title={`In order: ${following.title}`}
         summary={following.summary}
         compact
       />
     ) : (
       <Row
         href={ACROSS}
-        title="Next: across several problems"
+        title="Across several problems"
         summary={`This is the last ${lesson ? "lesson" : "problem"}. These exercises use several at once.`}
         compact
       />
@@ -57,10 +62,10 @@ const tomorrow = days[day + 1]?.problem.question.data.title;
     {day >= 0 && (
       <Row
         href={FIVE_DAYS}
-        title="Back to the five-day plan"
+        title="On the five-day plan?"
         summary={
           tomorrow
-            ? `This is day ${day + 1}. Day ${day + 2} is ${tomorrow}.`
+            ? `You did day ${day + 1}. Day ${day + 2} is ${tomorrow}.`
             : "This is the last day. The plan lists what it leaves out."
         }
         compact

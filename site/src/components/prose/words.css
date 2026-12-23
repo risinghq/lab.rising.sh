@@ -14,6 +14,10 @@
     cursor: help;
   }
 
+  .prose .word-end {
+    white-space: nowrap;
+  }
+
   .prose .word:hover {
     color: var(--blue-ink);
   }

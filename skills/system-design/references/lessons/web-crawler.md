@@ -12,8 +12,7 @@ addresses, fetches each page, stores it, finds its links and fetches those in
 turn. Most sites are small. A shop with 50,000 product pages may run on one modest
 server, and it can go down when a crawler sends it many requests at once.
 
-- Scale: a billion pages a month, a typical page of 100 KB, up to 2 seconds
-  for a slow site to answer.
+- Scale: a billion pages a month, and up to 2 seconds for a slow site to answer.
 - Out of scope: the search index and ranking, running a page's scripts, pages
   behind a login.
 
@@ -48,8 +47,8 @@ The arithmetic:
 - We measured 21,428 real HTML pages from Common Crawl. The mean page is
   185 KB, so a billion pages are **185 TB a month**, about 40 TB compressed,
   and they arrive at 71 MB a second, about 570 Mbit.
-- The mean page holds 88 links, so the seen list is asked **about 34,000 times
-  a second**.
+- The mean page holds 88 links, and we must look up each one to see whether we
+  know it already. That is **about 34,000 lookups a second**.
 
 > **Common mistake:** counting the links of a typical page. The middle page
 > holds 43 links, but a few pages hold hundreds. The load is set by the mean,
@@ -140,7 +139,7 @@ The rate is the pages in progress divided by the wait. No site was asked twice
 within its pause in 127,500 requests.
 
 The process spent 0.27 to 0.41 ms of processor on a page, so 3,000 pages a
-second took less than one core. The crawler waits; it barely computes. Finding
+second took about one core. The crawler waits; it barely computes. Finding
 the links in a real page took 0.52 ms on average, a fifth of a core at
 386 pages a second.
 

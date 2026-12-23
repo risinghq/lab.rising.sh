@@ -60,8 +60,9 @@ const level = LEVELS.find((l) => l.id === q.level)!;
 
     <Group title="How your answer is checked">
       <Note>
-        A run meets the bar when every required point is met. Each design step follows one situation
-        through your system, and each deep dive gives you one hard problem. You see them in the run.
+        A run passes when your answers cover every point. The extra ones are a bonus. Each design
+        step follows one situation through your system, and each deep dive gives you one hard
+        problem. You see them in the run.
       </Note>
       <RubricOutline steps={q.steps} />
     </Group>

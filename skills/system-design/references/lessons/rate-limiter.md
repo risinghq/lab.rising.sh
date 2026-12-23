@@ -89,10 +89,10 @@ sequenceDiagram
 
 - **Who is calling:** the key comes from `Authorization: Bearer <key>`.
 - **Without a key:** count the address that our load balancer saw. It adds that
-  address at the end of `X-Forwarded-For`. The client can write the entries
-  before it. A server that trusts the first one lets a script pick a new address
-  for each request.
-- **Inside the server:** the check runs as middleware, before the handler. It is
+  address at the end of a header, `X-Forwarded-For`. Read the last entry only. The caller can
+  write the ones before it.
+- **Inside the server:** the check runs as middleware, code that every request passes before it
+  reaches the handler. It is
   `check(caller, call) -> {allowed, limit, remaining, retryAfter}`.
 - **Every response** says the limit and how much is left, in headers.
 - **Over the limit:** `429 Too Many Requests` with `Retry-After: 1`, in seconds. The
@@ -211,6 +211,10 @@ clocks of 30 servers differ a little. See
 > **Common mistake:** saying "Redis is fast, so this will not happen". The gap is
 > small, and a script in a loop tries it thousands of times a second.
 
+> **A good place to stop the first time.** This limiter gives each key one exact limit
+> across 30 servers. Close the page and say it aloud. The next four designs make it fast
+> enough for 50,000 requests a second.
+
 ## Design: split the keys over two Redis machines
 
 **What is missing:** we have not checked that one Redis can do this.
@@ -284,10 +288,9 @@ writes "sk_42 is refused until then" in its own memory. Until that moment it ans
 Each server remembers alone, so each of the 30 asks once for each new token. In our
 simulation, that cut the calls for this key from 5,000 a second to 51.
 
-> **A good place to stop the first time.** The design now does everything the
-> requirements ask on a normal day. Close the page and say it aloud. Then try the first
-> questions of the drill, which are about this part. The deep dives below are for the bad
-> days, and each one stands alone.
+> **A good place for a second stop.** The design now does everything the requirements ask on
+> a normal day. Try the first questions of the drill, which are about this part. The deep
+> dives below are for the bad days, and each one stands alone.
 
 ## Deep dive: take from every limit or from none
 
@@ -379,7 +382,7 @@ machine:
 | What does a second limit cost?                         | A download takes about 40% more of Redis's core than a forecast               |
 | How fast does a changed limit reach every server?      | Less than 1 ms for 99 of 100 changes                                          |
 | How fast is a lost change message repaired?            | 56 ms after the connection came back                                          |
-| Is a share of 1/30 a safe fallback?                    | **Only when each request is balanced.** 12% of a pinned key's requests passed |
+| Is a share of 1/30 a safe fallback?                    | **Only when each request is balanced.** 12% passed for a key whose requests all reach one server |
 
 The servers shared one machine, so add your network's round trip to each check.
 
@@ -403,7 +406,7 @@ We measured the remembered refusals in a simulation with a fake clock. One key s
   harm nothing and a changed limit can wait a minute. Ask before you give these up.
 - **Check at a gateway.** One layer in front of every service does the check, so
   no service needs the middleware. Pick it when many services share the limits.
-  It adds a hop and one more thing that can fail. With one API, middleware is
+  It adds a network call and one more thing that can fail. With one API, middleware is
   enough.
 - **Send each key to one limiter.** A router hashes the key, and the server that
   owns it counts in memory. There is no Redis call. When servers come or go,
@@ -423,8 +426,9 @@ script in Redis refills it and takes one token as a single step, so two servers 
 spend the same one. A costly call has a second bucket, and the script takes from both or
 from neither. A refused caller gets a 429 with a retry time, and each server remembers
 the refusal, so a script in a loop stops loading Redis. Limits live in Postgres and stay
-in memory for a minute, with a message when support changes one. When Redis does not
-answer within 5 ms, a circuit breaker opens and each server limits alone. The API stays
+in memory for a minute, with a message when support changes one. A server
+waits 5 ms for Redis at most. After many timeouts in a row a circuit breaker opens, and each
+server limits alone. The API stays
 up, and we accept a less exact limit until Redis returns."
 
 ## Built and measured

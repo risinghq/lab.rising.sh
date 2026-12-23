@@ -37,7 +37,7 @@ export const rateLimiter: Sim<"shards" | "saved" | "remember" | "timeout" | "sil
     {
       id: "shards",
       label: "Redis machines",
-      note: "Each one checks 15,000 requests a second. One key lives on one machine.",
+      note: "Plan for 15,000 checks a second on each one. One key lives on one machine.",
       options: [
         { value: 1, label: "1", cost: 10 },
         { value: 2, label: "2", cost: 20 },
@@ -97,7 +97,7 @@ export const rateLimiter: Sim<"shards" | "saved" | "remember" | "timeout" | "sil
   ],
   facts: [
     "30 servers, 50,000 requests a second, 50 ms for a request and the plan of 10,000 a minute come from the lesson.",
-    "We assume 15,000 checks a second for one Redis machine, and 130 requests at once for one server. That makes 3,900 places in the API.",
+    "One Redis of ours made 50,000 checks a second, but its slowest 1% took longer than 5 ms. Here we plan for 15,000 on each machine. We assume 130 requests at once for one server. That makes 3,900 places in the API.",
     "A server with a thirtieth of the limit refuses 1 in 100 honest requests. We measured that with a load balancer that gives each request to the next server.",
     "We assume that 1 check in 5 takes longer than 1 ms.",
   ],

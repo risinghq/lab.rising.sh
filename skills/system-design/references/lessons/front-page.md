@@ -43,8 +43,9 @@ Arithmetic: 1 million people ÷ 25 seconds is 40,000 pages a second, half of the
 the front page. One like per 15 pages adds 2,667 likes a second, so the total is
 about 42,700 requests a second.
 
-Now divide the CPU by it. With 8 cores for the server, each request may use
-187 µs. With 8 more for Postgres, each request may use another 187 µs there.
+Now divide the CPU by it. We rent a server with 8 cores. In a second they
+have 8 seconds of work to give, so each request may use 187 µs. Postgres gets 8 more, and each
+request may use another 187 µs there.
 Every decision below is checked against those two budgets. The budget names the
 problem before any design does: no page that counts 50,000 likes fits in
 187 µs. See [capacity arithmetic](../concepts/capacity-arithmetic.md).
@@ -191,7 +192,8 @@ safe.
 ## Deep dive: keep the finished page for a second
 
 After those two fixes the server carries about 770,000 people, and Postgres spends
-about 200 µs on each request. The budget is 187. Nearly all of that work reads the
+about 200 µs on each request. The budget is 187, and a machine slows down before every core
+is full. Nearly all of that work reads the
 same 20 posts again.
 
 ```mermaid

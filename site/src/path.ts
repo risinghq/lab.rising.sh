@@ -5,7 +5,7 @@ export const LEVELS = [
   {
     id: "foundation",
     label: "Foundation",
-    blurb: "One service and one store. Learn the shape of an answer.",
+    blurb: "Few parts. Learn the shape of an answer.",
   },
   {
     id: "intermediate",

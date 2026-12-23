@@ -22,8 +22,9 @@ Four questions change the design. Ask them, then state the answer you assume:
   last two weeks.
 - **How fresh must a chart be?** A reading shows within a minute. Nobody needs
   it within a second.
-- **Which labels do teams add?** Service, host, region, page. Ask about ids
-  now, because one id label can multiply the store.
+- **Which labels do teams add?** A label says what a number is about, such as the
+  service, the host, the region or the page. Ask about ids now, because a label with a
+  customer id makes a new line of numbers for every customer.
 - **What wakes someone?** What users feel: failed orders, slow pages. Not a
   busy processor on its own.
 
@@ -98,7 +99,8 @@ Three things go wrong as the company grows. Each one adds a part:
    chart has a hole. Put a queue in front, such as Kafka, that keeps the batches on
    disk. A few collectors take the batches from the servers and write them to the
    queue. A restart now makes the charts late, not empty.
-2. **One machine cannot hold every series in memory.** Split the store. A hash of the
+2. **The series outgrow one machine.** Each new label multiplies them, as you will see
+   below. Split the store. A hash of the
    name and labels picks the node, so all points of one series are on one node.
 3. **A node dies.** Its charts and alarms stop with it. Let a second node read the
    same part of the queue and hold the same series.
@@ -121,8 +123,8 @@ block keeps the first time and value in full. After that it writes:
 
 - **The change in the gap between times.** Readings come at a steady pace, so
   the change is usually zero, and a zero is one bit.
-- **The bits that changed in the value.** It XORs each value with the last.
-  When nothing changed, that is one bit. When something did, it writes only the
+- **The bits that changed in the value.** It compares the bits of each value with
+  those of the last one (an XOR). When nothing changed, that is one bit. When something did, it writes only the
   middle bits that differ.
 
 This is the scheme of Facebook's Gorilla paper, which Prometheus also uses. We
@@ -160,8 +162,8 @@ block of 120 points, and measured its memory:
 | 1,000,000 | 633 bytes       | 169 bytes            |
 
 At 120 points, most of the memory is the name, the labels and the map that finds
-them. Our two-hour block holds 720 points, about 1 kB, so a series takes about
-1.5 kB. A million customers active in a day are a million series, about 1.5 GB,
+them. Our two-hour block holds 720 points, about 1.9 kB at 2.6 bytes each, so a series takes about
+2.3 kB. A million customers active in a day are a million series, about 2.3 GB,
 before a single other label. Keep ids in logs, and only labels with few
 values in metrics. The store fills up with series, not with values.
 
@@ -227,7 +229,7 @@ minutes. We walked the call graph backwards from it:
 | Call it, or call a service that does | 6,934 |
 | Share of all 17,142 services         | 40%   |
 
-When it stops, up to 6,934 services can see errors, though only 4% of requests
+When it stops, up to 6,934 services can see errors, though only 4% of users' requests
 reach it. If each has its own alarm on any error, the person on duty is woken
 6,934 times.
 
@@ -257,7 +259,7 @@ reach it. If each has its own alarm on any error, the person on duty is woken
 "500,000 values a second is 700 GB a day at 16 bytes. I pack two hours of each
 series into a block that keeps the gap between times and the bits that changed
 in each value. Real readings took 2.6 bytes a point. Memory goes with the
-number of series, about 1.5 kB each, so ids stay out of labels. A year of
+number of series, about 2.3 kB each, so ids stay out of labels. A year of
 one series is 3 million points, so I keep hourly lowest, highest, sum and
 count: 8,760 rows, read in under a millisecond. The highest matters: almost
 half of the hours that touched 90% had an average under 50. The p99 of a

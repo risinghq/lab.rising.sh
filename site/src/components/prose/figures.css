@@ -36,6 +36,11 @@
     white-space: normal !important;
   }
 
+  /* Mermaid measures a name with a fallback font on some phones and then clips its end. */
+  .prose pre.mermaid foreignObject {
+    overflow: visible;
+  }
+
   /* Beside the text, from the width where steps.css makes two columns. */
   @media (min-width: 1100px) {
     .prose .step-figure pre.mermaid {

@@ -35,6 +35,8 @@ const concepts = defineCollection({
     // The group on /concepts/ that lists it.
     family: z.enum(["reads", "counting", "writes", "load", "writers", "storage", "interfaces"]),
     summary: z.string(),
+    // The lesson that shows it best, when that is not the first one to use it.
+    lesson: z.string().optional(),
   }),
 });
 

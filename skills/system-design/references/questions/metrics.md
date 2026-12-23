@@ -129,7 +129,7 @@ steps:
         required: true
         text: Keeps labels with few values.
         ask: A team adds the customer id as a label. Why does the store run out of memory?
-        answer: Each mix of labels is a series. 100 countries × 50 pages are 5,000 series. With 2 million customers there are 10 billion possible. Measured, one series with 120 open points took about 650 bytes in memory. With a two-hour block of 720 points it is about 1.5 kB. Ids go in logs.
+        answer: Each mix of labels is a series. 100 countries × 50 pages are 5,000 series. With 2 million customers there are 10 billion possible. Measured, one series with 120 open points took about 650 bytes in memory. With a two-hour block of 720 points it is about 2.3 kB. Ids go in logs.
       - id: split-by-series
         required: false
         text: Splits the store by series.

@@ -68,8 +68,10 @@ erDiagram
   }
 ```
 
-- **Message:** it holds the template's name and its values. The text is made when it is sent.
-- **Campaign:** one message to many. It remembers how far its list is written.
+- **Message:** its key is unique, so asking twice makes one message. It holds the template's
+  name and its values. The text is made when it is sent.
+- **Campaign:** one message to many. It remembers how far its list is written, so a restart
+  goes on from there.
 
 ## API
 
@@ -165,6 +167,8 @@ We sent 100 codes a second, and then 1,000 codes at once:
 | Two queues, one limit          | 305 ms              | 3.0 s               | 825                  |
 | A fixed part for each          | 120 ms              | 6.3 s               | 760                  |
 | The newsletter leaves some     | 123 ms              | 1.25 s              | 824                  |
+
+At 824 a second the newsletter takes about an hour, well inside its two hours.
 
 A fixed part looks safe, but the codes cannot use what the newsletter leaves.
 

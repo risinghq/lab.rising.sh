@@ -69,7 +69,7 @@ erDiagram
 ## API
 
 - `GET /companies/{company}/tasks?project=…&person=…` lists tasks. The company
-  in the path names the shard before anything is asked.
+  is in the path, and the design below needs it there.
 - `POST /companies/{company}/tasks` creates one.
 - `GET /tasks/{id}` opens one from a link. It names no company, so finding the shard
   is a problem of its own.
@@ -219,7 +219,7 @@ and every small company on shard 3 is slow too.
 - **Fix:** move the small companies' parts away, so the large company has a
   shard of its own. The table of parts makes that a few moves.
 - **Then split it by project.** In three years 30% is 3.6 TB and 9,000 writes a
-  second, too much for one shard. It needs two or three.
+  second. The writes fit, but we want about 2 TB on a shard. It needs two or three.
 - **Cost:** a list of the whole company then asks each of its shards.
 
 We sent the same requests to three layouts: 80% lists of a company's newest
