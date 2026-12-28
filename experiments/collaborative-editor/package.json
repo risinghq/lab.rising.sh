@@ -8,7 +8,7 @@
   },
   "devDependencies": {
     "@lab/bench-kit": "workspace:*",
-    "@types/bun": "^1.4.5",
+    "@types/bun": "^1.5.0",
     "yjs": "13.6.33"
   }
 }
