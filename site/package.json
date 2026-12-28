@@ -21,7 +21,7 @@
     "@simplewebauthn/browser": "^14.2.0",
     "@simplewebauthn/server": "^14.2.0",
     "astro": "^7.5.1",
-    "mermaid": "^12.4.1",
+    "mermaid": "^13.0.0",
     "pagefind": "^1.6.0",
     "satteri": "^0.11.7",
     "uqr": "^0.1.3"
