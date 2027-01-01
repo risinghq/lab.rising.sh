@@ -30,6 +30,10 @@
     { "tag": "v2", "new_sqlite_classes": ["Account", "Ticket"] },
     { "tag": "v3", "new_sqlite_classes": ["Claim"] },
   ],
-  "observability": { "enabled": true },
+  "observability": {
+    "enabled": true,
+    "redact_query_string": true,
+    "issues": { "enabled": true },
+  },
   "routes": [{ "pattern": "lab.rising.sh", "custom_domain": true }],
 }
